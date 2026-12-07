@@ -100,7 +100,7 @@ public final class Presets {
             "Not settings. This is where a chooser keeps the numbers you had before you picked a rung, so that going back to 'custom' gives them back rather than leaving you to type them again, and where it records which rung it last applied so it can tell a chooser being moved from a value being edited. Written automatically. Editing anything here by hand does nothing useful and may lose the values it is holding for you.");
 
         // Declared before the five choosers so Faithful Mode is the first row of the tab and the first line of the
-        // heading in the file (0.9.229 W5, spec 2.1). It is a switch rather than a rung, and it moves none of the
+        // heading in the file. It is a switch rather than a rung, and it moves none of the
         // numbers the choosers compare against: FaithfulProfile.apply writes it into the live settings after they are
         // settled.
         FaithfulProfile.declareSwitch(config);
@@ -567,7 +567,7 @@ public final class Presets {
      * What Custom brings back for a surface its remembered entry does not name, as the Advanced fold shows it: the
      * numbers the surface has now, which is what {@link #restore} leaves a surface the entry does not name, and the
      * family's shipped figures where none are loaded. A config written before 0.9.229 remembers no flesh or taint, and
-     * the fold drew their fields empty (the rig's settings-advanced-2 in FTB Infinity): a reader is never shown an
+     * the fold drew their fields empty (the test setup's settings-advanced-2 in FTB Infinity): a reader is never shown an
      * empty
      * field for a surface Custom does bring numbers back for. Empty for quality, which has no surfaces.
      */

@@ -39,7 +39,7 @@ public abstract class MixinItemStack {
             callback.setReturnValue(Integer.valueOf(((ItemChunkTamper) self.getItem()).maxDamageOf(self)));
         }
         // The hand tamper too, which keeps its grade the same way: until 0.9.222 only the chunk tamper was asked, and on
-        // this loader every grade of hand tamper lasted its declared figure (spec TA13). Forge's ForgeTampers answers
+        // this loader every grade of hand tamper lasted its declared figure. Forge's ForgeTampers answers
         // all three.
         if (self.getItem() instanceof com.trmtgtnh.item.ItemGradedTamper) {
             callback.setReturnValue(

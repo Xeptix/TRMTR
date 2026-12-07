@@ -10,9 +10,9 @@ import com.trmtgtnh.data.PlayerLayer;
 import com.trmtgtnh.util.MobWear;
 
 /**
- * What the wearers files say of a mob, for {@code ErosionEngine.multiplierFor} (W3 spec 2.1 and 2.2, task T5): its
- * {@code multiplier} and its {@code group}, laid under the player's mob list by {@link PlayerLayer#multiplier}, so the
- * player's lines still win and a nought there still holds.
+ * What the wearers files say of a mob, for {@code ErosionEngine.multiplierFor} (and 2.2): its {@code multiplier} and
+ * its {@code group}, laid under the player's mob list by {@link PlayerLayer#multiplier}, so the player's lines still
+ * win and a nought there still holds.
  *
  * <p>
  * Game-free: a mob is asked by its registry id ({@code EntityList.getKey}, {@code ns:name} on 1.12.2, which

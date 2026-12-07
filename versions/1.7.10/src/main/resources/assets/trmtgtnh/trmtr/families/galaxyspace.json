@@ -1,7 +1,7 @@
 {
   "format": 1,
   "_": [
-    "From GT New Horizons' census (W4 R3 run, T13 judged, T14 corrected, 2026-11-09). Each planet and moon of GalaxySpace is one block whose low values are its open ground and the rock under it, as the census found them on each. All are natural rock on rock material, and grunt, the mod's word for ground, is no word the rules read, so none wore. Only the values the census saw and judged are named; a block's other values are its ores and made forms, or not yet seen, and a later sighting judges them.",
+    "From GT New Horizons' survey. Each planet and moon of GalaxySpace is one block whose low values are its open ground and the rock under it, as the survey found them on each. All are natural rock on rock material, and grunt, the mod's word for ground, is no word the rules read, so none wore. Only the values the survey saw and judged are named; a block's other values are its ores and made forms, or not yet seen, and a later sighting judges them.",
     "Barnarda C's dirt, value 0, is the bare earth under that planet's grass. Its grass material made it grass to the rules; it wears as dirt, and its other values were not seen and stay as detection has them.",
     "Named one by one because a word that reached them, such as grunt or blocks, would take other mods' blocks with it, and because a file reaches a config that already holds detection's line where a changed rule does not."
   ],

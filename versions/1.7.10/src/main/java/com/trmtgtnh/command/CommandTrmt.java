@@ -75,7 +75,7 @@ public class CommandTrmt extends CommandBase {
         "clientrules",
         "version");
 
-    /** The one subcommand any player may run (0.9.227; Xep: "Everyone"): it reports and changes nothing. */
+    /** The one subcommand any player may run (0.9.227): it reports and changes nothing. */
     private static final String OPEN = "version";
 
     @Override
@@ -358,7 +358,7 @@ public class CommandTrmt extends CommandBase {
         } else if ("wear".equals(sub)) {
             wear(sender, args);
         } else if ("clientrules".equals(sub)) {
-            // The settings this server sets for its players (0.9.229; Xep, 2026-11-18).
+            // The settings this server sets for its players (0.9.229).
             ClientRulesCommand.run(sender, Arrays.copyOfRange(args, 1, args.length));
         } else if (OPEN.equals(sub)) {
             for (String line : com.trmtgtnh.server.UpdateNotice.versionLines()) {
@@ -453,7 +453,7 @@ public class CommandTrmt extends CommandBase {
     }
 
     /**
-     * The wear backups (0.9.229; docs/goals/0.9.229-wear-backup-spec.md): what there is, the list newest first, a
+     * The wear backups: what there is, the list newest first, a
      * restore from one of them (or {@code latest}, the mirror and then the newest backup), and the undo of the last.
      */
     private void wear(ICommandSender sender, String[] args) {
@@ -834,12 +834,12 @@ public class CommandTrmt extends CommandBase {
                         .isOpaqueCube() || com.trmtgtnh.erosion.SnowCover.shelters(world, x, y + 1, z)) continue;
 
                     // Stripe the stages across one axis so every gradation is visible at once, along the chain the
-                    // block follows (its own where a data file gives it one, W3 T9), as forceStage reads the index.
+                    // block follows (its own where a data file gives it one), as forceStage reads the index.
                     int steps = ErosionEngine.chainFor(world, x, y, z, family)
                         .length();
                     if (steps <= 0) break;
                     int target = ((dx + radius) * steps) / (radius * 2 + 1);
-                    // trmtr-api: a command wearing ground asks the plugins' rules and listeners first (W3 T7).
+                    // trmtr-api: a command wearing ground asks the plugins' rules and listeners first.
                     com.trmtgtnh.apiload.ApiHooks.enter(com.trmtgtnh.api.WearContext.Cause.COMMAND, player);
                     try {
                         if (ErosionEngine.get()
@@ -1410,7 +1410,7 @@ public class CommandTrmt extends CommandBase {
             int underMeta = shape.isPartial() ? 0 : demo.meta;
             // And under a turf, what it becomes when covered: a course of grass under grass turns to dirt on its own
             // random ticks, so which squares were still grass when a photograph was taken was chance, and the band it
-            // drew in a platform's side differed from run to run (0.9.223; Xep, 2026-10-10).
+            // drew in a platform's side differed from run to run (0.9.223).
             if (under instanceof net.minecraft.block.BlockGrass || under instanceof net.minecraft.block.BlockMycelium) {
                 under = Blocks.dirt;
                 underMeta = 0;
@@ -1464,7 +1464,7 @@ public class CommandTrmt extends CommandBase {
 
                     int x = platformX + column;
                     int z = platformZ + row;
-                    // Along the chain the block there follows, its own where a data file gives it one (W3 T9), as
+                    // Along the chain the block there follows, its own where a data file gives it one, as
                     // forceStage reads the index.
                     int chainLength = ErosionEngine.chainFor(world, x, topY, z, demo.state.family)
                         .length();
@@ -1886,8 +1886,8 @@ public class CommandTrmt extends CommandBase {
                     if (profile <= 0.02D) continue;
 
                     double depth = Math.max(0.0D, Math.min(1.0D, deepest * profile));
-                    // Along the chain the road block just laid follows, its own where a data file gives it one (W3
-                    // T9), as forceStage reads the index.
+                    // Along the chain the road block just laid follows, its own where a data file gives it one (
+                    // ), as forceStage reads the index.
                     int own = ErosionEngine.chainFor(world, x, baseY + 1, z, family)
                         .length();
                     if (own <= 0) continue;
@@ -2114,7 +2114,7 @@ public class CommandTrmt extends CommandBase {
             case TAINT:
             case SCULK:
             case CLOUD:
-                // None is a vanilla block of this game (0.9.229, W4 T17; sculk and cloud, W4), so none has a road, a
+                // None is a vanilla block of this game (0.9.229; sculk and cloud), so none has a road, a
                 // yard platform or a row to open on; every caller skips a family with none.
                 return null;
             default:
@@ -2269,7 +2269,7 @@ public class CommandTrmt extends CommandBase {
     }
 
     /**
-     * {@code /trmt data [block]} (W3 spec 2.3): the data files read, from where, every refusal still standing, and for
+     * {@code /trmt data [block]}: the data files read, from where, every refusal still standing, and for
      * a named block or entity where each of its values came from. It reads the last published table and changes
      * nothing; the words are {@code DataReport}'s, held by its test.
      */

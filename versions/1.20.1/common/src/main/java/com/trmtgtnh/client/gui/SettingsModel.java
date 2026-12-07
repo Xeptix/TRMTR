@@ -34,14 +34,12 @@ import com.trmtgtnh.surface.SurfaceFamily;
 /**
  * Everything the mod's own settings screen knows and decides, without drawing anything (0.9.228; spec Part 1).
  *
- * <p>
- * The screen itself ({@link WornPathScreen}) is a {@code Screen}, which needs a running game to be built, so what it
- * shows and what it does with a press lives here, over the mod's own
- * {@link ConfigFile} and the shared {@code com.trmtgtnh.client.settings} core, where a test can ask it: the tabs and
- * their pages (M1, S2), the rows of a page (folders, the Presets heading and its Advanced fold, M16.1, M22.3), each
- * setting's plain title and summary (M21) and its editor (1.8), the field's text (M20), the hover (M19), what is
- * changed, refused and greyed (M6, M8, M9, S4, S6), search and "Changed only" (M2, C5), the presets and what they would
- * change (M22, S5), the header's actions (M15), and the save.
+ * <p> The screen itself ({@link WornPathScreen}) is a {@code Screen}, which needs a running game to be built, so
+ * what it shows and what it does with a press lives here, over the mod's own {@link ConfigFile} and the shared
+ * {@code com.trmtgtnh.client.settings} core, where a test can ask it: the tabs and their pages, the rows of a
+ * page (folders, the Presets heading and its Advanced fold), each setting's plain title and summary and its
+ * editor (1.8), the field's text, the hover, what is changed, refused and greyed, search and "Changed only", the
+ * presets and what they would change, the header's actions, and the save.
  *
  * <p>
  * Every value is held by the shared {@link Edits} under {@code category.key}, as the screen shows it: a number as its
@@ -104,29 +102,29 @@ public final class SettingsModel {
         }
     }
 
-    /** What a row of the list is. Never an action: the actions are the header's (spec M15). */
+    /** What a row of the list is. Never an action: the actions are the header's. */
     public enum RowType {
         /** One setting. */
         SETTING,
         /** A sub-category's heading. */
         FOLDER,
-        /** A sentence heading a page: the Presets tab's (spec M22.3). */
+        /** A sentence heading a page: the Presets tab's. */
         NOTE,
-        /** The Presets tab's Advanced fold: what Custom brings back (spec M16.2). */
+        /** The Presets tab's Advanced fold: what Custom brings back. */
         ADVANCED,
         /** The fold's rows, opened. */
         REMEMBERED,
         /**
-         * Faithful Mode's fold, under its row (0.9.229 W5, spec 2.7): opened, what it runs in place of the player's own
-         * numbers, then the {@code faithful} heading's settings, editable there - it has no tab of its own.
+         * Faithful Mode's fold, under its row (0.9.229): opened, what it runs in place of the player's own numbers,
+         * then the {@code faithful} heading's settings, editable there - it has no tab of its own.
          */
         FAITHFUL,
         /** One line of Faithful Mode's detail, opened under its fold. */
         DETAIL,
         /**
-         * "Use your TRMT settings" (0.9.229 W5 T9, spec 2.8): shown only where the original mod's {@code trmt.json} was
-         * found, and chosen as a preset's rung is, from a dropdown whose detail panel lists what choosing it changes
-         * and what could not be matched ({@link #originalChanges}).
+         * "Use your TRMT settings" (0.9.229): shown only where the original mod's {@code trmt.json} was found, and
+         * chosen as a preset's rung is, from a dropdown whose detail panel lists what choosing it changes and what
+         * could not be matched ({@link #originalChanges}).
          */
         ORIGINAL,
         /** A line in the panel's middle saying there is nothing: no search result, nothing changed. */
@@ -188,7 +186,7 @@ public final class SettingsModel {
         }
     }
 
-    /** The header's actions, by id, right to left as they take the slots (spec M15). */
+    /** The header's actions, by id, right to left as they take the slots. */
     public static final String HEADER_TOGGLE = "toggle";
 
     public static final String HEADER_WEARTABLE = "weartable";
@@ -212,15 +210,15 @@ public final class SettingsModel {
 
     private final Edits edits;
 
-    /** Typed values that do not read, by id, and why; each holds Save (spec M6). */
+    /** Typed values that do not read, by id, and why; each holds Save. */
     private final Map<String, NumberWords.Refusal> refused = new LinkedHashMap<String, NumberWords.Refusal>();
 
     private final SettingsIndex index;
 
-    /** Whether a world is open: the header's two world actions, and a world-restart setting greyed (M13.4). */
+    /** Whether a world is open: the header's two world actions, and a world-restart setting greyed. */
     private boolean world;
 
-    /** Whether there is another settings screen to switch to (M14.5). */
+    /** Whether there is another settings screen to switch to. */
     private boolean otherScreen = true;
 
     /** A server's values standing over this client's, by id, handed in for a photograph; null to ask the rules. */
@@ -247,7 +245,7 @@ public final class SettingsModel {
                     }
                 }
             }
-            // Faithful Mode's numbers are the presets tab's, under its fold, rather than a tab of their own (spec 2.7).
+            // Faithful Mode's numbers are the presets tab's, under its fold, rather than a tab of their own.
             if (pages.containsKey(Presets.CATEGORY) && config.hasCategory(FaithfulProfile.CATEGORY)) {
                 ConfigFile.Category faithful = config.getCategory(FaithfulProfile.CATEGORY);
                 add(faithful, Presets.CATEGORY, Presets.CATEGORY, opening, defaults, entries);
@@ -307,8 +305,8 @@ public final class SettingsModel {
     }
 
     /**
-     * A value as the screen holds it: a list's lines joined by line ends, a number as its own shortest decimal (spec
-     * M20: a float the file holds as {@code 0.10000000149011612} is 0.1), anything else as written.
+     * A value as the screen holds it: a list's lines joined by line ends, a number as its shortest decimal (for
+     * example, {@code 0.10000000149011612} becomes {@code 0.1}), and anything else as written.
      */
     private static String fileValue(Setting setting, String single, boolean asDefault) {
         ConfigFile.Setting property = setting.property;
@@ -364,7 +362,7 @@ public final class SettingsModel {
         return tabLabel(page);
     }
 
-    /** A setting's page as a search result's kicker names it: "General", or "Surfaces - Grass" (spec M2.1). */
+    /** A setting's page as a search result's kicker names it: "General", or "Surfaces - Grass". */
     public String kicker(String page) {
         for (Map.Entry<String, List<String>> tab : pages.entrySet()) {
             if (!tab.getValue()
@@ -388,19 +386,19 @@ public final class SettingsModel {
     }
 
     /**
-     * The rows of a page (spec 1.2): its settings, then each folder under its heading. Presets opens with its
-     * comment's first sentence (M22.3) and ends with the Advanced fold in place of {@code presets.remembered}'s rows
-     * (M16.1), opened with {@code advancedOpen}.
+     * The rows of a page: its settings, then each folder under its heading. Presets opens with its comment's first
+     * sentence and ends with the Advanced fold in place of {@code presets.remembered}'s rows, opened with {@code
+     * advancedOpen}.
      */
     public List<Row> rows(String page, boolean advancedOpen) {
         return rows(page, advancedOpen, false);
     }
 
     /**
-     * The rows of a page, and on the presets tab Faithful Mode's fold under its row (spec 2.7), opened with
-     * {@code faithfulOpen}: its detail a line a row, then the {@code faithful} heading's settings, each surface's
-     * under its own folder; then, where the original mod's file was found, "Use your TRMT settings" (spec 2.8), a row
-     * chosen as a preset's rung is.
+     * The rows of a page, and on the presets tab Faithful Mode's fold under its row, opened with {@code
+     * faithfulOpen}: its detail a line a row, then the {@code faithful} heading's settings, each surface's under
+     * its own folder; then, where the original mod's file was found, "Use your TRMT settings", a row chosen as a
+     * preset's rung is.
      */
     public List<Row> rows(String page, boolean advancedOpen, boolean faithfulOpen) {
         List<Row> out = new ArrayList<Row>();
@@ -429,8 +427,8 @@ public final class SettingsModel {
             addSettings(out, name);
             if (out.size() == before + 1) out.remove(before);
         }
-        // The page's Advanced folder, last (0.9.229; Xep, 2026-11-18): settings most players never need, kept where
-        // the file has them, so a setting moved here keeps its key.
+        // The page's Advanced folder, last (0.9.229): settings most players never need, kept where the file has
+        // them, so a setting moved here keeps its key.
         int before = out.size();
         out.add(new Row(RowType.FOLDER, null, words.words(SettingsKeys.FOLDER_ADVANCED), null, null));
         for (Setting setting : settings) {
@@ -477,14 +475,12 @@ public final class SettingsModel {
         return out;
     }
 
-    // ------------------------------------------------------------------
-    // Search and "Changed only" (M2, C5)
-    // ------------------------------------------------------------------
+    // Search and "Changed only" ------------------------------------------------------------------
 
     /**
-     * The rows that stand for a tab while something is searched or "Changed only" is on: every setting on every tab
-     * whose words match the query (best first, M2.3) and, with the filter, that is not at its default (C5); each
-     * headed by its tab as a kicker. Null when neither is asked, so the tab's own page shows.
+     * The rows that stand for a tab while something is searched or "Changed only" is on: every setting on every
+     * tab whose words match the query (best first) and, with the filter, that is not at its default; each headed
+     * by its tab as a kicker. Null when neither is asked, so the tab's own page shows.
      */
     public List<Row> results(String query, boolean changedOnly) {
         boolean searching = query != null && !query.trim()
@@ -516,7 +512,7 @@ public final class SettingsModel {
         return out;
     }
 
-    /** The count the search row shows (M2.7): "12 settings found". */
+    /** The count the search row shows: "12 settings found". */
     public String resultCount(List<Row> results) {
         int found = 0;
         if (results != null) {
@@ -540,21 +536,21 @@ public final class SettingsModel {
         return Collections.unmodifiableList(settings);
     }
 
-    /** A setting's plain title (spec M21), from the language file; its key spaced out only where it has none. */
+    /** A setting's plain title, from the language file; its key spaced out only where it has none. */
     public String title(Setting setting) {
         String key = SettingsKeys.title(setting.category, setting.key);
         return words.has(key) ? words.words(key) : ConfigWords.title(setting.key);
     }
 
-    /** A setting's own one-line summary (spec M21), or nothing where the language file has none. */
+    /** A setting's own one-line summary, or nothing where the language file has none. */
     private String plainSummary(Setting setting) {
         String key = SettingsKeys.summary(setting.category, setting.key);
         return words.has(key) ? words.words(key) : "";
     }
 
     /**
-     * The line under a setting's title (spec 1.2): its summary - and on a preset row its chosen value's own line,
-     * so "Default" never stands alone (M22.1).
+     * The line under a setting's title: its summary - and on a preset row its chosen value's own line, so
+     * "Default" never stands alone.
      */
     public String summary(Setting setting) {
         if (setting.editor == ConfigLayout.Editor.CHOOSER) {
@@ -565,8 +561,8 @@ public final class SettingsModel {
     }
 
     /**
-     * Whether a row draws its Reset: every row does, greyed at its default (M8.1) - but a preset row only off its
-     * default, so five rows at "Default" no longer each carry a Reset (M22.4).
+     * Whether a row draws its Reset: every row does, greyed at its default - but a preset row only off its
+     * default, so five rows at "Default" no longer each carry a Reset.
      */
     public boolean showsReset(Setting setting) {
         if (Presets.CATEGORY.equals(setting.category)) return !edits.atDefault(setting.id);
@@ -589,7 +585,7 @@ public final class SettingsModel {
         return Boolean.parseBoolean(value(setting));
     }
 
-    /** The range line under a focused number (spec M6.1): "0 to 100, default 2", or "Default 1.5". */
+    /** The range line under a focused number: "0 to 100, default 2", or "Default 1.5". */
     public String range(Setting setting) {
         ConfigFile.Setting property = setting.property;
         String def = NumberWords.shownBound(property.getDefault());
@@ -617,9 +613,7 @@ public final class SettingsModel {
         return out;
     }
 
-    // ------------------------------------------------------------------
-    // States (spec 1.4)
-    // ------------------------------------------------------------------
+    // States ------------------------------------------------------------------
 
     public Edits edits() {
         return edits;
@@ -644,15 +638,14 @@ public final class SettingsModel {
         this.otherScreen = exists;
     }
 
-    /** A server's values handed in, for a photograph (spec S4's hook); nothing reaches the rules. */
+    /** A server's values handed in, for a photograph; nothing reaches the rules. */
     public void locked(Map<String, String> values) {
         this.lockedHandedIn = values == null ? null : new HashMap<String, String>(values);
     }
 
     /**
-     * The value a server holds a setting at, or null (spec S4). A client setting is locked where the server forces
-     * it (0.9.229; Xep, 2026-11-18: "lock + one chat line"), and the one a server's own rules carry
-     * ({@link ServerRules#serverCarries}).
+     * The value a server holds a setting at, or null. A client setting is locked where the server forces it
+     * (0.9.229), and the one a server's own rules carry ({@link ServerRules#serverCarries}).
      */
     public String locked(Setting setting) {
         String forced = ClientSettingsHeld.forced(setting.category, setting.key);
@@ -669,7 +662,7 @@ public final class SettingsModel {
         return value == null ? null : fileValue(setting, value, false);
     }
 
-    /** The switch a setting waits on, where it is off (spec S6), or null. */
+    /** The switch a setting waits on, where it is off, or null. */
     public Greying.Rule greyedBy(Setting setting) {
         Greying.Rule rule = Greying.governing(setting.category, setting.key);
         if (rule == null) return null;
@@ -678,7 +671,7 @@ public final class SettingsModel {
         return Greying.greyed(rule, Boolean.parseBoolean(on)) ? rule : null;
     }
 
-    /** Whether a setting is greyed: by its switch (S6), or as a world-restart setting while a world is open (M13.4). */
+    /** Whether a setting is greyed: by its switch, or as a world-restart setting while a world is open. */
     public boolean greyed(Setting setting) {
         return greyedBy(setting) != null || world && setting.takes == Takes.WORLD;
     }
@@ -701,7 +694,7 @@ public final class SettingsModel {
         return refusal.arg == null ? words.words(refusal.key) : words.words(refusal.key, refusal.arg);
     }
 
-    /** A tab's dot (spec 1.4): red while any of its settings is refused, else gold while any is changed. */
+    /** A tab's dot: red while any of its settings is refused, else gold while any is changed. */
     public int dot(Collection<String> ids) {
         boolean changed = false;
         for (String id : ids) {
@@ -711,7 +704,7 @@ public final class SettingsModel {
         return changed ? TabStrip.DOT_CHANGED : TabStrip.DOT_NONE;
     }
 
-    /** What Done reads (spec M6.3, M9.2): "Fix 2 first", "Save 3 changes", or the game's own "Done". */
+    /** What Done reads: "Fix 2 first", "Save 3 changes", or the game's own "Done". */
     public String saveLabel() {
         int refusedNow = refused.size();
         if (refusedNow == 1) return words.words(SettingsKeys.FIX_ONE);
@@ -722,12 +715,12 @@ public final class SettingsModel {
         return words.words(SettingsKeys.GUI_DONE);
     }
 
-    /** Whether Save is held: while any value is refused, and only then (M6.3; red names never hold it, M3.3). */
+    /** Whether Save is held: while any value is refused, and only then. */
     public boolean saveHeld() {
         return !refused.isEmpty();
     }
 
-    /** The banner's words while a value is refused (M6.3), or null. */
+    /** The banner's words while a value is refused, or null. */
     public String banner() {
         int refusedNow = refused.size();
         if (refusedNow == 0) return null;
@@ -745,8 +738,8 @@ public final class SettingsModel {
     // ------------------------------------------------------------------
 
     /**
-     * Typed text: kept when it reads as the setting's kind and range, else refused with the reason and the last value
-     * that read kept (spec M6.2, M7.5). Answers the refusal, or null.
+     * Typed text: kept when it reads as the setting's kind and range, else refused with the reason and the last
+     * value that read kept. Answers the refusal, or null.
      */
     public NumberWords.Refusal type(Setting setting, String text) {
         if (setting.isNumber()) {
@@ -765,8 +758,8 @@ public final class SettingsModel {
     }
 
     /**
-     * Up, Down or the wheel on a focused number (spec M6.4): stepped by the setting's step, a refused value from its
-     * default. Answers the new text.
+     * Up, Down or the wheel on a focused number: stepped by the setting's step, a refused value from its default.
+     * Answers the new text.
      */
     public String step(Setting setting, String text, int direction, boolean shift, boolean ctrl) {
         String stepped = NumberWords.step(
@@ -788,8 +781,8 @@ public final class SettingsModel {
     }
 
     /**
-     * A chooser's value chosen. A preset is chosen with every setting it moves, as one step, so each of those rows is
-     * marked changed and one Ctrl+Z takes the whole choice back (spec S5.2).
+     * A chooser's value chosen. A preset is chosen with every setting it moves, as one step, so each of those rows
+     * is marked changed and one Ctrl+Z takes the whole choice back.
      */
     public void choose(Setting setting, String value) {
         if (!Presets.CATEGORY.equals(setting.category)) {
@@ -802,25 +795,25 @@ public final class SettingsModel {
         edits.group(group);
     }
 
-    /** A row's Reset: its default (M8.1). */
+    /** A row's Reset: its default. */
     public void reset(Setting setting) {
         refused.remove(setting.id);
         edits.set(setting.id, edits.defaultOf(setting.id));
     }
 
-    /** A row's undo arrow: what the screen opened with (M8.2). */
+    /** A row's undo arrow: what the screen opened with. */
     public void revert(Setting setting) {
         refused.remove(setting.id);
         edits.revert(setting.id);
     }
 
-    /** Undo all (M8.4). */
+    /** Undo all. */
     public void revertAll() {
         refused.clear();
         edits.revertAll();
     }
 
-    /** Reset tab... once asked (M8.5): every setting of the page to its default, as one step. */
+    /** Reset tab... once asked: every setting of the page to its default, as one step. */
     public void resetPage(String page) {
         List<String> ids = new ArrayList<String>();
         for (String id : idsOfPage(page)) {
@@ -831,14 +824,12 @@ public final class SettingsModel {
         edits.resetAll(ids);
     }
 
-    /** Ctrl+Z with nothing focused (M8.3): the last step back. */
+    /** Ctrl+Z with nothing focused: the last step back. */
     public void undoLast() {
         for (String id : edits.undoLast()) refused.remove(id);
     }
 
-    // ------------------------------------------------------------------
-    // Presets (M22, S5)
-    // ------------------------------------------------------------------
+    // Presets ------------------------------------------------------------------
 
     /**
      * What choosing a preset's rung would set, by id, as the screen holds values: the five picture settings for
@@ -889,25 +880,25 @@ public final class SettingsModel {
         return out;
     }
 
-    /** At most this many changes are listed in a preset's detail (spec S5.1). */
+    /** At most this many changes are listed in a preset's detail. */
     static final int PRESET_LINES = 12;
 
     /**
-     * What a preset's detail panel lists for a rung (spec S5.1): "Choosing Low changes 5 settings:", then one line a
-     * change - its plain title, the value now and the rung's - at most twelve, or "Choosing Default changes nothing".
+     * What a preset's detail panel lists for a rung: "Choosing Low changes 5 settings:", then one line a change -
+     * its plain title, the value now and the rung's - at most twelve, or "Choosing Default changes nothing".
      */
     public List<String> presetChanges(Setting preset, String rung) {
         if (FaithfulProfile.SWITCH.equals(preset.key)) {
             return Boolean.parseBoolean(rung) ? faithfulChanges() : new ArrayList<String>();
         }
         List<String> out = tuningChanges(preset, rung);
-        // While Faithful Mode is on, the four tuning choosers still write their figures for every family, but the five
-        // it owns run by its numbers until it is off again, and the detail says so (spec 2.1).
+        // While Faithful Mode is on, the four tuning choosers still write their figures for every family, but the
+        // five it owns run by its numbers until it is off again, and the detail says so.
         if (TUNING.contains(preset.key) && faithfulOn()) out.add(Math.min(1, out.size()), words.words(FAITHFUL_CHOOSER));
         return out;
     }
 
-    /** The four choosers that tune wear, whose figures Faithful Mode overrides for the five it owns (spec 2.1). */
+    /** The four choosers that tune wear, whose figures Faithful Mode overrides for the five it owns. */
     static final List<String> TUNING = Collections
         .unmodifiableList(java.util.Arrays.asList("wear", "healing", "phases", "depth"));
 
@@ -950,9 +941,7 @@ public final class SettingsModel {
         return value == null ? "" : value;
     }
 
-    // ------------------------------------------------------------------
-    // Faithful Mode (0.9.229 W5, spec 2.1, 2.3 and 2.7)
-    // ------------------------------------------------------------------
+    // Faithful Mode (0.9.229) ------------------------------------------------------------------
 
     /** The switch, by its id. */
     static final String FAITHFUL = Presets.CATEGORY + "." + FaithfulProfile.SWITCH;
@@ -992,7 +981,7 @@ public final class SettingsModel {
             FAITHFUL_EVERY,
             FAITHFUL_CHOOSER));
 
-    /** The three dials that still apply over Faithful Mode, which is the original's pace with each at 1 (spec 2.3). */
+    /** The three dials that still apply over Faithful Mode, which is the original's pace with each at 1. */
     static final List<String> SPEEDS = Collections.unmodifiableList(
         java.util.Arrays.asList(
             ConfigFile.CATEGORY_GENERAL + ".globalSpeed",
@@ -1191,9 +1180,7 @@ public final class SettingsModel {
         return end < 0 ? lines : lines.substring(0, end);
     }
 
-    // ------------------------------------------------------------------
-    // "Use your TRMT settings" (0.9.229 W5 T9, spec 2.8)
-    // ------------------------------------------------------------------
+    // "Use your TRMT settings" (0.9.229) ------------------------------------------------------------------
 
     /** The original mod's settings file, as {@link OriginalFile} looks for it in this mod's own config folder. */
     public static final String ORIGINAL_FILE = OriginalFile.NAME;
@@ -1219,6 +1206,8 @@ public final class SettingsModel {
 
     static final String ORIGINAL_RANGE = SettingsKeys.OWN + "original.range";
 
+    static final String ORIGINAL_NO_SETTING = SettingsKeys.OWN + "original.nosetting";
+
     static final String ORIGINAL_ABSENT = SettingsKeys.OWN + "original.absent";
 
     static final String ORIGINAL_ABSENT_LIST = SettingsKeys.OWN + "original.absent.list";
@@ -1239,6 +1228,7 @@ public final class SettingsModel {
             ORIGINAL_UNREAD,
             ORIGINAL_PLANT,
             ORIGINAL_RANGE,
+            ORIGINAL_NO_SETTING,
             ORIGINAL_ABSENT,
             ORIGINAL_ABSENT_LIST,
             ORIGINAL_BROKEN));
@@ -1287,8 +1277,8 @@ public final class SettingsModel {
     }
 
     /**
-     * A rung's detail panel (spec 2.8), as a preset's lists what its rung would change: for "In use",
-     * {@link #originalDetail}; for "Not in use", Faithful Mode switched off where the file's values are in use, or that
+     * A rung's detail panel, as a preset's lists what its rung would change: for "In use", {@link
+     * #originalDetail}; for "Not in use", Faithful Mode switched off where the file's values are in use, or that
      * it changes nothing.
      */
     public List<String> originalChanges(String rung) {
@@ -1317,8 +1307,8 @@ public final class SettingsModel {
     }
 
     /**
-     * The line under the row's title: where the file cannot be read, the refusal (spec 2.8: "the row says so and
-     * changes nothing"); null otherwise, so the chosen rung's own line is shown, as a preset row's is.
+     * The line under the row's title: where the file cannot be read, the refusal; null otherwise, so the chosen
+     * rung's own line is shown, as a preset row's is.
      */
     public String originalSummary() {
         if (!originalFound() || original.readable()) return null;
@@ -1326,9 +1316,9 @@ public final class SettingsModel {
     }
 
     /**
-     * A rung chosen (spec 2.8): "In use" turns Faithful Mode on and sets the file's values through the same edit path a
-     * preset's rung takes, as one step, so Ctrl+Z, Cancel and Save treat it as any choice; "Not in use" takes Faithful
-     * Mode off again by that path. Nothing where the file cannot be read.
+     * A rung chosen: "In use" turns Faithful Mode on and sets the file's values through the same edit path a
+     * preset's rung takes, as one step, so Ctrl+Z, Cancel and Save treat it as any choice; "Not in use" takes
+     * Faithful Mode off again by that path. Nothing where the file cannot be read.
      */
     public void chooseOriginal(String rung) {
         Map<String, String> wanted = originalRung(rung);
@@ -1379,8 +1369,8 @@ public final class SettingsModel {
     }
 
     /**
-     * The row's detail (spec 2.8): "Choosing Use your TRMT settings changes N settings:" with a line a change, then
-     * "Could not be matched:" with a line for each value that has no counterpart here, then each key the file did not
+     * The row's detail: "Choosing Use your TRMT settings changes N settings:" with a line a change, then "Could
+     * not be matched:" with a line for each value that has no counterpart here, then each key the file did not
      * hold with the default used for it. A file that cannot be read is one line saying so, and nothing else.
      */
     public List<String> originalDetail() {
@@ -1431,6 +1421,8 @@ public final class SettingsModel {
                 return words.words(ORIGINAL_UNREAD, problem.key);
             case NO_SUCH_PLANT:
                 return words.words(ORIGINAL_PLANT, problem.key);
+            case NO_SUCH_SETTING:
+                return words.words(ORIGINAL_NO_SETTING, problem.key);
             case OUT_OF_RANGE:
                 return words.words(
                     ORIGINAL_RANGE,
@@ -1471,14 +1463,12 @@ public final class SettingsModel {
     }
 
 
-    // ------------------------------------------------------------------
-    // Hovers (M19, S8)
-    // ------------------------------------------------------------------
+    // Hovers ------------------------------------------------------------------
 
     /**
-     * A setting's hover (spec M19.2): its title, its summary, its range or default, the restart or reload line, any
-     * state line, and - where it has a comment - "Hold Shift for the whole description". With Shift held, the whole
-     * description instead (M19.3), the screen paging it.
+     * A setting's hover: its title, its summary, its range or default, the restart or reload line, any state line,
+     * and - where it has a comment - "Hold Shift for the whole description". With Shift held, the whole
+     * description instead, the screen paging it.
      */
     /**
      * Whether a setting's whole description says more than its summary, so Shift has more to show: its comment holds
@@ -1546,7 +1536,7 @@ public final class SettingsModel {
             out.add(new Line(words.words(SettingsKeys.CYCLE_TIP), Canvas.GREY));
         }
         if (!otherScreen && TrmtConfig.CATEGORY_CLIENT.equals(setting.category) && "settingsScreen".equals(setting.key)) {
-            // No other screen in this game (spec M14.5): the toggle is not drawn, and the setting says why.
+            // No other screen in this game: the toggle is not drawn, and the setting says why.
             out.add(new Line(words.words(SettingsKeys.TOGGLE_NONE), Canvas.GREY));
         }
         // The hint only where Shift shows more than this (0.9.228): a comment that says no more than the summary.
@@ -1555,9 +1545,9 @@ public final class SettingsModel {
     }
 
     /**
-     * What the quality preset sets at the rung it holds (spec S3.4): each of its five picture settings by its plain
-     * title, at the rung's value, from the preset machinery's own numbers. Nothing for Custom, which sets nothing, nor
-     * for any other setting.
+     * What the quality preset sets at the rung it holds: each of its five picture settings by its plain title, at
+     * the rung's value, from the preset machinery's own numbers. Nothing for Custom, which sets nothing, nor for
+     * any other setting.
      */
     List<Line> qualitySets(Setting setting) {
         List<Line> out = new ArrayList<Line>();
@@ -1573,11 +1563,11 @@ public final class SettingsModel {
     static final int SHIFT_ICON_ROOM = 18;
 
     /**
-     * A hover's lines wrapped to the width a hover may take on a screen this wide (spec M19.1), each keeping its color.
+     * A hover's lines wrapped to the width a hover may take on a screen this wide, each keeping its color.
      */
     public static List<Line> wrap(Canvas canvas, List<Line> lines, int screenW) {
         // The box adds its padding either side of the text, so the text takes that much less: on a screen narrower
-        // than a hover's widest, the whole box then keeps the 8-pixel margin (M19.1), not only its words.
+        // than a hover's widest, the whole box then keeps the 8-pixel margin, not only its words.
         int width = HoverText.width(screenW);
         List<Line> out = new ArrayList<Line>();
         for (Line line : lines) {
@@ -1599,8 +1589,7 @@ public final class SettingsModel {
     }
 
     /**
-     * A tab's hover (spec M1.8, S8): its name, its dot's words, and its category's own comment; a sub-tab's carries
-     * its family's.
+     * A tab's hover: its name, its dot's words, and its category's own comment; a sub-tab's carries its family's.
      */
     public List<Line> tabHover(String label, String category, Collection<String> ids) {
         List<Line> out = new ArrayList<Line>();
@@ -1632,7 +1621,7 @@ public final class SettingsModel {
         return out;
     }
 
-    /** The help button's hover (spec 1.6): the keyboard map. */
+    /** The help button's hover: the keyboard map. */
     public List<Line> keysHover() {
         List<Line> out = new ArrayList<Line>();
         out.add(new Line(words.words(SettingsKeys.HELP_TITLE), Canvas.GOLD));
@@ -1642,13 +1631,11 @@ public final class SettingsModel {
         return out;
     }
 
-    // ------------------------------------------------------------------
-    // The header (M15)
-    // ------------------------------------------------------------------
+    // The header ------------------------------------------------------------------
 
     /**
-     * The header's actions, right to left as they take its slots: the toggle where another screen exists (M14.5),
-     * then the Wear Table and Push to server where a world is open to use them in (today's conditions). Never a row.
+     * The header's actions, right to left as they take its slots: the toggle where another screen exists, then the
+     * Wear Table and Push to server where a world is open to use them in (today's conditions). Never a row.
      */
     public List<String> header() {
         List<String> out = new ArrayList<String>();

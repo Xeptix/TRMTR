@@ -15,8 +15,7 @@ import com.trmtgtnh.block.GhostBlock;
 import com.trmtgtnh.block.GhostRendering;
 
 /**
- * Turns a worn block's top a quarter at a time with its position (0.9.229; Xep, 2026-11-16, "Turn and re-seed",
- * "Build it": docs/goals/0.9.229-rotation-spec.md).
+ * Turns a worn block's top a quarter at a time with its position (0.9.229).
  *
  * <p>
  * The turn is the UV turn vanilla already has for the top face, {@code uvRotateTop}, which renderFaceYPos reads to lay

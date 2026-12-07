@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import com.trmtgtnh.block.GhostFamily;
 
 /**
- * Presence Footsteps hears a worn square as the ground it stands for (0.9.229 W6 T9; docs/goals/0.9.229-w6-spec.md 3.3
+ * Presence Footsteps hears a worn square as the ground it stands for (0.9.229;
  * in the 1.7.10 tree).
  *
  * <p>

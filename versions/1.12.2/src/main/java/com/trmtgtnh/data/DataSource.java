@@ -1,8 +1,8 @@
 package com.trmtgtnh.data;
 
 /**
- * Where a data file came from: a mod's jar, a plugin's code, a resource pack, a data pack or the config folder (W3
- * spec 2.2 and 2.3).
+ * Where a data file came from: a mod's jar, a plugin's code, a resource pack, a data pack or the config folder (
+ * ).
  *
  * <p>
  * A source decides three things. Its layer, which decides what overrides what. The kinds it may give: a resource pack
@@ -49,9 +49,14 @@ public final class DataSource {
                 case PLUGIN:
                     return kind != DataKind.PLUGIN;
                 case RESOURCE_PACK:
-                    return kind == DataKind.LOOKS;
+                    // A pattern is drawn by the client, so a resource pack may define one; and a server sends its own
+                    // to its visitors, so a data pack may too (trmtr-api 1.1.0).
+                    return kind == DataKind.LOOKS || kind == DataKind.PATTERNS;
                 case DATA_PACK:
-                    return kind == DataKind.FAMILIES || kind == DataKind.SHAPES || kind == DataKind.WEARERS;
+                    return kind == DataKind.FAMILIES || kind == DataKind.SHAPES
+                        || kind == DataKind.WEARERS
+                        || kind == DataKind.PATTERNS
+                        || kind == DataKind.SPREADS;
                 default:
                     return kind != DataKind.PLUGIN;
             }

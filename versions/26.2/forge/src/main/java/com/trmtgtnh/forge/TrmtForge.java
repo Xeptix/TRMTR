@@ -69,8 +69,8 @@ public final class TrmtForge {
         com.trmtgtnh.util.OreNames.namespace("c");
         // No word from Forge for a machine's player: Forge has had no FakePlayer since 1.21.1 (Forge 52, and Forge 65
         // here, read from its jar), so a machine's player is its mod's own ServerPlayer and the connection is what the
-        // shared module asks, as on Fabric (Machines; spec WD59).
-        // A block keeps a tile entity, and detection must never stand a ghost in for it (spec SD6). On 1.16.5 a Forge
+        // shared module asks, as on Fabric (Machines).
+        // A block keeps a tile entity, and detection must never stand a ghost in for it. On 1.16.5 a Forge
         // mod could say so through IForgeBlockState.hasTileEntity without being an EntityBlock, and this told detection
         // to ask that too. Forge 1.17 took that method away: a block keeps one only as an EntityBlock, which the shared
         // module already asks, so this loader has nothing more to tell it here.
@@ -123,7 +123,7 @@ public final class TrmtForge {
         net.minecraftforge.registries.IdMappingEvent.BUS.addListener(
             (net.minecraftforge.registries.IdMappingEvent moved) -> com.trmtgtnh.server.ServerEvents.idsMoved());
 
-        // The data files and trmtr-api (W3 spec 2.2 and 2.5, carried in T18 to T20): where Forge's mods are and which packs
+        // The data files and trmtr-api (to): where Forge's mods are and which packs
         // are its own packs of their files, then the first read and the plugins, at common setup - once every mod has
         // been constructed and registered its blocks, so an example mod has set what its plugin needs, and never in
         // this constructor, which Forge may run beside another mod's. On the main thread (enqueueWork), one at a time.
@@ -153,6 +153,8 @@ public final class TrmtForge {
 
         // The game version read from the game, so the line cannot go stale as the edition is carried (see TrmtFabric).
         // name(), from 1.21.6, where WorldVersion became an interface of plain accessors; the same name as before.
+        // An older trmtr-api jar beside TRMTR stops the game. See OlderApiStop.
+        OlderApiStop.atConstruct();
         Trmt.LOG.info("{} on Forge, Minecraft {}", Trmt.NAME, net.minecraft.SharedConstants.getCurrentVersion()
             .name());
     }

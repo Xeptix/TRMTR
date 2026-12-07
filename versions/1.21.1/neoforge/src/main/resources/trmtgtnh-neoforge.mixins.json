@@ -20,6 +20,8 @@
     "MixinGhostSustainsPlant"
   ],
   "client": [
+    "MixinGhostSpeedFactor",
+    "MixinTamperHoldsItsPress",
     "MixinModelManagerBaked",
     "MixinSpriteImages",
     "MixinGhostSoilTagged",

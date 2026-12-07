@@ -12,8 +12,7 @@ import com.trmtgtnh.client.ClearsInPacketOrder;
 import com.trmtgtnh.client.ClientSide;
 
 /**
- * The client's world is being replaced - a change of dimension - so every record, light and queued chunk goes (spec
- * PN34), queued behind this mod's packets that arrived before the respawn, not run on the spot (0.9.222).
+ * The client's world is being replaced - a change of dimension - so every record, light and queued chunk goes, queued behind this mod's packets that arrived before the respawn, not run on the spot (0.9.222).
  *
  * <p>
  * See {@link ClientSide#forgetLevel} for what goes and {@link ClearsInPacketOrder} for why it waits in this mod's

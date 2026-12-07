@@ -17,8 +17,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 /**
- * A sunk top lit by its height under vanilla's smooth lighting, as Forge's light pipeline lights it (0.9.223; Xep,
- * 2026-10-11: "On the bottom 3 images, I prefer how the middle one looks the most, honestly").
+ * A sunk top lit by its height under vanilla's smooth lighting, as Forge's light pipeline lights it (0.9.223).
  *
  * <p>
  * Vanilla's smooth lighting takes the light and shade of a top face that is not flush with its block's top from

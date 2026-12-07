@@ -64,11 +64,11 @@ public final class JourneyMapColors {
     private static volatile boolean installed;
 
     /**
-     * JourneyMap's lookup and setter, and this mod's proxy, kept from the install so the proxy can be handed over again
-     * (0.9.224, spec CO18): JourneyMap 6 puts its own handler back on the stand-in's record after this mod's - played on
-     * the 1.12.2 instance, it held its own before any change of dimension - as the version 1.7.10 was written against
-     * did on every color reload and change of dimension. So the 1.7.10 edition's answer is carried: handed over again
-     * every hundred ticks, which is a lookup and a set a state.
+     * JourneyMap's lookup and setter, and this mod's proxy, kept from the install so the proxy can be handed over
+     * again (0.9.224): JourneyMap 6 puts its own handler back on the stand-in's record after this mod's - played
+     * on the 1.12.2 instance, it held its own before any change of dimension - as the version 1.7.10 was written
+     * against did on every color reload and change of dimension. So the 1.7.10 edition's answer is carried: handed
+     * over again every hundred ticks, which is a lookup and a set a state.
      */
     private static volatile Method recordFor;
 
@@ -114,11 +114,9 @@ public final class JourneyMapColors {
     /**
      * Puts the proxy in place, once, from the client tick, and keeps the watchdog.
      *
-     * <p>
-     * From a tick rather than from start-up because JourneyMap builds its own tables as a world
-     * loads, and a {@code BlockMD} asked for before then is one it will replace. The watchdog looks
-     * every hundred ticks while JourneyMap is here, as the 1.7.10 edition's does after each of its
-     * install passes (0.9.222, spec CO22).
+     * <p> From a tick rather than from start-up because JourneyMap builds its own tables as a world loads, and a
+     * {@code BlockMD} asked for before then is one it will replace. The watchdog looks every hundred ticks while
+     * JourneyMap is here, as the 1.7.10 edition's does after each of its install passes (0.9.222).
      */
     public static void tick() {
         if (refused) return;
@@ -147,13 +145,13 @@ public final class JourneyMapColors {
     }
 
     /**
-     * Every chunk's record dropped and the ground around the player mapped again, for a hand-over that put this handler
-     * where JourneyMap had its own back (0.9.224, CO18 and CO19). JourneyMap puts its own colors back on the stand-in
-     * now and then - on the 1.12.2 Lawns instance three seconds after the harness laid its lawns - and every square it
-     * mapped before the next hand-over was drawn by its own handler, from the stand-in's untinted texture: flat grey,
-     * and kept, because JourneyMap asks a square again only when the block there changes, and a worn square's block
-     * never does. Seen by the harness's minimap part: worn dry grass and wart block grey at every gradation while this
-     * handler answered their colors; with this, the same lawns fade to earth.
+     * Every chunk's record dropped and the ground around the player mapped again, for a hand-over that put this
+     * handler where JourneyMap had its own back (0.9.224). JourneyMap puts its own colors back on the stand-in now
+     * and then - on the 1.12.2 Lawns instance three seconds after the harness laid its lawns - and every square it
+     * mapped before the next hand-over was drawn by its own handler, from the stand-in's untinted texture: flat
+     * grey, and kept, because JourneyMap asks a square again only when the block there changes, and a worn
+     * square's block never does. Seen by the harness's minimap part: worn dry grass and wart block grey at every
+     * gradation while this handler answered their colors; with this, the same lawns fade to earth.
      */
     private static void forgetEverything() {
         if (!lookForForgetting()) return;
@@ -198,8 +196,8 @@ public final class JourneyMapColors {
     }
 
     /**
-     * Says once, in the log, that the desire-path highlight is genuinely being applied - the 1.7.10 edition's line, word
-     * for word (0.9.222, spec CO22).
+     * Says once, in the log, that the desire-path highlight is genuinely being applied - the 1.7.10 edition's
+     * line, word for word (0.9.222).
      *
      * <p>
      * Six things have to be true before one pixel of it exists - JourneyMap installed, its internals where this looks
@@ -220,8 +218,8 @@ public final class JourneyMapColors {
     }
 
     /**
-     * Says once, in the log, when the highlight is on and nothing has come of it - the 1.7.10 edition's warning, word for
-     * word (0.9.222, spec CO22).
+     * Says once, in the log, when the highlight is on and nothing has come of it - the 1.7.10 edition's warning,
+     * word for word (0.9.222).
      *
      * <p>
      * A feature that never ran has to say so unprompted rather than waiting to be asked. Held until this client actually
@@ -245,10 +243,10 @@ public final class JourneyMapColors {
     }
 
     /**
-     * Hands this mod's proxy to JourneyMap's record for every state of both ghosts - the worn stair's is a block of its
-     * own since 0.9.223 (BlockGhostStair) - as the 1.7.10 edition hands one to every stand-in at every metadata (spec
-     * CO18): JourneyMap keeps a record per state, and a lit square's state is not the unlit one. Says how many records
-     * took it.
+     * Hands this mod's proxy to JourneyMap's record for every state of both ghosts - the worn stair's is a block
+     * of its own since 0.9.223 (BlockGhostStair) - as the 1.7.10 edition hands one to every stand-in at every
+     * metadata: JourneyMap keeps a record per state, and a lit square's state is not the unlit one. Says how many
+     * records took it.
      */
     private static int handOver() {
         Method get = recordFor;
@@ -307,8 +305,8 @@ public final class JourneyMapColors {
             Trmt.LOG.info("JourneyMap found; worn ground will be drawn on it in the color of what it covers");
         } catch (ClassNotFoundException movedOrGone) {
             refused = true;
-            // At info, as the 1.7.10 edition says it, one line and no trace: debug reached only debug.log, where nobody
-            // asking why the map shows no worn ground would look (0.9.222, spec CO17).
+            // At info, as the 1.7.10 edition says it, one line and no trace: debug reached only debug.log, where
+            // nobody asking why the map shows no worn ground would look (0.9.222).
             Trmt.LOG.info(
                 "JourneyMap's color classes are not where this build looks for them ({}); it draws worn ground in its own colors",
                 String.valueOf(movedOrGone));
@@ -355,8 +353,8 @@ public final class JourneyMapColors {
                 // Fall through to the family's answer rather than letting a map tile fail.
             }
 
-            // Anything else JourneyMap asks that wants a color - a palette export, say - gets the family's map color, as
-            // the 1.7.10 edition's handler answers it (0.9.222, spec CO21). Non-color methods fall through to null.
+            // Anything else JourneyMap asks that wants a color - a palette export, say - gets the family's map
+            // color, as the 1.7.10 edition's handler answers it (0.9.222). Non-color methods fall through to null.
             Class<?> returns = method.getReturnType();
             if (returns == Integer.class || returns == int.class) {
                 return Integer.valueOf(otherwise(args, clientWorld()));
@@ -408,7 +406,7 @@ public final class JourneyMapColors {
     }
 
     /**
-     * The color for one square, as the 1.7.10 edition's {@code colorAt} works it out (0.9.222, spec CO19, CO20).
+     * The color for one square, as the 1.7.10 edition's {@code colorAt} works it out (0.9.222).
      *
      * <p>
      * It starts from the covered block's own: what JourneyMap draws that block unworn at this position, then its
@@ -417,8 +415,13 @@ public final class JourneyMapColors {
      * ends in, which for a chain that never leaves home is the family's own map color: 1.7.10 passes the family's color
      * there, not the square's, so such a square does fade. Package-private for its test, which hands in JourneyMap's
      * answer as {@code journeyMaps}, -1 for none.
+     *
+     * <p>
+     * {@code forJourneyMap} is false for far terrain alone ({@link #farColor}): the same color, without the desire-path
+     * pull and without the proof that JourneyMap asked.
      */
-    static int colorFor(BlockGetter world, BlockPos at, ToIntFunction<BlockState> journeyMaps) {
+    private static int colorFor(BlockGetter world, BlockPos at, ToIntFunction<BlockState> journeyMaps,
+        boolean forJourneyMap) {
         short record = Client.ghostRecordAt(world, at.getX(), at.getY(), at.getZ());
         int packed = Client.ghostOriginAt(at.getX(), at.getY(), at.getZ());
         SurfaceFamily appearance = familyAt(record);
@@ -432,10 +435,11 @@ public final class JourneyMapColors {
                 SurfaceFamily walking = base == null ? appearance : base;
                 int own = journeyMaps.applyAsInt(origin);
                 if (own < 0) own = GhostMapColor.coveredRgb(origin, world, at, appearance);
-                // Along the chain the covered block follows: its own, where a data file gives it one (W3 T9).
+                // Along the chain the covered block follows: its own, where a data file gives it one.
                 SurfaceFamily[] through = base == null ? null : SurfaceRegistry.throughOf(origin);
                 return shaded(
                     at,
+                    forJourneyMap,
                     wornFraction(walking, through, appearance, record),
                     own,
                     GhostMapColor.rgbOf(endOf(walking)));
@@ -443,13 +447,38 @@ public final class JourneyMapColors {
         }
         return shaded(
             at,
+            forJourneyMap,
             wornFraction(appearance, null, appearance, record),
             GhostMapColor.rgbOf(appearance),
             GhostMapColor.rgbOf(endOf(appearance)));
     }
 
-    /** The shade, and the proof the first time a highlighted square was really asked for (spec CO22). */
-    private static int shaded(BlockPos at, float worn, int base, int toward) {
+    /** The color JourneyMap is given for one square: {@link #colorFor} with the desire-path pull and its proof. */
+    static int colorFor(BlockGetter world, BlockPos at, ToIntFunction<BlockState> journeyMaps) {
+        return colorFor(world, at, journeyMaps, true);
+    }
+
+    /**
+     * The color Distant Horizons' far terrain draws a worn square in, as 0xRRGGBB, or -1 where nothing is recorded
+     * (1.0.2). It is the color this class works out for JourneyMap, square by square: the covered block's own map
+     * color, faded along its chain toward what that chain ends in and darkened by how far along it the square is,
+     * with no answer of JourneyMap's to start from. The desire-path pull is left off: it is a map's alone, as
+     * {@code client.desirePathHighlight} says, and far terrain is the ground itself, seen from further away.
+     * Previously far terrain took one darker entry of the game's map palette ({@code GhostMapColor.worn}), the
+     * same entry for every square of a material however worn, and an entry that differs between editions whose
+     * palettes differ.
+     */
+    public static int farColor(BlockGetter world, BlockPos at) {
+        if (familyAt(Client.ghostRecordAt(world, at.getX(), at.getY(), at.getZ())) == null) return -1;
+        return colorFor(world, at, origin -> -1, false);
+    }
+
+    /**
+     * The shade, and the proof the first time a highlighted square was really asked for; for far terrain ({@code
+     * forJourneyMap} false), the material and the darkening alone, and no proof, since JourneyMap asked nothing.
+     */
+    private static int shaded(BlockPos at, boolean forJourneyMap, float worn, int base, int toward) {
+        if (!forJourneyMap) return material(worn, base, toward);
         int result = shade(worn, base, toward);
         if (worn > 0f) announceOnce(at, base, result);
         return result;
@@ -458,7 +487,7 @@ public final class JourneyMapColors {
     /**
      * What anything else JourneyMap asks for a color is given: the family's map color at the square it names, grey
      * where it names none or nothing is recorded there - this one proxy stands for every square, where the 1.7.10
-     * edition has a handler per family that knows its own (0.9.222, spec CO21).
+     * edition has a handler per family that knows its own (0.9.222).
      */
     static int otherwise(Object[] args, BlockGetter world) {
         try {
@@ -478,11 +507,10 @@ public final class JourneyMapColors {
     /**
      * What this ground turns into by the end of its run, or itself where it turns into nothing.
      *
-     * <p>
-     * Asked of the chain rather than of a table, so a pack that has pointed turf at its own loam gets that loam and
-     * nothing here has to know it exists. The fade goes toward this family's map color, which for a chain that never
-     * leaves home is the family's own - the 1.7.10 edition's code, whose comment calls that fade a no-op, which it is
-     * not (0.9.222, spec CO20).
+     * <p> Asked of the chain rather than of a table, so a pack that has pointed turf at its own loam gets that
+     * loam and nothing here has to know it exists. The fade goes toward this family's map color, which for a chain
+     * that never leaves home is the family's own - the 1.7.10 edition's code, whose comment calls that fade a
+     * no-op, which it is not (0.9.222).
      */
     static SurfaceFamily endOf(SurfaceFamily base) {
         if (base == null) return null;
@@ -496,7 +524,7 @@ public final class JourneyMapColors {
     private static float wornFraction(SurfaceFamily base, SurfaceFamily[] through, SurfaceFamily appearance,
         short record) {
         if (base == null) return 0f;
-        // Along the chain the block follows: its own, where a data file gives it one (W3 T9).
+        // Along the chain the block follows: its own, where a data file gives it one.
         ErosionChain.Chain chain = ErosionChain.of(base, through);
         int length = chain.length();
         if (length <= 1) return 0f;
@@ -517,13 +545,22 @@ public final class JourneyMapColors {
      */
     private static int shade(float worn, int baseRgb, int towardRgb) {
         if (!TrmtConfig.mapTracksWear) return baseRgb;
-        return highlightBy(darkenBy(blendToward(baseRgb, towardRgb, worn), worn), worn);
+        return highlightBy(material(worn, baseRgb, towardRgb), worn);
     }
 
     /**
-     * A worn square's color darkened for how used it is, by {@code surfaces.mapWearDarkening}: the step a map takes
-     * after the material and before the path color. Public for the settings screen's color preview (0.9.228, spec
-     * M10.3), which draws its strip through the very calls a map makes, as the 1.7.10 edition's draws through
+     * The first two readings alone, the material and how used it is: what far terrain is drawn in (1.0.2), and
+     * what JourneyMap's color lays the desire-path pull over.
+     */
+    private static int material(float worn, int baseRgb, int towardRgb) {
+        if (!TrmtConfig.mapTracksWear) return baseRgb;
+        return darkenBy(blendToward(baseRgb, towardRgb, worn), worn);
+    }
+
+    /**
+     * A worn square's color darkened for how used it is, by {@code surfaces.mapWearDarkening}: the step a map
+     * takes after the material and before the path color. Public for the settings screen's color preview
+     * (0.9.228), which draws its strip through the very calls a map makes, as the 1.7.10 edition's draws through
      * {@code GhostRendering.mapColorFor}.
      */
     public static int darkenBy(int rgb, float worn) {
@@ -541,12 +578,12 @@ public final class JourneyMapColors {
     }
 
     private static int blendToward(int from, int to, float amount) {
-        // The one arithmetic for the path color, shared with the settings screen's preview (0.9.228, spec M10.6).
+        // The one arithmetic for the path color, shared with the settings screen's preview (0.9.228).
         return com.trmtgtnh.client.settings.ColorMath.mix(from, to, amount);
     }
 
     private static int highlightBy(int rgb, float worn) {
-        // The color picker's preview draws through the same call (0.9.228, spec M10.6), so the two cannot drift.
+        // The color picker's preview draws through the same call (0.9.228), so the two cannot drift.
         return com.trmtgtnh.client.settings.ColorMath
             .highlight(rgb, TrmtConfig.desirePathRgb, TrmtConfig.desirePathHighlight, worn);
     }

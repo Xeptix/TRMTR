@@ -16,8 +16,7 @@ import com.google.gson.JsonSyntaxException;
 import com.trmtgtnh.Trmt;
 
 /**
- * The condition each of this mod's advancement files loads on, {@code trmtgtnh:settings} (0.9.228, BP30 and BP33; Xep:
- * "Match 1.7.10").
+ * The condition each of this mod's advancement files loads on, {@code trmtgtnh:settings} (0.9.228).
  *
  * <p>
  * 1.7.10 registers an achievement only where a player can reach it: none with general.achievements off, a mode's and

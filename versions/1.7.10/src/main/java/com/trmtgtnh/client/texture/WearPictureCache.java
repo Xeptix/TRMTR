@@ -24,8 +24,8 @@ import java.util.TreeMap;
 import java.util.zip.CRC32;
 
 /**
- * The wear pictures already made, kept in memory and in {@code <game folder>/trmtr-cache/} so an unchanged picture is
- * never composed twice (1.0.1, W3: the freeze; D25, D26, D37).
+ * The wear pictures already made, kept in memory and in {@code <game folder>/trmtr-cache/} so an unchanged
+ * picture is never composed twice (1.0.1).
  *
  * <p>
  * <strong>Keyed on every input.</strong> A key is a SHA-256 an edition builds with {@link Key} from everything that
@@ -52,7 +52,7 @@ public final class WearPictureCache {
     /** The layout of a record and of what a key is made from; raised whenever either changes. */
     public static final int FORMAT = 1;
 
-    /** The most the folder holds (D37). */
+    /** The most the folder holds. */
     public static final long DISK_CAP = 512L * 1024L * 1024L;
 
     /** The most kept in memory between stitches. */
@@ -69,16 +69,16 @@ public final class WearPictureCache {
     static final String STAMP = "build-stamp.txt";
 
     /**
-     * The version every picture is kept under: the mod's version, and for a development build that version with its
-     * build's stamp (t14, Xep 2026-11-22: "Fix that so it's based off version + snapshot when indev").
+     * The version every picture is kept under: the mod's version, and for a development build that version with
+     * its build's stamp.
      *
      * <p>
-     * A snapshot's jars and a release's are stamped with their own name (1.0.1-snapshot.17, 1.0.1), so the version
-     * alone tells them apart. A development build is not: every one of the ports' is called by the version it is
-     * heading for, and a 1.7.10 or 1.12.2 one by its commit, which two builds of uncommitted work share. A wall
-     * composed by the rig's build before t13 was then served to the build after it from the cache, and the photograph
-     * showed the fault the fix had removed. With the stamp, any change to what the jar is built from is another
-     * version.
+     * A snapshot's jars and a release's are stamped with their own name (1.0.1-snapshot.17, 1.0.1), so the
+     * version alone tells them apart. A development build is not: every one of the ports' is called by the
+     * version it is heading for, and a 1.7.10 or 1.12.2 one by its commit, which two builds of uncommitted work
+     * share. A wall composed by an earlier build was then reused from the cache by a later build, and the
+     * photograph showed the fault the fix had removed. With the stamp, any change to what the jar is built from
+     * is another version.
      */
     public static String keyedVersion(String version) {
         return keyedVersion(version, stamp());
@@ -204,6 +204,35 @@ public final class WearPictureCache {
     /** Each segment's file, open for reading, once it has been read from. */
     private final Map<Segment, FileChannel> channels = new HashMap<Segment, FileChannel>();
 
+    /**
+     * The bytes read ahead of each segment's last record, while its records are asked for in the order they were
+     * written; let go of with the segment's file (1.0.2).
+     */
+    private final Map<Segment, Window> windows = new HashMap<Segment, Window>();
+
+    /** How far ahead a segment read in its written order is read at once. */
+    static final int READ_AHEAD = 1024 * 1024;
+
+    /** A stretch of one segment's file, read at once, and where the last record read from it ended. */
+    private static final class Window {
+
+        long start;
+
+        byte[] bytes = new byte[0];
+
+        int length;
+
+        /** Where the last record read from this segment ended, read ahead or not; minus one before any. */
+        long lastEnd = -1L;
+
+        boolean holds(long from, int count) {
+            return from >= start && from + count <= start + length;
+        }
+    }
+
+    /** Each read of a segment's file this session, for the read-ahead's test. */
+    private int fileReads;
+
     /** Read from disk this session, so they outlive the segment that held them. */
     private final Set<String> readFromDisk = new HashSet<String>();
 
@@ -275,6 +304,8 @@ public final class WearPictureCache {
      * folder cannot be written.
      */
     public synchronized void flush() {
+        // A stitch's read-ahead goes as the stitch ends: at most a stretch a segment is held between flushes.
+        windows.clear();
         openDisk();
         if (!diskOpen) {
             unwritten.clear();
@@ -786,15 +817,8 @@ public final class WearPictureCache {
     /** One picture's record read back, its key and CRC checked; null where either does not hold. */
     private Entry read(Place place, byte[] key) {
         try {
-            FileChannel in = channelOf(place.segment);
-            byte[] whole = new byte[4 + HEAD_BYTES + place.length + 4];
-            ByteBuffer into = ByteBuffer.wrap(whole);
-            long at = place.offset;
-            while (into.hasRemaining()) {
-                int got = in.read(into, at);
-                if (got < 0) return null;
-                at += got;
-            }
+            byte[] whole = recordBytes(place);
+            if (whole == null) return null;
             ByteBuffer read = ByteBuffer.wrap(whole);
             if (read.getInt() != RECORD_MAGIC) return null;
             byte[] stored = new byte[KEY_BYTES];
@@ -817,10 +841,74 @@ public final class WearPictureCache {
     }
 
     /**
+     * One record's bytes as they are on disk, magic to CRC, or null where the file ends first.
+     *
+     * <p>
+     * <strong>Read ahead while the records are asked for in the order they were written</strong> (1.0.2). A
+     * segment is written in the order its pictures were made, and a stitch asks for them in that same order, so a
+     * stitch that finds forty-four thousand pictures on disk read them as forty-four thousand small reads of the
+     * file, one at a time on the thread running the pass: 1.8 s of a dev run's 3.9 s stitch, and most of the
+     * pass's own time at a pack switch (the profile found the thread in {@code pread}). A record that starts where
+     * the last one of its segment ended is served from a stretch of {@link #READ_AHEAD} bytes read at once; any
+     * other record is read alone, as before, so pictures asked for out of order cost no more than they did. The
+     * bytes are the file's, and the record's CRC is checked on them as before.
+     */
+    private byte[] recordBytes(Place place) throws IOException {
+        int count = 4 + HEAD_BYTES + place.length + 4;
+        Window window = windows.get(place.segment);
+        if (window == null) {
+            window = new Window();
+            windows.put(place.segment, window);
+        }
+        boolean inOrder = place.offset == window.lastEnd;
+        window.lastEnd = place.offset + count;
+        if (!window.holds(place.offset, count)) {
+            if (!inOrder || count > READ_AHEAD) return readAt(channelOf(place.segment), place.offset, count);
+            FileChannel in = channelOf(place.segment);
+            long left = in.size() - place.offset;
+            if (left < count) return null;
+            int ahead = (int) Math.min(READ_AHEAD, left);
+            if (window.bytes.length < ahead) window.bytes = new byte[READ_AHEAD];
+            ByteBuffer into = ByteBuffer.wrap(window.bytes, 0, ahead);
+            long at = place.offset;
+            fileReads++;
+            while (into.hasRemaining()) {
+                int got = in.read(into, at);
+                if (got < 0) return null;
+                at += got;
+            }
+            window.start = place.offset;
+            window.length = ahead;
+        }
+        byte[] whole = new byte[count];
+        System.arraycopy(window.bytes, (int) (place.offset - window.start), whole, 0, count);
+        return whole;
+    }
+
+    /** {@code count} bytes of a file from {@code offset}, or null where it ends first. */
+    private byte[] readAt(FileChannel in, long offset, int count) throws IOException {
+        byte[] whole = new byte[count];
+        ByteBuffer into = ByteBuffer.wrap(whole);
+        long at = offset;
+        fileReads++;
+        while (into.hasRemaining()) {
+            int got = in.read(into, at);
+            if (got < 0) return null;
+            at += got;
+        }
+        return whole;
+    }
+
+    /** How many reads of a segment's file this session has made, each record alone or a stretch at once. */
+    synchronized int fileReads() {
+        return fileReads;
+    }
+
+    /**
      * The segment's file, opened once and kept open for the session's reads: a stitch that finds ninety thousand
-     * pictures on disk would otherwise open and close the file ninety thousand times, which took 23 s in a dev run
-     * (2026-11-21). Opened through NIO, which on Windows lets the file be deleted while it is open, so deleting the
-     * folder under a running game still works.
+     * pictures on disk would otherwise open and close the file ninety thousand times, which took 23 s in a dev
+     * run. Opened through NIO, which on Windows lets the file be deleted while it is open, so deleting the folder
+     * under a running game still works.
      */
     private FileChannel channelOf(Segment segment) throws IOException {
         FileChannel open = channels.get(segment);
@@ -832,6 +920,7 @@ public final class WearPictureCache {
     }
 
     private void closeChannel(Segment segment) {
+        windows.remove(segment);
         FileChannel open = channels.remove(segment);
         try {
             if (open != null) open.close();

@@ -18,7 +18,7 @@ import com.trmtgtnh.block.GhostFamily;
 
 /**
  * The knock of a pick on a worn square is its family's - the 1.7.10 edition's {@code GhostLogic.stepSoundFor}, which
- * that edition's stand-in uses for digging as for stepping (0.9.222, spec GF10). The sound vanilla plays every few ticks
+ * that edition's stand-in uses for digging as for stepping (0.9.222). The sound vanilla plays every few ticks
  * while a block is being mined, asked of the state with no square in it; Forge patches this to ask the block at the
  * square. See {@link MixinGhostStepSound}.
  */

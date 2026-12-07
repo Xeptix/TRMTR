@@ -6,7 +6,7 @@ import com.trmtgtnh.Trmt;
 import com.trmtgtnh.util.Support;
 
 /**
- * The line every crash report carries under this mod's name, saying where to take it (0.9.221; Xep, 2026-10-08) -
+ * The line every crash report carries under this mod's name, saying where to take it (0.9.221) -
  * what FML's {@code ICrashCallable} does in the older editions. Here it is one common mixin on vanilla's crash
  * report ({@code MixinCrashReportSupport}, the same in each loader module); the mixin only calls this, because a mixin
  * body is read by an ASM older than this workspace's JDK.

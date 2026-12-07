@@ -290,7 +290,7 @@ final class DemoYard {
                     set(world, x, y + up, z, Blocks.AIR, 0);
                 }
 
-                // Along the chain the placed block follows, its own where a data file gives it one (W3 T9), as
+                // Along the chain the placed block follows, its own where a data file gives it one, as
                 // forceStage reads the index.
                 int length = ErosionEngine.chainFor(world, x, y, z, family)
                     .length();
@@ -347,7 +347,7 @@ final class DemoYard {
     private static void stock(Level world, int x, int y, int z, List<ItemStack> contents, net.minecraft.core.Direction facing) {
         if (!loadedAt(world, x, y, z) || !loadedAt(world, x + 1, y, z)) return;
         // The second stands even when the first holds everything: the pair is what makes the double chest
-        // (CM78), and placed only on overflow it never stood, since neither list fills a chest.
+        //, and placed only on overflow it never stood, since neither list fills a chest.
         int placed = CommandTrmt.placeContainer(world, x, y, z, contents, 0);
         CommandTrmt.placeContainer(world, x + 1, y, z, contents, placed);
         joinChests(world, x, y, z, facing);
@@ -356,7 +356,7 @@ final class DemoYard {
     /**
      * Makes two chests side by side one double chest facing one way, as the other edition's join by touching. At this
      * version two chests join only when a player places the second against the first, so the pair stood as two singles
-     * until 0.9.222 (spec CM78), and until 0.9.229 it was joined facing north whichever wall it stood in, so the back
+     * until 0.9.222, and until 0.9.229 it was joined facing north whichever wall it stood in, so the back
      * wall's pair faced into the pen. A half connects to its facing turned clockwise when it is the left one and
      * anticlockwise when it is the right (ChestBlock.getConnectedDirection), so the west chest, which connects east, is
      * the left half facing north and the right half facing south. A container of another kind, set as demoContainer,
@@ -462,7 +462,7 @@ final class DemoYard {
         List<ItemStack> out = new ArrayList<ItemStack>();
         out.add(new ItemStack(Blocks.DIRT, 64));
         // The grass block. Blocks.GRASS is the plant at this version, so until 0.9.222 every pen and its chest carried
-        // tufts of grass where the other edition hands over turf (spec CM79).
+        // tufts of grass where the other edition hands over turf.
         out.add(new ItemStack(Blocks.GRASS_BLOCK, 64));
         out.add(new ItemStack(Blocks.GRAVEL, 64));
         out.add(new ItemStack(Blocks.COBBLESTONE, 64));
@@ -579,12 +579,12 @@ final class DemoYard {
         net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(x, y, z);
         net.minecraft.world.level.block.state.BlockState state = block.defaultBlockState();
         // A standing sign's metadata was its rotation, which it keeps as a property here: meta eight faces along the
-        // row, and the default faced the wall until 0.9.222 (spec CM80).
+        // row, and the default faced the wall until 0.9.222.
         if (meta != 0 && state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.ROTATION_16)) {
             state = state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.ROTATION_16, meta & 15);
         }
         // And what its neighbours make of it, as a block placed by hand gets: a fence laid in its default state joins
-        // only the neighbours set after it, so every rail was broken on one side (spec CM77).
+        // only the neighbours set after it, so every rail was broken on one side.
         state = Block.updateFromNeighbourShapes(state, world, pos);
         world.setBlock(pos, state, flags);
     }

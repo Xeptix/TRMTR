@@ -80,19 +80,18 @@ public final class GhostMapColor {
      * stone, and end stone, which reads as sand - there vanilla's own answer names the wrong material, and a map of worn
      * ground must never say the material changed. This version's gravel and end stone already answer so, and the two
      * lines stay so the rule does not hang on that. One rule for every map answer this edition gives: the block's own
-     * map color, and JourneyMap's covered, fade and palette answers (0.9.222, spec CO19, CO20, CO21, CO25).
+     * map color, and JourneyMap's covered, fade and palette answers.
      */
     public static MaterialColor ofFamily(SurfaceFamily family) {
         if (family == null) return null;
         if (family == SurfaceFamily.GRAVEL) return MaterialColor.STONE;
         if (family == SurfaceFamily.END) return MaterialColor.SAND;
         // The two with no vanilla block of their own report what the real block does, read from each jar: flesh's
-        // sponge material gives cloth's color, and Thaumcraft builds its taint material on grass's (0.9.229, W4
-        // T17; the 1.7.10 edition's GhostLogic.mapColor).
+        // sponge material gives cloth's color, and Thaumcraft builds its taint material on grass's as in GhostLogic.mapColor in 1.7.10.
         if (family == SurfaceFamily.FLESH) return MaterialColor.WOOL;
         if (family == SurfaceFamily.TAINT) return MaterialColor.GRASS;
         // Sculk is black on every map, as vanilla's own from 1.19 is, and fluffy cloud's packed ice gives ice's, as
-        // Twilight Forest's own cloud reports (0.9.229, W4; the 1.7.10 edition's GhostLogic.mapColor).
+        // Twilight Forest's own cloud reports (0.9.229, the 1.7.10 edition's GhostLogic.mapColor).
         if (family == SurfaceFamily.SCULK) return MaterialColor.COLOR_BLACK;
         if (family == SurfaceFamily.CLOUD) return MaterialColor.ICE;
         return GhostFamily.standIn(family)
@@ -102,7 +101,7 @@ public final class GhostMapColor {
     /**
      * As {@link #ofFamily(SurfaceFamily)}, told whether the square is drawn untinted: grass drawn untinted is bare
      * earth, and reads as dirt - the 1.7.10 edition's {@code GhostLogic.mapColor(appearance, untinted)}, which says
-     * reporting turf for it was the map calling a dirt path a lawn (0.9.222, spec CO25).
+     * reporting turf for it was the map calling a dirt path a lawn.
      */
     public static MaterialColor ofFamily(SurfaceFamily family, boolean untinted) {
         if (untinted && family == SurfaceFamily.GRASS) return ofFamily(SurfaceFamily.DIRT);
@@ -110,8 +109,31 @@ public final class GhostMapColor {
     }
 
     /**
+     * A lawn still drawn with its own top paints as the block it covers: the covered block's own map color, or its
+     * family's where there is no covered block or it will not say (1.0.2: worn mycelium's map color).
+     *
+     * <p>
+     * A lawn's look is the covered block's own top taken away in patches over its earth, so until it wears past its
+     * turf it is that block on a map. The 1.7.10 edition answers its lawn stand-in's color, grass's, which is what every
+     * block that wears as a lawn there reports of itself - mycelium and podzol are grass's material on 1.7.10. From
+     * 1.9 the game paints mycelium purple and podzol its own brown, so the family's answer painted a worn mycelium
+     * field as a green one; the block's own answer is the rule both editions keep. Vanilla grass answers grass's color
+     * either way. Asked through a view that shows the covered block at its square, as {@link #coveredRgb} asks it.
+     */
+    public static MaterialColor lawnOf(BlockState covered, BlockGetter world, BlockPos pos) {
+        if (covered == null || covered.getBlock() instanceof BlockGhost) return ofFamily(SurfaceFamily.GRASS);
+        try {
+            MaterialColor own = covered.getMapColor(world == null ? null : new OriginView(world, pos, covered), pos);
+            if (own != null) return own;
+        } catch (RuntimeException awkwardBlock) {
+            // A block of somebody else's that will not say. Its family's color is the next answer.
+        }
+        return ofFamily(SurfaceFamily.GRASS);
+    }
+
+    /**
      * The family's map color as a plain 0xRRGGBB, grey only where there is no family - the 1.7.10 edition's
-     * {@code GhostLogic.fallbackMapColor}, the form JourneyMap is handed (0.9.222, spec CO19, CO20, CO21).
+     * {@code GhostLogic.fallbackMapColor}, the form JourneyMap is handed.
      */
     public static int rgbOf(SurfaceFamily family) {
         MaterialColor color = ofFamily(family);
@@ -120,8 +142,7 @@ public final class GhostMapColor {
 
     /**
      * The covered block's own vanilla map color as 0xRRGGBB, or its family's where it will not say - the second and
-     * third answers of the 1.7.10 edition's {@code JourneyMapColors.originColor}, after JourneyMap's own (0.9.222, spec
-     * CO19). Asked through a view that shows the covered block at its square, as every other question this edition
+     * third answers of the 1.7.10 edition's {@code JourneyMapColors.originColor}, after JourneyMap's own. Asked through a view that shows the covered block at its square, as every other question this edition
      * puts to a covered block is, so a block that looks at its own square sees itself rather than the ghost.
      */
     public static int coveredRgb(BlockState covered, BlockGetter world, BlockPos pos, SurfaceFamily family) {

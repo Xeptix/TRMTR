@@ -16,17 +16,16 @@ import com.trmtgtnh.erosion.ClientAnswered;
 import com.trmtgtnh.erosion.ErosionEngine;
 
 /**
- * Tells the engine the server has just put a player somewhere, so the first square they are seen on is not counted
- * (0.9.228; Xep: "Skip that first square"; see {@link ErosionEngine#arrived}).
+ * Tells the engine the server has just put a player somewhere, so the first square they are seen on is not
+ * counted (0.9.228; {@link ErosionEngine#arrived}).
  *
- * <p>
- * {@code ServerGamePacketListenerImpl.teleport(DDDFFLjava/util/Set;)V} is the server's own "the player is now here",
- * and every vanilla way of moving a player passes through it (read in this version's bytecode; the five-argument
- * {@code teleport} hands to it): a join ({@code PlayerList.placeNewPlayer}), a respawn ({@code PlayerList.respawn}),
- * {@code ServerPlayer.teleportTo} - the /tp command, an ender pearl and most mods' teleports - {@code teleportRelative},
- * a change of dimension ({@code changeDimension}), {@code startRiding} and {@code stopSleepInBed}. The
- * listener also re-sends the position once a second until the client confirms it, and corrects a player who moved
- * wrongly; each of those arms the same one skipped square.
+ * <p> {@code ServerGamePacketListenerImpl.teleport(DDDFFLjava/util/Set;)V} is the server's own "the player is now
+ * here", and every vanilla way of moving a player passes through it (read in this version's bytecode; the
+ * five-argument {@code teleport} hands to it): a join ({@code PlayerList.placeNewPlayer}), a respawn ({@code
+ * PlayerList.respawn}), {@code ServerPlayer.teleportTo} - the /tp command, an ender pearl and most mods'
+ * teleports - {@code teleportRelative}, a change of dimension ({@code changeDimension}), {@code startRiding} and
+ * {@code stopSleepInBed}. The listener also re-sends the position once a second until the client confirms it, and
+ * corrects a player who moved wrongly; each of those arms the same one skipped square.
  *
  * <p>
  * The 1.7.10 edition's {@code MixinPlayerArrives} on {@code NetHandlerPlayServer.setPlayerLocation}. In this module,

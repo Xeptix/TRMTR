@@ -47,7 +47,7 @@ public final class FabricEvents {
      * carries - wear a square in, sneak to mend one - did nothing (0.9.224, found by the harness's claim part: the same
      * click wore the square on 1.16.5 Forge and nothing on Fabric). Later Fabric API versions send the dig themselves
      * when the answer accepts it; 0.42 is the last for 1.16, so this does what they do, and the server's own call of
-     * this callback - where a claim mod that refuses the dig is asked too (spec TA42) - is what acts.
+     * this callback - where a claim mod that refuses the dig is asked too - is what acts.
      */
     public static volatile java.util.function.BiConsumer<net.minecraft.core.BlockPos, net.minecraft.core.Direction> sendClickToServer;
 
@@ -56,7 +56,9 @@ public final class FabricEvents {
         // rather than once per launch. See the Forge module's copy of this. Fabric API's v1 callback is gone by 0.155
         // (26.1); v2 hands over the build context and the selection as well, which /trmt does not need.
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT
-            .register((dispatcher, context, selection) -> com.trmtgtnh.command.CommandTrmt.register(dispatcher));
+            .register((dispatcher, context, selection) -> {
+                com.trmtgtnh.command.CommandTrmt.register(dispatcher);
+            });
 
         ServerTickEvents.END_SERVER_TICK.register(server -> ServerEvents.serverTicked());
 

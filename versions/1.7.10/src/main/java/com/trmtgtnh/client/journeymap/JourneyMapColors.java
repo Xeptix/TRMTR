@@ -246,7 +246,7 @@ public final class JourneyMapColors {
         }
 
         /** The color to draw one position: the origin block's own, darkened for the wear. */
-        private int colorAt(Object chunkMd, int x, int y, int z) {
+        private int colorAt(final Object chunkMd, final int x, final int y, final int z) {
             int wearMeta = 0;
             try {
                 Minecraft mc = Minecraft.getMinecraft();
@@ -263,88 +263,6 @@ public final class JourneyMapColors {
                 // Same race. Fall through to the family color.
             }
 
-            if (packed >= 0) {
-                Block origin = Block.getBlockById(packed >> 4);
-                int originMeta = packed & 0xF;
-                if (origin != null && !(origin instanceof GhostBlock)) {
-                    // The chain is the origin block's, not the ghost's - a worn lawn walks into
-                    // dirt partway down, and it is grass's eighty steps it is walking.
-                    SurfaceFamily base = SurfaceRegistry.familyOf(origin, originMeta);
-                    SurfaceFamily walking = base == null ? appearance : base;
-                    return proved(
-                        x,
-                        y,
-                        z,
-                        wornFraction(
-                            walking,
-                            base == null ? null : SurfaceRegistry.throughOf(origin, originMeta),
-                            wearMeta,
-                            x,
-                            y,
-                            z),
-                        originColor(chunkMd, origin, originMeta, x, y, z),
-                        GhostRendering.mapFallbackColor(endOf(walking)));
-                }
-            }
-            return proved(
-                x,
-                y,
-                z,
-                wornFraction(appearance, null, wearMeta, x, y, z),
-                GhostRendering.mapFallbackColor(appearance),
-                GhostRendering.mapFallbackColor(endOf(appearance)));
-        }
-
-        /**
-         * The color handed back for a square, and the one place that proves the highlight ran.
-         *
-         * <p>
-         * {@link #announceOnce} had no caller until 0.9.222, so the line saying the highlight is live never
-         * printed, and the watchdog - which waits for that line - warned on every world with worn ground and
-         * the highlight on, JourneyMap asking or not (spec CO22). Said for a worn square only: an unworn one
-         * is given its own color, which proves nothing about the blend.
-         */
-        private int proved(int x, int y, int z, float worn, int base, int end) {
-            int result = GhostRendering.mapColorFor(worn, base, end);
-            if (worn > 0f) announceOnce(x, y, z, base, result);
-            return result;
-        }
-
-        /**
-         * What this ground turns into by the end of its run, or itself where it turns into nothing.
-         *
-         * <p>
-         * Asked of the chain rather than of a table, so a pack that has pointed turf at its own
-         * loam gets that loam and nothing here has to know it exists. A family whose chain never
-         * leaves home answers with itself, so its squares fade from the covered block's own color
-         * toward their family's map color - not a no-op, since the start is the block's own and the
-         * end the family's (spec CO20).
-         */
-        private SurfaceFamily endOf(SurfaceFamily base) {
-            if (base == null) return null;
-            int length = com.trmtgtnh.erosion.ErosionChain.length(base);
-            if (length <= 0) return base;
-            SurfaceFamily last = com.trmtgtnh.erosion.ErosionChain.familyAt(base, length - 1);
-            return last == null ? base : last;
-        }
-
-        /**
-         * How far along its whole run this position is, from nothing to one.
-         *
-         * <p>
-         * The layer alone will not do it, and that is the whole of what was wrong here. A layer is
-         * sixteen gradations and the ground sinks a pixel at the end of each one, so a square four
-         * layers down reports the same layer number as one that has barely begun - and the map
-         * drew them the same shade. The sink is the other half of the answer, cached beside the
-         * state the client already draws from, and with both the chain can say exactly which of
-         * its eighty steps this is.
-         */
-        private float wornFraction(SurfaceFamily base, SurfaceFamily[] through, int layer, int x, int y, int z) {
-            if (base == null) return 0f;
-            // Along the chain the block follows: its own, where a data file gives it one (W3 T9).
-            ErosionChain.Chain chain = ErosionChain.of(base, through);
-            int length = chain.length();
-            if (length <= 1) return 0f;
             int sink = 0;
             try {
                 short state = ClientErosionCache.get()
@@ -353,16 +271,22 @@ public final class JourneyMapColors {
             } catch (Throwable ignore) {
                 // A read racing a chunk unload. No sink is the least-worn answer, and harmless.
             }
-            int index = chain.indexOf(appearance, layer, sink);
-            if (index < 0) index = 0;
-            if (index > length - 1) index = length - 1;
-            return index / (float) (length - 1);
+            return colorFor(
+                appearance,
+                wearMeta,
+                sink,
+                packed,
+                (origin, originMeta) -> originColor(chunkMd, origin, originMeta, x, y, z),
+                true,
+                x,
+                y,
+                z);
         }
 
         /**
-         * The color JourneyMap draws the origin block unworn - its own texture average, which is
-         * the distinct dot each modded block shows. Falls back to the block's vanilla map color,
-         * then to the family color, if JourneyMap will not answer.
+         * The color JourneyMap draws the origin block unworn - its own texture average, which is the distinct dot
+         * each modded block shows - or -1 where it will not answer, for the block's vanilla map color and then the
+         * family color to stand in ({@link JourneyMapColors#coveredRgb}).
          */
         private int originColor(Object chunkMd, Block origin, int originMeta, int x, int y, int z) {
             try {
@@ -375,13 +299,166 @@ public final class JourneyMapColors {
             } catch (Throwable awkward) {
                 // JourneyMap could not color the origin. Its own map color is the next best.
             }
-            try {
-                MapColor own = origin.getMapColor(originMeta);
-                if (own != null) return own.colorValue;
-            } catch (Throwable awkward) {
-                // Fall through.
-            }
-            return GhostRendering.mapFallbackColor(appearance);
+            return -1;
         }
+    }
+
+    // ------------------------------------------------------------------
+    // The color of one square, for JourneyMap and for far terrain
+    // ------------------------------------------------------------------
+
+    /** What JourneyMap draws a covered block unworn at the square being colored, or -1 where it will not say. */
+    interface JourneyMapsOwn {
+
+        int of(Block origin, int originMeta);
+    }
+
+    /**
+     * The color Distant Horizons' far terrain draws a worn square in, as 0xRRGGBB, or -1 where nothing is recorded
+     * (1.0.2). It is the color this class works out for JourneyMap,
+     * square by square, read from this client's record through its proxy as the far terrain reads it: the covered
+     * block's own map color, faded along its chain toward what that chain ends in and darkened by how far along it the
+     * square is, with no answer of JourneyMap's to start from. The desire-path pull is left off: it is a map's alone,
+     * as {@code client.desirePathHighlight} says, and far terrain is the ground itself, seen from further away. Until
+     * far terrain took one darker entry of the map palette for the material the square's stand-in answers (1.12.2's
+     * {@code GhostMapColor.worn}, carried), the same entry for every square of a material however worn, and an entry
+     * this edition's smaller palette put elsewhere (earth's was black here).
+     */
+    public static int farColor(int x, int y, int z) {
+        short state = Trmt.proxy.erosionStateAt(x, y, z);
+        if (state == ErosionState.NONE) return -1;
+        SurfaceFamily appearance = ErosionState.familyOf(state);
+        int layer = ErosionState.layerOf(state);
+        if (appearance == null || layer < 0) return -1;
+        return colorFor(
+            appearance,
+            layer,
+            ErosionState.sinkOf(state),
+            Trmt.proxy.originPackedAt(x, y, z),
+            (origin, meta) -> -1,
+            false,
+            x,
+            y,
+            z);
+    }
+
+    /**
+     * The color for one square: the origin block's own, faded along the chain it walks toward what that chain ends in,
+     * and darkened for how far along it the square is. Shared by JourneyMap's handler and far terrain ({@link
+     * #farColor}), so the two cannot drift; {@code forJourneyMap} is false for far terrain alone, which takes neither
+     * the desire-path pull nor the proof that JourneyMap asked.
+     *
+     * @param appearance the family the square is drawn as (the ghost's, which the painter chose from the record)
+     * @param layer      the record's layer, which the ghost's metadata carries
+     * @param packed     the covered block, {@code id << 4 | meta}, or -1 where it is not known
+     */
+    static int colorFor(SurfaceFamily appearance, int layer, int sink, int packed, JourneyMapsOwn journeyMaps,
+        boolean forJourneyMap, int x, int y, int z) {
+        if (packed >= 0) {
+            Block origin = Block.getBlockById(packed >> 4);
+            int originMeta = packed & 0xF;
+            if (origin != null && !(origin instanceof GhostBlock)) {
+                // The chain is the origin block's, not the ghost's - a worn lawn walks into
+                // dirt partway down, and it is grass's eighty steps it is walking.
+                SurfaceFamily base = SurfaceRegistry.familyOf(origin, originMeta);
+                SurfaceFamily walking = base == null ? appearance : base;
+                return shaded(
+                    forJourneyMap,
+                    x,
+                    y,
+                    z,
+                    wornFraction(
+                        walking,
+                        base == null ? null : SurfaceRegistry.throughOf(origin, originMeta),
+                        appearance,
+                        layer,
+                        sink),
+                    coveredRgb(journeyMaps, origin, originMeta, appearance),
+                    GhostRendering.mapFallbackColor(endOf(walking)));
+            }
+        }
+        return shaded(
+            forJourneyMap,
+            x,
+            y,
+            z,
+            wornFraction(appearance, null, appearance, layer, sink),
+            GhostRendering.mapFallbackColor(appearance),
+            GhostRendering.mapFallbackColor(endOf(appearance)));
+    }
+
+    /**
+     * The color handed back for a square, and the one place that proves the highlight ran.
+     *
+     * <p>
+     * {@link #announceOnce} had no caller until 0.9.222, so the line saying the highlight is live never
+     * printed, and the watchdog - which waits for that line - warned on every world with worn ground and
+     * the highlight on, JourneyMap asking or not. Said for a worn square only: an unworn one
+     * is given its own color, which proves nothing about the blend. For far terrain ({@code forJourneyMap}
+     * false), the material and its darkening alone, and no proof, since JourneyMap asked nothing (1.0.2).
+     */
+    private static int shaded(boolean forJourneyMap, int x, int y, int z, float worn, int base, int toward) {
+        if (!forJourneyMap) return GhostRendering.materialColorFor(worn, base, toward);
+        int result = GhostRendering.mapColorFor(worn, base, toward);
+        if (worn > 0f) announceOnce(x, y, z, base, result);
+        return result;
+    }
+
+    /**
+     * What this ground turns into by the end of its run, or itself where it turns into nothing.
+     *
+     * <p>
+     * Asked of the chain rather than of a table, so a pack that has pointed turf at its own
+     * loam gets that loam and nothing here has to know it exists. A family whose chain never
+     * leaves home answers with itself, so its squares fade from the covered block's own color
+     * toward their family's map color - not a no-op, since the start is the block's own and the
+     * end the family's.
+     */
+    private static SurfaceFamily endOf(SurfaceFamily base) {
+        if (base == null) return null;
+        int length = ErosionChain.length(base);
+        if (length <= 0) return base;
+        SurfaceFamily last = ErosionChain.familyAt(base, length - 1);
+        return last == null ? base : last;
+    }
+
+    /**
+     * How far along its whole run this position is, from nothing to one.
+     *
+     * <p>
+     * The layer alone will not do it, and that is the whole of what was wrong here. A layer is
+     * sixteen gradations and the ground sinks a pixel at the end of each one, so a square four
+     * layers down reports the same layer number as one that has barely begun - and the map
+     * drew them the same shade. The sink is the other half of the answer, cached beside the
+     * state the client already draws from, and with both the chain can say exactly which of
+     * its eighty steps this is.
+     */
+    private static float wornFraction(SurfaceFamily base, SurfaceFamily[] through, SurfaceFamily appearance, int layer,
+        int sink) {
+        if (base == null) return 0f;
+        // Along the chain the block follows: its own, where a data file gives it one.
+        ErosionChain.Chain chain = ErosionChain.of(base, through);
+        int length = chain.length();
+        if (length <= 1) return 0f;
+        int index = chain.indexOf(appearance, layer, sink);
+        if (index < 0) index = 0;
+        if (index > length - 1) index = length - 1;
+        return index / (float) (length - 1);
+    }
+
+    /**
+     * The color the origin block starts from: what JourneyMap draws it unworn where it says, else the block's vanilla
+     * map color, else the family color.
+     */
+    private static int coveredRgb(JourneyMapsOwn journeyMaps, Block origin, int originMeta, SurfaceFamily appearance) {
+        int theirs = journeyMaps.of(origin, originMeta);
+        if (theirs >= 0) return theirs;
+        try {
+            MapColor own = origin.getMapColor(originMeta);
+            if (own != null) return own.colorValue;
+        } catch (Throwable awkward) {
+            // Fall through.
+        }
+        return GhostRendering.mapFallbackColor(appearance);
     }
 }

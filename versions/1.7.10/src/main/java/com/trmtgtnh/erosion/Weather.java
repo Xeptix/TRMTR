@@ -181,19 +181,38 @@ public final class Weather {
      * The biome's answer, unless seasons have changed it. Serene Seasons turns rain to snow where the game asks
      * whether snow may settle and whether it is raining at a position, and not where this asks what a biome's weather
      * is, so a plains in winter with snow falling read as rain here and snow and ice lying there were never snowed on
-     * (W6, read from its jars). Where it is loaded, a biome with weather at all is asked of the sky: raining there or
-     * not. A biome with none stays dry. A tropical biome's dry season reads as snow, which only the two cold families
-     * ask and a tropical biome does not have them. Only what falls changes: the healing pace does not follow the season
-     * (Xep, 2026-11-06: "No, rain truth only").
+     * (read from its jars). Where it is loaded, a biome with weather at all is asked of the sky: raining there or
+     * not, and where it is not raining, whether the season makes the square cold enough to snow. A biome with none
+     * stays dry. Until 1.0.2 "not raining" alone was snow, so a tropical biome's dry season, where that mod stops the
+     * rain and nothing falls, read as snow; the season's own temperature tells the two apart. Only what falls
+     * changes: the healing pace does not follow the season.
      *
      * @param biomeSnows   the biome's own answer
      * @param precipitates whether the biome has weather at all
      * @param seasonal     whether Serene Seasons is here
      * @param rainingHere  whether the sky says rain, asked only when {@code seasonal}
+     * @param coldHere     whether the season makes the square cold enough to snow, asked only when {@code seasonal};
+     *                     true where that mod cannot be asked, which is the answer before 1.0.2
      */
-    static boolean snowFalls(boolean biomeSnows, boolean precipitates, boolean seasonal, boolean rainingHere) {
+    static boolean snowFalls(boolean biomeSnows, boolean precipitates, boolean seasonal, boolean rainingHere,
+        boolean coldHere) {
         if (!seasonal || !precipitates) return biomeSnows;
-        return !rainingHere;
+        return !rainingHere && coldHere;
+    }
+
+    /**
+     * Whether the season makes this square cold enough to snow: the biome's temperature there under 0.15 or at it, as
+     * the game's own {@code World.func_147478_e} asks it. Serene Seasons' 1.7.10 build overwrites that temperature with
+     * the season's ({@code BiomeMixin.func_150564_a}, read from SereneSeasons-1.7.10-1.2.18), so nothing of it is asked
+     * by name here; and that build reads the client's world for it, so whatever the question throws on a server keeps
+     * the answer of before.
+     */
+    static boolean seasonCold(BiomeGenBase biome, int x, int y, int z) {
+        try {
+            return biome.getFloatTemperature(x, y, z) <= 0.15F;
+        } catch (RuntimeException | LinkageError seasonsUnreachable) {
+            return true;
+        }
     }
 
     public static void forget(long chunkKey) {
@@ -234,11 +253,16 @@ public final class Weather {
         // off. The vanilla question seasons do hook, by name alone, so nothing of Serene Seasons is linked; its licence
         // is all rights reserved. Its 1.7.10 build also overwrites this biome's getEnableSnow, from the client's world
         // alone, so that answer is the season's in a single-player game and the biome's on a server.
+        // Where it is not raining, the season's own temperature at the same square says whether that is snow or nothing
+        // at all, a tropical biome's dry season.
+        int top = seasonal ? world.getPrecipitationHeight(x, z) : y;
+        boolean raining = seasonal && world.canLightningStrikeAt(x, top, z);
         boolean cold = snowFalls(
             biome.getEnableSnow(),
             wet,
             seasonal,
-            seasonal && world.canLightningStrikeAt(x, world.getPrecipitationHeight(x, z), z));
+            raining,
+            !seasonal || raining || seasonCold(biome, x, top, z));
         if (base == SurfaceFamily.SNOW || base == SurfaceFamily.ICE) {
             // Snow and ice want snow, and in Minecraft that is the same event: it is raining
             // everywhere at once and the biome decides what arrives. A snow block sitting somewhere

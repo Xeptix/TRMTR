@@ -56,8 +56,8 @@ public final class ChunkErosionData {
     private boolean dirty;
 
     /**
-     * Which chains this chunk's records were last placed on ({@code ErosionChain.PLACED_OWN} or
-     * {@code PLACED_FAITHFUL}; Codex review R17), so a switch of Faithful Mode places each record by how far along the
+     * Which chains this chunk's records were last placed on, so a switch of Faithful Mode places each record by how far
+     * along the
      * chain it was earned on it was, and a chunk unloaded at the switch is placed when it next loads. Saved as one
      * trailing byte after the records, and only when it is Faithful Mode's: every save from before, and every chunk
      * on this mod's own chains, reads as own, and a build from before this byte stops at the last whole record and
@@ -247,7 +247,7 @@ public final class ChunkErosionData {
             buf.put((byte) entry.getLight());
         }
         // Which chains the records sit on, as one byte after the last whole record, only when it is Faithful Mode's
-        // (Codex review R17): a chunk on this mod's own chains writes exactly what it always did.
+        // : a chunk on this mod's own chains writes exactly what it always did.
         if (placedOn == ErosionChain.PLACED_FAITHFUL) buf.put(placedOn);
         // Entries may have been removed between sizing and filling in a pathological case;
         // trim rather than shipping trailing zeroes that would decode as bogus records.

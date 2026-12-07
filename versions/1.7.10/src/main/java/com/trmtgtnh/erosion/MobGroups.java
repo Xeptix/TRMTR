@@ -24,7 +24,7 @@ public final class MobGroups {
     }
 
     /**
-     * Which group a mob of this class is in, as 1.7.10 names them (Xep, 2026-10-20: "As described"):
+     * Which group a mob of this class is in, as 1.7.10 names them:
      * <strong>hostile</strong> - anything the game marks as a monster ({@code IMob}: zombies, creepers, slimes, ghasts,
      * the dragon) or as a boss ({@code IBossDisplayData}: the wither too, and a modded boss that is no {@code IMob});
      * <strong>villager</strong> - a villager ({@code EntityVillager}, its children included; this version has no

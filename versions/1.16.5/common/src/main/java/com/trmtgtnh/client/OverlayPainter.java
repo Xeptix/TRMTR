@@ -52,8 +52,7 @@ public final class OverlayPainter {
      * The flags every write here uses: no neighbour told, no redraw per block, and - this version's own flag - no
      * neighbour reshaped. Without it a write with no other flag still had every stair, fence, wall and pane beside the
      * square recompute its shape against the ghost, which is no stair, fence or wall, so rails broke and stairs turned
-     * their corners away from a worn stair; the 1.7.10 edition's neighbours keep the shape the real block gives them
-     * (0.9.222, spec PT31 and ghost-faces GF5).
+     * their corners away from a worn stair; the 1.7.10 edition's neighbours keep the shape the real block gives them.
      */
     private static final int KEEP_NEIGHBOUR_SHAPES = 16;
 
@@ -158,13 +157,25 @@ public final class OverlayPainter {
     /** Drains the queue against this tick's budget. Called from the client tick. */
     public void tick() {
         ClientLevel world = Minecraft.getInstance().level;
+        // The records kept for the tick a ghost outlives them, let go a tick on: where the ghost still
+        // stands, its square is drawn again from what the cache holds now.
+        for (int[] at : ClientErosionCache.get()
+            .letGo()) {
+            if (world == null) continue;
+            BlockPos pos = new BlockPos(at[0], at[1], at[2]);
+            if (world.getBlockState(pos)
+                .getBlock() instanceof BlockGhost) redraw(at[0], at[1], at[2], at[0], at[1], at[2]);
+        }
         if (world == null) {
             pending.clear();
+            com.trmtgtnh.block.FlatGhosts.clear();
             return;
         }
         if (!TrmtConfig.overlayVisible()) return;
 
         rescanPeriodically();
+        // The squares a chunk build found on the wrong ghost for a plugin's drawing, painted again.
+        com.trmtgtnh.block.FlatGhosts.pay(this::relight);
 
         int budget = TrmtConfig.overlayApplyBudget;
         while (budget > 0 && !pending.isEmpty()) {
@@ -174,7 +185,7 @@ public final class OverlayPainter {
             int chunkZ = (int) key;
             // What a chunk wrote is what it costs, as in the 1.7.10 edition: a chunk with nothing to write - out of
             // range, not loaded, already painted - costs nothing, so a queue of those never holds back the ones
-            // behind it. Until 0.9.222 each cost at least one (spec PT15). The queue only shrinks, so this ends.
+            // behind it. Until 0.9.222 each cost at least one. The queue only shrinks, so this ends.
             budget -= paintChunk(world, chunkX, chunkZ);
         }
         reportDeclined();
@@ -285,7 +296,7 @@ public final class OverlayPainter {
             ClientOverlay.relightPainted(chunkX, chunkZ);
             redraw((chunkX << 4), minY, (chunkZ << 4), (chunkX << 4) + 15, maxY, (chunkZ << 4) + 15);
             // Distant Horizons read this chunk as it arrived, before it was painted: handed to it again now it holds
-            // the ghosts, where it is loaded, and nothing at all where it is not (0.9.229 W6 T16; see DistantColors).
+            // the ghosts, where it is loaded, and nothing at all where it is not (0.9.229; see DistantColors).
             if (DistantColors.pluginRegistered()) DistantColors.painted(world, world.getChunk(chunkX, chunkZ), chunkX, chunkZ);
         }
         return touched;
@@ -355,7 +366,7 @@ public final class OverlayPainter {
             if (hidden && !flatten) return unpaint(world, pos, origins, index);
             // A ghost with no recorded origin cannot be tinted, put back or picked - every one of those keys off this
             // value. It should be unreachable, so rather than guess at what it covers, say so once and carry on
-            // drawing what is there, as the 1.7.10 edition does (0.9.222, spec PT10).
+            // drawing what is there, as the 1.7.10 edition does.
             if (origins[index] < 0) warnOrphan(x, y, z);
             // Already painted. Everything about how it looks is the model's to decide.
             return false;
@@ -412,6 +423,10 @@ public final class OverlayPainter {
      * <p>
      * Only over a ghost: a position this mod has not painted is not this mod's to touch, and the
      * light that arrived for it belongs to a square whose ghost has since been put back.
+     *
+     * <p>
+     * And where a chunk build found the square on the wrong ghost for a plugin's drawing of it: the flat ghost where the
+     * plugin draws an unlit square, the plain one where it no longer does (1.0.2, FlatGhosts).
      */
     public boolean relight(int x, int y, int z) {
         ClientLevel world = Minecraft.getInstance().level;
@@ -557,19 +572,37 @@ public final class OverlayPainter {
         for (int i = 0; i < previous.size(); i++) {
             int key = previous.keyAt(i);
             if (kept.contains(Integer.valueOf(key))) continue;
-            restoreSingle(world, previous.chunkX, previous.chunkZ, key, previous.originAtIndex(i));
+            restoreSingle(
+                world,
+                previous.chunkX,
+                previous.chunkZ,
+                key,
+                previous.originAtIndex(i),
+                previous.stateAtIndex(i));
         }
     }
 
     /** Puts one position back, if a ghost of ours is still standing there. */
     public void restoreSingle(ClientLevel world, int chunkX, int chunkZ, int key, int packedOrigin) {
-        if (world == null || packedOrigin < 0) return;
+        restoreSingle(world, chunkX, chunkZ, key, packedOrigin, com.trmtgtnh.erosion.ErosionState.NONE);
+    }
+
+    /**
+     * Puts one position back, if a ghost of ours is still standing there, and keeps the record it leaves for the
+     * tick the ghost outlives it: where it cannot be put back yet, having no block recorded under it, and for
+     * a mesher thread whose view of the world was taken while it stood. See ClientErosionCache.keep.
+     */
+    public void restoreSingle(ClientLevel world, int chunkX, int chunkZ, int key, int packedOrigin, short leaving) {
+        if (world == null) return;
         BlockPos pos = new BlockPos(
             (chunkX << 4) + ErosionKey.localX(key),
             ErosionKey.y(key),
             (chunkZ << 4) + ErosionKey.localZ(key));
         if (!(world.getBlockState(pos)
             .getBlock() instanceof BlockGhost)) return;
+        ClientErosionCache.get()
+            .keep(pos.getX(), pos.getY(), pos.getZ(), leaving);
+        if (packedOrigin < 0) return;
         world.setBlock(pos, Block.stateById(packedOrigin), KEEP_NEIGHBOUR_SHAPES);
         redraw(pos.getX(), pos.getY(), pos.getZ(), pos.getX(), pos.getY(), pos.getZ());
     }
@@ -614,7 +647,7 @@ public final class OverlayPainter {
      * true for every chunk, held or not ({@code ClientLevel.hasChunk} is {@code iconst_1, ireturn} in 1.16.5 and in
      * every edition from 1.20.1 to 26.3, javap): until 0.9.229 a chunk whose record arrived before its blocks was
      * walked square by square against that stand-in, painting nothing, and one the client no longer held was "lifted"
-     * the same way, forgetting what its ghosts had covered (W6 T17).
+     * the same way, forgetting what its ghosts had covered.
      */
     private static boolean isChunkLoaded(ClientLevel world, int chunkX, int chunkZ) {
         return DistantColors.heldChunk(world, chunkX, chunkZ) != null;
@@ -643,7 +676,7 @@ public final class OverlayPainter {
      * across the chunk's edge keeps the mesh it was given while the painted square was still a whole cube: its face
      * toward the square culled, a hole to the sky where the rut is sunk below it. Whether that neighbour happened to
      * be rebuilt after the paint for some other reason decided whether the hole showed, which is why it came and
-     * went between runs (W1 T11 on 26.2, the turf rows' east ends, which stand at a chunk's edge). Widening it here
+     * went between runs (on 26.2, the turf rows' east ends, which stand at a chunk's edge). Widening it here
      * gives Sodium the sections it left out; under vanilla a chunk's box reaches the same sections as before, and
      * one square's at most one more.
      */

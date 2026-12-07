@@ -25,11 +25,11 @@ import com.trmtgtnh.Trmt;
  * is the same rule in OptiFine's, reached by a redirect of OptiFine's call in the block renderer it patches.
  *
  * <p>
- * <strong>Made to fail safe, at the user's asking</strong> (2026-10-09: "should OptiFine update later, we lose this fix
- * but not any major issues"). The redirect is {@code require = 0}, so an OptiFine that no longer makes the call
- * costs this fix and nothing else. OptiFine's own answer is always what is returned otherwise, asked through a
- * handle found at run time. And the rule is applied only on the OptiFine it was written against,
- * {@link #WRITTEN_FOR}: another says so once in the log and is answered exactly as OptiFine answers.
+ * <strong>Made to fail safe, at the user's asking</strong>. The redirect is {@code require = 0}, so an
+ * OptiFine that no longer makes the call costs this fix and nothing else. OptiFine's own answer is always what
+ * is returned otherwise, asked through a handle found at run time. And the rule is applied only on the
+ * OptiFine it was written against, {@link #WRITTEN_FOR}: another says so once in the log and is answered
+ * exactly as OptiFine answers.
  */
 public final class OptiFineFaces {
 
@@ -58,9 +58,9 @@ public final class OptiFineFaces {
             return true;
         }
         boolean drawn = optiFine(state, level, pos, face, env);
-        // Two windows side by side hide the face between them, as two panes of glass do (spec GF4) - the rule vanilla's
-        // face test and the Sodium family's are given, which OptiFine's own test never asks, so a road of worn
-        // waterstone drew every inner face as a blue sheet under OptiFine until 0.9.226.
+        // Two windows side by side hide the face between them, as two panes of glass do - the rule vanilla's face
+        // test and the Sodium family's are given, which OptiFine's own test never asks, so a road of worn waterstone
+        // drew every inner face as a blue sheet under OptiFine until 0.9.226.
         if (on && drawn && com.trmtgtnh.client.model.GhostWindows.sharesPane(state, level, pos, face)) {
             notePaneRan();
             return false;

@@ -4,7 +4,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * The said-once log of data problems (W3 spec 2.3).
+ * The said-once log of data problems.
  *
  * <p>
  * Each (source, file, problem) is said once a session, at WARN, naming the file, where it came from and whom to tell -

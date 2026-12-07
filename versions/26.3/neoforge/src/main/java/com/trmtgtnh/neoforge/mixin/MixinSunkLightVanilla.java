@@ -22,8 +22,7 @@ import com.trmtgtnh.client.render.SunkLighting;
 import com.trmtgtnh.client.texture.SunkLight;
 
 /**
- * A sunk top lit by its height, as Forge's light pipeline lights it (0.9.223; Xep, 2026-10-11: "On the bottom 3 images,
- * I prefer how the middle one looks the most, honestly") - the 1.7.10 edition's {@code MixinSunkLight}.
+ * A sunk top lit by its height, as Forge's light pipeline lights it (the top should be lit where it sits in the rut) - the 1.7.10 edition's {@code MixinSunkLight}.
  *
  * <p>
  * Vanilla's smooth lighting, which Forge draws through unless its experimental light pipeline is on, takes a face

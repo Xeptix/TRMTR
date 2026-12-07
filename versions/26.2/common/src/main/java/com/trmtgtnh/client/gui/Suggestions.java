@@ -9,21 +9,21 @@ import com.trmtgtnh.client.settings.SettingsGeometry;
 import com.trmtgtnh.client.settings.SettingsGeometry.Rect;
 
 /**
- * Suggestions in a list line's edit box (spec M5): the best completion of what is typed drawn after the caret in grey,
+ * Suggestions in a list line's edit box: the best completion of what is typed drawn after the caret in grey,
  * which Tab takes, and under the box a dropdown of up to eight matches, each a picker row, which Up, Down, Enter and
  * a click choose from and Escape closes.
  *
  * <p>
- * The completions come from the entries the picker of that kind offers (M5.3), matched first by what is written - the
+ * The completions come from the entries the picker of that kind offers, matched first by what is written - the
  * id - starting with what is typed ({@code minecraft:st} to {@code minecraft:stone}), then by the picker's own search
  * over the display name. A line already written exactly as typed suggests nothing.
  */
 final class Suggestions {
 
-    /** The most matches the dropdown lists (M5.2). */
+    /** The most matches the dropdown lists. */
     static final int MOST = 8;
 
-    /** How many characters are typed before the dropdown opens (M5.2). */
+    /** How many characters are typed before the dropdown opens. */
     static final int TYPED_LEAST = 2;
 
     private List<PickerList.Entry> matches = new ArrayList<PickerList.Entry>();
@@ -120,7 +120,7 @@ final class Suggestions {
     }
 
     /**
-     * The dropdown's place (M5.4): under the box, or over it where under would leave the panel; each row a picker row.
+     * The dropdown's place: under the box, or over it where under would leave the panel; each row a picker row.
      */
     static Rect place(Rect box, int width, int rows, int panelTop, int panelBottom) {
         int height = rows * SettingsGeometry.PICKER_ROW + 2;

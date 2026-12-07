@@ -3,8 +3,7 @@ package com.trmtgtnh.client.gui;
 import java.util.function.Function;
 
 /**
- * What one list row draws beside its text, worked out again whenever the text is not what it was the frame before
- * (0.9.228; Xep, 2026-10-20: "a row added in the screen drawn with its picture at once, the block lists too").
+ * What one list row draws beside its text, worked out again whenever the text is not what it was the frame before.
  *
  * <p>
  * On 1.7.10 Forge's array editor made a newly added row a plain text row, so a mob typed into it showed no egg until

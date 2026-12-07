@@ -6,7 +6,7 @@ import java.util.Map;
 import com.trmtgtnh.util.MobWear;
 
 /**
- * Layer 4, the player's own settings, over what the data says (W3 spec 2.2: "data beats detection; the player beats
+ * Layer 4, the player's own settings, over what the data says (: "data beats detection; the player beats
  * data").
  *
  * <p>

@@ -94,7 +94,7 @@ public class ItemSnapshotTool extends Item implements AirSwingTool {
     }
 
     /**
-     * Asks the server for the snapshot screen rather than opening it (spec CF81).
+     * Asks the server for the snapshot screen rather than opening it.
      *
      * <p>
      * The server answers with which sides hold something and whether there is a way back, and the
@@ -108,8 +108,7 @@ public class ItemSnapshotTool extends Item implements AirSwingTool {
     }
 
     /**
-     * Whether this client asked for the screen and has had no answer since (0.9.228, spec CF79, CF81; Xep: "they no
-     * longer open its screen; only holding the modifier does"). Every gesture's answer - a side stored, a side put
+     * Whether this client asked for the screen and has had no answer since (opening the screen requires the modifier). Every gesture's answer - a side stored, a side put
      * back - is the same state packet the screen opens on, and until 0.9.228 every one of them opened the screen; the
      * spec has it opened only by holding the modifier and using the tool. Client side only; nothing here names a
      * client class, so the server never loads one through it. 1.7.10: {@code ClientProxy.requestSnapshotScreen}.
@@ -164,7 +163,7 @@ public class ItemSnapshotTool extends Item implements AirSwingTool {
             return;
         }
         // Announced only once it has taken: a put-back that failed has said so already, and until 0.9.222 it went
-        // on to say the side was loaded regardless (spec CF84).
+        // on to say the side was loaded regardless.
         if (!apply(player, snapshot)) return;
         say(
             player,

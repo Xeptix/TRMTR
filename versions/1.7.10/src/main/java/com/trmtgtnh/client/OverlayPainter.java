@@ -227,6 +227,11 @@ public final class OverlayPainter {
                 (chunkX << 4) + 15,
                 maxY,
                 (chunkZ << 4) + 15);
+            // Distant Horizons read this chunk as it arrived, before it was painted: handed to it again now it holds
+            // the ghosts, where it is loaded, and nothing at all where it is not (1.0.2, as 1.12.2's; see
+            // DistantColors).
+            if (DistantColors.pluginRegistered())
+                DistantColors.painted(world, world.getChunkFromChunkCoords(chunkX, chunkZ), chunkX, chunkZ);
         }
         return touched;
     }
@@ -308,7 +313,7 @@ public final class OverlayPainter {
         if (GroundCover.holdsAt(world, x, y, z)) {
             Block under = current instanceof GhostBlock ? originBlockOf(origins[index]) : current;
             int underMeta = current instanceof GhostBlock ? (origins[index] & 0xF) : currentMeta;
-            // The chain the block underneath follows: its own, where a data file gives it one (W3 T9).
+            // The chain the block underneath follows: its own, where a data file gives it one.
             ErosionChain.Chain chain = SurfaceRegistry.chainOf(under, underMeta);
             int flat = chain.lastFlatIndex();
             if (flat >= 0) {
@@ -465,14 +470,17 @@ public final class OverlayPainter {
         return ErosionChain.canEverShow(base, appearance);
     }
 
-    /** A block that does not fill its own space, such as a grass path. */
-    private static boolean isShort(Block block, int meta) {
+    /**
+     * A block that does not fill its own space, such as a grass path. Asked by DistantColors too, for whether this
+     * record is drawn by the hollowed stand-in (1.0.2).
+     */
+    static boolean isShort(Block block, int meta) {
         if (block == null) return false;
         // A shape says so outright, and says so reliably. The bounds fields below are shared
         // mutable state that only mean anything immediately after setBlockBoundsBasedOnState, and
         // a slab's depend on its metadata - so asking a slab this way would answer whatever the
         // last slab anybody looked at happened to be.
-        // A data file's shape counts too (W3 T6): a file's boxes are never a whole cube to look at.
+        // A data file's shape counts too: a file's boxes are never a whole cube to look at.
         if (SurfaceShape.of(block, meta)
             .isPartial()) return true;
         return block.getBlockBoundsMaxY() < 0.999D;
@@ -492,7 +500,7 @@ public final class OverlayPainter {
         // The record's sink is the chain's step; what is drawn is held by the block's shape, as its collision is
         // (SurfaceShape.sunk). A block a data file keeps flat ("sinks": false) is stood on at its full top, so it
         // takes the stand-in of ground that has not sunk: an opaque cube, lit and fringed as unsunk ground (R3's mossy
-        // loam, 2026-11-04, drawn by the sunken stand-in while it collided flat).
+        // loam,, drawn by the sunken stand-in while it collided flat).
         if (!SurfaceShape.sinks(origin, originMeta)) sink = 0;
         boolean vanillaGrassTop = appearance == SurfaceFamily.GRASS && usesVanillaGrassTop(origin, originMeta);
         // Every grass stage takes the full biome tint now, so the untinted variant is never
@@ -512,7 +520,7 @@ public final class OverlayPainter {
             && com.trmtgtnh.client.texture.InnerLayers.isWindow(origin, originMeta);
         // Grass that stood short and has not sunk keeps the lawn: hollow, to draw as short as its block, and
         // still tinted with its fringe and its earth wall. Until 0.9.223 it took the untinted sunken stand-in and
-        // was earth from its first wear - Xep called that a fault (2026-10-10, spec GS5). A stair is its own.
+        // was earth from its first wear. Stairs have their own model.
         if (appearance == SurfaceFamily.GRASS && shortBase && sink == 0 && shape != SurfaceShape.STAIR) {
             return ModBlocks.shortLawn(vanillaGrassTop, window);
         }

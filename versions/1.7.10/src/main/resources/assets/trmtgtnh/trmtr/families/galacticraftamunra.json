@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "_": [
+    "Natural slabs and stairs take their surface family, and worked variants stay unworn."
+  ],
+  "entries": [
+    { "blocks": ["GalacticraftAmunRa:tile.basalt.stairs", "GalacticraftAmunRa:tile.basaltbrick.stairs", "GalacticraftAmunRa:tile.rockSlab:0", "GalacticraftAmunRa:tile.rockSlab:8", "GalacticraftAmunRa:tile.smoothbasalt.stairs"], "family": "nether" },
+    { "blocks": ["GalacticraftAmunRa:tile.rockSlab:1", "GalacticraftAmunRa:tile.rockSlab:9", "GalacticraftAmunRa:tile.rockSlab:2", "GalacticraftAmunRa:tile.rockSlab:10", "GalacticraftAmunRa:tile.rockSlab:3", "GalacticraftAmunRa:tile.rockSlab:11", "GalacticraftAmunRa:tile.rockSlab:4", "GalacticraftAmunRa:tile.rockSlab:12", "GalacticraftAmunRa:tile.rockSlab:5", "GalacticraftAmunRa:tile.rockSlab:6", "GalacticraftAmunRa:tile.rockSlab:7", "GalacticraftAmunRa:tile.rockSlab:13", "GalacticraftAmunRa:tile.rockSlab:14", "GalacticraftAmunRa:tile.rockSlab:15"], "family": "stone" }
+  ]
+}

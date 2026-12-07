@@ -22,9 +22,9 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.lwjgl.input.Keyboard;
 
 /**
- * The two ways to the settings besides the mod list's Config button and the Options-screen button (0.9.228; Xep,
- * 2026-10-20: "/trmt config", "A key binding"): a key, unbound until a player binds it, in the mod's own group of the
- * controls screen, and {@code /trmt config}, answered on the client and never sent to the server.
+ * The two ways to the settings besides the mod list's Config button and the Options-screen button (0.9.228): a key,
+ * unbound until a player binds it, in the mod's own group of the controls screen, and {@code /trmt config}, answered
+ * on the client and never sent to the server.
  *
  * <p>
  * <strong>The command is Forge's own kind of client command</strong> ({@code ClientCommandHandler}), which 1.12.2 has

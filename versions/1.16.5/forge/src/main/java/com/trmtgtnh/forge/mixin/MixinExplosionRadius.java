@@ -9,7 +9,7 @@ import net.minecraft.world.level.Explosion;
 import com.trmtgtnh.util.ExplosionSize;
 
 /**
- * An explosion's strength, read by the field's own name (0.9.228; Xep: "Own accessor"; see {@link ExplosionSize}).
+ * An explosion's strength, read by the field's own name.
  *
  * <p>
  * This version's {@code Explosion} keeps it as {@code private final float radius} with no method of its own (read in

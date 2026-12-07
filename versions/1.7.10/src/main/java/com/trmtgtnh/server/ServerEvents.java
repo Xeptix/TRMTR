@@ -74,6 +74,8 @@ public final class ServerEvents {
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         if (!(event.player instanceof EntityPlayerMP)) return;
+        // The chunks OptiFine's server would never send, ticked for it, before anything of the wear's (1.0.2).
+        OptiFineEdgeChunks.tick((EntityPlayerMP) event.player);
         if (!dueThisTick()) return;
 
         float multiplier = ErosionEngine.multiplierFor(event.player);
@@ -105,8 +107,8 @@ public final class ServerEvents {
     }
 
     /**
-     * Whether this mover may wear the ground this round, under its kind's per-chunk cap (0.9.228; Xep: "Movers per
-     * chunk"): asked only of a mover with a weight above nought, on each sampled tick - the round, every mover asked
+     * Whether this mover may wear the ground this round, under its kind's per-chunk cap (0.9.228): asked only of a
+     * mover with a weight above nought, on each sampled tick - the round, every mover asked
      * on the same tick - in the chunk it stands in. A kind whose cap is off is always let through. Not asked of a
      * fall, which is one landing rather than a crowd.
      */
@@ -122,9 +124,10 @@ public final class ServerEvents {
             TrmtConfig.capFor(kind));
     }
 
-    /** The server stopped: its caps' counts go with it. */
+    /** Discard the stopped server's movement caps and pending recovery uses. */
     public void serverStopped() {
         caps = new MobWear.Caps();
+        FaithfulArea.forgetAll();
     }
 
     /**
@@ -415,7 +418,7 @@ public final class ServerEvents {
         if (com.trmtgtnh.item.ModPotions.treadsLightly(entity, entity.ridingEntity)) return;
         multiplier *= com.trmtgtnh.item.ModPotions.wearFactor(entity, entity.ridingEntity);
 
-        // trmtr-api: the landing's wear carries its cause and who landed (W3 T7).
+        // trmtr-api: the landing's wear carries its cause and who landed.
         com.trmtgtnh.apiload.ApiHooks.enter(com.trmtgtnh.api.WearContext.Cause.IMPACT, entity);
         try {
             ErosionEngine.get()
@@ -448,7 +451,9 @@ public final class ServerEvents {
                 event.explosion.explosionX,
                 event.explosion.explosionY,
                 event.explosion.explosionZ,
-                com.trmtgtnh.util.ExplosionSize.inDetonate(event.explosion));
+                com.trmtgtnh.util.ExplosionSize.inDetonate(event.explosion),
+                // The creature that set it off, whose spreads file shapes its wear.
+                event.explosion.getExplosivePlacedBy());
     }
 
     /** Whether a spared block has been reported yet, so the log says it once a session. */
@@ -533,8 +538,7 @@ public final class ServerEvents {
         if (aimed == null || !aimed.staged) return;
         // Faithful Mode's sand takes no bone meal, as the original's did not; vanilla does what it does with it.
         if (FaithfulProfile.refusesBoneMeal(aimed)) return;
-        // Faithful Mode's grass and dirt take bone meal as the original's did (spec 2.6): the aimed square alone,
-        // one stage back along the healing chain, free of any block, and worth no experience.
+        // In Faithful Mode bone meal heals the centre, sides and corners for free and awards no experience.
         boolean faithful = FaithfulProfile.mendsOneStage(aimed);
 
         // Creative pays nothing, and has to: the game puts back only the stack in the hand after a
@@ -550,9 +554,8 @@ public final class ServerEvents {
         boolean aimedWorn = ErosionEngine.get()
             .restorable(world, event.x, event.y, event.z);
 
-        // The step the heal would take, so worn plain dirt goes on into grass while dirtHealsToGrass is on, as the
-        // original's eroded dirt 0 went to eroded grass 4.
-        int mended = faithful ? purse.mendSquare(world, event.x, event.y, event.z, 1, true, true)
+        // An unworn centre leaves the bone meal to vanilla, even if neighbouring squares are worn.
+        int mended = faithful ? (aimedWorn ? FaithfulArea.recover(world, event.x, event.y, event.z, purse) : 0)
             : ErosionEngine.get()
                 .mendPatch(world, event.x, event.y, event.z, TrmtConfig.bonemealRadius, purse.patchWork());
         if (mended <= 0) {

@@ -15,8 +15,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 /**
- * Real glow under Angelica's Celeritas lighting (Xep, 2026-11-16, approved: "write the @Pseudo mixin that raises
- * Celeritas's computed light for glow quads"). Celeritas lights every vertex of a smoothly lit block itself, with its
+ * Real glow under Angelica's Celeritas lighting. Celeritas lights every vertex of a smoothly lit block itself, with its
  * own smooth lighter and shade, so a glow written there takes exactly the light and shade of the face beneath it - and
  * none of the glow's own. This raises that light, once Celeritas has worked it out for the quad in hand and before it
  * is written into the section's mesh, to the glow's level, block and sky apart and never lowered

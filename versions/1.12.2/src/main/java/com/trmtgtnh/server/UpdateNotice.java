@@ -39,7 +39,7 @@ public final class UpdateNotice {
     public static final String EDITION = "1.12.2-forge";
 
     /**
-     * The edition keys asked, in order (0.9.228; Xep, 2026-10-20: the edition key from the running game): the
+     * The edition keys asked, in order (0.9.228): the
      * running game's and this jar's loader, then the build's own, so a jar the file does not name for the game it
      * runs in still reads its build's line. Here the two are always the same; written so for one shape everywhere.
      */
@@ -134,9 +134,9 @@ public final class UpdateNotice {
     }
 
     /**
-     * The required mods this game wants (G17 R5, 2026-11-11): all of them, but MixinBooter not where it is absent and
-     * this mod's mixins run under the Mixin another mod booted - RLCraft's way, where MixinBooter cannot even start, and
-     * a line saying this mod needs it would send the player for the crash.
+     * The required mods this game wants: all of them, but MixinBooter not where it is absent and this mod's mixins run
+     * under the Mixin another mod booted - RLCraft's way, where MixinBooter cannot even start, and a line saying this
+     * mod needs it would send the player for the crash.
      */
     public static String[][] wanted(String[][] installed, boolean registeredWithoutMixinBooter) {
         java.util.List<String[]> out = new java.util.ArrayList<String[]>();
@@ -205,8 +205,7 @@ public final class UpdateNotice {
     }
 
     /**
-     * The round every eight hours (0.9.221; Xep, 2026-10-09: "make the text post on a 8h schedule, so 3 times a day if
-     * the server stays running that long"): the version file is read again, and once it answers everyone online who
+     * The round every eight hours (0.9.221): the version file is read again, and once it answers everyone online who
      * can update and has not quieted it is told afresh. Server tick, once a second.
      */
     public static void serverTick() {
@@ -236,8 +235,7 @@ public final class UpdateNotice {
         String who = player.getUniqueID()
             .toString();
         if ("silence".equals(what) && build != null && UpdateCheck.trusted(build)) {
-            // Asked first, and done only from the confirmation's own link (Xep, 2026-10-09: "should have a confirm
-            // system").
+            // Asked first, and done only from the confirmation's own link.
             if (!confirmed) {
                 return ask(
                     Support.fill(translate("trmtgtnh.notice.askSilence"), ASK_SILENCE_FALLBACK, build),
@@ -361,13 +359,12 @@ public final class UpdateNotice {
     }
 
     /**
-     * The notice, as a few short lines (0.9.221; Xep, 2026-10-09: "make sure the update chat looks good to the user, is
-     * formatted well, and is digestible"): the headline with the mod's mark - the build to get, in gold, against the
-     * one running - then under it, one thing to a line, the critical fix if a build since was critical for this jar,
-     * what the newest change to it does if the release said, and where to get it; then each required mod older than
-     * this mod wants; and last the Discord, its link on a line of its own. Every line fits the chat's own width, 320 of
-     * the game's pixels, measured against its font: a line that wraps breaks where it likes, and on 1.7.10 it broke
-     * the invite in two.
+     * The notice, as a few short lines (0.9.221): the headline with the mod's mark - the build to get, in gold, against
+     * the one running - then under it, one thing to a line, the critical fix if a build since was critical for this
+     * jar, what the newest change to it does if the release said, and where to get it; then each required mod older
+     * than this mod wants; and last the Discord, its link on a line of its own. Every line fits the chat's own width,
+     * 320 of the game's pixels, measured against its font: a line that wraps breaks where it likes, and on 1.7.10 it
+     * broke the invite in two.
      */
     static List<ITextComponent> lines(UpdateCheck.Answer answer, List<DependencyCheck.Below> needs, boolean update) {
         List<ITextComponent> out = new ArrayList<ITextComponent>();
@@ -446,7 +443,7 @@ public final class UpdateNotice {
 
     /**
      * The headline, with the mod's mark: the build to get in gold, the one running in gray - or, for a build marked
-     * bad (Xep, 2026-10-08), the running build and that it has known issues, with the one to use on the line under it.
+     * bad, the running build and that it has known issues, with the one to use on the line under it.
      */
     static ITextComponent headline(String newer, String running, boolean bad) {
         ITextComponent root = Notices.line("", null, true);
@@ -493,7 +490,7 @@ public final class UpdateNotice {
     }
 
     /**
-     * The critical sentence (0.9.221; Xep, 2026-10-09): "It includes a critical fix (a crash) from 0.9.218." - the
+     * The critical sentence (0.9.221): "It includes a critical fix (a crash) from 0.9.218." - the
      * newest build is still the one named above, and this says why it matters more than usual. The reason is one
      * of {@link UpdateCheck#REASONS}, put into words by this jar's language file, never by the version file.
      */

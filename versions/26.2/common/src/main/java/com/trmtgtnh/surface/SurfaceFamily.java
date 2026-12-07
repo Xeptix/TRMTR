@@ -50,24 +50,24 @@ public enum SurfaceFamily {
     ICE(true),
     /**
      * Soft living floor: Biomes O' Plenty's flesh, under five of its Nether biomes. Neither rock, earth nor grains, so
-     * it presses down under foot and sinks as itself. No rule finds it; a data file names it (0.9.229, W4 T17).
+     * it presses down under foot and sinks as itself. No rule finds it; a data file names it (0.9.229).
      */
     FLESH(true),
     /**
      * Thaumcraft's crusted taint, the hard crust of the Tainted Land. It cracks under foot and creeps back over its own
-     * ruts, so it mends as turf does. No rule finds it; a data file names it (0.9.229, W4 T17).
+     * ruts, so it mends as turf does. No rule finds it; a data file names it (0.9.229).
      */
     TAINT(true),
     /**
      * Sculk, the deep dark's living skin over its rock. It goes still and dark under foot, and its rut opens onto the
      * deepslate it was spread over, by its own {@code wearsThroughTo} list rather than the wholesale switch. No rule
-     * finds it; a data file names it (0.9.229, W4; Xep, 2026-11-11, "Add both families").
+     * finds it; a data file names it (0.9.229).
      */
     SCULK(true),
     /**
      * Twilight Forest's fluffy cloud, the floor of its cloud castles. A foot presses a shallow trough into it and the
      * fluff fills it again within days; under it is air, so it sinks as itself. No rule finds it; a data file names it
-     * (0.9.229, W4). The sixteenth family and the last the four bits of a record hold: a seventeenth needs a new
+     * (0.9.229). The sixteenth family and the last the four bits of a record hold: a seventeenth needs a new
      * format.
      */
     CLOUD(true);

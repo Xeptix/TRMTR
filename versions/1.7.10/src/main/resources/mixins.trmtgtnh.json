@@ -2,6 +2,7 @@
   "required": true,
   "minVersion": "0.7.11",
   "package": "com.trmtgtnh.mixin",
+  "plugin": "com.trmtgtnh.mixin.MixinExtrasGate",
   "refmap": "mixins.trmtgtnh.refmap.json",
   "target": "@env(DEFAULT)",
   "compatibilityLevel": "JAVA_8",
@@ -14,6 +15,7 @@
   ],
   "client": [
     "MixinGrassTint",
+    "MixinServerMoves",
     "MixinGhostTopTurn",
     "MixinGrassSideOverlay",
     "MixinOptiFineGrassSide",
@@ -29,6 +31,7 @@
     "MixinSettledOutline",
     "MixinGhostShaderMaterial",
     "MixinStairMetadata",
+    "MixinStairMetadataWrapped",
     "MixinBlockArrivals",
     "MixinNewArrayRow",
     "MixinPartialChunkHighIds"

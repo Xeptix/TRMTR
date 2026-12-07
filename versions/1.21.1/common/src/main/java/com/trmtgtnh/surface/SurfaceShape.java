@@ -16,11 +16,10 @@ import com.trmtgtnh.erosion.SinkProfile;
  * while the game is running. Deriving it on demand costs two type checks, and it means a block named
  * by hand in a family's list is shaped correctly without detection ever having looked at it.
  *
- * <p>
- * Since 0.9.229 (W3 T6) a data file may give a block its shape, which is resolved into the surface table with the
- * families and sent with it, because collision is the server's; the class is then only what a state without one falls
- * back to. The wire carries {@link DataShape}'s own numbers, never these ordinals, so unlike {@link SurfaceFamily}
- * these may still be reordered freely.
+ * <p> Since 0.9.229 a data file may give a block its shape, which is resolved into the surface table with the
+ * families and sent with it, because collision is the server's; the class is then only what a state without
+ * one falls back to. The wire carries {@link DataShape}'s own numbers, never these ordinals, so unlike {@link
+ * SurfaceFamily} these may still be reordered freely.
  *
  * <p>
  * The three shapes and the two questions about them are exactly the older editions', and that is not
@@ -52,14 +51,14 @@ public enum SurfaceShape {
     STAIR,
 
     /**
-     * Up to eight boxes a data file gives the block (W3 spec 2.4, task T6), the highest of them walked on and sunk
-     * into; the boxes are the file's, in {@link DataShape}, and never decided here.
+     * Up to eight boxes a data file gives the block, the highest of them walked on and sunk into; the boxes are
+     * the file's, in {@link DataShape}, and never decided here.
      */
     BOXES;
 
     /**
-     * What shape this block state stands in: a data file's shape first, then the block's class (W3 spec 2.4, T6). The
-     * one to ask for ground; {@link #ofClass} is the class alone, which only detection asks.
+     * What shape this block state stands in: a data file's shape first, then the block's class. The one to ask for
+     * ground; {@link #ofClass} is the class alone, which only detection asks.
      */
     public static SurfaceShape of(BlockState state) {
         DataShape data = dataOf(state);
@@ -107,11 +106,11 @@ public enum SurfaceShape {
     }
 
     /**
-     * Whether worn ground at this block state can sink at all, by its data shape's own rule ({@link #sunk}'s hold):
-     * not for {@code "sinks": false}, a cap of nothing, or a walked box a pixel tall. The record's sink is the chain's
-     * step and is kept whatever the shape, so whatever chooses how worn ground is drawn - the sunken stand-in, the
-     * sunk top's light, the fringe - asks this rather than the record alone, and a block that collides flat is drawn
-     * flat (W3 T6 follow-up, R3's mossy loam, 2026-11-04).
+     * Whether worn ground at this block state can sink at all, by its data shape's own rule ({@link #sunk}'s
+     * hold): not for {@code "sinks": false}, a cap of nothing, or a walked box a pixel tall. The record's sink is
+     * the chain's step and is kept whatever the shape, so whatever chooses how worn ground is drawn - the sunken
+     * stand-in, the sunk top's light, the fringe - asks this rather than the record alone, and a block that
+     * collides flat is drawn flat.
      */
     public static boolean sinks(BlockState state) {
         return sinks(dataOf(state));
@@ -129,11 +128,11 @@ public enum SurfaceShape {
     }
 
     /**
-     * The stair a data file's {@code stair} over a block that is not one stands as (W3 T6): vanilla's stair at the
-     * facing and half the state names, where it has a horizontal {@code facing} and a {@code half} of {@code top}, read
-     * by name, and otherwise facing north and resting on the floor; always straight, since the corner a stair turns
-     * comes from its neighbours' stair properties, which such a block has none of. Null for a real stair, which is its
-     * own, and for anything that is not a data stair.
+     * The stair a data file's {@code stair} over a block that is not one stands as: vanilla's stair at the facing
+     * and half the state names, where it has a horizontal {@code facing} and a {@code half} of {@code top}, read
+     * by name, and otherwise facing north and resting on the floor; always straight, since the corner a stair
+     * turns comes from its neighbours' stair properties, which such a block has none of. Null for a real stair,
+     * which is its own, and for anything that is not a data stair.
      */
     public static BlockState stairStandIn(BlockState state) {
         if (state == null || state.getBlock() instanceof StairBlock) return null;

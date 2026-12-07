@@ -20,7 +20,7 @@ import com.trmtgtnh.client.settings.HoverText;
 
 /**
  * A question the settings screens ask with more than two answers (0.9.228): what to do about a restart or a resource
- * reload after Save (spec M13.3), and whether to save before switching to the other screen (M14.2) - which the game's
+ * reload after Save, and whether to save before switching to the other screen - which the game's
  * own yes-or-no screen cannot ask, having two buttons. Drawn on the settings' dark dirt: its lines in a box, the first
  * gold, and its answers as the game's own buttons in a row under them. Escape is the last answer, which is always the
  * one that changes nothing.

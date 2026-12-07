@@ -13,8 +13,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.trmtgtnh.block.BlockGhost;
 
 /**
- * A worn stair is a stair to the stair rules - the 1.7.10 edition's {@code MixinStairMetadata}, carried as this version
- * reads a neighbour (0.9.223, spec GF5).
+ * A worn stair is a stair to the stair rules - the 1.7.10 edition's {@code MixinStairMetadata}, carried as
+ * this version reads a neighbour (0.9.223).
  *
  * <p>
  * Vanilla decides a stair's corner from its neighbours: {@code getStairsShape} reads the square behind it and the square

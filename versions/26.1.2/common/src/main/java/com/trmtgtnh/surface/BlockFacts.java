@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
 
 /**
- * Every input {@link Detection} has, behind one interface (W4 spec 3.2), so the rules can be asked of a live block in a
+ * Every input {@link Detection} has, behind one interface, so the rules can be asked of a live block in a
  * game or of a line of a golden file with no game.
  *
  * <p>
@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.SoundType;
  * game still does.
  *
  * <p>
- * {@link #dump} is the opposite and only the census calls it: everything, of every block, written down as {@link Dump}
+ * {@link #dump} is the opposite and only the block registry review calls it: everything, of every block, written down as {@link Dump}
  * for the golden file, each question guarded because nothing else is asking it. {@link #parse} reads that back with no
  * game, which is what {@code DetectionReplayTest} replays.
  *
@@ -97,9 +97,9 @@ public interface BlockFacts {
      * What a vanilla class or block says it is, one of the {@code CLASS_} words, or null. One word holds it: a block
      * extends at most one of {@code LeavesBlock}, {@code GrassBlock} and {@code ColoredFallingBlock}, and dirt is three
      * of the game's own blocks by identity ({@code dirt}, {@code coarse_dirt}, {@code podzol}), none of which extends
-     * any of those. 1.21 folded {@code SandBlock} and {@code GravelBlock} into {@code ColoredFallingBlock}, so its word
-     * is the block's own sound's, {@code gravel} for gravel's and {@code sand} for any other, as the rules always read
-     * it: the one class word a block's own code answers, so {@link Detection} asks it once, where it always did.
+     * any of those. 1.21 folded {@code SandBlock} and {@code GravelBlock} into {@code ColoredFallingBlock}.
+     * Vanilla gravel, sand and red sand keep their word by identity even when a mod replaces their sound. A
+     * modded falling block gets a word only from a known gravel or sand sound.
      */
     String vanillaClass();
 
@@ -182,7 +182,7 @@ public interface BlockFacts {
 
         @Override
         public SurfaceShape shape() {
-            // By class alone: detection classifies before any data is published (W3 T6, as 1.12.2 and 1.7.10).
+            // By class alone: detection classifies before any data is published (as 1.12.2 and 1.7.10).
             return SurfaceShape.ofClass(block.defaultBlockState());
         }
 
@@ -212,12 +212,21 @@ public interface BlockFacts {
             if (block instanceof LeavesBlock) return CLASS_LEAVES;
             if (block instanceof GrassBlock) return CLASS_GRASS;
             if (block == Blocks.DIRT || block == Blocks.COARSE_DIRT || block == Blocks.PODZOL) return CLASS_DIRT;
-            // Vanilla's sand, red sand and gravel and nothing else of vanilla's: the sound says which, as
-            // SurfaceRegistry's classifier said it before the split.
+            // These vanilla blocks keep their family when a mod replaces their sound.
+            if (block == Blocks.GRAVEL) return CLASS_GRAVEL;
+            if (block == Blocks.SAND || block == Blocks.RED_SAND) return CLASS_SAND;
             if (block instanceof ColoredFallingBlock) {
-                return block.defaultBlockState()
-                    .getSoundType() == SoundType.GRAVEL ? CLASS_GRAVEL : CLASS_SAND;
+                return fallingClass(block, block.defaultBlockState().getSoundType());
             }
+            return null;
+        }
+
+        /** A modded falling block uses a known sound; an unknown one has no class word. */
+        static String fallingClass(Block block, SoundType sound) {
+            if (block == Blocks.GRAVEL) return CLASS_GRAVEL;
+            if (block == Blocks.SAND || block == Blocks.RED_SAND) return CLASS_SAND;
+            if (sound == SoundType.GRAVEL) return CLASS_GRAVEL;
+            if (sound == SoundType.SAND) return CLASS_SAND;
             return null;
         }
 
@@ -238,7 +247,7 @@ public interface BlockFacts {
     }
 
     /**
-     * Everything about a block, asked at once. For the census alone, which asks every block of a pack by name in a run
+     * Everything about a block, asked at once. For the block registry review alone, which asks every block of a pack by name in a run
      * of its own: each question that reaches a block's own code is guarded, because here it is asked of blocks the
      * rules would never have put it to. A throw gives the answer that keeps a block out. Whether it keeps state is a
      * class's answer and cannot throw at this version, so it is not guarded; the class word is guarded, as a falling
@@ -319,7 +328,7 @@ public interface BlockFacts {
         return new Dump(name, material, shape, slab, cube, opaque, keeps, vanillaClass, never);
     }
 
-    /** A block's facts as plain values: written by the census, read from a golden file, and game-free. */
+    /** A block's facts as plain values: written by the block registry review, read from a golden file, and game-free. */
     final class Dump implements BlockFacts {
 
         private final String name;

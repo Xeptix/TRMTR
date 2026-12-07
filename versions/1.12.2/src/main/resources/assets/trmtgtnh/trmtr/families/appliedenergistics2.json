@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "_": [
+    "Natural slabs and stairs take their surface family, and worked variants stay unworn."
+  ],
+  "entries": [
+    { "blocks": ["appliedenergistics2:smooth_sky_stone_double_slab", "appliedenergistics2:smooth_sky_stone_slab"], "family": "none" }
+  ]
+}

@@ -25,7 +25,7 @@ import com.trmtgtnh.config.TrmtConfig;
  * instead of the block it stands for, so both have to be handed on.
  *
  * <p>
- * The third is a thing the block <em>is</em>, and it was missing from this edition until 2026-10-06:
+ * The third is a thing the block <em>is</em>, and it was missing from this edition until:
  * the footing it insists on. This javadoc used to say "two of those ways" and mean it, which is how
  * the absence went unseen - a list that sounds complete is not a list anybody checks.
  *
@@ -110,6 +110,36 @@ public final class GhostInherit {
             // A block that will not say what shape it is still gets the usual footing rather than
             // taking a chunk's collision pass down with it.
             return null;
+        } finally {
+            leave();
+        }
+    }
+
+    /**
+     * How high a block's own collision stands in its cell, from its floor, where it spans its square and stops short of
+     * the top: soul sand's 14 pixels of 16, mud's and a path's. 1 for every other block, and for one with no collision,
+     * one narrower than its square ({@link #ownFootingAt} answers that), or one that cannot say.
+     *
+     * <p>
+     * Worn ground is cut down from this top, never built up past it (1.0.2: "Fix both"), the 1.7.10 edition's
+     * GhostInherit.ownTopAt. Until 1.0.2 a worn square stood a full cell high until it had sunk two pixels, while the
+     * server's own soul sand stayed 14, so a player stepped up onto worn soul sand and stood a block higher in the
+     * game's eyes than the server had them. Both sides cap their worn box here.
+     */
+    public static double ownTopAt(BlockState covered, BlockGetter world, BlockPos pos) {
+        if (covered == null || covered.getBlock() instanceof BlockGhost) return 1.0D;
+        if (!enter()) return 1.0D;
+        try {
+            VoxelShape own = covered.getCollisionShape(world, pos);
+            if (own == null || own.isEmpty()) return 1.0D;
+            net.minecraft.world.phys.AABB bounds = own.bounds();
+            boolean spans = bounds.minX <= TOLERANCE && bounds.minZ <= TOLERANCE
+                && bounds.maxX >= 1.0D - TOLERANCE
+                && bounds.maxZ >= 1.0D - TOLERANCE;
+            return spans && bounds.maxY > 0.0D && bounds.maxY < 1.0D - TOLERANCE ? bounds.maxY : 1.0D;
+        } catch (RuntimeException awkwardBlock) {
+            // A block that cannot say its own top without a world, or will not, keeps the whole cell, as before.
+            return 1.0D;
         } finally {
             leave();
         }
@@ -221,7 +251,7 @@ public final class GhostInherit {
 
     /**
      * Flesh's and crusted taint's own hardness where a square answers through their stand-in, or NaN: soul sand and
-     * mycelium are the nearest vanilla ground, and softer than the real blocks (0.9.229, W4 T17; see
+     * mycelium are the nearest vanilla ground, and softer than the real blocks (0.9.229, see
      * {@link GhostFamily#ownHardness}).
      */
     static float standInHardness(Block ghost, BlockGetter world, BlockPos pos) {
@@ -244,8 +274,7 @@ public final class GhostInherit {
 
     /**
      * How fast this player breaks the covered block, tool and all, or NaN to let the ghost answer - the 1.7.10
-     * edition's {@code GhostLogic.blockHardness} and {@code breakSpeed} in one, because this version asks them as one
-     * (spec GF11, GF12).
+     * edition's {@code GhostLogic.blockHardness} and {@code breakSpeed} in one, because this version asks them as one.
      *
      * <p>
      * A break is the player's speed against the block, over its hardness, over thirty where the tool can harvest it and
@@ -272,8 +301,8 @@ public final class GhostInherit {
             float own = standInHardness(ghost, world, pos);
             if (!Float.isNaN(own)) {
                 // Flesh and crusted taint answer through a stand-in softer than the real block: its progress at
-                // the real block's hardness, as progress goes as one over hardness (0.9.229, W4 T17).
-                // And sculk, which stands in as obsidian here, is dug as a block that needs no tool (0.9.229, W4).
+                // the real block's hardness, as progress goes as one over hardness.
+                // And sculk, which stands in as obsidian here, is dug as a block that needs no tool.
                 BlockState dug = GhostFamily.dugAs(GhostFamily.familyAt(world, pos), covered);
                 float its = dug.getDestroySpeed(world, pos);
                 float progress = dug.getDestroyProgress(player, new OriginView(world, pos, dug), pos);
@@ -289,7 +318,7 @@ public final class GhostInherit {
 
     /**
      * Whether the covered block would hold a plant, or null to let the ghost answer - the 1.7.10 edition's
-     * {@code GhostLogic.sustainsPlant} (spec GF15), for Forge, which asks a block this by identity.
+     * {@code GhostLogic.sustainsPlant}, for Forge, which asks a block this by identity.
      *
      * <p>
      * The question itself is Forge's ({@code canSustainPlant}, with a plant type this module cannot name), so the Forge
@@ -312,7 +341,7 @@ public final class GhostInherit {
 
     /**
      * The ground a plant is asked to stand on: the block a ghost covers, where the ground is a ghost, and otherwise the
-     * ground itself - for Fabric, whose plants decide this themselves rather than asking the block (spec GF15).
+     * ground itself - for Fabric, whose plants decide this themselves rather than asking the block.
      *
      * <p>
      * Vanilla's plants check the block below them by identity - grass, dirt, sand - and a ghost is none of those
@@ -379,7 +408,7 @@ public final class GhostInherit {
         BlockState covered = coveredAt(ground.getBlock(), pos);
         if (covered == null) return world;
         // A plant asked from a level is handed a level, as Forge hands it the world it was asked through - a bare
-        // view could not answer a plant that reads the light or takes its world for the level (0.9.223, spec GF15).
+        // view could not answer a plant that reads the light or takes its world for the level.
         if (world instanceof net.minecraft.world.level.LevelReader) {
             return new OriginLevelView((net.minecraft.world.level.LevelReader) world, pos, covered);
         }
@@ -388,7 +417,7 @@ public final class GhostInherit {
 
     /**
      * The covered block's support shape - what a torch, a lever, a ladder or a block that needs a sturdy face reads off
-     * this square - or null to let the ghost answer: the 1.7.10 edition's {@code GhostLogic.sideSolid} (spec GF16).
+     * this square - or null to let the ghost answer: the 1.7.10 edition's {@code GhostLogic.sideSolid}.
      *
      * <p>
      * This version asks whether a face is sturdy of the block's support shape, which is its collision shape unless the

@@ -21,12 +21,12 @@ import com.trmtgtnh.client.render.SunkLighting;
 import com.trmtgtnh.client.texture.SunkLight;
 
 /**
- * {@link MixinGhostShadeVanilla} in a game without MixinExtras (G17 R5, 2026-11-11): the same fetch remembered and the
- * same shade answered, redirected rather than wrapped because MixinExtras comes with MixinBooter and a pack that boots
- * its own Mixin, such as RLCraft, has neither. {@link OculusGate} applies this or that, never both, so this carries the
- * sunk top's light as well, word for word - that one needs no MixinExtras, but it lives in the mixin this stands in
- * for, and OlderMixinCopesTest holds the two copies the same. The one difference is a redirect's: another mod
- * redirecting the same call is refused by Mixin rather than chained.
+ * {@link MixinGhostShadeVanilla} in a game without MixinExtras: the same fetch remembered and the same shade answered,
+ * redirected rather than wrapped because MixinExtras comes with MixinBooter and a pack that boots its own Mixin, such
+ * as RLCraft, has neither. {@link OculusGate} applies this or that, never both, so this carries the sunk top's light as
+ * well, word for word - that one needs no MixinExtras, but it lives in the mixin this stands in for, and
+ * OlderMixinCopesTest holds the two copies the same. The one difference is a redirect's: another mod redirecting the
+ * same call is refused by Mixin rather than chained.
  */
 @Mixin(targets = "net.minecraft.client.renderer.BlockModelRenderer$AmbientOcclusionFace")
 public abstract class MixinGhostShadeVanillaRedirected {

@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "_": [
+    "Natural slabs and stairs take their surface family, and worked variants stay unworn.",
+    "Thaumcraft 6's crusted taint wears as the taint family, matching the 1.7.10 edition, where Crusted Taint (Thaumcraft 4's blockTaint, value 0) is the survey's ruling from FTB Infinity (1.0.2). Thaumcraft 6 names its crust as a block of its own, thaumcraft:taint_crust, read from its own jar (Thaumcraft-1.12.2-6.1.BETA26, assets/thaumcraft/blockstates/taint_crust.json) and from Enigmatica 2: Expert's survey registry. Its tainted soil and tainted rock wear as the taint family beside the crust, and its block of flesh as the flesh family, as Biomes O' Plenty's flesh does."
+  ],
+  "entries": [
+    { "blocks": ["thaumcraft:taint_crust"], "family": "taint" },
+    { "blocks": ["thaumcraft:slab_arcane_stone", "thaumcraft:slab_double_arcane_stone"], "family": "stone" },
+    { "blocks": ["thaumcraft:taint_soil", "thaumcraft:taint_rock"], "family": "taint" },
+    { "blocks": ["thaumcraft:flesh_block"], "family": "flesh" }
+  ]
+}

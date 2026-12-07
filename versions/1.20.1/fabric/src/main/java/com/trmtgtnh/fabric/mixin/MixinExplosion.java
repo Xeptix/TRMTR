@@ -55,6 +55,7 @@ public abstract class MixinExplosion {
 
     @Inject(method = "finalizeExplosion", at = @At("HEAD"))
     private void trmt$detonated(boolean particles, CallbackInfo callback) {
-        ServerEvents.exploded(level, x, y, z, ExplosionSize.of((Explosion) (Object) this), toBlow);
+        ServerEvents.exploded(level, x, y, z, ExplosionSize.of((Explosion) (Object) this), toBlow,
+            ((Explosion) (Object) this).getIndirectSourceEntity());
     }
 }

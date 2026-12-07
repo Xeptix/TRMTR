@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "_": [
+    "Natural slabs and stairs take their surface family, and worked variants stay unworn."
+  ],
+  "entries": [
+    { "blocks": ["Botania:biomeStoneA0SlabFull", "Botania:biomeStoneA10SlabFull", "Botania:biomeStoneA11SlabFull", "Botania:biomeStoneA12SlabFull", "Botania:biomeStoneA13SlabFull", "Botania:biomeStoneA14SlabFull", "Botania:biomeStoneA15SlabFull", "Botania:biomeStoneA1SlabFull", "Botania:biomeStoneA2SlabFull", "Botania:biomeStoneA3SlabFull", "Botania:biomeStoneA4SlabFull", "Botania:biomeStoneA5SlabFull", "Botania:biomeStoneA6SlabFull", "Botania:biomeStoneA7SlabFull", "Botania:biomeStoneA8SlabFull", "Botania:biomeStoneA9SlabFull", "Botania:biomeStoneB0SlabFull", "Botania:biomeStoneB1SlabFull", "Botania:biomeStoneB2SlabFull", "Botania:biomeStoneB3SlabFull", "Botania:biomeStoneB4SlabFull", "Botania:biomeStoneB5SlabFull", "Botania:biomeStoneB6SlabFull", "Botania:biomeStoneB7SlabFull", "Botania:stone0SlabFull", "Botania:stone10SlabFull", "Botania:stone11SlabFull", "Botania:stone1SlabFull", "Botania:stone2SlabFull", "Botania:stone3SlabFull", "Botania:stone8SlabFull", "Botania:stone9SlabFull"], "family": "stone" },
+    { "blocks": ["Botania:dirtPath0Slab", "Botania:dirtPath0SlabFull"], "family": "dirt" }
+  ]
+}

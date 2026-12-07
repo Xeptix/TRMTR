@@ -7,13 +7,11 @@ import net.minecraft.client.Minecraft;
 /**
  * Asks for the wear pictures to be built again, and keeps a run of edits to one rebuild.
  *
- * <p>
- * Everything a wear picture is made of is read when the pictures are composed, and nothing outside
- * that composition can change one - so a setting that decides what a picture looks like does nothing
- * whatever until the next one. The 1.7.10 edition answered that for a long time by asking the player
- * to press F3+T, which is a debug keybinding, reloads every pack, language, sound and atlas in the
- * game rather than the one that matters, and is not a thing anybody should have to know to make a
- * setting they just changed take effect.
+ * <p> Everything a wear picture is made of is read when the pictures are composed, and nothing outside that
+ * composition can change one - so a setting that decides what a picture looks like does nothing whatever until
+ * the next one. The 1.7.10 edition answered that for a long time by asking the player to press +T, which is a
+ * debug keybinding, reloads every pack, language, sound and atlas in the game rather than the one that
+ * matters, and is not a thing anybody should have to know to make a setting they just changed take effect.
  *
  * <p>
  * Carried from the 1.12.2 edition's client proxy, which has no counterpart here.
@@ -39,13 +37,11 @@ public final class WearRestitch {
     /**
      * Asks for the wear pictures to be built again.
      *
-     * <p>
-     * Everything a wear texture is made of is read while the atlas is being stitched, and nothing outside a
-     * stitch can change one - so a setting that decides what a picture looks like does nothing whatever until
-     * the next one. The other edition answered that for a long time by asking the player to press F3+T, which
-     * is a debug keybinding, reloads every pack, language, sound and atlas in the game rather than the one
-     * that matters, and is not a thing anybody should have to know to make a setting they just changed take
-     * effect.
+     * <p> Everything a wear texture is made of is read while the atlas is being stitched, and nothing outside a
+     * stitch can change one - so a setting that decides what a picture looks like does nothing whatever until the
+     * next one. The other edition answered that for a long time by asking the player to press +T, which is a debug
+     * keybinding, reloads every pack, language, sound and atlas in the game rather than the one that matters, and
+     * is not a thing anybody should have to know to make a setting they just changed take effect.
      */
     public void requestRestitch(String reason) {
         if (restitchWanted == null) com.trmtgtnh.Trmt.LOG.info("Rebuilding the wear pictures: {}", reason);
@@ -72,7 +68,7 @@ public final class WearRestitch {
         Minecraft mc = Minecraft.getInstance();
         // Held while an overlay stands, a resource reload's as often as not. Only that overlay finishes its reload,
         // so one put over it leaves the reload's future open for good and two reloads at the model manager at once:
-        // a resource pack and a data pack changed in the same moment, every time on 1.16.5 (0.9.229, T19).
+        // a resource pack and a data pack changed in the same moment, every time on 1.16.5 (0.9.229).
         if (mc.getOverlay() != null) {
             restitchIn = 0;
             return;
@@ -115,17 +111,16 @@ public final class WearRestitch {
     /**
      * Builds the wear pictures again: the model manager, the item renderer and the block renderer, then every chunk.
      *
-     * <p>
-     * Both older editions compose their wear pictures into the block atlas while it is being stitched, so asking for
-     * the atlas to be stitched again - and, at 1.12.2, for every model to be baked against it - rebuilds the pictures
-     * and touches nothing else. Here the pictures are composed into a resource pack of this mod's own, and until 0.9.223
-     * this was the whole reload - packs, languages, sounds, models, atlas - on the reading that a pack is looked at only
-     * when packs are read. The pack is not where the narrowing happens, though (WP67, the worker's report in the 1.7.10
-     * tree's docs/goals/0.9.223-WP30-WP67.md): it stays open in the resource manager and draws every picture fresh
-     * whenever the block atlas is stitched, and the model manager's prepare stitches it. So the model manager runs
-     * alone, through the same prepare-then-apply barrier a full reload uses and under the same loading screen; then the
-     * item renderer, whose items would otherwise keep models baked against the atlas just closed, and the block
-     * renderer, whose water and lava would keep its sprites; then every chunk is built again, as a full reload ends.
+     * <p> Both older editions compose their wear pictures into the block atlas while it is being stitched, so
+     * asking for the atlas to be stitched again - and, at 1.12.2, for every model to be baked against it -
+     * rebuilds the pictures and touches nothing else. Here the pictures are composed into a resource pack of this
+     * mod's own, and until 0.9.223 this was the whole reload - packs, languages, sounds, models, atlas - on the
+     * reading that a pack is looked at only when packs are read. The pack is not where the narrowing happens,
+     * though: it stays open in the resource manager and draws every picture fresh whenever the block atlas is
+     * stitched, and the model manager's prepare stitches it. So the model manager runs alone, through the same
+     * prepare-then-apply barrier a full reload uses and under the same loading screen; then the item renderer,
+     * whose items would otherwise keep models baked against the atlas just closed, and the block renderer, whose
+     * water and lava would keep its sprites; then every chunk is built again, as a full reload ends.
      *
      * <p>
      * Under OptiFine it is still the whole reload: OptiFine rebuilds its better grass, custom colors and shader layers

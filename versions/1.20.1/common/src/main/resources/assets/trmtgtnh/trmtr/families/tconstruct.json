@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "_": [
+    "Natural slabs and stairs take their surface family, and worked variants stay unworn."
+  ],
+  "entries": [
+    { "blocks": ["tconstruct:seared_cobble_slab", "tconstruct:seared_cobble_stairs", "tconstruct:seared_stone_slab", "tconstruct:seared_stone_stairs"], "family": "none" }
+  ]
+}

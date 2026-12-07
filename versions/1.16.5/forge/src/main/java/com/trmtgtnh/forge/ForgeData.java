@@ -13,8 +13,7 @@ import net.minecraftforge.forgespi.language.IModInfo;
 import com.trmtgtnh.dataload.DataFiles;
 
 /**
- * Where Forge's mods are, for the data read (W3 spec 2.10: "1.16.5 Forge: Forge's mod file list"; task T4, carried in
- * T17): each file Forge loaded mods from, once, with the mod ids it holds and the root its resources are read from -
+ * The data loader reads each file Forge loaded mods from, once, with the mod ids it holds and the root its resources are read from -
  * the jar's own root inside the jar, or in a development run the folder Forge finds {@code assets} in among the run's
  * class and resource folders ({@code IModFile.findResource}, which asks each folder in turn).
  * {@link DataFiles#rootOf} takes that root from what {@code findResource} gives, which inside a jar has no parent.

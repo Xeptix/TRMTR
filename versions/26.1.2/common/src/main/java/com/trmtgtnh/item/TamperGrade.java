@@ -134,9 +134,8 @@ public final class TamperGrade {
      * <p>
      * <strong>Once, on either side.</strong> The list itself asks nothing of the pack, so it is read the first time
      * anything asks - a client of a dedicated server included, which never builds recipes; until 0.9.222 it was read
-     * only in that build, so such a client named, drew and barred every tamper as iron, with iron's reach (spec
-     * TA10). And read once, as the 1.7.10 edition does at post-init, rather than again at every datapack reload,
-     * where a changed list moved every grade and recipe at the next {@code /reload} (TA9). Which grades the pack can
+     * only in that build, so such a client named, drew and barred every tamper as iron, with iron's reach. And read once, as the 1.7.10 edition does at post-init, rather than again at every datapack reload,
+     * where a changed list moved every grade and recipe at the next {@code /reload}. Which grades the pack can
      * supply is a question for the tags, settled the first time they have arrived.
      */
     public static void resolve() {

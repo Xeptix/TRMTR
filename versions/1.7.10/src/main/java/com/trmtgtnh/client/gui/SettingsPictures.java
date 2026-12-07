@@ -611,9 +611,9 @@ final class SettingsPictures {
     };
 
     /**
-     * A dimension's picture (0.9.228; Xep, from "Choose a dimension" in GT New Horizons: every row an empty frame): the
+     * A dimension's picture (0.9.228): the
      * vanilla three by their ground - grass, netherrack, end stone - and any other by the portal, so no dimension is
-     * drawn as an empty frame. The portal is the default for a mod's dimension, for Xep to change.
+     * drawn as an empty frame. The portal is the default for a mod's dimension.
      */
     static Object dimensionPicture(Integer id) {
         int which = DimensionPictures.of(id);

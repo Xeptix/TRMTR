@@ -10,7 +10,7 @@ import com.trmtgtnh.data.DataKind;
 import com.trmtgtnh.data.DataTable;
 
 /**
- * What the looks files say of one block state, for the texture build (W3 spec 2.1, task T5): its look and strength,
+ * What the looks files say of one block state, for the texture build: its look and strength,
  * the face it wears in place of its own top, the layer behind a cut-away face, its authored stage pictures, and
  * whether its worn top turns with its position (0.9.229, {@code turns}).
  *
@@ -30,7 +30,7 @@ public final class BlockLooks {
     public static final class Look {
 
         /** No file names this state. */
-        public static final Look NONE = new Look(null, null, null, null, Collections.<String>emptyList(), null);
+        public static final Look NONE = new Look(null, null, null, null, Collections.<String>emptyList(), null, null);
 
         /** The look's id ({@code FamilySettings.PATTERN_*}), or null. */
         public final String pattern;
@@ -47,18 +47,27 @@ public final class BlockLooks {
          * face's own pixels and names decide ({@code FaceDirection}). A file's word wins over both (0.9.229).
          */
         public final Boolean turns;
+        /**
+         * The id of a pattern a {@code patterns/} file defines ({@code ns:name}, trmtr-api 1.1.0), drawn in place of
+         * {@link #pattern} wherever this TRMTR knows the pattern; or null. {@link #pattern} stays what an older TRMTR,
+         * which never reads this key, draws, and what this one draws where no side defines the id.
+         */
+        public final String custom;
 
-        Look(String pattern, Float strength, String face, String innerLayer, List<String> stages, Boolean turns) {
+        Look(String pattern, Float strength, String face, String innerLayer, List<String> stages, Boolean turns,
+            String custom) {
             this.pattern = pattern;
             this.strength = strength;
             this.face = face;
             this.innerLayer = innerLayer;
             this.stages = Collections.unmodifiableList(stages);
             this.turns = turns;
+            this.custom = custom;
         }
 
         public boolean isNone() {
-            return pattern == null && strength == null
+            return pattern == null && custom == null
+                && strength == null
                 && face == null
                 && innerLayer == null
                 && stages.isEmpty()
@@ -66,8 +75,8 @@ public final class BlockLooks {
         }
 
         /**
-         * The face the set planner files a block state under when the block will not name its own top (Codex review
-         * R18): the file's face, or, for a file that gives only authored pictures, its first picture. Null when the
+         * The face the set planner files a block state under when the block will not name its own top: the file's face,
+         * or, for a file that gives only authored pictures, its first picture. Null when the
          * file gives neither, and the state is left to the planner's rescue as before. Without it a block whose icon
          * cannot be asked for never drew the pictures its looks file gave it.
          */
@@ -106,6 +115,10 @@ public final class BlockLooks {
             // Under client.wearTurns' turn only, a set that turns is drawn with one pattern and one that keeps still
             // with all of them, so two blocks a file tells apart here cannot share one set.
             if (turns != null) out.append(turns.booleanValue() ? " turns" : " still");
+            // A pattern's id, so two blocks drawing different patterns never share one set; what the id stands for is
+            // in each picture's own key, and a change to it rebuilds the pictures (trmtr-api 1.1.0).
+            if (custom != null) out.append(" pattern ")
+                .append(custom);
             return out.toString();
         }
     }
@@ -116,6 +129,8 @@ public final class BlockLooks {
     private static final class Kept {
 
         final DataTable table;
+        /** The set that gave blocks their patterns when these answers were kept. */
+        volatile Object assigning;
         final Map<String, Look> answers = new ConcurrentHashMap<String, Look>();
 
         Kept(DataTable table) {
@@ -134,14 +149,17 @@ public final class BlockLooks {
     public static Look of(DataTable table, String blockName, int meta) {
         if (table == null || blockName == null) return Look.NONE;
         Kept here = kept;
-        if (here.table != table) {
+        Object assigning = com.trmtgtnh.client.texture.PatternSet.assigning(table);
+        if (here.table != table || here.assigning != assigning) {
             here = new Kept(table);
+            here.assigning = assigning;
             kept = here;
         }
         String key = blockName + "|" + (meta & 0xF);
         Look known = here.answers.get(key);
         if (known != null) return known;
         Look found = read(table, blockName, meta & 0xF);
+        found = given(table, found, blockName, meta & 0xF, null, null);
         here.answers.put(key, found);
         return found;
     }
@@ -158,6 +176,7 @@ public final class BlockLooks {
             Object inner = facts.value("innerLayer");
             Object stages = facts.value("stages");
             Object turns = facts.value("turns");
+            Object custom = facts.value("pattern");
             List<String> pictures = new ArrayList<String>();
             if (stages instanceof List) {
                 for (Object each : (List<?>) stages) if (each instanceof String) pictures.add((String) each);
@@ -168,7 +187,8 @@ public final class BlockLooks {
                 face instanceof String ? (String) face : null,
                 inner instanceof String ? (String) inner : null,
                 pictures.size() >= 2 ? pictures : Collections.<String>emptyList(),
-                turns instanceof Boolean ? (Boolean) turns : null);
+                turns instanceof Boolean ? (Boolean) turns : null,
+                custom instanceof String ? (String) custom : null);
             return look.isNone() ? Look.NONE : look;
         } catch (RuntimeException unexpected) {
             return Look.NONE;
@@ -200,6 +220,25 @@ public final class BlockLooks {
     }
 
     /**
+     * Every pattern id a looks file names, for asking whether a set of patterns moved anything drawn (trmtr-api
+     * 1.1.0). Never throws.
+     */
+    public static java.util.Set<String> patternsNamed(DataTable table) {
+        java.util.Set<String> out = new java.util.TreeSet<String>();
+        if (table == null) return out;
+        try {
+            for (DataTable.Facts facts : table.targets(DataKind.LOOKS)
+                .values()) {
+                Object id = facts.value("pattern");
+                if (id instanceof String) out.add((String) id);
+            }
+        } catch (RuntimeException unexpected) {
+            // Nothing named, as for a table that names nothing.
+        }
+        return out;
+    }
+
+    /**
      * Which authored picture a gradation shows: the gradations spread across the pictures in order, the first
      * gradations on the first picture and the last on the last (FORMAT.md, "looks/": "TRMTR spreads its wear stages
      * across them in order").
@@ -207,7 +246,7 @@ public final class BlockLooks {
      * <p>
      * Up to as many pictures as gradations, each picture takes an even share of the gradations. With more pictures than
      * gradations, the first gradation shows the first picture and the last the last, spread over {@code pictures - 1}
-     * and {@code stageCount - 1} to the nearest (Codex review R18): the share form gave three gradations over four
+     * and {@code stageCount - 1} to the nearest: the share form gave three gradations over four
      * pictures 0, 1 and 2, and the deepest picture never drew.
      */
     public static int stagePicture(int stage, int stageCount, int pictures) {
@@ -227,11 +266,32 @@ public final class BlockLooks {
     public static int signature(DataTable table) {
         if (table == null) return 0;
         try {
+            // The patterns the looks name are baked in as the looks are (trmtr-api 1.1.0).
             return table.targets(DataKind.LOOKS)
                 .toString()
-                .hashCode();
+                .hashCode() * 31
+                + Long.valueOf(com.trmtgtnh.client.texture.PatternSet.drawnSignature(table, patternsNamed(table)))
+                    .hashCode();
         } catch (RuntimeException unexpected) {
             return 0;
+        }
+    }
+
+    /**
+     * A block's look with the pattern a pattern entry gives it ("C": server data, the server's own on a visit),
+     * where no looks entry gives the block a look of its own: a looks file naming a look, a pattern or pictures for a
+     * block is the player's own choice, and wins. Never throws.
+     */
+    private static Look given(DataTable table, Look found, String blockName, int meta,
+        java.util.Map<String, String> state, java.util.Collection<String> tags) {
+        if (found.pattern != null || found.custom != null || !found.stages.isEmpty()) return found;
+        try {
+            String id = com.trmtgtnh.client.texture.PatternSet.assigning(table)
+                .givenTo(blockName, meta, state, tags);
+            if (id == null) return found;
+            return new Look(null, found.strength, found.face, found.innerLayer, found.stages, found.turns, id);
+        } catch (RuntimeException unexpected) {
+            return found;
         }
     }
 }

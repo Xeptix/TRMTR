@@ -99,6 +99,36 @@ final class FrexMaterial {
     }
 
     /**
+     * A FREX material with smooth lighting off and everything else kept, copied by FREX's own finder, for a block a
+     * plugin draws: Canvas lights a material that disables smooth lighting flat. Null where the material
+     * is not FREX's or the finder will not copy it.
+     */
+    static RenderMaterial flat(RenderMaterial material) {
+        if (material == null || copyFrom == null || materialClass == null || !materialClass.isInstance(material)) {
+            return null;
+        }
+        try {
+            Renderer renderer = RendererAccess.INSTANCE.getRenderer();
+            if (renderer == null) return null;
+            MaterialFinder finder = renderer.materialFinder();
+            if (!finderClass.isInstance(finder)) return null;
+            MaterialFinder copied = (MaterialFinder) copyFrom.invoke(finder, material);
+            return copied.disableAo(0, true)
+                .find();
+        } catch (Throwable awkward) {
+            // As of() gives up: a seam that failed once is not asked again this session, and the hooked block keeps the
+            // material it was given, smooth, which is how it drew before.
+            mapOf = null;
+            mapped = null;
+            copyFrom = null;
+            finderClass = null;
+            materialClass = null;
+            Trmt.LOG.warn("Giving up on the FREX material override: {}", awkward.toString());
+            return null;
+        }
+    }
+
+    /**
      * The material a square's quads carry under Canvas: the claimed block's own, in this square's pass.
      * Null where its map names nothing, which leaves the square's ordinary material in place.
      */

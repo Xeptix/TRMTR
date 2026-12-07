@@ -30,9 +30,21 @@ import com.trmtgtnh.block.GhostStairs;
  * replacement can reach into a neighbour's reasoning about it.
  *
  * <p>
- * Required, unlike the two optional renderer hooks. A stair drawn and clicked with the wrong
- * geometry is not a blemish, and {@code BlockStairs} is a block class rather than a renderer, so
- * there is no version of this game where the methods have quietly moved.
+ * Optional from 1.0.2, each redirect asking for none of its points: it was required, and a mod
+ * redirecting the same read stopped the game at its start, where now ours finds no call left to
+ * redirect and is skipped. A worn stair then shapes and traces itself through a view that answers
+ * its own position with the stair it stands in for ({@code BlockGhostStairs}, {@code
+ * GhostStairs.ownView}), so it is never drawn or clicked with the wrong geometry; what only this
+ * reaches is the unworn stair next door, which may join a worn one as a corner under such a mod.
+ * Each read says it was made ({@code GhostStairs.shapeRead}, {@code traceRead}), which is how the
+ * ghost knows the redirect applied and leaves vanilla's answer standing.
+ *
+ * <p>
+ * The redirect form since 1.0.2: where MixinExtras is in the game, as it is in GT New
+ * Horizons and wherever UniMixins is, {@link MixinStairMetadataWrapped} wraps the same reads instead,
+ * chaining with such a mod rather than giving way to it, so the unworn stair next door is kept right
+ * as well. {@link MixinExtrasGate} applies one form or the other, never both. This one stays for a
+ * game without MixinExtras, which this mod neither bundles nor requires.
  *
  * <p>
  * The cost outside this mod is a block lookup and a failed type check per metadata read while a
@@ -53,8 +65,10 @@ public class MixinStairMetadata {
      */
     @Redirect(
         method = { "func_150147_e", "func_150145_f", "func_150144_g", "func_150146_f" },
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/IBlockAccess;getBlockMetadata(III)I"))
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/IBlockAccess;getBlockMetadata(III)I"),
+        require = 0)
     private int trmt$shapeMetadata(IBlockAccess world, int x, int y, int z) {
+        GhostStairs.shapeRead();
         return GhostStairs.metadataAt(world, x, y, z);
     }
 
@@ -69,8 +83,10 @@ public class MixinStairMetadata {
      */
     @Redirect(
         method = "collisionRayTrace",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;getBlockMetadata(III)I"))
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;getBlockMetadata(III)I"),
+        require = 0)
     private int trmt$rayTraceMetadata(World world, int x, int y, int z) {
+        GhostStairs.traceRead();
         return GhostStairs.metadataAt(world, x, y, z);
     }
 }

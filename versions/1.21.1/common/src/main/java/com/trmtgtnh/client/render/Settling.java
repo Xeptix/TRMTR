@@ -64,12 +64,11 @@ public final class Settling {
      * How far the ground under a position has dropped: the block it stands in for, less the height it can be stood
      * on at - the 1.7.10 edition's GhostRendering.settledDrop.
      *
-     * <p>
-     * Read off the ghost below, because what wants matching is what is there: a ghost knows both how far it has
-     * sunk and how tall the block it stands in for was, and those are not the same question on a grass path that
-     * already stood short. The height stood on is BlockGhost.heightAt's footing, which on anything but a slab is the
-     * drawn one - so in visual mode snow and carpet come down into the drawn rut, the other edition's code rather
-     * than its comment, Xep's choice on 2026-10-08. Until 0.9.220 this took the collision depth, which kept them up.
+     * <p> Read off the ghost below, because what wants matching is what is there: a ghost knows both how far it
+     * has sunk and how tall the block it stands in for was, and those are not the same question on a grass path
+     * that already stood short. The height stood on is BlockGhost.heightAt's footing, which on anything but a slab
+     * is the drawn one - so in visual mode snow and carpet come down into the drawn rut, the other edition's code
+     * rather than its comment. Until 0.9.220 this took the collision depth, which kept them up.
      */
     public static double dropFor(BlockGetter level, BlockPos pos) {
         if (level == null || pos == null) return 0.0D;
@@ -86,12 +85,11 @@ public final class Settling {
      * The drop over one ghost, from its record, the block it stands in for and its outline: {@link #dropFor}'s
      * arithmetic, apart from the world so it can be asked of a record alone.
      *
-     * <p>
-     * <strong>A covered stair never settles</strong> (0.9.228; Xep: "Covered stair never settles"). A worn stair is
-     * drawn and stood on as the stair it covers and is never hollowed (CS18, CS19), so snow or a carpet resting on one
-     * has nothing to come down into - its picture and its box stay at the stair's own top. Asked of the stair the ghost
-     * stands in for, because a client holds the ghost and not the stair; the server's
-     * {@code PhysicalDecay.groundDropUnder} asks the same of the real block, and the two sides give the same nought.
+     * <p> <strong>A covered stair never settles</strong> (0.9.228). A worn stair is drawn and stood on as the
+     * stair it covers and is never hollowed, so snow or a carpet resting on one has nothing to come down into -
+     * its picture and its box stay at the stair's own top. Asked of the stair the ghost stands in for, because a
+     * client holds the ghost and not the stair; the server's {@code PhysicalDecay.groundDropUnder} asks the same
+     * of the real block, and the two sides give the same nought.
      */
     public static double dropOver(short record, int origin, int outline) {
         if (BlockGhost.coveredShape(origin) == com.trmtgtnh.surface.SurfaceShape.STAIR) return 0.0D;
@@ -103,11 +101,10 @@ public final class Settling {
      * The shape the crosshair hits on a block that settles: its outline shape, lowered by the drop of the rut under it,
      * so the shape a click finds comes down with the picture - the 1.7.10 edition's Settling.rayTrace (0.9.223).
      *
-     * <p>
-     * Xep, 2026-10-10, on the outline floating above settled snow: "lower it as long as the actual hitbox lowers with
-     * it, otherwise players may struggle to break it intentionally." This version's crosshair clips a block's outline
-     * shape, so lowering what that clip is handed lowers the hit; the outline drawn round it comes down in
-     * {@link #outline} by the same test, and only once a hit has, so the two cannot part.
+     * <p> The hitbox and outline must move together so players can still aim at and break settled snow. This
+     * version's crosshair clips a block's outline shape, so lowering what that clip is handed lowers the hit; the
+     * outline drawn round it comes down in {@link #outline} by the same test, and only once a hit has, so the two
+     * cannot part.
      */
     public static net.minecraft.world.phys.shapes.VoxelShape hitShape(BlockState state, BlockGetter level, BlockPos pos,
         net.minecraft.world.phys.shapes.VoxelShape shape) {
@@ -151,7 +148,7 @@ public final class Settling {
     /** The offset a settling block is drawn at - vanilla's, dropped by the rut under it - or null for unchanged. */
     public static Vec3 offset(BlockState state, BlockGetter level, BlockPos pos, Vec3 vanilla) {
         if (state == null) return null;
-        // A block Terrain Slabs draws down on a slab stays down when that slab wears (W6): see SlabPlants.
+        // A block Terrain Slabs draws down on a slab stays down when that slab wears: see SlabPlants.
         double onSlab = SlabPlants.dropUnder(state, level, pos);
         double drop = settles(state.getBlock()) ? dropFor(level, pos) : 0.0D;
         if (drop > 0.0D) {
@@ -205,13 +202,14 @@ public final class Settling {
         return 1.0D;
     }
 
-    // Whether a culling hook has asked keepsFace at all, and how often a dropped block wanted a face kept before one did.
-    // 1.7.10's rule (spec SC32): its six culling hooks are injected without a requirement, so a renderer detail never
-    // takes a client down, and a hook that fails to bind otherwise says nothing - so after 4096 corrections wanted with
-    // no hook run, an error says they did not take. The hooks here are require = 0 too (vanilla's face test on each
-    // loader, the Sodium family's, OptiFine's), and until 0.9.226 nothing said so. The correction is counted at the shift,
-    // the one hook a dropped block always passes, and only until a culling hook is first seen: after that it costs
-    // nothing. Racy on purpose, as 1.7.10's count is: a lost increment on a mesher thread costs nothing.
+    // Whether a culling hook has asked keepsFace at all, and how often a dropped block wanted a face kept before
+    // one did. 1.7.10's rule: its six culling hooks are injected without a requirement, so a renderer detail never
+    // takes a client down, and a hook that fails to bind otherwise says nothing - so after 4096 corrections wanted
+    // with no hook run, an error says they did not take. The hooks here are require = 0 too (vanilla's face test
+    // on each loader, the Sodium family's, OptiFine's), and until 0.9.226 nothing said so. The correction is
+    // counted at the shift, the one hook a dropped block always passes, and only until a culling hook is first
+    // seen: after that it costs nothing. Racy on purpose, as 1.7.10's count is: a lost increment on a mesher
+    // thread costs nothing.
     private static volatile boolean cullHookRan;
 
     private static volatile boolean cullHookWarned;

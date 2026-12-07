@@ -34,7 +34,7 @@ public final class ClientOverlay {
             .restoreVanished(Minecraft.getInstance().level, previous, keys);
         cache.put(chunkX, chunkZ, ClientErosionCache.build(chunkX, chunkZ, keys, states, previous));
         // Distant Horizons' far terrain told of every square this statement no longer lists, healed while away or just
-        // lifted above, so it stops drawing them worn (0.9.229 W6 T17; see DistantColors). Nothing where it is not loaded.
+        // lifted above, so it stops drawing them worn (0.9.229; see DistantColors). Nothing where it is not loaded.
         if (DistantColors.pluginRegistered()) {
             net.minecraft.client.multiplayer.ClientLevel level = Minecraft.getInstance().level;
             DistantColors.restated(level, heldChunk(level, chunkX, chunkZ), chunkX, chunkZ, keys, previous);
@@ -66,7 +66,7 @@ public final class ClientOverlay {
      * variant, and a block that changes is always re-lit. One ghost standing in for both never changes
      * block when it sinks, so the change has to be told - or the cell keeps the darkness it had while it
      * was a whole block. Vanilla's renderer never reads that cell for a sunken top; the Sodium family
-     * does, and on 2026-10-07 the second demonstrate yard drew darker the deeper it was worn, under
+     * does, and the second demonstrate yard drew darker the deeper it was worn, under
      * Rubidium only.
      *
      * <p>
@@ -108,7 +108,7 @@ public final class ClientOverlay {
      * and has the square painted, and lit, again.
      *
      * <p>
-     * Found on 2026-10-07 by the harness's yard census, after re-lighting a square as its record sank
+     * Found by the harness's yard survey, after re-lighting a square as its record sank
      * had cured Rubidium in one run and not in the next. 302 of 328 sunk squares in the second yard
      * were dark in their own cell under Rubidium and Embeddium, all 328 under Canvas - which light a
      * sunk top from that cell, so the yard drew darker the deeper it was worn. Vanilla and OptiFine
@@ -135,7 +135,7 @@ public final class ClientOverlay {
      * <strong>From the painter too, from 0.9.219.</strong> The server sends a chunk's light just ahead of the
      * chunk and its wear just after, so a column is often painted while the server's light for it is still
      * queued: the light packet arrived first and found nothing painted to re-light, and the paint's own
-     * re-light was weighed against the light about to be replaced. Found by the yard census on a dev run of
+     * re-light was weighed against the light about to be replaced. Found by the yard survey on a dev run of
      * the first yard alone - 142 of 213 sunk squares dark, own light 0 under full sky - where every full run
      * that day had come back clean, because the walk before the yard had given the light time to land.
      */
@@ -156,8 +156,7 @@ public final class ClientOverlay {
             if (!(standing.getBlock() instanceof com.trmtgtnh.block.BlockGhost)) continue;
             if (!answersLightOwnWay(
                 overlay.stateAtIndex(i),
-                standing.getValue(com.trmtgtnh.block.BlockGhost.LIGHT)
-                    .intValue(),
+                com.trmtgtnh.block.BlockGhost.lightOf(standing),
                 overlay.originAtIndex(i))) continue;
             if (told == null) told = new java.util.ArrayList<>();
             told.add(pos);
@@ -183,7 +182,7 @@ public final class ClientOverlay {
     /**
      * The same, knowing what the square covers: a worn stair is always re-lit once the square is painted, whatever
      * depth
-     * its record carries (0.9.223, spec GF8).
+     * its record carries.
      *
      * <p>
      * A worn stair answers light as the stair the server lit does - light into its cell and on through its open half -
@@ -201,7 +200,7 @@ public final class ClientOverlay {
         // Nor is a stair the only block that lets light into its cell: a slab does, and so does anything else short of a
         // whole opaque block. The engine's check of the ghost's own write asked it with no block behind it, took the
         // light out of the cell, and nothing asked again - worn slabs read sky 14, 12, 11 and 10 under open sky where
-        // the slab they replace reads 15 (2026-11-13, found by the light probe in the mods scene).
+        // the slab they replace reads 15 (found by the light probe in the mods scene).
         if (com.trmtgtnh.block.BlockGhost.litUnlikeEarth(origin)) return true;
         return answersLightOwnWay(record, glow);
     }
@@ -223,8 +222,7 @@ public final class ClientOverlay {
         if (index < 0) return;
         if (!answersLightOwnWay(
             overlay.stateAtIndex(index),
-            standing.getValue(com.trmtgtnh.block.BlockGhost.LIGHT)
-                .intValue(),
+            com.trmtgtnh.block.BlockGhost.lightOf(standing),
             overlay.originAtIndex(index))) return;
         level.getLightEngine()
             .checkBlock(pos);
@@ -240,10 +238,10 @@ public final class ClientOverlay {
             // A cleared position has to be put back before its record is dropped, or the ghost
             // would be stranded with nothing left to say what it was covering.
             OverlayPainter.get()
-                .restoreSingle(Minecraft.getInstance().level, chunkX, chunkZ, key, previous.originAt(key));
+                .restoreSingle(Minecraft.getInstance().level, chunkX, chunkZ, key, previous.originAt(key), previous.stateAt(key));
         }
         cache.put(chunkX, chunkZ, ClientErosionCache.withSingle(previous, chunkX, chunkZ, key, state));
-        // Distant Horizons' far terrain told the square has healed, so it stops drawing it worn (0.9.229 W6 T17; see
+        // Distant Horizons' far terrain told the square has healed, so it stops drawing it worn (0.9.229; see
         // DistantColors). Nothing where it is not loaded.
         if (state == com.trmtgtnh.erosion.ErosionState.NONE && DistantColors.pluginRegistered()) {
             net.minecraft.client.multiplayer.ClientLevel level = Minecraft.getInstance().level;
@@ -263,7 +261,7 @@ public final class ClientOverlay {
         // the picture without the painter touching a block. Nothing else would ask for the rebuild.
         redrawAt(x, y, z);
         // And a minimap that reads the world, which is told by nothing else: this mod never sends a
-        // block packet, so a map keeping what it drew keeps it for ever (0.9.222, spec PT22).
+        // block packet, so a map keeping what it drew keeps it for ever.
         com.trmtgtnh.client.xaero.XaeroMinimap.chunkChanged(Minecraft.getInstance().level, x, z);
     }
 
@@ -282,7 +280,7 @@ public final class ClientOverlay {
         ClientLightCache.get()
             .clear();
         // Distant Horizons' far terrain: nothing remembered stands, and each chunk whose ghosts were just lifted is
-        // handed to it again (0.9.229 W6 T17; see DistantColors).
+        // handed to it again (0.9.229; see DistantColors).
         DistantColors.forgetAll();
         net.minecraft.client.multiplayer.ClientLevel level = Minecraft.getInstance().level;
         for (long[] chunk : held) {
@@ -292,8 +290,8 @@ public final class ClientOverlay {
 
     /**
      * A chunk of the client's world as it holds it, or null where it holds none - for Distant Horizons to read again,
-     * which must never be handed the empty stand-in the client gives for a chunk it has not got (0.9.229 W6 T17). Asked
-     * of DistantColors.heldChunk and never of hasChunk, which this level answers true for every chunk, so until shift 28
+     * which must never be handed the empty stand-in the client gives for a chunk it has not got. Asked
+     * of DistantColors.heldChunk and never of hasChunk, which this level answers true for every chunk, so until 0.9.229
      * a chunk not held was handed over as that stand-in.
      */
     static Object heldChunk(net.minecraft.client.multiplayer.ClientLevel level, int chunkX, int chunkZ) {
@@ -451,6 +449,14 @@ public final class ClientOverlay {
             // A read that raced a chunk going away. Untouched is the least-wrong answer.
             return com.trmtgtnh.erosion.ErosionState.NONE;
         }
+        // A record dropped while its ghost still stands, kept for the tick the ghost outlives it: the ghost is
+        // drawn from it, as the 1.7.10 edition's stand-in goes on being drawn as its own family and stage.
+        if (record == com.trmtgtnh.erosion.ErosionState.NONE && world != null) {
+            short kept = ClientErosionCache.get()
+                .keptAt(x, y, z);
+            if (kept != com.trmtgtnh.erosion.ErosionState.NONE && world.getBlockState(new net.minecraft.core.BlockPos(x, y, z))
+                .getBlock() instanceof com.trmtgtnh.block.BlockGhost) record = kept;
+        }
         if (!com.trmtgtnh.block.BlockGhost.shows(record) || world == null) return record;
 
         com.trmtgtnh.surface.SurfaceFamily appearance = com.trmtgtnh.erosion.ErosionState.familyOf(record);
@@ -460,7 +466,7 @@ public final class ClientOverlay {
 
         if (packedOrigin >= 0 && com.trmtgtnh.erosion.GroundCover.holdsAt(world, x, y, z)) {
             BlockState under = net.minecraft.world.level.block.Block.stateById(packedOrigin);
-            // The chain the block underneath follows: its own, where a data file gives it one (W3 T9).
+            // The chain the block underneath follows: its own, where a data file gives it one.
             com.trmtgtnh.erosion.ErosionChain.Chain chain = com.trmtgtnh.surface.SurfaceRegistry.chainOf(under);
             int flat = chain.base == null ? -1 : chain.lastFlatIndex();
             if (flat >= 0) {

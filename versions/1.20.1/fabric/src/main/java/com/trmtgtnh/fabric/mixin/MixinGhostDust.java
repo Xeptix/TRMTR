@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import com.trmtgtnh.Client;
 
 /**
- * Holds a worn square's family for its breaking and hitting dust, where Forge would ask the block (0.9.223, spec GF19).
+ * Holds a worn square's family for its breaking and hitting dust, where Forge would ask the block (0.9.223).
  *
  * <p>
  * Forge asks a block for its own dust first ({@code addDestroyEffects}, {@code addHitEffects}) and the ghost holds its

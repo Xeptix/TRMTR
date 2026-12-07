@@ -75,7 +75,7 @@ final class WearGeneration {
     }
 
     /**
-     * The pictures already made, for one pass (1.0.1, W3: {@link WearPictureCache}): the cache, what every key starts
+     * The pictures already made, for one pass (1.0.1: {@link WearPictureCache}): the cache, what every key starts
      * from (the mod's version), and each source's own key, made once a source however many sprites share it. This
      * edition keeps the composed pixels, which its install takes as it takes a composed picture's.
      */

@@ -43,10 +43,10 @@ public final class NeoForgeClientSetup {
 
     /** What client setup does, run by {@link #client} on the game's own thread. */
     private static void onTheGamesThread() {
-        // The enabled resource packs' data files after every resource reload from now on (W3 spec 2.2); each block-atlas
+        // The enabled resource packs' data files after every resource reload from now on; each block-atlas
         // stitch reads them itself as it begins, the first one included.
         com.trmtgtnh.client.PackData.start();
-        // Distant Horizons' far terrain told what a worn square looks like (0.9.229 W6 T17, as TrmtFabricClient does),
+        // Distant Horizons' far terrain told what a worn square looks like (0.9.229 , as TrmtFabricClient does),
         // only where that mod is loaded: the plugin is the one class that names it, and a game without it never loads it.
         if (net.neoforged.fml.ModList.get()
             .isLoaded("distanthorizons")) {

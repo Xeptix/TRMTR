@@ -6,11 +6,11 @@ import com.trmtgtnh.util.MobEntries;
 import com.trmtgtnh.util.MobNames;
 
 /**
- * What a row of the mobs list page says, decided without the screen (0.9.228; Xep, 2026-10-20: "each row's multiplier
- * a field of its own, defaulting to 1.0"): a row's name and its number, the line they write, whether a name answers to
- * no mob, and which picture the row is drawn with. Plain Java over {@link MobEntries} and {@link MobNames}, so the page
- * reads a line exactly as the server does and a test can ask every rule - the 1.7.10 edition's, with this edition's
- * reading of a name: a registry name, or a 1.7.10 spelling read as the mob it became.
+ * What a row of the mobs list page says, decided without the screen (0.9.228): a row's name and its number,
+ * the line they write, whether a name answers to no mob, and which picture the row is drawn with. Plain Java
+ * over {@link MobEntries} and {@link MobNames}, so the page reads a line exactly as the server does and a test
+ * can ask every rule - the 1.7.10 edition's, with this edition's reading of a name: a registry name, or a
+ * 1.7.10 spelling read as the mob it became.
  */
 final class MobRows {
 
@@ -82,10 +82,8 @@ final class MobRows {
     }
 
     /**
-     * Which picture, in Xep's order ("always try to show the mob itself, and fallback to spawn egg where possible, and
-     * perhaps we make a generic spawn egg icon or something as the final fallback"): the mob itself where it can be
-     * drawn, else its spawn egg where it has one, else the generic egg - so a mob without an egg still looks different
-     * from a name no mob answers to, which gets none.
+     * Picture selection order: the mob itself where it can be drawn, else its spawn egg where it has one, else the
+     * generic egg - so a mob without an egg still looks different from a name no mob answers to, which gets none.
      */
     static Picture picture(String line, Collection<String> registered, boolean mobDrawn, boolean hasEgg) {
         String name = nameOf(line).trim();
@@ -95,12 +93,12 @@ final class MobRows {
         return Picture.GENERIC;
     }
 
-    /** How long a mob's picture takes to turn once about its upright axis (spec C6). */
+    /** How long a mob's picture takes to turn once about its upright axis. */
     static final long TURN_MILLIS = 8000L;
 
     /**
-     * The angle every mob picture stands at, in degrees, at this time on the clock (spec C6): one turn in
-     * {@link #TURN_MILLIS}, the same for every mob at one time, so a list of them turns together.
+     * The angle every mob picture stands at, in degrees, at this time on the clock: one turn in {@link
+     * #TURN_MILLIS}, the same for every mob at one time, so a list of them turns together.
      */
     static float turn(long millis) {
         long into = millis % TURN_MILLIS;

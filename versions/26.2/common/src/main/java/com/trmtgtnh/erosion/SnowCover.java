@@ -75,7 +75,7 @@ public final class SnowCover {
 
     /**
      * How many layers deep this snow is, counted 1 to 8 as the state does, or -1 for a layer that keeps no count -
-     * which {@code weather.fullSnowDriftsSolid} never takes for a full drift (0.9.228, spec SC3).
+     * which {@code weather.fullSnowDriftsSolid} never takes for a full drift (0.9.228).
      */
     public static int layers(BlockState state) {
         if (state == null || !state.hasProperty(net.minecraft.world.level.block.SnowLayerBlock.LAYERS)) return -1;
@@ -170,7 +170,7 @@ public final class SnowCover {
                     snow.setValue(
                         net.minecraft.world.level.block.SnowLayerBlock.LAYERS,
                         Integer.valueOf(layers - 1)),
-                    // Clients told and the neighbours' shapes left alone (0.9.228, spec SC8): at this version a set
+                    // Clients told and the neighbours' shapes left alone (0.9.228): at this version a set
                     // with flag 2 alone still runs updateNeighbourShapes, and a drift stacked on this one, which stands
                     // only on a full layer, was taken down with it. The 1.7.10 edition's flag 2 updates no shape. Not
                     // behind weather.fullSnowDriftsSolid: the flag is right either way.

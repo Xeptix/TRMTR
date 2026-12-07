@@ -59,7 +59,7 @@ public final class NeoForgeEvents {
     }
 
     // ------------------------------------------------------------------
-    // Data packs (W3 spec 2.2; T19)
+    // Data packs
     // ------------------------------------------------------------------
 
     /**
@@ -137,7 +137,7 @@ public final class NeoForgeEvents {
     // ------------------------------------------------------------------
 
     /**
-     * A chunk's wear goes to a player as the chunk itself does (spec PN41). NeoForge fires {@code Watch} as the chunk map
+     * A chunk's wear goes to a player as the chunk itself does. NeoForge fires {@code Watch} as the chunk map
      * queues a chunk for a player, before the chunk is sent, and {@code Sent} after the chunk's packet - read from
      * NeoForge 21.1's own jar (0.9.226). A record sent at the queue would reach a client with no chunk to draw it on,
      * and wear that changed while the chunk waited would go nowhere, because a waiting chunk is not tracked by the
@@ -199,7 +199,7 @@ public final class NeoForgeEvents {
     // ------------------------------------------------------------------
 
     /**
-     * Bone meal mends a worn patch (spec WD40 to WD43); see {@link ServerEvents#boneMealed}. Answered only when it
+     * Bone meal mends a worn patch (to); see {@link ServerEvents#boneMealed}. Answered only when it
      * mended something, which is the handful spent and growing nothing; otherwise the game grows whatever it always
      * grew. A dispenser comes here too, naming no player.
      *
@@ -320,7 +320,8 @@ public final class NeoForgeEvents {
             centre.y,
             centre.z,
             com.trmtgtnh.util.ExplosionSize.of(explosion),
-            event.getAffectedBlocks());
+            event.getAffectedBlocks(),
+            explosion.getIndirectSourceEntity());
     }
 
     // ------------------------------------------------------------------

@@ -68,12 +68,14 @@ public final class ForgeTextures {
             // "ghost", which is what ModBlocks registers it as - not the 1.12.2 edition's
             // "ghost_grass", which is a name this edition never had - and "ghost_stair", the worn
             // stair's own block since 0.9.223 (BlockGhostStair), which draws with the same model.
-            if (!"ghost".equals(each.getPath()) && !"ghost_stair".equals(each.getPath())) continue;
+            // And the flat ghosts' (1.0.2, BlockGhostFlat), the same model saying no to smooth lighting.
+            boolean flat = "ghost_flat".equals(each.getPath()) || "ghost_stair_flat".equals(each.getPath());
+            if (!flat && !"ghost".equals(each.getPath()) && !"ghost_stair".equals(each.getPath())) continue;
             BakedModel baked = event.getModelRegistry()
                 .get(each);
             if (baked == null || baked instanceof GhostModelForge) continue;
             event.getModelRegistry()
-                .put(each, new GhostModelForge(baked));
+                .put(each, new GhostModelForge(baked, flat));
             replaced++;
         }
         Trmt.LOG.info("Put the ghost model in place of {} baked variant(s)", Integer.valueOf(replaced));

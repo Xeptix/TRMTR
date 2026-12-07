@@ -10,8 +10,8 @@ import net.minecraft.resources.ResourceLocation;
 import com.trmtgtnh.surface.SurfaceFamily;
 
 /**
- * The picture a worn square's dust takes: the 1.7.10 edition's, side by side (0.9.223, spec GF19, GF20) - carried from
- * the 1.12.2 edition's GhostDust.
+ * The picture a worn square's dust takes: the 1.7.10 edition's, side by side (0.9.223) - carried from the
+ * 1.12.2 edition's GhostDust.
  *
  * <p>
  * There every particle a ghost throws - breaking, hitting and sprinting alike - is made with {@code

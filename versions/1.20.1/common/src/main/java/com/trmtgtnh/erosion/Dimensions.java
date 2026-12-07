@@ -27,11 +27,10 @@ import com.trmtgtnh.config.TrmtConfig;
  * between installs. Guessing would be worse than declining: a wrong guess in a whitelist switches the
  * mod off somewhere it should work, and in a blacklist switches it on somewhere it should not.
  *
- * <p>
- * This is the same bargain the map settings make - kept in the file so a pack can move between
- * versions, named in the log where they cannot do what they say. So the list takes names as well
- * (0.9.223, Xep: "Keep + names"): {@code twilightforest:twilight_forest} lists that dimension here, and
- * the older editions skip a name as this one skips a modded number.
+ * <p> This is the same bargain the map settings make - kept in the file so a pack can move between versions,
+ * named in the log where they cannot do what they say. So the list takes names as well (0.9.223): {@code
+ * twilightforest:twilight_forest} lists that dimension here, and the older editions skip a name as this one
+ * skips a modded number.
  */
 public final class Dimensions {
 

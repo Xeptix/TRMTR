@@ -52,6 +52,6 @@ public abstract class MixinExplosion {
     private void trmt$detonated(CallbackInfoReturnable<Integer> callback, @Local List<BlockPos> toBlow) {
         ServerExplosion self = (ServerExplosion) (Object) this;
         net.minecraft.world.phys.Vec3 centre = self.center();
-        ServerEvents.exploded(self.level(), centre.x, centre.y, centre.z, self.radius(), toBlow);
+        ServerEvents.exploded(self.level(), centre.x, centre.y, centre.z, self.radius(), toBlow, self.getIndirectSourceEntity());
     }
 }

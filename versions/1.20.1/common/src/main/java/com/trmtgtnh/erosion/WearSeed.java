@@ -12,7 +12,7 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.InflaterInputStream;
 
 /**
- * The mirror built from a world's own region files (0.9.229; Xep, after phase 1): on the first load of a world from
+ * The mirror built from a world's own region files (0.9.229): on the first load of a world from
  * before wear backups, so the first upgrade from 0.9.228 is truly backed up. A region file is read as the game wrote
  * it (the Anvil format, 1.7.10 to 26.x: a table of where each chunk sits, then for each a length, a compression byte
  * and its NBT), and of each chunk only this mod's tag and the save's stamp are looked at - the rest of the chunk is

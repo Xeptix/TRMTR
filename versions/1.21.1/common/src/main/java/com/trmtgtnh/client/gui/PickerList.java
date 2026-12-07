@@ -16,10 +16,11 @@ import com.trmtgtnh.client.settings.SearchWords;
 import com.trmtgtnh.client.settings.Slicer;
 
 /**
- * What a picker offers, decided without the game (spec M4, M5, Part 6): the entries of one kind, how they are sorted
- * and searched, which lines a block with variants adds, which are already in the list, and what a press adds.
- * {@link WornPathPicker} draws it and {@link Suggestions} completes from it; {@code SettingsPictures} gathers the
- * game's own entries into it, a slice a frame. Plain Java, so its rules are held by a test with stand-in entries.
+ * What a picker offers, decided without the game: the entries of one kind, how they are sorted and searched,
+ * which lines a block with variants adds, which are already in the list, and what a press adds. {@link
+ * WornPathPicker} draws it and {@link Suggestions} completes from it; {@code SettingsPictures} gathers the
+ * game's own entries into it, a slice a frame. Plain Java, so its rules are held by a test with stand-in
+ * entries.
  */
 public final class PickerList {
 
@@ -67,7 +68,7 @@ public final class PickerList {
         /** The picture, a ref the edition's canvas draws; null for none. */
         final Object picture;
 
-        /** The words searched (M2.8): the name's and the id's, cut once as {@link SearchWords} cuts them. */
+        /** The words searched: the name's and the id's, cut once as {@link SearchWords} cuts them. */
         final List<String> words;
 
         /**
@@ -94,7 +95,7 @@ public final class PickerList {
         }
     }
 
-    /** By display name, case aside, in {@link Locale#ROOT}; then by what is written (M4.2). */
+    /** By display name, case aside, in {@link Locale#ROOT}; then by what is written. */
     static final Comparator<Entry> ORDER = new Comparator<Entry>() {
 
         @Override
@@ -105,9 +106,8 @@ public final class PickerList {
     };
 
     /**
-     * Where a list's scroll bar puts the list when it is pressed or dragged at {@code y} (0.9.228; Xep, from a picker
-     * in GT New Horizons: a press on its scroll bar chose the row under the pointer, and only the wheel scrolled): the
-     * thumb's middle under the pointer, the list clamped to its ends.
+     * Where a list's scroll bar puts the list when it is pressed or dragged at {@code y} (0.9.228): the thumb's
+     * middle under the pointer, the list clamped to its ends.
      */
     static int barScroll(int y, int trackTop, int trackHeight, int content, int view) {
         int size = Math.max(16, view * view / Math.max(1, content));
@@ -133,10 +133,10 @@ public final class PickerList {
     }
 
     /**
-     * A block's entries (M4.2, M4.3). A block with more than one variant offers each as {@code modid:block:meta} -
-     * metadata nought written as {@code :0}, because {@code modid:block} with no metadata means every metadata to the
-     * block lists, and picking white wool would otherwise add all sixteen - and offers every variant ({@code :*}) as
-     * the second button. A block with one variant, or any block on a list that takes no metadata, is its name alone,
+     * A block's entries. A block with more than one variant offers each as {@code modid:block:meta} - metadata
+     * nought written as {@code:0}, because {@code modid:block} with no metadata means every metadata to the block
+     * lists, and picking white wool would otherwise add all sixteen - and offers every variant ({@code:*}) as the
+     * second button. A block with one variant, or any block on a list that takes no metadata, is its name alone,
      * with no second button.
      */
     static List<Entry> forBlock(String id, List<Variant> variants, boolean takesMeta) {
@@ -160,7 +160,7 @@ public final class PickerList {
         return SearchWords.words(query);
     }
 
-    /** Whether every word of the query starts some word of the entry's name or id (M2.8). Empty matches all. */
+    /** Whether every word of the query starts some word of the entry's name or id. Empty matches all. */
     static boolean matches(Entry entry, List<String> query) {
         for (String word : query) {
             boolean found = false;
@@ -194,9 +194,9 @@ public final class PickerList {
     }
 
     /**
-     * The game's entries of one kind, gathered a slice at a time (Part 6, M4.5): each source - a block, an item - is
-     * made into its entries in a try of its own, as many as a frame's slice has time for, and what is gathered so far
-     * is kept sorted, so a search works over it while the rest comes in.
+     * The game's entries of one kind, gathered a slice at a time: each source - a block, an item - is made into
+     * its entries in a try of its own, as many as a frame's slice has time for, and what is gathered so far is
+     * kept sorted, so a search works over it while the rest comes in.
      */
     static final class Gathering {
 
@@ -322,7 +322,7 @@ public final class PickerList {
         }
     }
 
-    /** A picker's state: its entries, the search, and the lines the list already holds (M4.3, M4.4). */
+    /** A picker's state: its entries, the search, and the lines the list already holds. */
     static final class Model {
 
         final Kind kind;
@@ -339,7 +339,7 @@ public final class PickerList {
 
         private String seenQuery;
 
-        /** The line added last, and when, for the gold tick a Shift-click leaves for a second (M4.3). */
+        /** The line added last, and when, for the gold tick a Shift-click leaves for a second. */
         private String ticked;
 
         private long tickedAt;
@@ -370,7 +370,7 @@ public final class PickerList {
             return shown;
         }
 
-        /** Whether the list already holds the line this press would add (M4.4): drawn grey, and adds nothing. */
+        /** Whether the list already holds the line this press would add: drawn grey, and adds nothing. */
         boolean holds(Entry entry, boolean every) {
             String line = every ? entry.every : entry.line;
             return line != null && held.contains(held(line));
@@ -396,7 +396,8 @@ public final class PickerList {
         }
 
         /**
-         * Whether a press closes the picker: a plain one does, a Shift-press keeps it open (M4.3, {@code pick.shift}).
+         * Whether a press closes the picker: a plain one does, Shift keeps it open, as explained by the {@code
+         * pick.shift} hint.
          */
         static boolean closes(boolean shift) {
             return !shift;

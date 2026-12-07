@@ -67,7 +67,7 @@ public final class TrmtFabric implements ModInitializer {
         // forge: tags of its own, which are gone here (see OreNames).
         com.trmtgtnh.util.OreNames.namespace("c");
         // Fabric API's own word for a machine's player, which the shared module cannot name: a mod's stand-in that
-        // is given a connection anyway passes the connection test as a person (Machines; spec WD59). Fabric API has
+        // is given a connection anyway passes the connection test as a person (Machines). Fabric API has
         // carried FakePlayer from 0.80 (1.19.4); until 0.9.226 this jar handed nothing over, believing it had none.
         com.trmtgtnh.util.Machines.use(player -> player instanceof net.fabricmc.fabric.api.entity.FakePlayer);
 
@@ -118,7 +118,7 @@ public final class TrmtFabric implements ModInitializer {
         // Once the server has stopped, after its last save - Forge's FMLServerStoppedEvent and 1.7.10's moment. Until
         // 0.9.222 this was SERVER_STOPPING, which Fabric fires at the head of the shutdown, before the server saves its
         // worlds: the wear store was emptied first, every loaded chunk was then saved without its wear, and each world
-        // lost what had been worn since its last autosave every time it closed (spec PN28).
+        // lost what had been worn since its last autosave every time it closed.
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             running = null;
             com.trmtgtnh.server.ServerEvents.serverStopped();
@@ -134,7 +134,7 @@ public final class TrmtFabric implements ModInitializer {
         ModPotions.register((name, effect) -> Registry.register(net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT, name, effect));
 
         com.trmtgtnh.item.ModItems.register((name, item) -> Registry.register(net.minecraft.core.registries.BuiltInRegistries.ITEM, name, item));
-        // The mod's items in the vanilla creative tabs, asked as each tab is built (1.0.1, D24): from 1.19.3 an item
+        // The mod's items in the vanilla creative tabs, asked as each tab is built (1.0.1): from 1.19.3 an item
         // names no tab and the loader is asked. Forge's and NeoForge's registration asked from the first and this
         // module never did, so on Fabric no item of the mod was in the creative menu. Fabric API opens the tabs' keys.
         creativeTab(net.minecraft.world.item.CreativeModeTabs.TOOLS_AND_UTILITIES,
@@ -177,7 +177,7 @@ public final class TrmtFabric implements ModInitializer {
         // (0.9.228). See FabricFluids.
         FabricFluids.use();
 
-        // The condition every advancement file loads on (0.9.228, spec BP30, BP33): see FabricAdvancementSettings.
+        // The condition every advancement file loads on (0.9.228): see FabricAdvancementSettings.
         FabricAdvancementSettings.register();
 
         // The four moments Fabric has an event for. The other seven are mixins, and FabricEvents
@@ -191,12 +191,20 @@ public final class TrmtFabric implements ModInitializer {
                     .toFile(),
                 Trmt.MODID + ".cfg"));
 
-        // The data files and trmtr-api (W3 spec 2.2 and 2.5, carried in T18): where Fabric's mods are, which packs are
+        // The data files and trmtr-api: where Fabric's mods are, which packs are
         // Fabric API's own packs of their files, the data-pack listener; then the first read, after the settings,
         // whose folder holds config/trmtr, and the plugins - here, from the main entry point, which every mod's
         // pre-launch entry point has run before, so an example mod has set what its plugin needs.
         FabricData.open();
         com.trmtgtnh.dataload.DataLoad.read();
+        com.trmtgtnh.apiload.ApiLoad.Stop olderApi = com.trmtgtnh.apiload.ApiLoad.olderApi(
+            FabricLoader.getInstance()
+                .getGameDir()
+                .resolve("mods")
+                .toFile(),
+            net.minecraft.SharedConstants.getCurrentVersion()
+                .name());
+        if (olderApi != null) throw new IllegalStateException(olderApi.whole());
         com.trmtgtnh.apiload.ApiLoad.start();
 
         // The game version read from the game, so the line cannot go stale as the edition is carried: 1.20.1's Fabric

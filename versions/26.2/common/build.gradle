@@ -30,7 +30,7 @@ dependencies {
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     // The jars each loader reads every mod through, for the one test that lists the path shape it gives
-    // (ForgesRootPathListsTest, W3 T18, two loaders from T19): a listing that finds nothing is silent, so it is tried on
+    // (ForgesRootPathListsTest, on two loaders): a listing that finds nothing is silent, so it is tried on
     // the real thing. Never on the suite's class path, so the test starts a Java for each. Forge 65's securemodules and
     // NeoForge's own loader, whose JarContents is what FML 11 reads a mod file through, each version read from its
     // module's compile class path with tools/mcsource.py.
@@ -62,14 +62,10 @@ test {
         .withPropertyName('theSourceTheseTestsRead')
         .withPathSensitivity(PathSensitivity.RELATIVE)
 
-    // The census goldens DetectionReplayTest puts through the rules (W4 spec 3.2, T11, as 1.16.5's T9 and 1.20.1's
-    // T10). They live in the 1.7.10 tree's docs/census, which this tree has no copy of. tools/census.py --diff names
-    // the folder with -Dtrmt.census on Gradle's command line, and a -D there reaches Gradle and not the test worker, so
-    // it is handed on here. With none given, the trees this checkout's sibling.properties leads to are followed, a few at most, to the
-    // first that holds docs/census: this tree's sibling is 1.7.10 itself, so an ordinary suite run replays them too.
-    // Either way the goldens are inputs, or a changed golden would leave this task up to date and unread. With neither,
-    // the test says so and skips. Its replay is written to this tree's build/census-replay, where census.py reads it,
-    // not to this module's: the tests run in common/.
+    // DetectionReplayTest compares detection against recorded block registries in a sibling checkout.
+    // Forward an explicit fixture path to the test worker, or search the sibling chain for the fixtures.
+    // Declare the recordings as inputs so changes rerun the test. With no fixtures, the test skips.
+    // Write replay output under the root build directory because the tests run in common/.
     def census = System.getProperty('trmt.census') ?: (rootProject.findProperty('trmt.census') ?: null)
     def tree = rootProject.projectDir
     for (int hop = 0; hop < 3 && census == null && tree != null; hop++) {
@@ -120,5 +116,5 @@ if (sibling.exists()) {
     }
 }
 
-// The build stamp the wear picture cache keys a development build by (t14).
+// The build stamp the wear picture cache keys a development build by.
 apply from: rootProject.file("gradle/trmtr-build-stamp.gradle")

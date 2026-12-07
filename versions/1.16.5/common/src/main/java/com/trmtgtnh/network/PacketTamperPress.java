@@ -8,7 +8,7 @@ import com.trmtgtnh.util.MainThread;
 import io.netty.buffer.ByteBuf;
 
 /**
- * Client to server: a new press of the attack key began on this block, with a chunk tamper in reinforce mode (RL19,
+ * Client to server: a new press of the attack key began on this block, with a chunk tamper in reinforce mode (
  * 0.9.229).
  *
  * <p>

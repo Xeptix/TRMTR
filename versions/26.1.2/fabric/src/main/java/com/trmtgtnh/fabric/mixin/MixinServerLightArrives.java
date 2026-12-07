@@ -20,7 +20,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
  * carry light - the light update and the chunk that brings its own - hand it to
  * {@code ClientLevel.queueLightUpdate}, and the queue runs later, on a tick of its own. At the handler's tail
  * the squares were re-lit against the light about to be replaced, and then the server's light, which lights
- * the whole block of earth it sees there, landed over every sunk cell: the 1.20.1 yard census found all 327
+ * the whole block of earth it sees there, landed over every sunk cell: the 1.20.1 yard measurement found all 327
  * sunk squares of the second yard, and all 243 worn stairs, a level darker than the air above them. So the
  * hook is in the two steps the queued work runs, read from the game jar: {@code applyLightData}, which both
  * run, and {@code enableChunkLight}, which a chunk's own runs after it and before which its sections are not

@@ -2,10 +2,12 @@ package com.trmtgtnh.forge;
 
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModLoader;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 import com.trmtgtnh.Trmt;
+import com.trmtgtnh.apiload.ApiLoad;
 
 /**
  * The two client registrations that have to wait until the registries are full.
@@ -42,7 +44,7 @@ public final class ForgeClientSetup {
 
     /** What client setup does, run by {@link #client} on the game's own thread. */
     private static void onTheGamesThread() {
-        // The enabled resource packs' data files after every resource reload from now on (W3 spec 2.2); each block-atlas
+        // The enabled resource packs' data files after every resource reload from now on; each block-atlas
         // stitch reads them itself as it begins, the first one included.
         com.trmtgtnh.client.PackData.start();
         // Every pass a covered block might draw in, because one ghost stands in for all of them and
@@ -102,7 +104,7 @@ public final class ForgeClientSetup {
                 .getItemColors());
 
         Trmt.LOG.info("Registered the golem's renderer and screen, and the tampers' grade property, with Forge");
-        // A fluid's still texture, for the settings screen's picture of a fluid with no bucket (0.9.228, spec 3.3):
+        // A fluid's still texture, for the settings screen's picture of a fluid with no bucket (0.9.228):
         // Forge 52's client fluid type extensions name it, on the block atlas.
         com.trmtgtnh.client.gui.SettingsPictures.useStillTextures(
             fluid -> net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions.of(fluid)
@@ -147,6 +149,7 @@ public final class ForgeClientSetup {
      */
     @SubscribeEvent
     public static void renderers(net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+        if (!canRegisterGolemRendering()) return;
         event.registerEntityRenderer(
             com.trmtgtnh.entity.ModEntities.golemType(),
             com.trmtgtnh.client.render.RenderGolemOfWays::new);
@@ -159,9 +162,15 @@ public final class ForgeClientSetup {
      */
     @SubscribeEvent
     public static void layers(net.minecraftforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions event) {
+        if (!canRegisterGolemRendering()) return;
         event.registerLayerDefinition(
             com.trmtgtnh.client.render.ModelGolemOfWays.LAYER,
             com.trmtgtnh.client.render.ModelGolemOfWays::createBodyLayer);
+    }
+
+    private static boolean canRegisterGolemRendering() {
+        return ModLoader.isLoadingStateValid()
+            && ApiLoad.olderApi(net.minecraftforge.fml.loading.FMLPaths.MODSDIR.get().toFile()) == null;
     }
 
     /** The grade property, on both tools that are drawn by one. */

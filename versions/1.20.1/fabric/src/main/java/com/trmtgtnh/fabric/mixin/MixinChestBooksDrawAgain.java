@@ -17,7 +17,7 @@ import net.minecraft.world.level.storage.loot.functions.EnchantRandomlyFunction;
 import com.trmtgtnh.item.ModEnchantments;
 
 /**
- * Keeps the three unlocks out of vanilla's chest books (0.9.222, spec BP29).
+ * Keeps the three unlocks out of vanilla's chest books (0.9.222).
  *
  * <p>
  * See {@link ModEnchantments#withoutUnlocks}, which holds the reason and the redraw. At the return of the random

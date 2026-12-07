@@ -42,6 +42,13 @@ public class PacketHello implements Message {
      */
     private int clientRules;
 
+    /**
+     * The format of a server's wear patterns this client reads, 0 for a hello that says none:
+     * after the client rules byte, so a server too old to read it stops before it, and only a client that says it is
+     * sent the server's patterns.
+     */
+    private int patterns;
+
     public PacketHello() {}
 
     public PacketHello(boolean wantsOverlays) {
@@ -49,6 +56,7 @@ public class PacketHello implements Message {
         this.protocol = TrmtNetwork.PROTOCOL;
         this.probeLines = com.trmtgtnh.config.TrmtConfig.probeLines;
         this.clientRules = com.trmtgtnh.util.ClientSettingRules.FORMAT;
+        this.patterns = com.trmtgtnh.client.texture.PatternSet.FORMAT;
     }
 
     @Override
@@ -57,6 +65,7 @@ public class PacketHello implements Message {
         protocol = buf.readableBytes() >= 4 ? buf.readInt() : 1;
         probeLines = buf.readableBytes() >= 1 ? buf.readBoolean() : true;
         clientRules = buf.readableBytes() >= 1 ? buf.readUnsignedByte() : 0;
+        patterns = buf.readableBytes() >= 1 ? buf.readUnsignedByte() : 0;
     }
 
     @Override
@@ -65,6 +74,7 @@ public class PacketHello implements Message {
         buf.writeInt(protocol);
         buf.writeBoolean(probeLines);
         buf.writeByte(clientRules);
+        buf.writeByte(patterns);
     }
 
     /** What the hello says of The One Probe's lines. */
@@ -88,6 +98,7 @@ public class PacketHello implements Message {
             TrmtNetwork.rememberProtocol(player, message.protocol);
             TrmtNetwork.rememberProbeLines(player, message.probeLines);
             TrmtNetwork.rememberClientRules(player, message.clientRules);
+            TrmtNetwork.rememberPatterns(player, message.patterns);
             MainThread.onServer(new Runnable() {
 
                 @Override

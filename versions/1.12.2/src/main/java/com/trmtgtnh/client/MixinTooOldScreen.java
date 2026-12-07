@@ -10,9 +10,9 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 /**
- * Forge's error screen, saying why this mod stopped a game whose Mixin is too old (G17, Codex's review of R5,
- * 2026-11-11): the lines {@code com.trmtgtnh.core.MixinTooOld} is given, centred, as Forge's missing-mod screen sets out
- * its own. Forge shows it in place of the title screen, and the game can only be closed from it.
+ * Forge's error screen, saying why this mod stopped a game whose Mixin is too old: the lines {@code
+ * com.trmtgtnh.core.MixinTooOld} is given, centred, as Forge's missing-mod screen sets out its own. Forge shows it in
+ * place of the title screen, and the game can only be closed from it.
  */
 @SideOnly(Side.CLIENT)
 public final class MixinTooOldScreen extends CustomModLoadingErrorDisplayException {

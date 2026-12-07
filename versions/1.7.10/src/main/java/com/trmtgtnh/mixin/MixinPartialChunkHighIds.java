@@ -11,8 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Clears the high half of the block ids in each section a partial chunk packet sends without one, before the packet is
- * read (0.9.228; Xep, 2026-10-27, of the 1.7.10 Chisel copy's crater rim drawn as Chisel's valentines block: "Fix
- * before release").
+ * read (0.9.228).
  *
  * <p>
  * A block id above 255 keeps its high four bits in a section's second array, and vanilla clears that array only when a

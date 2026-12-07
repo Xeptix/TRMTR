@@ -14,13 +14,13 @@ import com.trmtgtnh.Trmt;
  * The buffer Indigo is about to write a FRAPI model's quads into, for the one arrangement that needs to be told:
  * OptiFabric.
  *
- * <p>
- * OptiFine stamps every vertex with the shader entry on top of a small stack its buffer carries, and pushes a
- * block's entry from its own renderModel. Under OptiFabric a FRAPI model never gets there: Indigo's redirect inside
- * OptiFine's chunk rebuild hands it to TerrainRenderContext.tesselateBlock, which calls the model's emitBlockQuads
- * straight - found on 2026-10-08 with a stack trace from inside the model, after a hook on OptiFine's renderModel
- * had bound and never once seen a ghost. So worn ground took the pack's default material there. The model pushes
- * the covered block's entry itself, onto the buffer this finds, before it emits, and takes it off after.
+ * <p> OptiFine stamps every vertex with the shader entry on top of a small stack its buffer carries, and
+ * pushes a block's entry from its own renderModel. Under OptiFabric a FRAPI model never gets there: Indigo's
+ * redirect inside OptiFine's chunk rebuild hands it to TerrainRenderContext.tesselateBlock, which calls the
+ * model's emitBlockQuads straight - found with a stack trace from inside the model, after a hook on OptiFine's
+ * renderModel had bound and never once seen a ghost. So worn ground took the pack's default material there.
+ * The model pushes the covered block's entry itself, onto the buffer this finds, before it emits, and takes it
+ * off after.
  *
  * <p>
  * The buffer is the one Indigo's own emitter writes a quad of that pass into: the terrain context's ChunkRenderInfo,

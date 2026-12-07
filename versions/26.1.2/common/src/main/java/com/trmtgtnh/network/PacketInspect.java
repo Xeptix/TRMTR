@@ -77,7 +77,7 @@ public class PacketInspect implements Message {
     private static int recoverySeconds(ErosionEntry entry, SurfaceFamily base, int untouchedSeconds, Level world,
         int chainIndex, boolean isolated) {
         if (!TrmtConfig.healingEnabled || !entry.isVisible()) return -1;
-        // One of Faithful Mode's three with its healing off never recovers (spec 2.4).
+        // One of Faithful Mode's three with its healing off never recovers.
         if (!FaithfulProfile.heals(base)) return -1;
         FamilySettings settings = TrmtConfig.family(entry.getFamily());
         if (settings == null) return -1;
@@ -120,7 +120,7 @@ public class PacketInspect implements Message {
         // Where this sits on the whole run from pristine to fully sunk, which is the
         // only number that means anything across a chain that changes surface part
         // way. The stage on its own restarts counting when grass gives way to earth.
-        // On the chain the block follows: its own, where a data file gives it one (W3 T9).
+        // On the chain the block follows: its own, where a data file gives it one.
         ErosionChain.Chain chain = com.trmtgtnh.surface.SurfaceRegistry
             .chainOf(com.trmtgtnh.util.Worlds.stateAt(world, x, y, z));
         SurfaceFamily base = chain.base;

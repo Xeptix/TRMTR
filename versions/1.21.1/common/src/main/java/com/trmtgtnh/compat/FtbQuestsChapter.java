@@ -22,8 +22,7 @@ import com.trmtgtnh.compat.QuestbookCompat.Quest;
 import com.trmtgtnh.compat.QuestbookCompat.Stack;
 
 /**
- * The quest chapter, written for FTB Quests (0.9.225; Xep's decision for 1.20.1: "the chapter written as FTB Quests'
- * data files on both loaders").
+ * The quest chapter, written for FTB Quests (0.9.225).
  *
  * <p>
  * The same seventeen quests {@link QuestbookCompat} writes for BetterQuesting, from the same {@code build()}, said in
@@ -196,7 +195,7 @@ public final class FtbQuestsChapter {
                 // A tamper is asked for whatever its wear; a book is asked for by its lesson, so it alone matches, and
                 // loosely, as BetterQuesting's partial match did: every component the book in the task has, here its
                 // stored_enchantments, must be on the book offered. match_components is this version's one word, read
-                // from FTB Quests 2101.1.36's ItemTask.readData (0.9.229, planning D8): the two keys 1.20.1 writes are
+                // from FTB Quests 2101.1.36's ItemTask.readData (0.9.229): the two keys 1.20.1 writes are
                 // read by nothing here, so the task stood at none and any enchanted book finished a lesson's quest.
                 out.raw("match_components", quest.taskIgnoresNbt.get(at)
                     .booleanValue() ? "\"none\"" : "\"fuzzy\"");
@@ -211,7 +210,7 @@ public final class FtbQuestsChapter {
             long id = BASE | quest.id << 16 | 0x200L | (long) at << 4;
             Stack given = quest.rewardItems.get(at);
             if (given != null) {
-                // The pack's own item where it has it, its vanilla stand-ins where it has not (0.9.225, Xep's decision).
+                // The pack's own item where it has it, its vanilla stand-ins where it has not (0.9.225).
                 List<Stack> paying = item(given) != null ? java.util.Collections.singletonList(given) : QuestbookCompat.standInsFor(given);
                 if (paying.isEmpty()) {
                     tally.left++;

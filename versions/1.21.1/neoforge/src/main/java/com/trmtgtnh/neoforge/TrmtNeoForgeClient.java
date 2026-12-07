@@ -41,11 +41,11 @@ public final class TrmtNeoForgeClient {
     /**
      * The client logged in to a server, as the game handles its login - a proxy moving it to another server included,
      * which reaches no tick without a world: the last server's protocol is forgotten before this one's rules name its
-     * own (review R30, 0.9.229, TrmtNetwork.joinedServer).
+     * own.
      */
     @SubscribeEvent
     public static void joined(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn event) {
-        com.trmtgtnh.network.TrmtNetwork.joinedServer();
+        com.trmtgtnh.client.ClientSide.joinedServer(event.getConnection());
     }
 
     private TrmtNeoForgeClient() {}
@@ -79,7 +79,7 @@ public final class TrmtNeoForgeClient {
             (net.neoforged.neoforge.client.gui.IConfigScreenFactory) (mod, parent) -> com.trmtgtnh.client.gui.ConfigScreens
                 .open(parent));
 
-        // A fluid's still texture, for the settings screen's picture of a fluid with no bucket (0.9.228, spec 3.3):
+        // A fluid's still texture, for the settings screen's picture of a fluid with no bucket (0.9.228):
         // NeoForge's client fluid type extensions name it, on the block atlas. Asked only when a screen draws one.
         com.trmtgtnh.client.gui.SettingsPictures.useStillTextures(
             fluid -> net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions.of(fluid)
@@ -135,7 +135,7 @@ public final class TrmtNeoForgeClient {
         com.trmtgtnh.client.gui.GuiWearRestore.tick(client);
     }
 
-    /** A chunk arriving in the client's world, which NeoForge announces once its blocks are in (spec PT18). */
+    /** A chunk arriving in the client's world, which NeoForge announces once its blocks are in. */
     @SubscribeEvent
     public static void chunkLoaded(net.neoforged.neoforge.event.level.ChunkEvent.Load event) {
         if (event.getLevel() == null || !event.getLevel()

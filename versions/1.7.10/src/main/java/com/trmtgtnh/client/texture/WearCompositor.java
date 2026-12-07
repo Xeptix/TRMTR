@@ -1408,10 +1408,10 @@ public final class WearCompositor {
 
     /**
      * A lawn's wall made solid: every pixel less than fully opaque, top to bottom, laid over the earth at the same
-     * place, so the wall is never see-through whatever the pack or mod (1.0.1 W2, decision D27, "Always a solid wall").
+     * place, so the wall is never see-through whatever the pack or mod (1.0.1, decision, "Always a solid wall").
      *
      * <p>
-     * R1: a pack whose grass side is clear below its green edge left the walls beside a sunk worn lawn drawn as nothing
+     * : a pack whose grass side is clear below its green edge left the walls beside a sunk worn lawn drawn as nothing
      * under the fringe, because {@link #degreenTopEdge} fills only a cap a quarter deep and a mended side lays a pass
      * underneath that may be just as clear. A pixel already opaque is kept exactly, so a side with no hole is drawn as
      * it always was; a half-clear one is blended over the earth rather than replaced by it.
@@ -1458,10 +1458,10 @@ public final class WearCompositor {
      * ({@link #degreenTopEdge}), in that order.
      *
      * <p>
-     * Filled before it is de-greened (t13, Xep 2026-11-22): the de-greening reads the first earth pixel below the
+     * Filled before it is de-greened: the de-greening reads the first earth pixel below the
      * green edge, and a side clear below its edge has none until the fill gives it one, so the pack's own untinted
-     * edge was left on the wall. And the lip (t13b, Xep 2026-11-22, "that's not what the side of a worn grass block
-     * usually looks like"): vanilla's grass side has, under its green edge, a pixel of its dirt's darkest shade, which
+     * edge was left on the wall. And the lip: vanilla's grass side has, under its green edge, a pixel of its dirt's
+     * darkest shade, which
      * the de-greening carries up into the dark band every worn lawn's wall shows. A side clear below its edge has no
      * lip, and filled from the earth alone the de-greening streaked whatever dirt lay there up the wall. So the pixel
      * just under each column's green edge, where the side leaves it less than opaque, takes the earth's darkest shade,

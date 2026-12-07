@@ -83,7 +83,7 @@ public class GhostModelFabric extends WrapperBlockStateModel {
         if (optifine != null) OptiFineMaterial.pushClaim(GhostQuads.claimOf(record, origin, rotation), optifine);
         try {
             // Through the level-aware build, where trmtr-api's render hook is asked for a ghost over a block a plugin
-            // draws (W3 T8). The six faces first and the faces with no side last, the order vanilla's renderer asks a
+            // draws. The six faces first and the faces with no side last, the order vanilla's renderer asks a
             // model in, which is what lets the hook's one drawing serve all seven asks and be forgotten after them.
             //
             // A hooked square draws flat, as 1.7.10's (ApiDraw, "Light"): Indigo's FlatLighter and Sodium's take a quad's
@@ -190,8 +190,7 @@ public class GhostModelFabric extends WrapperBlockStateModel {
      * part, and Indigo lights a VANILLA quad by {@code calcFastVanilla}: a face below its block's top from inside the
      * block alone, every corner shaded by the ground beside it at its own height - read from fabric-renderer-indigo
      * 8.1.5, 9.1.4 and 9.1.24 (AoCalculator.compute, AltModelBlockRendererImpl.transform). So a sunk square walled by
-     * unsunk ground drew nearly black: the dark squares Xep found in the blast crater on 26.1.2 and 26.2 Fabric, whose
-     * cells the blast part's light census found as bright as the open air above them. Faces flush with the block's
+     * unsunk ground drew nearly black: the blast crater on Fabric 26.1.2 and 26.2 looked dark even though the cells measured as bright as the open air above them. Faces flush with the block's
      * edge are lit alike either way.
      */
     private static void emit(QuadEmitter context, List<BakedQuad> quads, Direction cull, Predicate<Direction> cullTest,
@@ -234,7 +233,7 @@ public class GhostModelFabric extends WrapperBlockStateModel {
      *
      * It used to answer with nothing, and nothing is the worst available answer - the ghost has
      * replaced the ground in the client's own copy of the world, so no quads means a hole you can
-     * see the sky through rather than a path. That is exactly what Forge's half did on 2026-10-06
+     * see the sky through rather than a path. That is exactly what Forge's half did
      * with Rubidium installed, photographed in a real instance, and this is the same fault waiting on
      * this side. Unworn ground says "this renderer draws no wear"; a hole says "this mod is broken".
      */
@@ -242,7 +241,7 @@ public class GhostModelFabric extends WrapperBlockStateModel {
     @Override
     public Material.Baked particleMaterial() {
         // The fallback's, unless a ghost square's dust is being spawned, which takes that square's family's
-        // picture - the 1.7.10 edition's, side by side (0.9.223, spec GF19; see GhostDust). From 1.21.5 a model's
+        // picture - the 1.7.10 edition's, side by side (0.9.223, see GhostDust). From 1.21.5 a model's
         // particle is a baked material (a sprite and whether it is forced translucent) rather than a sprite; the
         // sprite is what is chosen, the rest kept.
         return dust(super.particleMaterial());

@@ -114,11 +114,10 @@ public final class UpdateNotice {
      * own with {@link #edition}; until 0.9.222 this chose by comparing the edition's name to "1.16.5-fabric", which a
      * third loader would have got wrong in silence.
      */
-    // Each mod by the id its own jar gives itself at this version. From 0.9.228 Cloth Config is optional on every jar
-    // (Xep: "If the user has it, it uses those (i.e Cloth), otherwise it falls back to our own in-house screen", and on
-    // the stores, "Optional relation"), so it is no longer a mod a player is told to update - the Forge jar requires
-    // nothing, and the Forge jar's list, which named Cloth alone, went with it, as it did on 26.x. Fabric API stays:
-    // the Fabric jar does not start without it.
+    // Each mod by the id its own jar gives itself at this version. From 0.9.228 Cloth Config is optional on every
+    // jar, so it is no longer a mod a player is told to update - the Forge jar requires nothing, and the Forge jar's
+    // list, which named Cloth alone, went with it, as it did on 26.x. Fabric API stays: the Fabric jar does not
+    // start without it.
     public static final String[][] REQUIRED_FABRIC = { { "fabric", "Fabric API" } };
 
     /** The mods this jar requires, as its loader said; none until one has. */
@@ -180,10 +179,10 @@ public final class UpdateNotice {
         edition = key;
         development = inDevelopment;
         required = requires;
-        // The key names the game this jar was built for, held to the build by EditionKeysNameThisGameTest. The running
-        // game's key is asked first and this one behind it (0.9.228; Xep, 2026-10-20: the edition key from the running
-        // game), so a hotfix version a loader lets the jar run on - 26.1.3 for a 26.1.2 jar - is read by its own line
-        // once the file has one, and by the build's until then, never falling silent. Said when the two differ.
+        // The key names the game this jar was built for, held to the build by EditionKeysNameThisGameTest. The
+        // running game's key is asked first and this one behind it (0.9.228), so a hotfix version a loader lets the
+        // jar run on - 26.1.3 for a 26.1.2 jar - is read by its own line once the file has one, and by the build's
+        // until then, never falling silent. Said when the two differ.
         String running = runningGame();
         if (running != null && !key.startsWith(running + "-")) {
             Trmt.LOG.warn(
@@ -278,9 +277,8 @@ public final class UpdateNotice {
     }
 
     /**
-     * The round every eight hours (0.9.221; Xep, 2026-10-09: "make the text post on a 8h schedule, so 3 times a day if
-     * the server stays running that long"): the version file is read again, and once it answers everyone online who
-     * can update and has not quieted it is told afresh. Server tick, once a second.
+     * The round every eight hours (0.9.221): the version file is read again, and once it answers everyone online
+     * who can update and has not quieted it is told afresh. Server tick, once a second.
      */
     public static void serverTick() {
         long now = System.currentTimeMillis();
@@ -309,8 +307,7 @@ public final class UpdateNotice {
         String who = player.getUUID()
             .toString();
         if ("silence".equals(what) && build != null && UpdateCheck.trusted(build)) {
-            // Asked first, and done only from the confirmation's own link (Xep, 2026-10-09: "should have a confirm
-            // system").
+            // Asked first, and done only from the confirmation's own link.
             if (!confirmed) {
                 return ask(
                     Support.fill(translate("trmtgtnh.notice.askSilence"), ASK_SILENCE_FALLBACK, build),
@@ -437,13 +434,12 @@ public final class UpdateNotice {
     }
 
     /**
-     * The notice, as a few short lines (0.9.221; Xep, 2026-10-09: "make sure the update chat looks good to the user, is
-     * formatted well, and is digestible"): the headline with the mod's mark - the build to get, in gold, against the
-     * one running - then under it, one thing to a line, the critical fix if a build since was critical for this jar,
-     * what the newest change to it does if the release said, and where to get it; then each required mod older than
-     * this mod wants; and last the Discord, its link on a line of its own. Every line fits the chat's own width, 320 of
-     * the game's pixels, measured against its font: a line that wraps breaks where it likes, and on 1.7.10 it broke
-     * the invite in two.
+     * The notice, as a few short lines (0.9.221): the headline with the mod's mark - the build to get, in gold,
+     * against the one running - then under it, one thing to a line, the critical fix if a build since was critical
+     * for this jar, what the newest change to it does if the release said, and where to get it; then each required
+     * mod older than this mod wants; and last the Discord, its link on a line of its own. Every line fits the
+     * chat's own width, 320 of the game's pixels, measured against its font: a line that wraps breaks where it
+     * likes, and on 1.7.10 it broke the invite in two.
      */
     static List<Component> lines(UpdateCheck.Answer answer, List<DependencyCheck.Below> needs, boolean update) {
         List<Component> out = new ArrayList<Component>();
@@ -521,8 +517,8 @@ public final class UpdateNotice {
     }
 
     /**
-     * The headline, with the mod's mark: the build to get in gold, the one running in gray - or, for a build marked
-     * bad (Xep, 2026-10-08), the running build and that it has known issues, with the one to use on the line under it.
+     * The headline, with the mod's mark: the build to get in gold, the one running in gray - or, for a build
+     * marked bad, the running build and that it has known issues, with the one to use on the line under it.
      */
     static Component headline(String newer, String running, boolean bad) {
         MutableComponent root = (MutableComponent) Notices.line("", null, true);
@@ -569,9 +565,9 @@ public final class UpdateNotice {
     }
 
     /**
-     * The critical sentence (0.9.221; Xep, 2026-10-09): "It includes a critical fix (a crash) from 0.9.218." - the
-     * newest build is still the one named above, and this says why it matters more than usual. The reason is one
-     * of {@link UpdateCheck#REASONS}, put into words by this jar's language file, never by the version file.
+     * The critical sentence (0.9.221): "It includes a critical fix (a crash) from 0.9.218." - the newest build is
+     * still the one named above, and this says why it matters more than usual. The reason is one of {@link
+     * UpdateCheck#REASONS}, put into words by this jar's language file, never by the version file.
      */
     private static Component criticalWords(String critical, String reason) {
         String text;
@@ -606,9 +602,9 @@ public final class UpdateNotice {
 
     private static Component link(String name, String address) {
         return Component.literal(name).setStyle(
-            // applyFormat rather than withUnderlined, which both loaders keep on the client only: this line
-            // is built by the server, and a dedicated one would have thrown NoSuchMethodError at the first
-            // operator it told. Found by tools/server_safe.py on 2026-10-07, before any server had told one.
+            // applyFormat rather than withUnderlined, which both loaders keep on the client only: this line is built
+            // by the server, and a dedicated one would have thrown NoSuchMethodError at the first operator it told.
+            // Found by tools/server_safe.py, before any server had told one.
             Style.EMPTY.applyFormat(ChatFormatting.AQUA)
                 .applyFormat(ChatFormatting.UNDERLINE)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, address))

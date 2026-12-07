@@ -3,14 +3,14 @@ package com.trmtgtnh.surface;
 import java.util.Locale;
 
 /**
- * The rules of detection, with no game in them: which family a block's facts make it (W4 spec 3.2).
+ * The rules of detection, with no game in them: which family a block's facts make it.
  *
  * <p>
  * {@link SurfaceRegistry#resolve} walks the block registry and asks {@link BlockFacts#of} what a block is, then asks
- * this class what follows. Split so the census can write those facts down and every tree's suite can put each pack's
+ * this class what follows. Split so the survey can write those facts down and every tree's suite can put each pack's
  * whole registry through the rules again in seconds, with no pack on disk and no game ({@code DetectionReplayTest}):
  * a change here shows as the lines that moved, which is what makes reviewing each pack's diff before a change lands
- * affordable (D34).
+ * affordable.
  *
  * <p>
  * Material leads, name only excludes. An earlier version required the name to say "grass" or "dirt" as well, and that
@@ -74,13 +74,13 @@ public final class Detection {
         // simply clear. Asking for a full cube by sight would refuse every frozen surface in
         // the game, so this asks whether the block fills its space instead.
         boolean clearButSolid = BlockFacts.ICE.equals(material) || BlockFacts.PACKED_ICE.equals(material);
-        // And a block that says outright it fills its whole cell while saying it is no opaque cube
-        // is the same exception by its own word. Chisel's waterstone is the one this is for: GTNH's
+        // And a block that says outright it fills its whole cell while saying it is no opaque cube is
+        // the same exception by its own word. Chisel's waterstone is the one this is for: GTNH's
         // Chisel on 1.7.10 makes it a plain opaque cube, so that edition wears it, while Chisel for
         // 1.12.2 builds it opaque(false) - its water shows through a carved shell drawn in the pass
         // that blends - so it answers no to both questions below and yes only to isFullBlock, and was
-        // never detected at all until 2026-10-08. Chisel's ice is built the same way and was missed
-        // for the same reason, ice by material or not, where the other edition wears chisel:ice and
+        // never detected at all until 0.9.221. Chisel's ice is built the same way and was missed for
+        // the same reason, ice by material or not, where the other edition wears chisel:ice and
         // chisel:ice_pillar. Vanilla's isFullBlock is its opacity, set from the same answer when a
         // block is made, so no vanilla block moves.
         boolean wholeButSeenThrough = facts.fullBlock() && !facts.opaque();
@@ -158,12 +158,10 @@ public final class Detection {
      * Which family one metadata value belongs to, given what the block as a whole came to: none where that value keeps
      * a tile entity, and otherwise {@link #refineSlab}'s answer.
      *
-     * <p>
-     * Asked of the value and not of the block (Xep, 2026-11-09, on Galacticraft's moon and Mars rock: "Fix it,
-     * per-value rule"). A ghost stands in for a block in the client's copy of the world and a tile entity does not come
-     * with it, so a value holding one never wears; but one block may hold the ground, the rock under it and a boss
-     * spawner, with a tile entity at the spawner's value alone, and the ground is ground. Asked first, so a value kept
-     * out is asked nothing more.
+     * <p> Asked of the value and not of the block. A ghost stands in for a block in the client's copy of the world and
+     * a tile entity does not come with it, so a value holding one never wears; but one block may hold the ground, the
+     * rock under it and a boss spawner, with a tile entity at the spawner's value alone, and the ground is ground.
+     * Asked first, so a value kept out is asked nothing more.
      *
      * <p>
      * Asked where the rules always asked it: past their first two steps. Leaves and plants come to their family before

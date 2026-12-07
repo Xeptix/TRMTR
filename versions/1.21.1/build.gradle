@@ -2,7 +2,7 @@
 //
 // Architectury Loom, as 1.16.5 and 1.20.1 use, because this version produces three jars - NeoForge, Forge and Fabric -
 // from one body of code. The tree is laid out as 1.20.1's is, with a neoforge module beside forge and fabric, because
-// it is carried from 1.20.1's code (docs/MODERN-PORTS-PLAN.md, Phase 6, in the 1.7.10 tree). What it is measured
+// it is carried from 1.20.1's code. What it is measured
 // against is 1.7.10, not 1.20.1.
 //
 // Forge 52 sits outside Architectury's own template, which offers Fabric and NeoForge for 1.21.1; its Loom still
@@ -33,12 +33,13 @@ subprojects {
                 if (project.hasProperty("walk")) property("trmt.spike.walk", "true")
                 if (project.hasProperty("shots")) property("trmt.spike.shots", "true")
                 if (project.hasProperty("only")) property("trmt.spike.only", project.property("only").toString())
-                // GF1's hide, on unless asked off, for the meshtime part's measure (G17 t2): sweep.py --hide or
+                // the covered face optimization, on unless asked off, for the meshtime part's measure: the sweep script
+                // --hide or
                 // --no-hide sets GF1_HIDE to true or false, and tools/run_client.sh turns it into -Pgf1hide=<it>.
                 // See MeshTime.HIDE and GhostHide.ON.
                 if (project.hasProperty("gf1hide")) property("trmt.gf1.hide", project.property("gf1hide").toString())
-                // A saved walk, by its folder's name, opened instead of walking (0.9.229, W1 T8): the run script
-                // copies the folder into saves/trmt-walk. See the harness's WORLD.
+                // A saved walk, by its folder's name, opened instead of walking (0.9.229): the run script copies the
+                // folder into saves/trmt-walk. See the harness's WORLD.
                 if (project.hasProperty("world")) property("trmt.spike.world", project.property("world").toString())
                 if (project.hasProperty("upgrade")) property("trmt.spike.upgrade", project.property("upgrade").toString())
                 if (project.hasProperty("window") && name.toLowerCase().contains("client")) {
@@ -52,9 +53,7 @@ subprojects {
         }
     }
 
-    // Every @Redirect's `at` written as one annotation, never as a list of one (0.9.228, step 9; Xep, told the Fabric
-    // jars crashed at startup on every Fabric Loader before 0.19.5: "if we can do the mixins in a way where it
-    // satisfies old and new, that would be the most ideal"). Fabric's Mixin from 0.17.4 - which Fabric Loader 0.19.5
+    // Every @Redirect's `at` written as one annotation, never as a list of one (0.9.228: the Fabric jars crashed at startup on every Fabric Loader before 0.19.5, so the mixins have to work on both old and new). Fabric's Mixin from 0.17.4 - which Fabric Loader 0.19.5
     // brings - declares Redirect.at as At[] where every Mixin before it declared one At, so javac compiling against it
     // writes each @Redirect's `at` as an array. The MixinExtras older loaders bundle (0.5.0 to 0.5.4, Fabric Loader 0.17
     // to 0.19.4) read that value as one annotation in FactoryRedirectWrapperMixinTransformer, and the game dies before

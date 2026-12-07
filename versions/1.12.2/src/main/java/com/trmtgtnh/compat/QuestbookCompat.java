@@ -74,7 +74,7 @@ public final class QuestbookCompat {
      * beside
      * the folder the GT New Horizons fork reads; what it was written for is said in its own stamp beside it, and what
      * it
-     * held before each write is kept beside it too (0.9.224, BP58).
+     * held before each write is kept beside it too (0.9.224).
      */
     private static final String SINGLE_FILE = "DefaultQuests.json";
 
@@ -260,7 +260,7 @@ public final class QuestbookCompat {
         try {
             File defaults = defaultsFolder();
             // This version's own BetterQuesting keeps a pack's whole book in one file beside the folder the GT New
-            // Horizons fork reads (0.9.224, BP58): merged into where the pack has one, as the folder is written into
+            // Horizons fork reads (0.9.224): merged into where the pack has one, as the folder is written into
             // only where the pack has it.
             File single = defaults == null ? null : new File(defaults.getParentFile(), SINGLE_FILE);
             if (single != null && single.isFile()) mergeIntoSingleFile(single);
@@ -481,9 +481,7 @@ public final class QuestbookCompat {
     // ------------------------------------------------------------------
 
     /**
-     * Merges the chapter into the pack's {@code DefaultQuests.json} (0.9.224, BP58; Xep chose this over a file to
-     * import
-     * by hand).
+     * Merges the chapter into the pack's {@code DefaultQuests.json} (0.9.224).
      *
      * <p>
      * BetterQuesting 3.5.329 keeps a pack's whole default book in this one file and loads it whole - into a new world,
@@ -1077,14 +1075,11 @@ public final class QuestbookCompat {
     }
 
     /**
-     * The vanilla stand-ins for a bag the pack has not got (0.9.225; Xep, at the review of 2026-10-14: "Vanilla
-     * stand-ins", in "Every edition" that writes the chapter into a pack). The rewards are GT New Horizons' own - its
-     * loot
+     * The vanilla stand-ins for a bag the pack has not got (0.9.225). The rewards are GT New Horizons' own - its loot
      * bags and HarvestCraft's food - and a pack without them was paid only at the finale. Each bag is paid in a fixed
      * vanilla equivalent of its tier, scaled by how many bags it was: a Steam bag 4 iron ingots and 8 coal, an LV bag 2
      * gold ingots and a diamond. 1.20.1's FTB Quests chapter holds the same table, and check_tools holds the two to
-     * each
-     * other.
+     * each other.
      */
     static List<Json> standInsFor(int meta, int count) {
         List<Json> out = new ArrayList<Json>();
@@ -1127,9 +1122,9 @@ public final class QuestbookCompat {
     }
 
     /**
-     * An item a reward names, as this version registers it, or null where nothing is registered under it (0.9.224,
-     * BP58). The rewards were written from 1.7.10's GT New Horizons book: its loot bags, which no 1.12.2 pack has, and
-     * Pam's foods spelled as 1.7.10 spells them, where this version's registry names are lower case - so a 1.12.2 book
+     * An item a reward names, as this version registers it, or null where nothing is registered under it (0.9.224).
+     * The rewards were written from 1.7.10's GT New Horizons book: its loot bags, which no 1.12.2 pack has, and Pam's
+     * foods spelled as 1.7.10 spells them, where this version's registry names are lower case - so a 1.12.2 book
      * offered rewards it could not give. A reward is written only for an item that is here, under its own name.
      */
     @javax.annotation.Nullable
@@ -1274,8 +1269,7 @@ public final class QuestbookCompat {
 
         Quest rewardBags(int meta, int count) {
             String bag = registered(LOOT_BAG);
-            // The pack's own bags where it has them, their vanilla stand-ins where it has not (0.9.225, Xep's
-            // decision).
+            // The pack's own bags where it has them, their vanilla stand-ins where it has not (0.9.225).
             return bag != null ? rewardItems(stack(bag, count, meta)) : rewardItems(standInsFor(meta, count));
         }
 

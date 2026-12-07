@@ -19,8 +19,7 @@ import com.trmtgtnh.Trmt;
 import com.trmtgtnh.item.ModAchievements;
 
 /**
- * This mod's advancements load only when the switches each one names are on (0.9.228, BP30, BP33; Xep: "Match
- * 1.7.10"; see {@link ModAchievements#loads}).
+ * This mod's advancements load only when the switches each one names are on (see {@link ModAchievements#loads}).
  *
  * <p>
  * Forge reads each file's {@code conditions}; Fabric API at this version has no load conditions at all (no

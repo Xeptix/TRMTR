@@ -64,6 +64,13 @@ public class GuiWearTable extends Screen {
     private int cycleTicks;
     private int scroll; // pixels the body is scrolled down
 
+    private SurfaceFamily photographFamily;
+
+    public GuiWearTable focusForPhotograph(SurfaceFamily family) {
+        photographFamily = family;
+        return this;
+    }
+
     public GuiWearTable(Screen parent) {
         // A screen carries its own name at this version; the heading's key is handed over so the
         // two cannot disagree.
@@ -155,6 +162,8 @@ public class GuiWearTable extends Screen {
 
     @Override
     public void tick() {
+        // A harness photograph is taken after the rows would have cycled: hold each on the road block it opens with.
+        if (photographFamily != null) return;
         if (++cycleTicks >= WearIcons.CYCLE_TICKS) {
             cycleTicks = 0;
             cursor++;
@@ -206,8 +215,7 @@ public class GuiWearTable extends Screen {
     public void render(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float partial) {
         // Held for the length of this frame; see the field.
         this.graphics = graphics;
-        // Over the world, the world dimmed as in 1.7.10, not the game's blur and quarter-dark texture (ScreenBackdrop;
-        // from 1.0.1, D21, as the other panel screens did from 1.0.0).
+        // Over the world, the world dimmed as in 1.7.10, not the game's blur and quarter-dark texture (ScreenBackdrop; from 1.0.1, as the other panel screens did from 1.0.0).
         ScreenBackdrop.behind(this, graphics, () -> super.renderBackground(graphics, mouseX, mouseY, partial));
         WearTableLayout at = layout();
         clampScroll(at);
@@ -270,6 +278,7 @@ public class GuiWearTable extends Screen {
         for (int i = 0; i < rows.length; i++) {
             int rowY = vTop - scroll + i * ROW_H;
             if (rowY + ROW_H < vTop || rowY > vBottom) continue; // off-screen, skip
+            if (rows[i] == photographFamily) graphics.fill(cl - 4, rowY, cl + QX[3] + 2, rowY + ROW_H - 1, 0x557E9933);
             drawRow(rows[i], cl, rowY, server, (i & 1) == 1);
         }
 
@@ -448,13 +457,13 @@ public class GuiWearTable extends Screen {
             case ICE:
                 return Blocks.ICE;
             case SCULK:
-                // Vanilla's own from 1.19, so it has a road, a yard platform and a row to open on (0.9.229, W4).
+                // Vanilla's own from 1.19, so it has a road, a yard platform and a row to open on (0.9.229).
                 return Blocks.SCULK;
             case FLESH:
             case TAINT:
             case CLOUD:
-                // No vanilla block is flesh, taint or cloud (0.9.229, W4 T17; cloud, W4): a row with none of its
-                // own detected shows nothing rather than another family's block.
+                // No vanilla block is flesh, taint or cloud (0.9.229): a row with none of its own detected shows
+                // nothing rather than another family's block.
                 return null;
             default:
                 return Blocks.DIRT;

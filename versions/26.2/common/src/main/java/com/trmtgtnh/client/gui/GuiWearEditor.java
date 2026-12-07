@@ -877,7 +877,7 @@ public class GuiWearEditor extends Screen {
                 at,
                 t + 33,
                 cr,
-                PatternPreview.nameOf(shapePattern(fam)),
+                lookName(fam, shapePattern(fam)),
                 sPattern[fam.ordinal()] != null,
                 lookOpen);
             drawPresetChips(cl, cr, t);
@@ -1228,7 +1228,7 @@ public class GuiWearEditor extends Screen {
                 String look = PatternPreview.looks()[hit];
                 SurfaceFamily fam = selectedFamily();
                 FamilySettings own = TrmtConfig.family(fam);
-                boolean same = own != null && look.equals(PatternPreview.canonical(own.wearPattern));
+                boolean same = own != null && look.equals(PatternPreview.canonical(own.chosenLook));
                 sPattern[fam.ordinal()] = same ? null : look;
             }
             lookOpen = false;
@@ -2019,8 +2019,7 @@ public class GuiWearEditor extends Screen {
     }
 
     /**
-     * The two classic wear switches, drawn as the picker's first two rows (0.9.229; Xep, 2026-11-12: "a global + per
-     * family toggle for bringing back the old wear styles"): every family's, then this family's. Beside the looks
+     * The two classic wear switches, drawn as the picker's first two rows: every family's, then this family's. Beside the looks
      * because they answer the same question, which look a family is drawn in, and a press on either applies at once
      * and leaves the picker open, so the change can be read in the rows below it.
      */
@@ -2411,9 +2410,9 @@ public class GuiWearEditor extends Screen {
             if (chosen) graphics.fill(cl + 2, y - 1, bandRight, y + row - 3, 0x30E0D0FF);
             int label = chosen ? 0xE0D0FF : 0xB8B8C4;
             if (under) label = chosen ? 0xF4ECFF : 0xFFFFFF;
-            graphics.text(font, PatternPreview.nameOf(looks[look]), cl + 8, y + (row - art) / 2 + 1, GuiText.argb(label));
+            graphics.text(font, lookName(selectedFamily(), looks[look]), cl + 8, y + (row - art) / 2 + 1, GuiText.argb(label));
             for (int step = 0; step < 3; step++) {
-                Identifier at = previews.of(selectedFamily(), shown, looks[look], step);
+                Identifier at = previews.of(selectedFamily(), shown, PatternPreview.drawn(selectedFamily(), looks[look]), step);
                 if (at == null) continue;
                 // The block's own multiplier, because a picture of worn sandstone drawn in flat
                 // white is a picture of a different block. Not the biome tint, which is a property
@@ -2427,7 +2426,7 @@ public class GuiWearEditor extends Screen {
                 // the whole face and only the destination shrinks, so the tight pitch costs
                 // resolution on the screen and nothing in the picture behind it: the scaled blit,
                 // an art-wide square on the screen drawn from the whole sixteen-by-sixteen image, as
-                // the 1.7.10 edition's func_152125_a draws it (0.9.228; Xep: "Match 1.7.10"). Until
+                // the 1.7.10 edition's func_152125_a draws it. Until
                 // then this drew an art-wide square of the image from its corner, as 1.21.1's did,
                 // which below a pitch of eighteen showed only the face's top left.
                 graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, at, cl + 118 + step * (art + 4), y,
@@ -2491,12 +2490,23 @@ public class GuiWearEditor extends Screen {
         return iconFor(selectedFamily());
     }
 
-    /** Which look this family is set to, staged or live. */
+    /**
+     * What a look is called in the table: its own name, and default with the look it draws for this family
+     * now, the look made for it or its classic look while a classic wear switch is on.
+     */
+    private static String lookName(SurfaceFamily family, String look) {
+        if (!FamilySettings.PATTERN_DEFAULT.equals(look)) return PatternPreview.nameOf(look);
+        return com.trmtgtnh.util.Translate.get(
+            "trmtgtnh.weareditor.lookDefault",
+            PatternPreview.nameOf(PatternPreview.drawn(family, look)));
+    }
+
+    /** Which look this family is set to, staged or live: what its file names, default among them. */
     private String shapePattern(SurfaceFamily family) {
         String staged = sPattern[family.ordinal()];
         if (staged != null) return staged;
         FamilySettings own = TrmtConfig.family(family);
-        return own == null || own.wearPattern == null ? FamilySettings.PATTERN_DIRT : own.wearPattern;
+        return own == null || own.chosenLook == null ? FamilySettings.PATTERN_DIRT : own.chosenLook;
     }
 
     private int countStaged() {

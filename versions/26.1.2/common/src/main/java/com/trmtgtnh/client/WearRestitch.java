@@ -72,7 +72,7 @@ public final class WearRestitch {
         Minecraft mc = Minecraft.getInstance();
         // Held while an overlay stands, a resource reload's as often as not. Only that overlay finishes its reload,
         // so one put over it leaves the reload's future open for good and two reloads at the model manager at once:
-        // a resource pack and a data pack changed in the same moment, every time on 1.16.5 (0.9.229, T19).
+        // a resource pack and a data pack changed in the same moment, every time on 1.16.5 (0.9.229).
         if (mc.getOverlay() != null) {
             restitchIn = 0;
             return;
@@ -100,8 +100,8 @@ public final class WearRestitch {
             return;
         }
         if (restitchIn <= 0) {
-            // The 1.7.10 edition's words, in every edition (0.9.228, spec WP67; Xep: "one wording in every edition - up
-            // to half a minute"): a rebuild of the wear pictures on a large pack takes that long, and "a moment" told a
+            // The 1.7.10 edition's words, in every edition (0.9.228: one wording in every edition, up
+            // to half a minute): a rebuild of the wear pictures on a large pack takes that long, and "a moment" told a
             // player their game had hung.
             tell(
                 net.minecraft.ChatFormatting.GRAY + "[TRMT] "
@@ -123,8 +123,7 @@ public final class WearRestitch {
      * the atlas to be stitched again - and, at 1.12.2, for every model to be baked against it - rebuilds the pictures
      * and touches nothing else. Here the pictures are composed into a resource pack of this mod's own, and until 0.9.223
      * this was the whole reload - packs, languages, sounds, models, atlas - on the reading that a pack is looked at only
-     * when packs are read. The pack is not where the narrowing happens, though (WP67, the worker's report in the 1.7.10
-     * tree's docs/goals/0.9.223-WP30-WP67.md): it stays open in the resource manager and draws every picture fresh
+     * when packs are read. The pack is not where the narrowing happens, though (found by measuring it in the 1.7.10 tree): it stays open in the resource manager and draws every picture fresh
      * whenever the block atlas is stitched, and the model manager's prepare stitches it. So the model manager runs
      * alone, through the same prepare-then-apply barrier a full reload uses and under the same loading screen; then the
      * item renderer, whose items would otherwise keep models baked against the atlas just closed, and the block

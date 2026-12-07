@@ -11,8 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.trmtgtnh.erosion.PistonWear;
 
 /**
- * Hands every moving block a piston sets down to {@link PistonWear}, so its record travels with it (Xep, 2026-11-08:
- * "Wear travels").
+ * Hands every moving block a piston sets down to {@link PistonWear}, so its record travels with it.
  *
  * <p>
  * The piston itself is not hooked. Every move it makes, a push of up to twelve blocks, a sticky piston's pull and its

@@ -18,7 +18,7 @@ import net.minecraft.core.SectionPos;
  * the build is handed out and is not marked built until its result comes back, so a square painted between the two
  * is left out of it and the mark that said so is thrown away. Vanilla keeps a dirty flag whatever state the section
  * is in, and Embeddium and the 1.16.5 family mark an unbuilt section too. The turf rows met it on 26.3 Fabric
- * Sodium (W1 T11, after the redraw had been widened): the chunk east of the dried kelp lawn was having its first
+ * Sodium (after the redraw had been widened): the chunk east of the dried kelp lawn was having its first
  * build as the lawn was laid and painted, kept the grass beside the deepest square with its face toward a whole
  * block, and the sky showed through the rut's end.
  *

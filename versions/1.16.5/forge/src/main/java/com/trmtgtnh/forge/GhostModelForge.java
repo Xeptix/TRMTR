@@ -39,7 +39,7 @@ import com.trmtgtnh.erosion.Rotations;
  * <strong>Two doors, because one of them is not always open.</strong> The seat is filled by a mixin
  * on {@code BlockRenderDispatcher.renderModel}, which is vanilla's path and not everybody's:
  * Rubidium meshes chunks itself and never calls that method, so with it installed the seat was never
- * taken and every worn square drew nothing - a hole cut in the ground, seen on 2026-10-06 in a real
+ * taken and every worn square drew nothing - a hole cut in the ground, seen in a real
  * instance. It does ask the model for its data, as any Forge-aware renderer should, so the square
  * now arrives that way and the seat is what answers when a renderer skips both.
  *
@@ -53,8 +53,16 @@ public class GhostModelForge implements IDynamicBakedModel {
 
     private final BakedModel fallback;
 
+    /** Whether this is the flat ghosts' model (1.0.2, BlockGhostFlat), which says no to smooth lighting. */
+    private final boolean flat;
+
     public GhostModelForge(BakedModel fallback) {
+        this(fallback, false);
+    }
+
+    public GhostModelForge(BakedModel fallback, boolean flat) {
         this.fallback = fallback;
+        this.flat = flat;
     }
 
     /**
@@ -124,8 +132,7 @@ public class GhostModelForge implements IDynamicBakedModel {
         int fringeTurn = Rotations.forPosition(pos.getX(), pos.getZ());
         boolean snowed = BlockGhost.snowedAt(level, pos);
 
-        // Through the level-aware build, where trmtr-api's render hook is asked for a ghost over a block a plugin draws
-        // (W3 T8), after the pass test above, as the ghost's own drawing is.
+        // Through the level-aware build, where trmtr-api's render hook is asked for a ghost over a block a plugin draws, after the pass test above, as the ghost's own drawing is.
         if (building == null || building != own || own != net.minecraft.client.renderer.RenderType.cutout()) {
             return GhostQuads.build(
                 level,
@@ -246,13 +253,15 @@ public class GhostModelForge implements IDynamicBakedModel {
 
     /**
      * No smooth lighting on a hooked square, as 1.7.10's (ApiDraw, "Light"): this BakedQuad has no word of its own for
-     * that, so the model answers, and vanilla's renderer asks it with the seat taken. Embeddium asks with no seat and
-     * keeps smooth lighting over the light baked into the quad (api/API.md). Only in the pass the square draws in: asked
+     * that, so the model answers, and vanilla's renderer asks it with the seat taken. Embeddium asks with no seat, by the
+     * state alone, and is answered by the flat ghost the square stands on ({@link #isAmbientOcclusion}; 1.0.2).
+     * The flat ghosts' model says no wherever it is asked. Only in the pass the square draws in: asked
      * in another, the drawing would stay kept with no quads asked to carry it off, and the square's next rebuild would
      * be served the old light.
      */
     @Override
     public boolean useAmbientOcclusion() {
+        if (flat) return false;
         BlockPos pos = GhostSeat.pos();
         if (pos == null) return true;
         net.minecraft.client.renderer.RenderType building = net.minecraftforge.client.MinecraftForgeClient
@@ -262,6 +271,17 @@ public class GhostModelForge implements IDynamicBakedModel {
             return true;
         }
         return !GhostQuads.drawnByHook(GhostSeat.level(), pos);
+    }
+
+    /**
+     * No smooth lighting for a flat ghost's state, said for the state because that is all Embeddium asks before it
+     * chooses: its {@code BlockRenderer.getLightingMode} lights a block flat where this says no, and asks
+     * nothing at the square first (javap, embeddium-0.3.18+mc1.16.5.jar). Any other state answers as
+     * {@link #useAmbientOcclusion} does, which is what Forge's own answer here is.
+     */
+    @Override
+    public boolean isAmbientOcclusion(BlockState state) {
+        return !BlockGhost.isFlat(state) && useAmbientOcclusion();
     }
 
     @Override
@@ -283,7 +303,7 @@ public class GhostModelForge implements IDynamicBakedModel {
     @Nonnull
     public TextureAtlasSprite getParticleIcon() {
         // The fallback's, unless a ghost square's dust is being spawned, which takes that square's family's
-        // picture - the 1.7.10 edition's, side by side (0.9.223, spec GF19; see GhostDust).
+        // picture - the 1.7.10 edition's, side by side (see GhostDust).
         return com.trmtgtnh.client.model.GhostDust.sprite(fallback.getParticleIcon());
     }
 

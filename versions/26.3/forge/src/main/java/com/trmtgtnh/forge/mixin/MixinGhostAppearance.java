@@ -11,10 +11,10 @@ import com.trmtgtnh.block.BlockGhost;
 import com.trmtgtnh.block.GhostFamily;
 
 /**
- * What a worn square looks like, asked by the name and the argument Forge gives the question from 26.1 (W6 S1).
+ * What a worn square looks like, asked by the name and the argument Forge gives the question from 26.1.
  *
  * <p>
- * <strong>Found reading each loader's jar for W6.</strong> Up to 1.21.1 every loader spelt {@code getAppearance} the same
+ * Up to 1.21.1 every loader spelt {@code getAppearance} the same
  * way, so the ghost's one plain method overrides all of them; 26.1 moved {@code BlockAndTintGetter} to the client package
  * and the loaders parted. NeoForge and Fabric API took {@code BlockAndLightGetter}, which the ghost declares, and Forge
  * took the client's {@code BlockAndTintGetter}, which it cannot: that type is not on a dedicated server, and the ghost is.

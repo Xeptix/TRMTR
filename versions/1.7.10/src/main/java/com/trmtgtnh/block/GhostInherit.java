@@ -211,6 +211,45 @@ public final class GhostInherit {
     }
 
     /**
+     * How high a block's own collision stands in its cell, from its floor, where it spans its square and stops short of
+     * the top: soul sand's 14 pixels of 16. 1 for every other block, and for one that states no box of its own, none at
+     * all, or one narrower than its square, which {@link #ownFootingAt} answers.
+     *
+     * <p>
+     * Worn ground is cut down from this top, never built up past it (1.0.2: "Fix both"). Until 1.0.2 a worn square
+     * stood a full cell high until it had sunk two pixels, while the server's own soul sand stayed 14: so a player on
+     * worn soul sand stood on top of its cell rather than in it, the game never asked the soul sand underneath what it
+     * does to what stands in it ({@link #entityCollided}), and its slow was lost on the one machine that works out the
+     * player's own steps. Both sides cap their worn box here, so they agree at every depth: 14 pixels until wear cuts
+     * below them, then the wear's own height.
+     *
+     * <p>
+     * Asked with no world as well, where a block that needs one to answer says nothing and is taken as 1: soul sand
+     * answers from its coordinates alone.
+     */
+    public static double ownTopAt(Block block, World world, int x, int y, int z) {
+        if (!anythingStatesItsOwnBox || block == null || block instanceof GhostBlock) return 1.0D;
+        int id = Block.getIdFromBlock(block);
+        boolean[] states = ownBox;
+        if (id < 0 || id >= states.length || !states[id]) return 1.0D;
+        if (!enter()) return 1.0D;
+        try {
+            AxisAlignedBB own = block.getCollisionBoundingBoxFromPool(world, x, y, z);
+            if (own == null) return 1.0D;
+            boolean spans = own.minX <= x + TOLERANCE && own.minZ <= z + TOLERANCE
+                && own.maxX >= x + 1.0D - TOLERANCE
+                && own.maxZ >= z + 1.0D - TOLERANCE;
+            double top = own.maxY - y;
+            return spans && top > 0.0D && top < 1.0D - TOLERANCE ? top : 1.0D;
+        } catch (RuntimeException awkwardBlock) {
+            Trmt.LOG.debug("Block {} refused to state its own top; giving it the whole cell", block, awkwardBlock);
+            return 1.0D;
+        } finally {
+            leave();
+        }
+    }
+
+    /**
      * Lets the block underneath go on doing what it does to whatever stands inside it.
      *
      * <p>

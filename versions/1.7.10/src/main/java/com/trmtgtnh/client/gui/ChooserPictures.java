@@ -14,8 +14,8 @@ import com.trmtgtnh.erosion.CostCurve;
 import com.trmtgtnh.surface.SurfaceFamily;
 
 /**
- * The pictures beside a chooser's values (0.9.228, spec M23.2 and S3; Xep: "Perhaps images where applicable to help you
- * understand"): a family's wear look drawn on its own picture three quarters through the run, a cost curve as a
+ * The pictures beside a chooser's values (0.9.228): a family's wear look drawn on its own picture three quarters
+ * through the run, a cost curve as a
  * column of gold for each of sixteen steps, the depth a preset sinks a rut to, and the steps a quality preset wears
  * grass through. The other choosers have none: a word says as much as a picture of a word would.
  *
@@ -47,7 +47,8 @@ final class ChooserPictures {
     static Picture of(String category, String key, String value) {
         if (value == null) return null;
         SurfaceFamily family = SettingsModel.familyOf(category);
-        if (family != null && WEAR_PATTERN.equals(key)) return new Look(family, PatternPreview.canonical(value));
+        if (family != null && WEAR_PATTERN.equals(key))
+            return new Look(family, PatternPreview.drawn(family, PatternPreview.canonical(value)));
         if (family != null && COST_CURVE.equals(key)) {
             CostCurve curve = CostCurve.byKey(value);
             return curve == null ? null : new Curve(curve);
@@ -190,7 +191,12 @@ final class ChooserPictures {
         int[] steps = bandSteps(width / 16);
         int left = x + (width - steps.length * 16) / 2;
         for (int i = 0; i < steps.length; i++) {
-            drawLook(family, PatternPreview.canonical(pattern), steps[i], left + i * 16, y);
+            drawLook(
+                family,
+                PatternPreview.drawn(family, PatternPreview.canonical(pattern)),
+                steps[i],
+                left + i * 16,
+                y);
         }
     }
 

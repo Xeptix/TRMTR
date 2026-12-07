@@ -22,7 +22,7 @@ import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.ModContainer;
 
 /**
- * The 1.7.10 edition's data read (W3 spec 2.2 and 2.3, task T4): when the data files are read, the table they make,
+ * The 1.7.10 edition's data read: when the data files are read, the table they make,
  * and the one summary line each read ends with.
  *
  * <p>
@@ -39,7 +39,7 @@ import cpw.mods.fml.common.ModContainer;
  * and a {@code /trmt reload} on the integrated server's thread never touches the client's pack list.
  *
  * <p>
- * <strong>What it changes in play</strong> (T5): {@code SurfaceRegistry.resolve} reads its families, cover,
+ * <strong>What it changes in play</strong>: {@code SurfaceRegistry.resolve} reads its families, cover,
  * resistance and repair ({@code SurfaceData}) and folds its fingerprint into the table's; {@code multiplierFor} reads
  * its wearers ({@code DataWearers}); the texture build reads each block's look ({@code BlockLooks}). It is shown by
  * {@code /trmt data}.
@@ -207,7 +207,7 @@ public final class DataLoad {
     }
 
     /**
-     * The data files the plugins gave from code ({@code Registrar.data}, W3 T7), handed over once their plugins are
+     * The data files the plugins gave from code ({@code Registrar.data}), handed over once their plugins are
      * loaded: each counts as its own mod's jar in the load order, is kept for every later read, and the table is
      * published again with them. Never throws.
      */

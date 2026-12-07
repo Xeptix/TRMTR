@@ -48,7 +48,7 @@ import com.trmtgtnh.network.TrmtNetwork;
 import com.trmtgtnh.util.MainThread;
 
 /**
- * The world's wear backups, in 1.7.10 (0.9.229; docs/goals/0.9.229-wear-backup-spec.md): the mirror kept as chunks
+ * The world's wear backups, in 1.7.10: the mirror kept as chunks
  * save, the backups taken on their schedule and before an update or a bulk clear, lost wear noticed as chunks load and
  * as the world opens, and the restore and its undo. What is the same in every edition - the files, which backups go,
  * the merge, the verdict on a chunk - is in the portable {@link WearMirror}, {@link WearArchive},
@@ -130,7 +130,7 @@ public final class WearBackups {
     /** Past the quiet threshold this session: what the mirror holds from the same save is a bigger loss too. */
     private boolean big;
 
-    /** The quiet threshold in force: Xep's sixteen, or a test run's lower one. */
+    /** The quiet threshold in force. Defaults to sixteen and may be lower during a test. */
     private int quietMost = com.trmtgtnh.erosion.WearLoss.QUIET_MOST;
 
     /** Whether this session's look through the region files has been started. */
@@ -259,7 +259,7 @@ public final class WearBackups {
             }
         }
         // A world from before wear backups has no mirror: it is built from the region files in the background, and
-        // the pre-update backup taken again from it (Xep, after phase 1). Picked up again at the next load if the
+        // the pre-update backup taken again from it. Picked up again at the next load if the
         // server stops first.
         if (preFeature) state.seedPending = true;
         if (state.seedPending) seedMirror();
@@ -290,7 +290,7 @@ public final class WearBackups {
         if (run != null) {
             for (WearMirror.Spot spot : run.waiting) mirror.hold(spot);
         }
-        // The world's wear or its world data gone as a whole: nothing goes back quietly (Xep, after phase 1).
+        // The world's wear or its world data gone as a whole: nothing goes back quietly.
         wholeLoss = mirrorGone || dataPutBack;
         if (mirrorGone || playedWithout || newerWorld || dataPutBack) scan();
     }
@@ -772,8 +772,8 @@ public final class WearBackups {
     }
 
     /**
-     * Builds the mirror from the world's region files, on the background thread (a world from before wear backups; Xep,
-     * after phase 1): of each chunk only this mod's tag and the save's stamp are read (WearSeed), and an entry goes in
+     * Builds the mirror from the world's region files, on the background thread (a world from before wear backups): of
+     * each chunk only this mod's tag and the save's stamp are read (WearSeed), and an entry goes in
      * only where the mirror holds nothing, so a save made meanwhile stands. Then the pre-update backup is taken again,
      * with the wear. Stopped where it is when the server stops, and taken up again at the next load.
      */
@@ -1142,6 +1142,15 @@ public final class WearBackups {
                 Integer.valueOf(lost.size()));
             return;
         }
+        if (skipRestoreQuestionForHarness(
+            Boolean.getBoolean("trmt.spike.walk"),
+            System.getProperty("trmt.spike.only"),
+            System.getProperty("trmt.spike.backups"))) {
+            Trmt.LOG.info(
+                "Wear backups: {} chunks have lost wear; not asking during this harness run; lost wear left untouched.",
+                Integer.valueOf(lost.size()));
+            return;
+        }
         WearBackupSet.Backup newestBackup = WearBackupSet.newest(listing);
         Trmt.LOG.info(
             "Wear backups: {} chunks have lost wear; asking whether to restore (newest backup {}).",
@@ -1153,6 +1162,10 @@ public final class WearBackups {
             newerWorld,
             !mirrorGone,
             dataFrom != null);
+    }
+
+    static boolean skipRestoreQuestionForHarness(boolean walk, String only, String backupsMode) {
+        return walk && !("backups".equals(only) && "prompt".equals(backupsMode));
     }
 
     /** The single-player screen's answers, run on the server's thread. */

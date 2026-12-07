@@ -5,8 +5,7 @@ package com.trmtgtnh.client.texture;
  * the way Forge's smooth lighter works them out for any face (0.9.223).
  *
  * <p>
- * Xep, 2026-10-11, shown worn grass sunk in a narrow row under three renderers: "On the bottom 3 images, I prefer how
- * the middle one looks the most, honestly" - the middle one being 1.12.2 with Forge's light pipeline on. That pipeline
+ * Forge's 1.12.2 light pipeline gives the reference shading for sunk grass. It
  * lights a vertex from where it actually is, blending the light and shade of the blocks around it by its position, so
  * a shallow rut stands in nearly the light of the ground beside it and a deep one darkens by degrees. Vanilla's own
  * smooth lighting - 1.7.10's, and 1.12.2's and 1.16.5's whenever Forge's pipeline is not the one drawing - takes a

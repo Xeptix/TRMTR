@@ -24,12 +24,14 @@ import com.trmtgtnh.surface.SurfaceFamily;
 import com.trmtgtnh.surface.SurfaceRegistry;
 
 /**
- * The brush on Faithful Mode's worn sand (0.9.229 W5 T17; spec 2.6), as the original's {@code BrushItemMixin} does it
- * (0.9.229-w5-original.md, section 7): the brush strokes at the use ticks where {@code (duration - remaining + 1) % 10
- * == 5}, as vanilla's own brush does (read from 26.2's {@code BrushItem.onUseTick}); each stroke at worn sand within
- * 4.5 blocks adds one to the brushing player's count, and on the second the square steps back one stage along the
- * healing chain, the brush takes 1 damage, the sand's dust is shown and the count starts again. Sand alone, and only
- * while Faithful Mode owns it ({@link FaithfulProfile#brushes}); every other square and every other time the brush is
+ * The brush on Faithful Mode's worn sand (0.9.229), as the original's {@code BrushItemMixin} does it
+ * (the original's source): the brush strokes at the use ticks where {@code (duration - remaining + 1) % 10
+ * == 5}, as vanilla's {@code BrushItem.onUseTick} does; each stroke at worn sand within
+ * 4.5 blocks adds one to the brushing player's count, and on the second the area around the square recovers, as 0.6's
+ * {@code ErosionRecovery.recoverArea} does ({@link FaithfulArea}): the square, its sides and, every second time one is
+ * reached, its corners, each worn sand one stage back along the healing chain, passing by a square a creature stands
+ * on. The brush then takes 1 damage, the sand's dust is shown and the count starts again. Sand alone, and only while
+ * Faithful Mode owns it ({@link FaithfulProfile#brushes}); every other square and every other time the brush is
  * vanilla's.
  *
  * <p>
@@ -73,15 +75,32 @@ public final class FaithfulBrush {
         return false;
     }
 
-    /** Forgets every player's count: a world unloaded, or a test starting clean. */
+    /** Forgets every player's count and every square's: a world unloaded, or a test starting clean. */
     public static void forgetAll() {
         COUNTS.clear();
+        FaithfulArea.forgetAll();
     }
+
+    /** The brush's ground: worn sand while Faithful Mode owns it. */
+    private static final FaithfulArea.Tool SAND = new FaithfulArea.Tool() {
+
+        @Override
+        public boolean acts(BlockState ground) {
+            return FaithfulProfile.brushes(SurfaceRegistry.familyOf(ground));
+        }
+
+        @Override
+        public boolean recover(Level level, BlockPos pos) {
+            // One step back along the healing chain, as the heal and Faithful bone meal take it.
+            return ErosionEngine.get()
+                .restoreOneStage(level, pos.getX(), pos.getY(), pos.getZ(), true, true);
+        }
+    };
 
     /**
      * One use tick of a brush, from the head of {@code BrushItem.onUseTick}: on a stroke, at worn sand Faithful Mode
-     * owns within reach, counted, and on the second the stage given back, the brush worn and the dust shown. Answers
-     * whether a stage was given back. Server only; vanilla's tick goes on either way, as the original's did.
+     * owns within reach, counted, and on the second the area around it recovered, the brush worn and the dust shown.
+     * Answers whether any stage was given back. Server only; vanilla's tick goes on either way, as the original's did.
      */
     public static boolean used(Level level, LivingEntity user, ItemStack brush, int duration, int remaining) {
         if (level == null || level.isClientSide() || !TrmtConfig.enabled) return false;
@@ -97,12 +116,12 @@ public final class FaithfulBrush {
         ErosionEngine engine = ErosionEngine.get();
         if (!engine.restorable(level, pos.getX(), pos.getY(), pos.getZ())) return false;
         if (!counts(user)) return false;
-        // One step back along the healing chain, as the heal and Faithful bone meal take it.
-        if (!engine.restoreOneStage(level, pos.getX(), pos.getY(), pos.getZ(), true, true)) return false;
-        // hurtAndBreak(int, LivingEntity, EquipmentSlot), as vanilla's brush calls it here: the slot of the hand the
-        // brush is used in, which this version asks of the hand (InteractionHand.asEquipmentSlot).
+        // The second stroke always wears the brush, as the original's does, even when a creature stands on every worn
+        // square of the area and nothing is given back.
+        int recovered = FaithfulArea.recover(level, pos, true, SAND);
+        // The brush takes damage in the slot of the hand that used it.
         brush.hurtAndBreak(1, user, user.getUsedItemHand().asEquipmentSlot());
-        if (level instanceof ServerLevel) {
+        if (recovered > 0 && level instanceof ServerLevel) {
             Vec3 at = hit.getLocation();
             ((ServerLevel) level).sendParticles(
                 new BlockParticleOption(ParticleTypes.BLOCK, ground),
@@ -115,6 +134,6 @@ public final class FaithfulBrush {
                 0.2D,
                 0.0D);
         }
-        return true;
+        return recovered > 0;
     }
 }

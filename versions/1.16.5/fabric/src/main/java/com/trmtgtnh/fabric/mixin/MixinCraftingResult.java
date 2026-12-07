@@ -22,7 +22,7 @@ import com.trmtgtnh.server.ServerEvents;
  * passes through {@code checkTakeAchievements}.
  *
  * <p>
- * <strong>Not {@code onTake}, where it stood until 0.9.229</strong> (spec BP36, read from each game's
+ * <strong>Not {@code onTake}, where it stood until 0.9.229</strong> (read from each game's
  * {@code CraftingMenu.quickMoveStack}): a shift-click moves the stack first and hands {@code onTake} what is left of it,
  * nothing at all, so a tamper shift-crafted on Fabric awarded nothing. The quick move reaches
  * {@code checkTakeAchievements} through {@code onQuickCraft} with the stack as it was, and a plain click through

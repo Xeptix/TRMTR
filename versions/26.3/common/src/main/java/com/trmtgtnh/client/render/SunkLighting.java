@@ -100,9 +100,7 @@ public final class SunkLighting {
     }
 
     /**
-     * Whether a renderer should take a cell as closed to light in a face's corner average (0.9.228; Xep, 2026-10-26,
-     * of the full pass's blast photographs: "26.3 Fabric / Vanilla dev, 26.3 NeoForge / Vanilla dev ... The craters
-     * look darker (more shadows) than the other versions"): a ghost that holds no light at all, sky or block. A whole
+     * Whether a renderer should take a cell as closed to light in a face's corner average (blast craters exposed visibly darker lighting on Fabric and NeoForge): a ghost that holds no light at all, sky or block. A whole
      * ghost stops light as the block it stands in for did, so its cell holds none; and it says it occludes nothing, so
      * that its neighbours' faces are not culled against a dip. From 26.3 Indigo and NeoForge's enhanced lighter ask
      * {@code BlockState.isLightPermeable()} - {@code !solidRender || lightDampening == 0} - where 26.2's asked

@@ -30,8 +30,8 @@ import com.trmtgtnh.data.JsonReader;
 import com.trmtgtnh.data.Selector;
 
 /**
- * Where 26.2 finds data files, and the read that merges them (W3 spec 2.2, task T4; carried from the 1.16.5 tree's
- * class of the same name in T18).
+ * Where 26.2 finds data files, and the read that merges them (carried from the 1.16.5 tree's
+ * class of the same name).
  *
  * <p>
  * Four sources. A mod's file - its jar, or in a development run its class and resources folders - read directly, on
@@ -45,11 +45,10 @@ import com.trmtgtnh.data.Selector;
  *
  * <p>
  * A loader's own packs of its mods' resources are passed over by the packs read ({@link #useModPacks}), since each mod's
- * file is read as its jar already, where its own blocks are its own (W3 spec 2.2, "the owner wins its own blocks in
- * layer 1"); read again as a pack, the same file would be heard a second time in layer 2 and win over every other mod.
+ * file is read as its jar already, where its own blocks are its own ("the owner wins its own blocks in layer 1"); read again as a pack, the same file would be heard a second time in layer 2 and win over every other mod.
  *
  * <p>
- * <strong>Nothing here throws to its caller</strong> (W3 spec 2.3: a bad file never crashes the game). A jar that will
+ * <strong>Nothing here throws to its caller</strong> (a bad file never crashes the game). A jar that will
  * not open, a folder that cannot be listed or a file that cannot be read is said once, at WARN, through the session's
  * {@link DataProblems}, and the read goes on without it. Not portable: each tree finds its files through its own
  * loaders.
@@ -185,7 +184,7 @@ public final class DataFiles {
     // ------------------------------------------------------------------
 
     /**
-     * A data file a plugin gave from code ({@code Registrar.data}, W3 T7), placed at {@code assets/<ns>/trmtr/<name>}
+     * A data file a plugin gave from code ({@code Registrar.data}), placed at {@code assets/<ns>/trmtr/<name>}
      * as its own mod's jar would hold it, and read as that mod's.
      */
     public static Found fromPlugin(String modId, String path, String text) {

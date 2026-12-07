@@ -40,6 +40,10 @@ dependencies {
     // Waila supplies the block tooltip this hooks into. compileOnly because the mod works
     // perfectly well without it; the integration class is simply never loaded.
     compileOnly("com.github.GTNewHorizons:waila:1.8.15:dev")
+    // Distant Horizons' API, for the one plugin that names it (client/dh/DhPlugin; 1.0.2). Compile only, never
+    // shipped (LGPL-3.0), from Modrinth's own Maven: 7.2.0 is the API inside Distant Horizons Retro 1.5.0, and GT New
+    // Horizons' upstream-preview8 (API 7.3.0) keeps every signature the plugin uses, as 1.12.2 compiles against it.
+    compileOnly("maven.modrinth:distanthorizonsapi:7.2.0")
 
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

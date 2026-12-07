@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import com.trmtgtnh.block.BlockGhost;
 
 /**
- * The ghost's hitting dust, held for the square's family on Forge from 26.3 (spec GF19).
+ * The ghost's hitting dust, held for the square's family on Forge from 26.3.
  *
  * <p>
  * To 26.2 Forge asked a block's client extensions for its hitting dust with the hit in hand

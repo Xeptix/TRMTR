@@ -12,7 +12,7 @@ import com.trmtgtnh.Trmt;
 import com.trmtgtnh.util.ClientSettingRules;
 
 /**
- * A server's list of rules for its players' own settings (0.9.229; Xep, 2026-11-18), kept in its file under
+ * A server's list of rules for its players' own settings (0.9.229), kept in its file under
  * {@code clientrules.rules}, a line a rule: {@code client.glowingWear = false force}. Read with the rest of the file,
  * changed live by {@code /trmt clientrules}, which writes the list back and sends it to everyone online with the rest
  * of the server's rules. A line the server's own settings refuse is said in the log, once, and left in the file.

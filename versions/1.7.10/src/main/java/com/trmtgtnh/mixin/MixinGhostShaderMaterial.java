@@ -60,7 +60,7 @@ public abstract class MixinGhostShaderMaterial {
     }
 
     /**
-     * The render hook (W3 T8): a ghost over a block a plugin draws is handed to it, and the standard renderer is
+     * The render hook: a ghost over a block a plugin draws is handed to it, and the standard renderer is
      * skipped
      * when it drew. In this class and after the claim above, at the same seam, because injectors of one class run in
      * the order they are written and a cancel stops the ones after it: the shader pack must still be told what this
@@ -82,7 +82,7 @@ public abstract class MixinGhostShaderMaterial {
     }
 
     /**
-     * A data file's boxes (W3 T6): a ghost over a block with boxes is drawn box by box, and the standard renderer's one
+     * A data file's boxes: a ghost over a block with boxes is drawn box by box, and the standard renderer's one
      * box skipped. After the render hook, so a plugin that draws its own block still draws it, and after the claim, so
      * the shader pack is told first; a cancel above stops this one, which is the order wanted.
      */
@@ -101,7 +101,7 @@ public abstract class MixinGhostShaderMaterial {
         }
     }
 
-    // Real glow (Xep, 2026-11-15): each face a ghost is drawn with is followed by its glow, as the face method returns,
+    // Real glow: each face a ghost is drawn with is followed by its glow, as the face method returns,
     // so the standard renderer, the render hook and a data file's boxes all draw it, and so does any mesher that draws
     // through these methods. Within the claim above, so a shader pack is told the glow is the same ground as its face.
     // Without a requirement, as every renderer detail here is: a renderer that moved these costs the glow and no more.

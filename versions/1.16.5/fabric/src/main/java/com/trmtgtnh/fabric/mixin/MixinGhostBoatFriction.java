@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.Block;
 import com.trmtgtnh.block.GhostFamily;
 
 /**
- * A boat on worn ice runs as fast as it does on ice (0.9.222, spec GF17).
+ * A boat on worn ice runs as fast as it does on ice.
  *
  * <p>
  * A boat the player steers is moved by the player's own client, and its ground friction is the average of the blocks

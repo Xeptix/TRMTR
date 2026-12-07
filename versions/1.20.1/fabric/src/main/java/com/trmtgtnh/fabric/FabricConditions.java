@@ -13,12 +13,12 @@ import com.trmtgtnh.Trmt;
 import com.trmtgtnh.item.ModAchievements;
 
 /**
- * The {@code trmtgtnh:settings} condition on Fabric (0.9.228, BP30, BP33; Xep: "Match 1.7.10"): an advancement file
- * loads only with every switch it names on, as 1.7.10 registers an achievement only for what the pack can reach.
- * Fabric API's resource conditions read a file's {@code fabric:load_conditions} array in every JSON data loader -
- * advancements among them, {@code JsonDataLoaderMixin} - and drop the file when one fails; each is found by its
- * {@code condition} among the predicates {@code ResourceConditions.register} holds. The rule is
- * {@link ModAchievements#allOn}, which every loader's condition asks.
+ * The {@code trmtgtnh:settings} condition on Fabric (0.9.228): an advancement file loads only with every
+ * switch it names on, as 1.7.10 registers an achievement only for what the pack can reach. Fabric API's
+ * resource conditions read a file's {@code fabric:load_conditions} array in every JSON data loader -
+ * advancements among them, {@code JsonDataLoaderMixin} - and drop the file when one fails; each is found by
+ * its {@code condition} among the predicates {@code ResourceConditions.register} holds. The rule is {@link
+ * ModAchievements#allOn}, which every loader's condition asks.
  */
 public final class FabricConditions {
 

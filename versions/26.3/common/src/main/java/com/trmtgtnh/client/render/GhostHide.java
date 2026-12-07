@@ -14,14 +14,14 @@ import com.trmtgtnh.surface.SurfaceFamily;
 import com.trmtgtnh.surface.SurfaceShape;
 
 /**
- * Whether a worn square hides the face of the block beside it, as the block it stands in for would (0.9.229, spec GF1).
+ * Whether a worn square hides the face of the block beside it, as the block it stands in for would (0.9.229).
  *
  * <p>
  * The 1.7.10 edition's unsunk, not clear, not window stand-in is an opaque normal cube ({@code isOpaqueCube} is
  * {@code !sunken && !clear && !window}), so its neighbours cull their faces against it, as they did against the
  * grass or the stone it replaced. Every ghost here says it occludes nothing ({@code noOcclusion}), and stays so:
- * it is what lets light into a sunk cell (CS40), and a state's occlusion is cached per state, where a per-square
- * answer once culled every face in the world (2026-10-06). So neighbours here draw every face behind every ghost.
+ * it is what lets light into a sunk cell, and a state's occlusion is cached per state, where a per-square
+ * answer once culled every face in the world. So neighbours here draw every face behind every ghost.
  * This answers per square, and only ever from vanilla's face test, before vanilla's per-state {@code OCCLUSION_CACHE}
  * is reached and never into it. From 1.21.2 {@code Block.shouldRenderFace} is handed the two states alone, so each
  * loader's hook sits where the position is still known, the same seats {@code FaceRule} is asked from: NeoForge's own
@@ -31,13 +31,13 @@ import com.trmtgtnh.surface.SurfaceShape;
  * loader's jars with {@code tools/mcsource.py}).
  *
  * <p>
- * <strong>A wrong yes is a hole in the world</strong> (the Rubidium fault of 2026-10-06 looked exactly like that), so
+ * <strong>A wrong yes is a hole in the world</strong> (the Rubidium fault of looked exactly like that), so
  * every doubt answers no: a square with no record, a sink of any depth, worn ice, a window, a stair or any shape a data
  * file gives, a covered block unknown, or one that is not a full opaque cube on the face it shares; and a settled snow
  * layer or carpet drawn down beside it, whose face is not where the cell's is.
  *
  * <p>
- * <strong>Vanilla's mesher only, on by default</strong> (Xep, 2026-11-09: "Keep, vanilla only"). Measured on 1.21.1 one
+ * <strong>Vanilla's mesher only, on by default</strong>. Measured on 1.21.1 one
  * game at a time, off and on alternated: vanilla's mesher 2 to 5% cheaper with a tenth fewer faces and nothing missing
  * in the photographs; Sodium, Embeddium and Fabric Sodium no gain. So the hide answers only where the renderer is
  * vanilla's ({@link #forSeat}, from {@code MeshTime.seat()}): never under Sodium or OptiFine, nor Iris riding on
@@ -139,7 +139,7 @@ public final class GhostHide {
         BlockPos ownerAt) {
         boolean on = active();
         if (!on || level == null || at == null || ghost == null || toward == null) return false;
-        // A worn stair is a block of its own that occludes by its shape, which vanilla already reads (spec GF8).
+        // A worn stair is a block of its own that occludes by its shape, which vanilla already reads.
         if (ghost.getBlock() instanceof BlockGhostStair) return false;
         // Snow or a carpet drawn down onto worn ground: its face is not where its cell's is (Settling).
         if (owner != null && ownerAt != null && Settling.settles(owner.getBlock()) && Settling.dropFor(level, ownerAt) > 0.0D) {

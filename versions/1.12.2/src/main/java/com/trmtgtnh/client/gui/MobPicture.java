@@ -29,10 +29,9 @@ import com.trmtgtnh.Trmt;
 import com.trmtgtnh.util.OldNames;
 
 /**
- * The picture beside a mob list row, on both settings screens (0.9.228; Xep: "We should always try to show the mob
- * itself, and falllback to spawn egg where possible, and perhaps we make a generic spawn egg icon or something as the
- * final fallback"): the mob itself, drawn small - which needs a world to make one in, so not at the title screen - else
- * its spawn egg, else this mod's own generic egg; a name no mob answers to gets none ({@link MobRows#pictureFor}).
+ * The picture beside a mob list row, on both settings screens (0.9.228): the mob itself, drawn small - which needs a
+ * world to make one in, so not at the title screen - else its spawn egg, else this mod's own generic egg; a name no mob
+ * answers to gets none ({@link MobRows#pictureFor}).
  *
  * <p>
  * A name is matched as the list matches it, without regard to case: a registry name, what the magic tamper writes, or
@@ -229,7 +228,7 @@ final class MobPicture {
         }
     }
 
-    /** The generic egg, for {@code *} in the mob list: every mob no line names (spec M3.2, ANY_MOB). */
+    /** The generic egg, for {@code *} in the mob list: every mob no line names (ANY_MOB). */
     static void drawGenericEgg(final int x, final int y) {
         BlockIconArrayEntry.guarded("generic-egg", new Runnable() {
 
@@ -248,9 +247,9 @@ final class MobPicture {
     }
 
     /**
-     * The mobs the mob list's picker offers (spec M4): each living mob the registry holds by the short name a line
-     * names it by, as the 1.7.10 edition's picker writes it - not this mod's own Golem of Ways, which never wears the
-     * ground loose whatever the list says - read again only when the registry grows.
+     * The mobs the mob list's picker offers: each living mob the registry holds by the short name a line names it by,
+     * as the 1.7.10 edition's picker writes it - not this mod's own Golem of Ways, which never wears the ground loose
+     * whatever the list says - read again only when the registry grows.
      */
     static List<String> offered() {
         int size = net.minecraftforge.fml.common.registry.ForgeRegistries.ENTITIES.getKeys()

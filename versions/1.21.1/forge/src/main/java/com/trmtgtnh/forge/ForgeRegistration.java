@@ -49,7 +49,7 @@ public final class ForgeRegistration {
      */
     /**
      * The {@code trmtgtnh:settings} condition every advancement file names, put into the loader's condition registry
-     * (0.9.228, BP30, BP33): see {@code ForgeConditions}.
+     * (0.9.228): see {@code ForgeConditions}.
      */
     @SubscribeEvent
     public static void conditions(RegisterEvent event) {

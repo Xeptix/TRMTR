@@ -54,7 +54,7 @@ public class WornPathRestartScreen extends SettingsQuestion {
         return out;
     }
 
-    /** The screen as the rig photographs it (spec Part 4, {@code settings-restart}): nothing it offers is pressed. */
+    /** The screen as the test setup photographs it ({@code settings-restart}): nothing it offers is pressed. */
     public static GuiScreen forPhotograph(GuiScreen parent, boolean restart, boolean reload) {
         return new WornPathRestartScreen(parent, restart, reload);
     }

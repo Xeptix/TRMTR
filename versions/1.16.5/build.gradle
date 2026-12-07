@@ -43,11 +43,11 @@ subprojects {
                 // Which parts of the run are wanted - walk, show, demo1, demo2 - so one of them
                 // can be refreshed on its own. Nothing given means all of them.
                 if (project.hasProperty("only")) property("trmt.spike.only", project.property("only").toString())
-                // GF1's hide, on unless asked off, for the meshtime part's measure (G17 t2): sweep.py --hide or
+                // The grass-face hide, on unless asked off, for the meshtime part's measure: sweep.py --hide or
                 // --no-hide sets GF1_HIDE to true or false, and tools/run_client.sh turns it into -Pgf1hide=<it>.
                 // See MeshTime.HIDE and GhostHide.ON.
                 if (project.hasProperty("gf1hide")) property("trmt.gf1.hide", project.property("gf1hide").toString())
-                // A saved walk, by its folder's name, opened instead of walking (0.9.229, W1 T8): the run script
+                // A saved walk, by its folder's name, opened instead of walking: the run script
                 // copies the folder into saves/trmt-walk. See the harness's WORLD.
                 if (project.hasProperty("world")) property("trmt.spike.world", project.property("world").toString())
                 // An older edition's walk world, by its folder in saves/, opened and read instead of a new one
@@ -69,9 +69,8 @@ subprojects {
         }
     }
 
-    // Every @Redirect's `at` written as one annotation, never as a list of one (0.9.228, step 9; Xep, told the Fabric
-    // jars crashed at startup on every Fabric Loader before 0.19.5: "if we can do the mixins in a way where it
-    // satisfies old and new, that would be the most ideal"). Fabric's Mixin from 0.17.4 - which Fabric Loader 0.19.5
+    // Write each @Redirect's `at` as a single annotation so the same jar starts on old and new Fabric Loaders.
+    // Fabric's Mixin from 0.17.4 - which Fabric Loader 0.19.5
     // brings - declares Redirect.at as At[] where every Mixin before it declared one At, so javac compiling against it
     // writes each @Redirect's `at` as an array. The MixinExtras every older loader bundles (0.4.1 on Fabric Loader
     // 0.16, 0.5.0 to 0.5.4 up to 0.19.4) reads that value as one annotation in FactoryRedirectWrapperMixinTransformer,
@@ -138,7 +137,7 @@ allprojects {
             url = "https://maven.terraformersmc.com/releases"
             content { includeGroup "com.terraformersmc" }
         }
-        // Modrinth's own Maven, for Distant Horizons' API alone (0.9.229 W6 T17), compile only. Narrowed the same way.
+        // Modrinth's own Maven, for Distant Horizons' API alone, compile only. Narrowed the same way.
         maven {
             url = "https://api.modrinth.com/maven"
             content { includeGroup "maven.modrinth" }

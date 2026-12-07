@@ -33,7 +33,7 @@ import com.trmtgtnh.config.TrmtConfig;
  * <strong>At 26.1.2 there is no material to say it with.</strong> Fabric API's renderer API lost its materials in
  * 1.21.5 (renderer API 5; 13.0.8 at 26.1.2 has no {@code RenderMaterial}, {@code MaterialFinder} or
  * {@code RendererAccess}: a quad carries its layer, glow, shading and occlusion directly), and 1.21.1 handed Canvas its
- * FREX material through exactly those. No Canvas is published for 26.1.2 (Modrinth, read 2026-10-18), so there is no
+ * FREX material through exactly those. No Canvas is published for 26.1.2 (Modrinth, read), so there is no
  * FREX renderer to learn a new door from. {@link #active} still looks for FREX by name, as before, and says once if
  * it finds it; it answers false, so the model emits the square's own quads, as 1.21.1 did wherever FREX was absent.
  */

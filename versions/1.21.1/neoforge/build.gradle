@@ -32,7 +32,7 @@ dependencies {
     // 0.5.5, read from its userdev config, 0.9.226), so the common module's librarian hook finds it at run time.
 
     // Cloth Config, whose screen is the other of this mod's two, at its 1.21.1 build for NeoForge, as the Forge module
-    // has Forge's. Optional from 0.9.228 (decided); kept on the development run so the rig can photograph both screens.
+    // has Forge's. Optional from 0.9.228; kept on the development run so both screens can be photographed.
     modImplementation("me.shedaniel.cloth:cloth-config-neoforge:${rootProject.cloth_version}") {
         exclude group: "net.fabricmc"
         exclude group: "net.fabricmc.fabric-api"
@@ -42,7 +42,7 @@ dependencies {
     // through its message as 1.20.1's Forge jar asked, so a pack without it never touches them.
     modCompileOnly "maven.modrinth:the-one-probe:${rootProject.top_neoforge_version}"
 
-    // Distant Horizons' API, compile only and never shipped (0.9.229 W6 T17): that mod is LGPL-3.0, and the plugin
+    // Distant Horizons' API, compile only and never shipped (0.9.229): that mod is LGPL-3.0, and the plugin
     // that names it (com.trmtgtnh.neoforge.dh) is loaded only where a player has it installed. From Modrinth's Maven; 7.2.0 is
     // the API inside DistantHorizons-3.3.3-1.21.1-fabric-neoforge.jar, one jar for Fabric and NeoForge.
     compileOnly "maven.modrinth:distanthorizonsapi:${rootProject.distanthorizons_api_version}"
@@ -80,7 +80,7 @@ remapJar {
 // The TRMTR API's example mod, on the development runs only
 // ---------------------------------------------------------------------------
 //
-// The example mod (0.9.229, W3 spec 2.8, carried in T19, as Forge's module has it) lives in the 1.7.10 tree's api/example/: its portable plugin
+// The example mod (0.9.229, as Forge's module has it) lives in the 1.7.10 tree's api/example/: its portable plugin
 // and data in common/, and this loader's one registration class in 1.21.1/neoforge/. That tree is found through the
 // untracked sibling.properties at the root: its apiHome line where one is given (a worktree names its own 1.7.10
 // worktree there), otherwise by following otherEdition to the tree each names in turn. Where neither leads to the folder, this tree and its public repository build exactly as before. It is a source
@@ -140,8 +140,7 @@ if (exampleHome != null) {
     // Loom's run tasks keep a classpath of their own, and classpath() adds to it whether the run goes by an argument
     // file or a bare class path (architectury-loom 1.17's AbstractRunTask, getInternalClasspath).
 
-    // The example under the names a real game runs with: Mojang's on NeoForge 21.1. R3
-    // is not played on 1.21.1 (W3 spec, R3), but a jar for a real game is how a mod's names are proved, so the task is
+    // The example under the names a real game runs with: Mojang's on NeoForge 21.1. It is not played on 1.21.1, but a jar for a real game is how a mod's names are proved, so the task is
     // kept as 1.20.1 has it. Beside the development jar, under a name of its own, never in build/libs.
     def exampleRemap = tasks.register('remapExampleJar', net.fabricmc.loom.task.RemapJarTask) {
         description = 'The TRMTR API example mod under the names a real game runs with, for R3 only.'

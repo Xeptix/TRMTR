@@ -12,7 +12,7 @@ import net.minecraftforge.fml.common.versioning.VersionParser;
 import com.google.common.eventbus.EventBus;
 
 /**
- * The requirement on MixinBooter, made only in a game that has no Mixin at all (G17 R5, 2026-11-11).
+ * The requirement on MixinBooter, made only in a game that has no Mixin at all.
  *
  * <p>
  * Until then {@code Trmt} required MixinBooter outright, and Forge refused any game without it - including RLCraft,

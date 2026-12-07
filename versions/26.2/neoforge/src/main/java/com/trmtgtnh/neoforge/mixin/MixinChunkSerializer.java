@@ -94,7 +94,7 @@ public abstract class MixinChunkSerializer implements ErosionCarrier {
 
     /**
      * The original mod's blocks, converted before vanilla decodes the palette, while it still holds their stage
-     * (0.9.229 W5, spec 2.9). {@code parse} has no level and the rewrite needs none; what it found rides on the record
+     * (0.9.229). {@code parse} has no level and the rewrite needs none; what it found rides on the record
      * from the return below to {@code read}.
      */
     @Inject(method = "parse", at = @At("HEAD"))
@@ -152,7 +152,7 @@ public abstract class MixinChunkSerializer implements ErosionCarrier {
                 tag,
                 converted);
         // A chunk the parse converted is marked unsaved as it is handed back, so it is written with no block of the
-        // original's in it and its records beside it at the next save, and converted once (spec 2.9, "Saved, once").
+        // original's in it and its records beside it at the next save, and converted once.
         if (converted == null) return;
         ProtoChunk chunk = callback.getReturnValue();
         if (chunk != null) chunk.markUnsaved();

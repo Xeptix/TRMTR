@@ -5,8 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * The mended sides of a lawn's flanks that draw a picture other than its north flank's (1.0.1 W2b; Codex's review of
- * W2, 2026-11-21).
+ * The mended sides of a lawn's flanks that draw a picture other than its north flank's.
  *
  * <p>
  * A state's mend is made from face 2, the north flank, and was drawn on all four flanks. A block may draw a different
@@ -104,14 +103,27 @@ public final class FaceMends<K, S> {
     public static final class Wanted<K> {
 
         /** The states whose own mend, made from face 2, is wanted. */
-        public final StateFiling.Builder<K, Boolean> main = StateFiling.<K, Boolean>builder();
+        public final StateFiling.Builder<K, Boolean> main;
 
-        private final StateFiling.Builder<K, Integer> own = StateFiling.<K, Integer>builder();
+        private final StateFiling.Builder<K, Integer> own;
 
         private final List<StateFiling.Builder<K, Boolean>> faces = new ArrayList<StateFiling.Builder<K, Boolean>>();
 
+        /** Filed by a block's metadata, as the editions with metadata file a state. */
         public Wanted() {
-            for (int face = FIRST_OWN; face <= LAST; face++) faces.add(StateFiling.<K, Boolean>builder());
+            this(0);
+        }
+
+        /**
+         * Filed by a place of a block's row of this many places ({@link StateFiling#builder(int)}), as the editions
+         * from 1.16.5 file a state; nought for a metadata row.
+         */
+        public Wanted(int places) {
+            main = places == 0 ? StateFiling.<K, Boolean>builder() : StateFiling.<K, Boolean>builder(places);
+            own = places == 0 ? StateFiling.<K, Integer>builder() : StateFiling.<K, Integer>builder(places);
+            for (int face = FIRST_OWN; face <= LAST; face++) {
+                faces.add(places == 0 ? StateFiling.<K, Boolean>builder() : StateFiling.<K, Boolean>builder(places));
+            }
         }
 
         /**

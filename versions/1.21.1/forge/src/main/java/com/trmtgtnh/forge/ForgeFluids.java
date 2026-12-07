@@ -72,7 +72,7 @@ public final class ForgeFluids implements Fluids.Side {
     }
 
     /**
-     * Whether this Forge's item stacks carry capabilities at all (0.9.228, step 9; Xep: "Fix the code too"). Forge 52
+     * Whether this Forge's item stacks carry capabilities at all (0.9.228). Forge 52
      * took them off {@code ItemStack} and gave them back in 52.0.52, where the stack became a
      * {@code CapabilityProvider} - read from each build's patched client jar - so on 52.0.0 to 52.0.51 the call below
      * names a method the game has not got, and the first fluid read ended the game with a {@code NoSuchMethodError}.

@@ -127,7 +127,7 @@ public class ItemSnapshotTool extends Item implements AirSwingTool {
             return;
         }
         // Announced only once it has taken: a put-back that failed has said so already, and until 0.9.222 it went
-        // on to say the side was loaded regardless (spec CF84).
+        // on to say the side was loaded regardless.
         if (!apply(player, snapshot)) return;
         say(
             player,

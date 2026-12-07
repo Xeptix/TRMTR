@@ -13,9 +13,7 @@ import com.trmtgtnh.block.BlockGhost;
 import com.trmtgtnh.client.render.SunkLighting;
 
 /**
- * A ghost whose cell holds no light is no dark corner under Canvas (0.9.228; Xep, 2026-10-26, of the full pass's blast
- * photographs: "1.16.5 Fabric / Canvas Pack, 1.20.1 Fabric / Canvas Pack ... The craters look darker (more shadows)
- * than the other versions").
+ * A ghost whose cell holds no light is no dark corner under Canvas (0.9.228).
  *
  * <p>
  * Canvas works a face's corner light out from the cells around it, and leaves out only the cells its region calls

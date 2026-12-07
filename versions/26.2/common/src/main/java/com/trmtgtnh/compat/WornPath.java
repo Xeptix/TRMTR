@@ -7,15 +7,15 @@ import java.util.function.Predicate;
 import com.trmtgtnh.ModsPresent;
 
 /**
- * The D60 guard for Worn Path, the other wear mod D58 names (docs/goals/0.9.229-w5-spec.md, 2.11, questions 12 and 13).
+ * The guard for Worn Path, the other wear mod that turns grass and dirt into paths.
  *
  * <p>
- * Worn Path (mod id {@code worn_path}) owns no blocks: read from its own jars (S0, T16), it turns grass and dirt into
+ * Worn Path (mod id {@code worn_path}) owns no blocks: read from its own jars, it turns grass and dirt into
  * vanilla dirt path, then packed mud and mud bricks, where players walk. So there is nothing for
- * {@link com.trmtgtnh.original.OriginalBlocks} to stand aside on, and both mods wear the same grass. The guard is to say so, plainly, and to switch nothing off: D60
- * says everything else stays as normal, and the owner decides. One log line as the first server starts, and one chat
- * line to the first operator, or the host of a world of one's own, to join in each server run. Not stored, so removing
- * the mod and adding it again warns again.
+ * {@link com.trmtgtnh.original.OriginalBlocks} to stand aside on, and both mods wear the same grass. The guard is to
+ * say so, plainly, and to switch nothing off: everything else stays as normal, and the owner decides. One log line as
+ * the first server starts, and one chat line to the first operator, or the host of a world of one's own, to join in
+ * each server run. Not stored, so removing the mod and adding it again warns again.
  *
  * <p>
  * Pure, with the logger and the chat handed in, so it is the same file in every edition Worn Path exists for (1.21.1,
@@ -30,7 +30,7 @@ public final class WornPath {
 
     /**
      * What is said, in the log and in chat: the overlap, and the setting that switches off this mod's grass family.
-     * In-game text, for Xep to read with the rest before it ships.
+     * In-game text.
      */
     public static final String LINE = "Worn Path is installed too. Both mods wear grass where players walk: Worn Path "
         + "turns it into dirt path, packed mud and mud bricks, and this mod wears it down in stages. Nothing has been "

@@ -8,7 +8,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * A block or entity selector from a data file (FORMAT.md, "Block selectors"; W3 spec 2.1).
+ * A block or entity selector from a data file (FORMAT.md, "Block selectors").
  *
  * <p>
  * Blocks: {@code ns:name} (every state), {@code ns:name:3} or {@code ns:name:*} (metadata, 1.7.10 and 1.12.2),

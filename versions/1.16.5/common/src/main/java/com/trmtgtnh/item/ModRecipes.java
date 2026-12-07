@@ -101,7 +101,7 @@ public final class ModRecipes {
      * The hand tamper, one recipe per material the pack can supply.
      *
      * <p>
-     * Two grips, a shaft, a flat sole. The shape was picked by taking an occupancy census of
+     * Two grips, a shaft, a flat sole. The shape was picked by taking an occupancy survey of
      * every literal recipe in all 233 jars of the pack. This mask appears in five of them and in
      * nothing vanilla or Forge registers, and all five want a non-stick item in the top corners
      * and three different items along the bottom - so no grid can satisfy both, and nothing here
@@ -166,7 +166,7 @@ public final class ModRecipes {
      * The chunk tamper: a ring of the grade's own material around a tamper of that same material.
      *
      * <p>
-     * Collision-proof by construction rather than by census. The centre slot holds an item only
+     * The shape cannot collide with another recipe. The centre slot holds an item only
      * this mod registers, so no recipe anywhere in any pack can match this shape - which is a far
      * better guarantee than checking two hundred jars and hoping. It also reads correctly: a
      * chunk tamper is a tamper with a great deal more of the same metal behind it.
@@ -643,8 +643,7 @@ public final class ModRecipes {
      * the mod, and the recipe below is written to expect it.
      */
     /**
-     * The Golem guide's earth under the harder recipe: the compressed block, or plain dirt where the pack has none
-     * (0.9.228, BP20; Xep: "Dirt when missing"). The harder recipes only ever add to the plain ones, and the guide's
+     * The Golem guide's earth under the harder recipe: the compressed block, or plain dirt where the pack has none. The harder recipes only ever add to the plain ones, and the guide's
      * earth is the one ingredient the harder form swaps rather than adds - so with the enhancements on and no compressed
      * block, the guide lost its dirt altogether and the harder recipe came out cheaper than the plain one. At this
      * version that was every pack, since {@link #compressed} always answers nothing here. The other harder

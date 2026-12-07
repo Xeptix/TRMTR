@@ -4,8 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Whether the server a newer client joined runs an older build, and what the client tells its player (0.9.228; Xep: "A
- * newer client on an older server - Add it, every edition").
+ * Whether the server a newer client joined runs an older build, and what the client tells its player.
  *
  * <p>
  * A server tells an older client to update, from the protocol in the client's hello (TrmtNetwork.tellToUpdateIfOlder);

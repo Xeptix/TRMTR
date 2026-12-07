@@ -14,7 +14,7 @@ import net.minecraft.client.Minecraft;
  * ({@code Screen.extractBackground}, read in 26.1.2's and 26.3's jars): a screen that says it is in-game UI gets
  * {@code extractTransparentBackground}, 1.7.10's gradient in the same two colors, as the game's container screens do;
  * any other gets the game's blur and then {@code inworld_menu_background.png}, a texture a quarter dark. With the blur
- * off, as the rig keeps it, the world showed through the guide, the snapshot screen, the tamper, the wear editor and
+ * off, as the test installation keeps it, the world showed through the guide, the snapshot screen, the tamper, the wear editor and
  * the discard question almost undimmed, the sky's blue at 191 where 1.7.10 has it at 74. So each of those says it is
  * in-game UI while there is a world ({@link #overWorld}), as the game's own book and sign screens do; away from one
  * they draw the game's own. Saying so changes nothing else: {@code Screen.isInGameUi} is asked by
@@ -31,7 +31,7 @@ public final class ScreenBackdrop {
     /**
      * The brightest any channel can be under the gradient: white under its lighter end, {@code 0xC0} of 16 over 255
      * times what is left, 12 + 63 = 75, the most every 1.7.10 and 1.20.1 photograph of these screens holds. Five more
-     * for rounding; the quarter-dark texture over the rig's sky leaves 191.
+     * for rounding; the quarter-dark texture over the test installation's sky leaves 191.
      */
     public static final int DIM_CEILING = 80;
 

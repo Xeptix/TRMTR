@@ -6,14 +6,14 @@ import java.util.Map;
 
 /**
  * This mod's own sprites under Angelica: a small gutter, priced as it really is, and each distinct picture stored
- * once (0.9.229, public issue #3; Xep, 2026-11-15: "Switch, test borders", over a separate worn atlas, because map
+ * once (0.9.229, public issue #3;, over a separate worn atlas, because map
  * mods and shader packs must keep working).
  *
  * <p>
  * Angelica 2.2.43 reserves {@code 1 << mipmapLevels} pixels round every block-atlas sprite, sixteen at the game's four
  * levels, so a sixteen-pixel wear picture took a 48-pixel holder and GT New Horizons 2.9.0's block atlas reached
  * 32768. The gutter is held per sprite (SpriteExtension.angelica$setGutterWidth), and everything that reads it reads
- * that sprite's own value, read from Angelica 2.2.43's classes on 2026-11-15: the stitcher's holder
+ * that sprite's own value, read from Angelica 2.2.43's classes on: the stitcher's holder
  * (MixinStitcherHolder,
  * width and height plus twice the gutter), the UV inset (the mipmaps MixinTextureAtlasSprite moves initSprite's
  * origin in by it), the padded upload (MixinTextureMap.angelica$uploadPaddedSprite, and AtlasAssembler.collect for the
@@ -37,7 +37,7 @@ public final class SmallGutter {
     public static final int AUTO = -1;
 
     /**
-     * client.angelicaWearGutter's "atLeast2" (Xep, 2026-11-18, "Drop-down + minimum (Recommended)"): auto's choice,
+     * client.angelicaWearGutter's "atLeast2": auto's choice,
      * never below {@link #FLOOR} pixels while that keeps every face auto would.
      */
     public static final int AT_LEAST_TWO = -2;
@@ -96,9 +96,9 @@ public final class SmallGutter {
     }
 
     /**
-     * The gutters to try, largest first (Xep, 2026-11-15: "higher where it can be, and lower as it needs to be"):
+     * The gutters to try, largest first:
      * under auto and "atLeast2", Angelica's own and then 8, 4, 2, 1 and 0 below it; a fixed setting first, never
-     * above Angelica's, then those below it, which are taken only where it cannot keep every face (2026-11-18,
+     * above Angelica's, then those below it, which are taken only where it cannot keep every face (
      * {@link #choose(AtlasPlan[], long[], int, int, int)}); none at a fixed 0, or without Angelica's gutter.
      */
     public static int[] candidates(int angelicaGutter, int fixed) {
@@ -195,7 +195,7 @@ public final class SmallGutter {
      *
      * <p>
      * Judged against the narrowest rather than against everything asked, because some limits are the same at every
-     * gutter. On GT New Horizons 2.9.0 (2026-11-17) the glow overlays took the sprites past client.maxWearSprites,
+     * gutter. On GT New Horizons 2.9.0 the glow overlays took the sprites past client.maxWearSprites,
      * which counts sprites and not pixels: no gutter kept all 80 gradations, so auto fell through to 0 pixels with
      * the atlas 42% full, though 79 gradations at four rotations were the plan at the wider gutters too
      * (GutterChoiceTest).
@@ -212,7 +212,7 @@ public final class SmallGutter {
     /**
      * The same, chosen down to the setting's floor ({@link #floorIndex}) as auto chooses down to the narrowest: the
      * widest above it whose plan keeps as much as the floor's, or the floor itself where its plan keeps every face the
-     * narrowest's does and its holders fit (2026-11-18). There patterns have given way first and then stages, in the
+     * narrowest's does and its holders fit. There patterns have given way first and then stages, in the
      * plan's own order. Where the floor's plan cannot keep those faces even at one pattern and the fewest stages, or
      * its holders do not fit, the widest below it that can, and the narrowest where none can.
      */

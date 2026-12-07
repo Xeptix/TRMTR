@@ -13,7 +13,7 @@ import java.util.Map;
  * way - the golem is built from {@code minecraft:stonebrick}, vegetation is {@code minecraft:tallgrass},
  * {@code minecraft:red_flower} and the rest. Read as they stand here they name nothing: until 0.9.222 this edition
  * shipped the golem's body as {@code minecraft:stonebrick}, so no golem could be built without the modded block beside
- * it, and its vegetation list matched no vanilla plant (spec GO2 and SD32).
+ * it, and its vegetation list matched no vanilla plant.
  *
  * <p>
  * Only names 1.13 removed are here, so a name that still means something - {@code minecraft:grass} is the plant now,
@@ -68,7 +68,7 @@ public final class OldNames {
      * mod itself wrote while the name meant the block.
      *
      * <p>
-     * <strong>Found reading the wear chain's hop to 1.16.5</strong> (0.9.229, planning E2): the game's upgrade renames a
+     * <strong>Found reading the wear chain's hop to 1.16.5</strong>: the game's upgrade renames a
      * chunk's blocks and knows nothing of a name inside this mod's records. A golem told to leave grass alone holds
      * {@code minecraft:grass#0}, which no block here answers to, so the order was lost without a word, and a chunk tamper
      * that last worked grass offered the plant to the editor. Left out on purpose: 1.12.2's {@code minecraft:snow}, the
@@ -186,7 +186,7 @@ public final class OldNames {
      * <p>
      * The 1.7.10 edition names a mob as the game named it then, and ships {@code multipliers.mobs} as {@code Villager};
      * this version names a mob by its registry name alone, so until 0.9.222 that line matched nothing and no loose mob
-     * wore the ground here, villagers included (spec WH4).
+     * wore the ground here, villagers included.
      */
     public static List<String> mobs(String name) {
         if (name == null) return Collections.emptyList();

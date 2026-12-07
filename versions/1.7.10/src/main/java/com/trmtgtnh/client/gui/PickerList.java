@@ -105,8 +105,7 @@ public final class PickerList {
     };
 
     /**
-     * Where a list's scroll bar puts the list when it is pressed or dragged at {@code y} (0.9.228; Xep, from a picker
-     * in GT New Horizons: a press on its scroll bar chose the row under the pointer, and only the wheel scrolled): the
+     * Where a list's scroll bar puts the list when it is pressed or dragged at {@code y} (0.9.228): the
      * thumb's middle under the pointer, the list clamped to its ends.
      */
     static int barScroll(int y, int trackTop, int trackHeight, int content, int view) {

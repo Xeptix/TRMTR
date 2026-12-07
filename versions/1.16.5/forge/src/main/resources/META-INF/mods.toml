@@ -32,8 +32,8 @@ outright without a square of terrain having changed.
     ordering = "NONE"
     side = "BOTH"
 
-# Cloth Config, optional from 0.9.228 (Xep: "If the user has it, it uses those (i.e Cloth), otherwise
-# it falls back to our own in-house screen"). Until then it was required on a client, because Forge
+# Cloth Config is optional from 0.9.228. The mod uses its own settings screen when Cloth Config is absent.
+# Before 0.9.228, Cloth Config was required on a client because Forge
 # dropped GuiConfig at 1.13 and its screen was the only settings screen this edition had; the mod's
 # own screen now opens without it, and Cloth's is offered on client.settingsScreen where it is
 # installed. Not mandatory, so a game without it loads; still declared, so that where it is installed

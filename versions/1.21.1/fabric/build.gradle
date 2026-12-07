@@ -31,7 +31,7 @@ dependencies {
     }
 
     // Mod Menu, compile only, the way a Fabric player reaches the settings screen; Cloth Config, optional from 0.9.228
-    // (decided) and kept on the development run so the rig can photograph both screens - each at its 1.21.1 build. The
+    // and kept on the development run so both screens can be photographed - each at its 1.21.1 build. The
     // tooltip plugins (WTHIT, Jade) are the common module's at this version.
     modCompileOnly("com.terraformersmc:modmenu:${rootProject.modmenu_version}") {
         exclude group: "net.fabricmc"
@@ -42,7 +42,7 @@ dependencies {
         exclude group: "net.fabricmc.fabric-api"
     }
 
-    // Distant Horizons' API, compile only and never shipped (0.9.229 W6 T17): that mod is LGPL-3.0, and the plugin
+    // Distant Horizons' API, compile only and never shipped (0.9.229): that mod is LGPL-3.0, and the plugin
     // that names it (com.trmtgtnh.fabric.dh) is loaded only where a player has it installed. From Modrinth's Maven; 7.2.0 is
     // the API inside DistantHorizons-3.3.3-1.21.1-fabric-neoforge.jar, one jar for Fabric and NeoForge.
     compileOnly "maven.modrinth:distanthorizonsapi:${rootProject.distanthorizons_api_version}"
@@ -83,7 +83,7 @@ remapJar {
 // The TRMTR API's example mod, on the development runs only
 // ---------------------------------------------------------------------------
 //
-// The example mod (0.9.229, W3 spec 2.8, carried in T19) lives in the 1.7.10 tree's api/example/: its portable plugin
+// The example mod (0.9.229) lives in the 1.7.10 tree's api/example/: its portable plugin
 // and data in common/, and this loader's one registration class in 1.21.1/fabric/. That tree is found as the Forge
 // module finds it, through the untracked sibling.properties at the root: its apiHome line where one is given,
 // otherwise by following otherEdition to the tree each names in turn. Where neither leads to the folder, this tree and
@@ -138,8 +138,7 @@ if (exampleHome != null) {
         destinationDirectory.set(layout.buildDirectory.dir('example'))
     }
 
-    // The example under the names a real game runs with: intermediary on Fabric. R3 is not played on 1.21.1 (W3 spec,
-    // R3), but a jar for a real game is how a mod's names are proved, so the task is kept as 1.20.1 has it. Beside the
+    // The example under the names a real game runs with: intermediary on Fabric. It is not played on 1.21.1, but a jar for a real game is how a mod's names are proved, so the task is kept as 1.20.1 has it. Beside the
     // development jar, under a name of its own, never in build/libs.
     def exampleRemap = tasks.register('remapExampleJar', net.fabricmc.loom.task.RemapJarTask) {
         description = 'The TRMTR API example mod under the names a real game runs with, for R3 only.'

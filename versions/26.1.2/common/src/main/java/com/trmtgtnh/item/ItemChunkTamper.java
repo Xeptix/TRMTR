@@ -188,7 +188,7 @@ public class ItemChunkTamper extends Item implements TamperTool, CreativeTabs.St
         if (tag == null) return 1;
         if (!tag.contains(TAG_STEPS)) return 1;
         // Held to the setting rather than to sixteen, as reach is held to its own: a lowered chunkTamperMaxSteps, or a
-        // settings packet, went past it until 0.9.222 (spec TA47).
+        // settings packet, went past it until 0.9.222.
         return clamp(tag.getIntOr(TAG_STEPS, 0), 1, Math.max(1, TrmtConfig.chunkTamperMaxSteps));
     }
 

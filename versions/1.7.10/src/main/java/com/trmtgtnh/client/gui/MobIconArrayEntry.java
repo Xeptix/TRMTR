@@ -24,7 +24,7 @@ import cpw.mods.fml.client.config.IConfigElement;
  *
  * <p>
  * From 0.9.228 the row draws what the mod's own screen draws ({@link MobPictures}): the mob itself where there is a
- * world to make it in (Xep: "We should always try to show the mob itself"), else its egg, else this mod's own generic
+ * world to make it in, else its egg, else this mod's own generic
  * egg - so a mob a mod registered without a global id, which has no egg, still looks different from a name nothing
  * recognises, which shows its name alone. The egg is still worked out here, for both screens.
  */

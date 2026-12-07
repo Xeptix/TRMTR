@@ -18,10 +18,8 @@ import static com.trmtgtnh.client.texture.TailoredWear.wrap;
  * cobblestone, snow, ice, the Nether's ground and end stone, each drawn as that material wears.
  *
  * <p>
- * Xep, 2026-11-12, after choosing the four made for 0.9.229's new families as their defaults: new patterns for the
- * families that were already there, added beside the old ones and never in place of them, shown against each family's
- * current look on a comparison sheet so he can choose. Until he does, every one of those families keeps the look it
- * ships with; these are offered in the file, the picker and the settings screen as choices like any other.
+ * The older families have tailored patterns as additional choices in the file, picker and settings screen.
+ * The original looks are also available.
  *
  * <p>
  * Held to everything {@link TailoredWear} is held to, and built from its arithmetic: every color comes from the face
@@ -183,18 +181,14 @@ public final class TailoredGround {
      * How soon the roughness of gravel and cobblestone shows: their grain, their uneven grime or grind and (on cobble)
      * the split between polished tops and ground joints follow the wear raised to this power rather than the wear
      * itself, about half their full strength at a fifth of the way, and all of it at the end, where the power changes
-     * nothing. Xep, 2026-11-16, of the look these began as: "RD with a slight bit more roughness on the early stages,
-     * so the early stages don't look indistinguishable from unworn"; 0.45 was that step, and 0.35 is the further one
-     * he chose ("slightly more roughness").
+     * nothing. The lower exponent makes even the early stages visibly rougher than unworn ground.
      */
     static final float EARLY_ROUGH = 0.35f;
 
     /**
      * How far a dark patch pulls a pixel's wear forward, at most: a patch pixel shows up to two fifths of the wear it
      * has still to come, its grime and gaps or its dulling and joints, which is what makes it a little darker. The pull
-     * fades with the run and is gone at its end, so the worn-out look is the one the patches grow into (Xep,
-     * 2026-11-16: "maybe slight dark patches early on, with the dark patches being small and subtle and growing into
-     * the current end wear look").
+     * fades with the run and is gone at its end, so the worn-out look is the one the patches grow into.
      */
     static final float PATCH_PULL = 0.40f;
 
@@ -294,12 +288,8 @@ public final class TailoredGround {
      * grime and gaps themselves.
      *
      * <p>
-     * Xep, 2026-11-12, of the first version, which lifted the stones cleaner: "The gravel looks too clean as it wears,
-     * and it's harder to tell the wear apart. I do like that it makes the 'flint' in the gravel more defined with
-     * wear." Then, 2026-11-15 and 16, from preview variants of that version: he asked for ones adding "more
-     * 'roughness', 'darkness', 'both'", picked the rougher and darker one (RD) on both gravel and cobble, asked for its
-     * early stages to read as worn, and of the variant here, with early roughness and small dark patches: "Let's do
-     * RD+XE for both". Against the version before it, on vanilla's face, the change from unworn to 15% is about twice
+     * Early roughness and small dark patches make wear easier to distinguish while sharpening the flint. On vanilla's
+     * face, compared with the earlier pattern, the change from unworn to 15% is about twice
      * as large, each step of the last third about a third larger, and the end about a quarter darker.
      *
      * @param coverage the floored progress the ground grows with, 0 to 1
@@ -420,8 +410,7 @@ public final class TailoredGround {
 
     /**
      * Where along the run a second, finer network of cracks starts, how dark it runs at its deepest and how wide it
-     * grows (Xep, 2026-11-12, of the second version: "I feel like the cobble should be darker when fully worn, perhaps
-     * with slightly more cracking to it by 100%"; the dulling above was raised for the first half of that).
+     * grows.
      */
     static final float COBBLE_FINE_START = 0.60f;
 
@@ -453,13 +442,8 @@ public final class TailoredGround {
      * cracks themselves.
      *
      * <p>
-     * Xep, 2026-11-12, of the first version, which lifted the polished tops toward the face's brightest tone: "The
-     * cobble looks too bright as it wears, and also too 'perfect', where the old pattern added a lot of scuffs and
-     * cracks the more worn it got. I do like how some of the aspects of the new one become more defined, though." So
-     * the sheen is gone and the cracks and scuffs are here, but neither buries the stones in the cracked rub's dirt.
-     * Then, 2026-11-15 and 16, from preview variants of that version: he asked for ones adding "more 'roughness',
-     * 'darkness', 'both'", picked the rougher and darker one (RD) on both gravel and cobble, asked for its early stages
-     * to read as worn, and of the variant here, with early roughness and small dark patches: "Let's do RD+XE for both".
+     * The pattern scuffs and cracks the stones without burying them in dirt. Small dark patches and extra roughness
+     * make the early wear visible.
      * Against the version before it, on vanilla's face, the change from unworn to 15% is about seven tenths larger,
      * each step of the last third about a quarter larger, and the end about a quarter darker.
      *
@@ -592,9 +576,7 @@ public final class TailoredGround {
     static final float SNOW_SHINE = 0.16f;
 
     /**
-     * How far the track darkens and greys where it is dirtiest, in patches, at the end of the run: walked in (Xep,
-     * 2026-11-12, of the first version: "Can we make the snow just a hair more 'dirty'/'walked in'/closer to the old
-     * one? Otherwise looks perfect.").
+     * How far the track darkens and greys where it is dirtiest, in patches, at the end of the run: walked in.
      */
     static final float SNOW_DIRT = 0.11f;
 
@@ -687,8 +669,7 @@ public final class TailoredGround {
 
     /**
      * Where along the run the ice starts to crack, and how far a crack goes back toward the ice's own color, darkened,
-     * at its deepest (Xep, 2026-11-12, of the first version: "Can we make the ice have some more defined cracks
-     * showing in the >75% wear range? otherwise looks perfect.").
+     * at its deepest.
      */
     static final float ICE_CRACK_START = 0.74f;
 
@@ -819,7 +800,7 @@ public final class TailoredGround {
     /**
      * The pixels of the nether look that glow: the ash flecks, each in the color {@link #nether} draws it in, and
      * everything else clear (alpha 0), at the same size. An overlay drawn from it at {@link #NETHER_GLOW_LEVEL} lights
-     * the flecks and nothing else (Xep, 2026-11-15: "subtle real glow" on the nether's ash).
+     * the flecks and nothing else.
      */
     public static int[] netherGlow(int[] source, int size, float coverage, float progress, float strength, int seed) {
         float[] glow = new float[size * size];
@@ -900,8 +881,7 @@ public final class TailoredGround {
 
     /**
      * How uneven the bleaching is (the share of it that a broad field takes away in places), and the share of the
-     * track that holds a grain of grit at the end of the run (Xep, 2026-11-12, of the first version: "For the new
-     * end, can we make it look slightly less clean/perfect?").
+     * track that holds a grain of grit at the end of the run.
      */
     static final float END_UNEVEN = 0.40f;
 
@@ -909,9 +889,7 @@ public final class TailoredGround {
 
     /**
      * Where along the run end stone starts to crack, and how far a crack's light falls at its deepest: a faint
-     * network, finer and fainter than cobble's (Xep, 2026-11-12, of the second version: "I feel llike the end should
-     * have some slight cracking to it also"). The start moved from two fifths to three tenths on 2026-11-15 (Xep: "make
-     * the end wear pattern cracking start a little earlier").
+     * network, finer and fainter than cobble's. The start moved from two fifths to three tenths on.
      */
     static final float END_CRACK_START = 0.30f;
 
@@ -919,8 +897,7 @@ public final class TailoredGround {
 
     /**
      * The color of the cracks: AF00DD, the midpoint of the two purples in the ender dragon's own eyes texture
-     * ({@code dragon_eyes.png}: 9600BC and CC00FA), which Xep picked from three shades (2026-11-15, "Let's go with
-     * between") to fit the End. Read as channels and as the mean light they are scaled against.
+     * ({@code dragon_eyes.png}: 9600BC and CC00FA). Read as channels and as the mean light they are scaled against.
      */
     static final int END_CRACK_COLOR = 0xAF00DD;
 
@@ -983,8 +960,7 @@ public final class TailoredGround {
      * The pixels of the end look that glow: the strong pixels of its purple cracks, each in the color {@link #end}
      * draws it in, and everything else clear (alpha 0), at the same size. A pixel glows where the crack covers at least
      * {@link #END_GLOW_MIN} of it, so the faint blended edges stay as they are and the lit line is the crack's core.
-     * An overlay drawn from it at {@link #END_GLOW_LEVEL} lights the cracks and nothing else (Xep, 2026-11-15: "I'd
-     * prefer a true glow", about 60%, less than the ender dragon's eyes).
+     * An overlay drawn from it at {@link #END_GLOW_LEVEL} lights the cracks and nothing else.
      */
     public static int[] endGlow(int[] source, int size, float coverage, float progress, float strength, int seed) {
         float[] glow = new float[size * size];

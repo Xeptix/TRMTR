@@ -12,7 +12,7 @@ import com.trmtgtnh.block.GhostInherit;
 import mcp.mobius.waila.api.IBlockAccessor;
 
 /**
- * WTHIT's harvest line over a worn square, read for the block it covers (0.9.227, spec GF9; Xep: "Hook it, played"), as
+ * WTHIT's harvest line over a worn square, read for the block it covers, as
  * {@link MixinJadeHarvestLine} hands Jade's: the tool and tier the covered block wants, never the stand-in's own,
  * which wants none. WTHIT's harvest provider reads the block state once, in {@code appendBody}, and decides the whole
  * line from it, so that one read is handed {@link GhostInherit#harvestStateFor}, which answers anything that is not a

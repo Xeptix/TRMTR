@@ -26,7 +26,7 @@ public class PacketSurfaceTable implements Message {
 
     /**
      * Whether the table's keys carry a block's form in their low four bits - from 0.9.223, which writes a byte
-     * saying so after the table. A table from an older server ends without it, and its keys are block ids (SD20).
+     * saying so after the table. A table from an older server ends without it, and its keys are block ids.
      */
     private boolean keysCarryForm = true;
 

@@ -138,7 +138,7 @@ public final class MobPictures {
     }
 
     /**
-     * The mob, fitted into 16 by 16, turning slowly to the clock's angle (spec C6); a mob whose drawing throws is not
+     * The mob, fitted into 16 by 16, turning slowly to the clock's angle; a mob whose drawing throws is not
      * drawn again.
      */
     private static boolean drawMob(GuiGraphics graphics, EntityType<?> type, LivingEntity mob, int x, int y) {
@@ -156,7 +156,7 @@ public final class MobPictures {
 
     /**
      * The mob drawn as the inventory draws the player ({@code InventoryScreen.renderEntityInInventory}), but turned
-     * about its upright axis to {@code angle} rather than towards the pointer (spec C6): body, head and look all at the
+     * about its upright axis to {@code angle} rather than towards the pointer: body, head and look all at the
      * one angle, nought facing out of the screen as there, and set back afterwards, since the mob is kept and drawn
      * again. The 1.7.10 edition's turn; the inventory's own steps otherwise, which at 1.21.1 take the frame's
      * {@code GuiGraphics}, the mob's middle as the point it is drawn about, and the two turns as quaternions.
@@ -196,7 +196,7 @@ public final class MobPictures {
         }
     }
 
-    /** The generic egg, for {@code *} in the mob list: every mob no line names (spec M3.2, ANY_MOB). */
+    /** The generic egg, for {@code *} in the mob list: every mob no line names. */
     static void drawGenericEgg(GuiGraphics graphics, int x, int y) {
         drawGeneric(graphics, x, y);
     }

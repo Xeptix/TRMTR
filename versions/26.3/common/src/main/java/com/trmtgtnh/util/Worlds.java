@@ -158,7 +158,7 @@ public final class Worlds {
      * the other two editions wear it and draw it. Found by the second yard's bench photographs.
      *
      * <p>
-     * And a snow layer is never one, at any depth (0.9.228, spec SC3; Xep: "Match, with a setting"): the 1.7.10
+     * And a snow layer is never one, at any depth: the 1.7.10
      * edition's {@code BlockSnow.isOpaqueCube()} answers false for every layer, so natural wear, the tamper, the golem,
      * the painter, wear drops and the showcase all let snow through there - and every one of them asks here. This
      * version's full drift answers {@code isSolidRender} yes, its shape a whole column at eight layers, so until 0.9.228

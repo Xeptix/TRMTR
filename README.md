@@ -36,7 +36,7 @@ jar to take and what it needs.
 
 One mod, one version number, eight editions: they do the same thing, by the same numbers, and read
 the same settings file, so a pack can move between Minecraft versions and find its edits where it
-left them. A hundred and twenty-three classes are shared between them byte for byte. Where an edition cannot match
+left them. A hundred and thirty classes are shared between them byte for byte. Where an edition cannot match
 the others it is because the Minecraft version took away what the behaviour was built on, and the
 section it belongs to says so rather than leaving you to find out. They are collected in
 [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) if you would rather see them all at once.
@@ -131,8 +131,8 @@ your pack's `mods` folder, on **both** the client and the server. That is the on
 - **[UniMixins](https://github.com/LegacyModdingMC/UniMixins)**, or the older
   **[GTNHMixins](https://github.com/GTNH-Museum/GTNHMixins)** that it supersedes - 
   archived at the end of 2024, still working, and still what GT: New Horizons ships, so a pack that
-  already has either one needs nothing. The jar's manifest asks for the Mixin tweaker, and three
-  client mixins use MixinExtras, which UniMixins bundles. Nothing in the jar declares this as a
+  already has either one needs nothing. The jar's manifest asks for the Mixin tweaker, and six
+  of its mixins use MixinExtras, which UniMixins bundles. Nothing in the jar declares this as a
   Forge dependency, so if you are assembling a pack by hand this is the one thing to remember.
 
 **Requirements, 1.12.2**
@@ -409,8 +409,10 @@ Each still takes every color it uses from the block itself, so any family can be
 
 **Classic wear** brings back the look each of those surfaces had before its own was made: `client.classicWear` for
 every one, `families.<name>.classicWear` for one, both off as the mod ships, and both the first two rows of the wear
-table's look picker. A look you chose by name is kept whichever switch is on. A settings file from an earlier release
-whose look is still the default it was written with moves to the new look once, and the log says so.
+table's look picker. Each surface's look is **Default** as the mod ships, the first choice in the wear table and the
+settings screen: the look made for that surface, or its classic look while classic wear is on. A look you chose by
+name is kept whichever switch is on. A settings file from an earlier release reads a look still at that release's
+default as Default, and keeps any other look as picked.
 
 **Glowing wear.** Worn end stone's purple cracks, the ash on worn nether ground and the glints sculk keeps lit are drawn
 a second time at a light of their own - 9 of 15 on the end, 5 on the nether, 7 on sculk - and that light is only ever
@@ -433,7 +435,8 @@ textures are planned into the room it actually has. A very large pack, or one dr
 thirty-two pixels, first lets up to a tenth of the gradations around the middle of the run draw
 their neighbour's picture, every step still counted; then gives up patterns, four down to one;
 then gets a coarser ramp, never below sixteen gradations; and only past that do the faces last in
-registry-name order wear their family's generic art rather than their own. The log says which,
+registry-name order wear their family's generic art rather than their own, vanilla's ground and every mod's natural
+ground the data files name kept ahead of decorative variants. The log says which,
 every stitch. A picture that comes out the same as another is stored once.
 **Under Angelica on 1.7.10**, which gives every block texture a border so its mipmaps stay clean,
 this mod's worn pictures take a border of their own, `client.angelicaWearGutter`: **Automatic**, the
@@ -669,7 +672,9 @@ Naming every erodable block in a config would go stale the moment the pack updat
 walks the block registry at startup and classifies by what a block **is** - superclass, material,
 and a name check to keep the material rule from swallowing near-misses like farmland and sandstone.
 The rules alone turn soul sand away too, as they do every block shorter than its cell; it wears as sand because the
-mod's own data file names it, beside vanilla mud as dirt from 1.20.1, and mycelium wears as grass. Detection is identical on client and server and touches no client-only API. What a
+mod's own data file names it, beside vanilla mud as dirt from 1.20.1, and mycelium wears as grass; worn, it still slows
+what crosses it as soul sand does, and Soul Speed counts it from 1.16.5. From 1.21.1 vanilla's sand and gravel are told apart by name
+and another mod's falling block by sound, so a mod that gives gravel sounds of its own does not make it sand. Detection is identical on client and server and touches no client-only API. What a
 client concludes for itself is only the starting point, though: a server names the fingerprint of
 the table it is actually using, and a client whose own table differs asks for it and uses the
 server's for the visit, so two machines that classify a modded block differently do not end up
@@ -768,7 +773,8 @@ same mechanism works for any block you want to toughen.
 
 The mod's main item: a hand tool for shaping worn ground directly instead of walking it in.
 
-- **Left-click** wears one gradation in. **Sneak + left-click** mends one.
+- **Left-click** wears one gradation in. **Sneak + left-click** mends one. Held down, it is one click until the key
+  is let go or the crosshair moves to another block.
 - **Right-click** mends a patch out to the tool's reach.
 - **Sneak + right-click** pins the square, or lets it go.
 
@@ -1000,8 +1006,8 @@ and JourneyMap has asked for nothing.
 ### Every other map
 
 On **1.12.2 and every later edition** a block is asked its map color with the position in hand, so a worn square
-answers for itself: **the material it has worn into** - its family's map color, earth once a lawn
-has worn through or sunk, gravel as stone and end stone as sand, because the game's own answer for
+answers for itself: **the material it has worn into** - its family's map color, a lawn's own color while its top
+still shows (worn mycelium stays purple), earth once a lawn has worn through or sunk, gravel as stone and end stone as sand, because the game's own answer for
 those two names the wrong material. That one answer serves Xaero's Minimap and anything else that
 reads the world. On 1.20.1 and 1.21.1 three more maps have been opened over worn ground and draw it in its colors:
 **[Xaero's World Map](https://www.curseforge.com/minecraft/mc-mods/xaeros-world-map)** on every loader,
@@ -1087,7 +1093,8 @@ Three dials matter most, and all read the same way: **higher means faster**.
 
 Beyond those: who wears the ground (`multipliers` - players at 0.5, mounted at 2.0, anything on
 a lead at 1.5, and loose creatures by group: `fromHostileMobs`, `fromPassiveMobs`, `fromVillagers` and `fromCustom`,
-the `mobs` list, each group with its own multiplier and a cap per chunk that is off until set), which dimensions and
+the `mobs` list, each group with its own multiplier and a cap per chunk that is off until set; another mod's boss
+counts as hostile whatever creature it is built on), which dimensions and
 which Y range are tracked, how far wear bleeds to the sides and ahead, bone meal reach and strength,
 trampling, weather, snow cover, the golem, the tampers and their grades, loot, and the sweep and
 sampling budgets under `performance`.
@@ -1141,7 +1148,7 @@ the settings to move are `client.animateInnerLayers`, `client.innerLayerAnimatio
 ## Faithful Mode
 
 The first row of the presets, above the five choosers, is **Faithful Mode** (`presets.faithful`, off as the mod ships):
-grass, dirt, sand, leaves and plants wear and heal as milkucha's The Roads More Travelled has them, by that mod's own
+grass, dirt, sand, leaves and plants wear and heal as milkucha's The Roads More Travelled 0.6 has them, by that mod's own
 numbers, read from its own jars and its own settings file. Under the row, a fold lists everything it overrides.
 
 - **Stages**: grass in ten, dirt in four, sand in five. Grass and dirt never sink; sand sinks 0, 2, 2, 4 and 6 pixels
@@ -1150,22 +1157,28 @@ numbers, read from its own jars and its own settings file. Under the row, a fold
   lead by `faithful.leashed`, on its own square only; other mobs do not wear. A fifth of each step goes to the square
   ahead and half to each side, and nothing fades.
 - **Healing**: each stage waits its own count of days (`faithful.grassHealDays`, `dirtHealDays`, `coarseHealDays` and
-  `sandHealDays`), a square on its own heals faster, covered ground goes back to untouched at the next sweep, and rain
-  does not hurry it. With `faithful.dirtHealsToGrass`, on as it ships, worn dirt heals into grass, which may sprout
-  short grass as it does.
-- **Extras**: trampled tall grass becomes short grass; bone meal mends one stage of grass or dirt and gives no
-  experience, and is refused on sand; leaves and plants are trampled by the original's numbers; and from 1.20.1 a brush
-  mends worn sand, one stage every second stroke.
+  `sandHealDays`), the coarse end of a path included, a square on its own heals faster, and rain does not hurry it.
+  Covered ground goes back to untouched at the next sweep, under the blocks the original counts as cover: a slab, a
+  fence, a snow layer, a carpet or glowstone does, and a door, a sign, a trapdoor, a bed, a pressure plate or iron bars
+  does not. Worn ground that began as grass heals into grass, which may sprout short grass as it does, and ground that
+  began as plain dirt heals back to dirt; `faithful.plainDirtHealsToGrass`, off as it ships, heals that into grass too,
+  and `faithful.coarseFlicker` brings back the original's older heal of about a minute at the coarse end.
+- **Extras**: trampled tall grass becomes short grass; bone meal mends one stage of grass or dirt on the square aimed
+  at and its four sides, gives no experience, and is refused on sand; leaves are trampled by the original's numbers,
+  and plants only where they are on `faithful.vegetation.blocks`, the original's eighteen as it ships; and from 1.20.1
+  a brush mends worn sand on the same five squares, one stage every second stroke, passing over a square a creature
+  stands on.
 - **Switching keeps what was earned**: a square is placed at the same fraction of the other run whichever way the switch
   is turned. On a server the server's switch decides, and the client wears by it.
 
 Every figure has a setting of its own under the `faithful` heading, in folds for walking and healing and for each
-surface.
+surface. Forge's settings screen and Cloth Config's show that heading straight after the presets, with a folder for
+each of grass, dirt, sand, leaves and plants, and the plant list with each plant's picture.
 
 **Use your TRMT settings.** Put the original's settings file, `trmt.json`, in this mod's config folder and the presets
 tab offers a row that turns Faithful Mode on with that file's figures, as one step that can be undone. Its detail says
-what it changed and what could not be matched: a key with no counterpart here, a plant the edition has not got, a value
-out of range. `/trmt reload` looks for the file again. A world made with the original is a separate matter, covered in
+what it changed and what could not be matched: a key with no counterpart here, among them any option of the original's
+0.6 changed from its default, a plant the edition has not got, a value out of range. `/trmt reload` looks for the file again. A world made with the original is a separate matter, covered in
 [`docs/CONVERTED-WORLDS.md`](docs/CONVERTED-WORLDS.md).
 
 ## The config screen
@@ -1184,7 +1197,9 @@ refusal. What a server's rules hold reads *set by this server*. Each hover ends 
 and Shift shows the rest of a long one. Undo and reset sit on every row.
 
 A button on the screen opens the other one - Forge's own on 1.7.10 and 1.12.2, Cloth Config's where it is installed -
-and back, and the choice is remembered (`client.settingsScreen`). Both list every category.
+and back, and the choice is remembered (`client.settingsScreen`). Both list every category, Cloth Config's choosers
+name each value in the same words as this screen, and a change on one of Forge's heading pages is kept until Done
+saves it.
 
 Two icons in its header are worth knowing about:
 
@@ -1340,7 +1355,8 @@ clientrules {
 
 - **`force`** holds the setting at the server's value while a player is connected. Their settings menu shows it
   locked at that value, marked set by this server.
-- **`suggest`** applies it when they join and leaves it theirs to change. A change lasts for that visit.
+- **`suggest`** applies it when they join and leaves it theirs to change, on this mod's screen or the other one,
+  back to their own value or to any other. A change lasts for that visit.
 - **Anything not listed stays each player's own.** A player is told in one line at join how many of their settings
   the server sets.
 - **What can be listed**: every setting under `client` but `settleOnWornGround`, which the server's own rules carry
@@ -1354,6 +1370,8 @@ clientrules {
 - **`/trmt clientrules`** changes the list live, for operators: `list`, `set <setting> <value> force|suggest`,
   `clear <setting>`, `clearall`, and `copy`, which asks your own game for its current settings and makes them the
   list, `copy force` to force them. Each change is written to the file and sent to everyone online.
+- A player a proxy such as Velocity or BungeeCord moves to another server joins that server afresh: its worn ground
+  and its list are sent, and the last server's list is let go.
 - A player on a release from before servers could set players' settings keeps their own settings, and a
   single-player or LAN host's own game is never held to its list: the list is what its guests are sent.
 
@@ -1508,10 +1526,12 @@ wear table and the config screen.
 | **[FTB Quests](https://github.com/FTBTeam/FTB-Quests)** (1.20.1; 1.21.1 NeoForge and Fabric) | the same chapter, written as FTB Quests' own chapter file as the server starts; its rewards paid in vanilla stand-ins where the pack has not got GT New Horizons' loot bags or HarvestCraft's food |
 | **[Et Futurum Requiem](https://github.com/Roadhog360/Et-Futurum-Requiem)** | two registry names in default block lists, and nothing more |
 | **[Mod Menu](https://github.com/TerraformersMC/ModMenu)** (1.16.5, 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3, Fabric) | a Config button in the mod list; the settings screen is also reached from the Options screen, a key and `/trmt config` |
-| **[Cloth Config](https://github.com/shedaniel/cloth-config)** (1.16.5, 1.20.1, 1.21.1; 26.1.2, 26.2 and 26.3 NeoForge; 26.3 Fabric) | Cloth's own settings screen, one button away from this mod's and back, listing every category |
-| **Distant Horizons** 3.3.3, and 3.3.4 on 26.3 (1.12.2 Forge, 1.16.5 and 1.20.1 Forge and Fabric, 1.21.1, 26.1.2, 26.2 and 26.3 NeoForge and Fabric) | worn ground drawn in its worn color on the far terrain, off with the overlay; with the overlay off, far terrain stored before keeps Distant Horizons' own color for it. Not on 1.7.10, where Distant Horizons alpha20 gives another mod no way to color a block, so far terrain in GT New Horizons shows no wear |
+| **[Cloth Config](https://github.com/shedaniel/cloth-config)** (1.16.5, 1.20.1, 1.21.1; 26.1.2, 26.2 and 26.3 NeoForge; 26.3 Fabric) | Cloth's own settings screen, one button away from this mod's and back, listing every category, each chooser's values named as this mod's screen names them |
+| **Distant Horizons** 3.3.3, and 3.3.4 on 26.3 (1.12.2 Forge, 1.16.5 and 1.20.1 Forge and Fabric, 1.21.1, 26.1.2, 26.2 and 26.3 NeoForge and Fabric); Distant Horizons Retro 1.5.0 or GT New Horizons' own upstream-preview8 build (1.7.10) | worn ground drawn on the far terrain in the color JourneyMap gives that square, fading toward what the ground wears into and darkening as it wears, off with the overlay; Distant Horizons is handed the block each worn square covers, so its saves hold nothing of this mod's. GT New Horizons' alpha20 build gives another mod no way to color a block, so there far terrain keeps its own colors |
+| **Voxy** (26.1.2, 26.2 and 26.3 Fabric) | handed the block each worn square covers, so its saved far terrain holds nothing of this mod's and still reads with the mod removed |
+| **ScalableLux** (26.1.2, 26.2 and 26.3, Fabric and NeoForge) | its light engines ask each worn square at its place, so sunk worn ground and worn stairs are as bright as the air above them |
 | **Presence Footsteps** (1.16.5 to 26.3, Fabric and its Forge and NeoForge ports) | worn ground heard as the ground it is, never gravel |
-| **Serene Seasons** (1.7.10, 1.12.2, 1.16.5, 1.20.1, 1.21.1, 26.2 and 26.3) | worn snow and ice mended by snow only while it really snows; the healing pace does not change with the season |
+| **Serene Seasons** (1.7.10, 1.12.2, 1.16.5, 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3) | worn snow and ice mended by snow only while it really snows, which a tropical biome's dry season is not; the healing pace does not change with the season |
 | **Dynamic Surroundings** (1.21.1 NeoForge and Fabric) | its footprints laid on worn squares, worn stone included, at any particle setting above Minimal |
 | **Countered's Terrain Slabs** (1.20.1 Forge and Fabric; 1.21.1, 26.1.2, 26.2 and 26.3 NeoForge and Fabric) | its slab hillsides wear at half depth, and plants on them come down with the slab; Countered's Smooth Steps eases the camera out of a rut with no change here |
 | **BetterGrassify**, **LambdaBetterGrass** and the **Fast Better Grass** pack (1.16.5 to 26.3, as each exists) | a worn lawn wall drawn as earth under the grass fringe, never grey |
@@ -1534,20 +1554,34 @@ they are told that both mods wear grass, and that `families.grass.enabled` set t
 
 ## For mod and pack authors
 
-**trmtr-api 1.0.1** lets another mod, a resource pack or a data pack tell this one about its own blocks, in every
+**trmtr-api 1.1.0** lets another mod, a resource pack or a data pack tell this one about its own blocks, in every
 edition.
 
 - **Data files**, format 1, no code: a block's family (or none), how hard it wears, what mends it, whether it is cover
   that breaks or holds and what it wears through to; what its wear looks like, from a look's id and strength to up to
-  sixteen hand-drawn stages; the shape it wears in and how far it sinks; and how hard a mob wears the ground. They are
-  read from mod jars, resource packs (looks only) and `config/trmtr/` in every edition, and from data packs from
-  1.16.5; again on `/trmt reload`, and from 1.16.5 on `/reload`. A pack's files and a mod's own describe the blocks the
-  same way, so a pack maker can correct a mod without waiting for it.
-- **The Java API**, `com.trmtgtnh:trmtr-api:1.0.1`: one compile-only jar, the same for every edition and loader, never
+  sixteen hand-drawn stages; the shape it wears in and how far it sinks; and how hard a mob wears the ground. A family
+  entry's `resistanceOf` names the family whose resistance setting its blocks follow, and from 1.16.5 a block's states
+  may each take a look or family of their own, up to 256 among them. They are read from mod jars, resource packs (looks
+  only) and `config/trmtr/` in every edition, and from data packs from 1.16.5; again on `/trmt reload`, and from 1.16.5
+  on `/reload`. A pack's files and a mod's own describe the blocks the same way, so a pack maker can correct a mod
+  without waiting for it.
+- **Wear looks of a pack's own**, `trmtr/patterns/`: a look with its own id, made from a few numbers (how coarse its
+  noise is, how soft its edge, where on the face it starts and which way it spreads, how fast it grows and how far it
+  reaches) or from a mask picture, and drawn with the worn pixels of any built-in look. A looks file gives a block the
+  pattern beside the built-in look an older release draws instead, or the pattern's own file names its blocks; a
+  player's own looks file still wins for a block it names. A server sends every pattern it defines to each visitor as
+  they join.
+- **Where wear spreads**, `trmtr/spreads/`: for a mob or the player, the squares around it a step or a ridden step
+  wears, and how far a blast it sets off scours the ground, how fast that fades and whether it is ragged. A server
+  whose own spread settings were changed from their defaults keeps them over any file.
+- **The Java API**, `com.trmtgtnh:trmtr-api:1.1.0`: one compile-only jar, the same for every edition and loader, never
   shaded. Listeners before and after wear, rules for ground and for wearers, questions about any square, actions on one,
-  and a hook for drawing a mod's own worn blocks. A hook that throws is switched off and its mod named in the log. It
-  is also on Modrinth as one version for each of Fabric, Forge and NeoForge, as `maven.modrinth:trmtr-api:1.0.1`.
-  Players do not need it: this mod already includes it.
+  and a hook for drawing a mod's own worn blocks, lit flat, under Canvas and Embeddium too. A question about a square answers on a
+  client as on a server: how far it has worn toward its next step, when it next recovers and was last walked on, the
+  reinforcement, ward and path light any block carries, worn or not, and whether a worn square is drawn there. A hook
+  that throws is switched off and its mod named in the log. It is also on Modrinth as one version for each of Fabric,
+  Forge and NeoForge, as `maven.modrinth:trmtr-api:1.1.0`. Players do not need it: this mod already includes it, and an
+  older trmtr-api jar left in the mods folder stops the game at start, naming the file to delete.
 - **Its own versioning.** The API is numbered apart from the mod, keeps format 1 and its 1.0 surface under a written
   deprecation policy, and is MIT-licensed, where the mod is CC BY-NC 4.0. An example mod and an example pack for every
   edition show every part of it.
@@ -1659,12 +1693,14 @@ A world made with The Roads More Travelled converts as it loads, on the editions
 [`docs/CONVERTED-WORLDS.md`](docs/CONVERTED-WORLDS.md).
 
 Two things in a settings file from an earlier release are worth knowing. A family's look still at the default that file
-was written with moves to that family's new look once, and the log says so; classic wear brings the old ones back, as
+was written with reads as Default, which draws that family's new look; classic wear brings the old ones back, as
 under [Wear textures](#wear-textures-built-from-each-blocks-own-pixels). And mycelium and soul sand stay in
 `surfaces.exclude` until you take them out, as under [Which blocks erode](#which-blocks-erode).
 
 A client and a server of different releases still meet: the rules a server sends carry a version, and whichever side
-is older is told so in one line in the chat.
+is older is told so in one line in the chat. **On 1.16.5 Forge, update every client with the server**: a 1.16.5 Forge
+server of this release registers two more blocks, and Forge turns away a client without them, saying only that the
+connection failed. A client of this release still joins an older server there.
 
 ## Removing the mod
 
@@ -1702,6 +1738,10 @@ blocks was ever placed in the world. It is a scary-looking screen in front of a 
 There are sixty-six such names on 1.7.10 and **one** on 1.12.2, for the reason under
 [What you actually see](#what-you-actually-see).
 
+Far terrain is left whole too. **Distant Horizons** and **Voxy** save the blocks they draw far away, and both are
+handed the block each worn square covers, never one of this mod's, so with the jar gone their saved terrain has no
+hole where a path ran. Far terrain either saved under an earlier release keeps what it holds until it is built again.
+
 ## Building
 
 ```bash
@@ -1732,14 +1772,10 @@ not check it.
 
 The storage layer, the texture maths, the wear chain, the atlas plan, the config model, the
 presets, the server rules, the pricing ledgers and the quest and loot bookkeeping have no Minecraft
-types in them and are unit tested - **1,959 tests on 1.7.10, 2,253 on 1.12.2, 2,436 on 1.16.5, 2,595 on 1.20.1, 2,609 on
-1.21.1, 2,620 on 26.1.2, 2,617 on 26.2 and 2,629 on 26.3**, every one
-passing before a release is built - with `CoreStaysPortableTest` there to keep that boundary from
-eroding. The tests stay in development: this repository carries what builds the jars.
+types in them. This repository carries what builds the jars.
 
-**A hundred and twenty-three of those classes are shared between the editions byte for byte**, and a test in each
-reads its own copy and the one in the edition it was carried from, failing the build on any
-difference and naming the files.
+**A hundred and thirty of those classes are shared between the editions byte for byte**: a change to one is
+made in every edition identically.
 
 The built jar is `build/libs/trmtr-<mc version>-<version>.jar`; on 1.16.5 and 1.20.1 there are two, one per
 loader, under `forge/build/libs` and `fabric/build/libs`, and on 1.21.1, 26.1.2, 26.2 and 26.3 three, under

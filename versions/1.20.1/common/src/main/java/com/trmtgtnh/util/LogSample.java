@@ -9,7 +9,7 @@ import java.util.Map;
  *
  * <p>
  * Log4j formats a collection parameter by walking it, and nothing bounds how long the result is. On
- * 2026-10-06 that stopped the 1.16.5 edition starting at all: the texture stitch passed its set of
+ * that stopped the 1.16.5 edition starting at all: the texture stitch passed its set of
  * stand-in surfaces straight to {@code LOG.info}, and on a stitch composing forty-four thousand
  * pictures from a hundred and fifty-six surfaces the formatter threw {@code OutOfMemoryError} with a
  * StringBuilder past two gigabytes - inside {@code TextureAtlas.reload}, which took the whole resource

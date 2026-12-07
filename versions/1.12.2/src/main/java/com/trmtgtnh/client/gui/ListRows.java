@@ -20,27 +20,24 @@ import com.trmtgtnh.client.settings.SettingsKeys;
 
 /**
  * A list's lines as rows, shared by a list's own page ({@link WornPathListScreen}) and a short list opened in place on
- * the settings screen (spec S1): every line read by {@link ListLine#parse} and judged by {@link NameStatus#of} against
- * what the game has registered, and drawn as the spec sheet's picture row - its picture, its own display name or
- * "Not in this game" in red, the line as written in its edit box, its status, and its remove (M3, M18).
+ * the settings screen: every line read by {@link ListLine#parse} and judged by {@link NameStatus#of} against what the
+ * game has registered, and drawn as a picture row -its picture, its own display name or "Not in this
+ * game" in red, the line as written in its edit box, its status, and its remove.
  *
  * <p>
- * <b>Every list says what a line is</b> (Xep, in GT New Horizons: "I go into dimensions, see a weird table, click
- * 'add' then type what? I put 'overworld' and nothing happens."): its add buttons name their kind, an empty list shows
- * a
- * hint row saying what to add, each kind of line has the row that fits it, and a dimension typed by name is
- * understood. The kinds:
+ * <b>Every list says what a line is</b>: its add buttons name their kind, an empty list shows a hint row saying what
+ * to add, each kind of line has the row that fits it, and a dimension typed by name is understood. The kinds:
  * <ul>
  * <li>blocks, items, fluids, mobs, enchantments, dimensions and free words: one picture row a line, with the picker
- * for its kind (M4) and suggestions while typing (M5);</li>
+ * for its kind and suggestions while typing ;</li>
  * <li>{@code innerLayerTextures}: a block and the texture shown inside it, two pictures and two pickers a row
- * (M18.2);</li>
+ * ;</li>
  * <li>{@code tamperGrades}: the table of C2, the ore's first item, the grade, the ore, its uses and its reach;</li>
  * <li>{@code wearsThroughTo}: chips in order, each with its family's picture, dragged to reorder (C1).</li>
  * </ul>
  *
  * <p>
- * <b>Red is a warning only</b> (Xep, 2026-10-21): no line's status holds Save. A number that does not read - a mob's
+ * <b>Red is a warning only</b>: no line's status holds Save. A number that does not read - a mob's
  * multiplier, a grade's uses or reach - is refused red in its field and counted by {@link #refusals()}, and the line
  * keeps the last number that read, so a refusal never reaches the file.
  *
@@ -91,7 +88,7 @@ public final class ListRows {
     /** The action bar's height: its buttons, 20 high, and a gap. */
     static final int BAR = 24;
 
-    /** A row: the spec sheet's picture row (1.2). */
+    /** A row: a picture row. */
     static final int ROW = SettingsGeometry.PICTURE_ROW;
 
     /** The column headers of the texture pairs and the grades. */
@@ -207,7 +204,7 @@ public final class ListRows {
     }
 
     // ------------------------------------------------------------------
-    // The seam the settings screen and the list page use (spec Part 7)
+    // The seam the settings screen and the list page use
     // ------------------------------------------------------------------
 
     public void layout(int top) {
@@ -261,7 +258,7 @@ public final class ListRows {
         setFocus(null, 0);
     }
 
-    /** How many numbers typed into the rows do not read: these, and only these, hold a page's Done (M3.3, M6.5). */
+    /** How many numbers typed into the rows do not read: these, and only these, hold a page's Done. */
     public int refusals() {
         int count = 0;
         for (Row row : rows) {
@@ -332,7 +329,7 @@ public final class ListRows {
         return status;
     }
 
-    /** The picker a list of this kind adds through, or null where it has none (M4.1). */
+    /** The picker a list of this kind adds through, or null where it has none. */
     static PickerList.Kind pickerOf(ListLine.Kind kind) {
         switch (kind) {
             case BLOCK:
@@ -355,7 +352,7 @@ public final class ListRows {
         }
     }
 
-    /** The words of an add button that opens a picker, by what it picks (M18.1). */
+    /** The words of an add button that opens a picker, by what it picks. */
     static String addKey(PickerList.Kind picker) {
         switch (picker) {
             case BLOCK:
@@ -378,7 +375,7 @@ public final class ListRows {
         }
     }
 
-    /** What an empty list's hint row says (M18.4). */
+    /** What an empty list's hint row says. */
     String hintKey() {
         switch (kind) {
             case BLOCK:
@@ -411,7 +408,7 @@ public final class ListRows {
         return kind == ListLine.Kind.SPRITE_PAIR || kind == ListLine.Kind.GRADE;
     }
 
-    /** What a box's suggestions complete from (M5.3): the picker of its kind, or none. */
+    /** What a box's suggestions complete from: the picker of its kind, or none. */
     private PickerList.Kind suggestedFrom(Row row, int box) {
         if (kind == ListLine.Kind.SPRITE_PAIR) return box == 0 ? PickerList.Kind.BLOCK : PickerList.Kind.SPRITE;
         if (kind == ListLine.Kind.GRADE) return box == 1 ? PickerList.Kind.ORE : null;
@@ -529,7 +526,7 @@ public final class ListRows {
             return fourth != null ? 4 : second != null ? 2 : 1;
         }
 
-        /** The text the row is judged by: a dimension's as typed, so a name typed is understood (M18.3). */
+        /** The text the row is judged by: a dimension's as typed, so a name typed is understood. */
         String judgedText() {
             return dirty
                 || kind != ListLine.Kind.SPRITE_PAIR && kind != ListLine.Kind.GRADE && kind != ListLine.Kind.MOB
@@ -582,8 +579,8 @@ public final class ListRows {
         }
 
         /**
-         * The line this row writes: as it was given until it is edited, then what its boxes say (M18.3: a dimension
-         * name the game knows is written as its id).
+         * The line this row writes: as it was given until it is edited, then what its boxes say (a dimension name
+         * the game knows is written as its id).
          */
         String line() {
             if (!dirty) return original;
@@ -616,7 +613,7 @@ public final class ListRows {
             colors();
         }
 
-        /** The red of a refused number (M6.5); every other box in its body color. */
+        /** The red of a refused number; every other box in its body color. */
         void colors() {
             if (second != null && kind == ListLine.Kind.MOB) second.color(refused != null ? Canvas.RED : Canvas.BODY);
             if (third != null) {
@@ -727,7 +724,7 @@ public final class ListRows {
         return out;
     }
 
-    /** A picker's title (M4.1), as its button's hover. */
+    /** A picker's title, as its button's hover. */
     static String pickWords(PickerList.Kind picker) {
         switch (picker) {
             case BLOCK:
@@ -833,7 +830,7 @@ public final class ListRows {
         canvas.text(label, at.x0 + 6, at.y0 + 6, under ? Canvas.GOLD : Canvas.WHITE, true);
     }
 
-    /** An empty list's hint row (M18.4): the add icon in the picture frame and the kind's words, the row a button. */
+    /** An empty list's hint row: the add icon in the picture frame and the kind's words, the row a button. */
     private void drawHint(Canvas canvas, int mouseX, int mouseY) {
         Rect at = hintRow();
         boolean under = at.contains(mouseX, mouseY);
@@ -865,7 +862,7 @@ public final class ListRows {
         canvas.fill(left, top + BAR + HEAD - 2, left + width, top + BAR + HEAD - 1, Canvas.RULE_DARK);
     }
 
-    /** The drag handle of an ordered list's row (S7). */
+    /** The drag handle of an ordered list's row. */
     private void drawHandle(Canvas canvas, Row row, int mouseX, int mouseY, List<String> hover) {
         if (!ordered) return;
         canvas.icon("drag", left - 5, row.top + 7);
@@ -909,8 +906,8 @@ public final class ListRows {
         int statusWidth = red ? 16 : said == null ? 0 : canvas.width(said);
         SettingsGeometry.PictureRow at = SettingsGeometry.pictureRow(left, row.top, width, number, statusWidth);
         drawHandle(canvas, row, mouseX, mouseY, hover);
-        // A dimension's row is pictured as the picker's is (0.9.228; Xep, 2026-10-26, asked whether the list rows should
-        // show the dimension pictures too: "Rows too"): its ground for the vanilla three, the portal for any other.
+        // A dimension's row is pictured as the picker's is (0.9.228): its ground for the vanilla three, the portal for
+        // any other.
         boolean pictured = kind != ListLine.Kind.TEXT;
         if (pictured) {
             frame(canvas, at.frame.x0, at.frame.y0, red || line.blank ? null : host.picture(line, status));
@@ -934,7 +931,7 @@ public final class ListRows {
                 String shown = canvas.trim(name, at.name.x1 - nameLeft);
                 canvas.text(shown, nameLeft, at.name.y0, color, true);
                 if (status.writtenAs != null) {
-                    // A dimension typed by name on an edition that writes ids (M18.3): written as its number.
+                    // A dimension typed by name on an edition that writes ids: written as its number.
                     String byName = canvas.words(SettingsKeys.DIMENSION_BY_NAME, status.writtenAs);
                     int x = nameLeft + canvas.width(shown) + 6;
                     if (x < at.name.x1) {
@@ -997,7 +994,7 @@ public final class ListRows {
         }
     }
 
-    /** The status column's words (M3.2), or null where the row has none. */
+    /** The status column's words, or null where the row has none. */
     private static String statusWords(Canvas canvas, NameStatus.Status status, ListLine line) {
         // A red row says why in its warning's hover; '*' says what it is as its name, and its status column is empty.
         if (status.red() || status.state == NameStatus.State.ANY_MOB) return null;
@@ -1027,7 +1024,7 @@ public final class ListRows {
         return left + (width - 22) / 2;
     }
 
-    /** A texture pair (M18.2): the block and its picker, then the texture shown inside it and its picker. */
+    /** A texture pair: the block and its picker, then the texture shown inside it and its picker. */
     private void drawPair(Canvas canvas, Row row, int mouseX, int mouseY, long now, List<String> hover) {
         int y = row.top;
         int mid = pairMid();
@@ -1302,7 +1299,7 @@ public final class ListRows {
         return true;
     }
 
-    /** A drag in progress: where the line being moved would land (S7, C1). */
+    /** A drag in progress: where the line being moved would land (C1). */
     public void mouseDragged(int mouseX, int mouseY) {
         if (dragging == null) return;
         if (kind == ListLine.Kind.FAMILY) {
@@ -1315,7 +1312,7 @@ public final class ListRows {
         }
     }
 
-    /** The drag let go: the line moved, one step (S7). */
+    /** The drag let go: the line moved, one step. */
     public void mouseReleased(int mouseX, int mouseY) {
         if (dragging == null) return;
         int from = rows.indexOf(dragging);
@@ -1482,7 +1479,7 @@ public final class ListRows {
         }
     }
 
-    /** The hint row pressed (M18.4): the add button's picker, or a new line where the list has none. */
+    /** The hint row pressed: the add button's picker, or a new line where the list has none. */
     private void hintPressed() {
         PickerList.Kind picker = pickerOf(kind);
         if (kind == ListLine.Kind.SPRITE_PAIR) {
@@ -1498,7 +1495,7 @@ public final class ListRows {
         }
     }
 
-    /** A picker whose choice goes into one box of one row: a pair's block or texture (M18.2). */
+    /** A picker whose choice goes into one box of one row: a pair's block or texture. */
     private void pickInto(final Row row, final int box, PickerList.Kind picker) {
         host.pick(picker, lines(), new Consumer<String>() {
 
@@ -1511,7 +1508,7 @@ public final class ListRows {
         });
     }
 
-    /** A line added - picked, or a family from the menu - unless the list holds it already (M4.4). */
+    /** A line added - picked, or a family from the menu - unless the list holds it already. */
     void add(String line) {
         if (line == null || line.trim()
             .isEmpty()) return;
@@ -1533,7 +1530,7 @@ public final class ListRows {
         changedSize();
     }
 
-    /** A line moved (S7), by the shared rule, as one step. */
+    /** A line moved, by the shared rule, as one step. */
     private void move(int from, int to) {
         List<String> all = new ArrayList<String>();
         for (Row row : rows) all.add(row.line());

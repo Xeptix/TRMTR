@@ -15,8 +15,8 @@ import com.trmtgtnh.config.ConfigFile.Setting;
 import com.trmtgtnh.util.ClientSettingRules;
 
 /**
- * This client's half of a server's rules for its players' settings (0.9.229; Xep, 2026-11-18): what the server holds
- * for the visit, and the read that applies it without the player's file ever holding a server's value. The 1.7.10
+ * This client's half of a server's rules for its players' settings (0.9.229): what the server holds for the
+ * visit, and the read that applies it without the player's file ever holding a server's value. The 1.7.10
  * edition's class over this edition's own {@link ConfigFile}.
  *
  * <p>
@@ -125,6 +125,30 @@ public final class ClientSettingsHeld {
     /** Whether the server suggests this setting. */
     public static synchronized boolean suggested(String category, String key) {
         return held() && VISIT.suggested(ClientSettingRules.id(category, key));
+    }
+
+    /**
+     * What Forge's or Cloth's settings screen shows for a setting: the visit's value where the server suggests it,
+     * so the player sees what is in use and can set it back to their own there; {@code own}, the file's value,
+     * everywhere else. Before, that screen showed the file's own value, so its edit was told from the file only by
+     * differing from it, and a suggestion the player had changed could not be changed back to their own value.
+     */
+    public static synchronized String shown(String category, String key, String own) {
+        if (!suggested(category, key)) return own;
+        String held = VISIT.effective(ClientSettingRules.id(category, key));
+        return held == null ? own : held;
+    }
+
+    /**
+     * Forge's or Cloth's screen saving a setting it showed at {@code shown}: for a setting the server suggests, a value
+     * other than the one shown is the player's choice for the visit, their own value among them, and the file is left
+     * as it is. Whether it was taken here: false for every other setting, which the screen writes into the file as
+     * ever.
+     */
+    public static synchronized boolean screenSaved(String category, String key, String shown, String value) {
+        if (!suggested(category, key)) return false;
+        if (value != null && !value.equals(shown)) choose(category, key, value);
+        return true;
     }
 
     /** The value a setting is held at this visit, or null where it is the player's. */

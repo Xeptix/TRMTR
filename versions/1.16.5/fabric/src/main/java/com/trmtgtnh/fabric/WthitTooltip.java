@@ -68,7 +68,7 @@ public final class WthitTooltip implements IWailaPlugin {
         registrar.registerComponentProvider(new Ground(false), TooltipPosition.BODY, BlockGhost.class);
         registrar.registerComponentProvider(new Ground(true), TooltipPosition.BODY, Block.class);
         registrar.registerComponentProvider(new Golem(), TooltipPosition.BODY, EntityGolemOfWays.class);
-        // A worn square named for the block it covers, and that block's mod (spec GF14; 0.9.227). WTHIT writes its name
+        // A worn square named for the block it covers, and that block's mod. WTHIT writes its name
         // line at priority 900 and its mod line at 1100, so the name is put right at the default and the mod after it.
         registrar.addComponent(new Named(), TooltipPosition.HEAD, BlockGhost.class);
         registrar.addComponent(new Named(), TooltipPosition.TAIL, BlockGhost.class, 1200);

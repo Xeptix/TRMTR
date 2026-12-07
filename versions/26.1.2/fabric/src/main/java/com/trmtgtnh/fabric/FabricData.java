@@ -18,8 +18,7 @@ import com.trmtgtnh.dataload.DataFiles;
 import com.trmtgtnh.dataload.DataPackListener;
 
 /**
- * Where Fabric's mods are, and its data packs, for the data read (W3 spec 2.10: "as 1.16.5, Fabric: Fabric Loader's mod
- * containers' root paths; data packs through Fabric API's server-data reload listener"; task T4, carried in T18).
+ * Where Fabric's mods are, and its data packs, for the data read ("as 1.16.5, Fabric: Fabric Loader's mod containers' root paths; data packs through Fabric API's server-data reload listener").
  *
  * <p>
  * Each mod container Fabric Loader holds, with its id and the roots its resources are read from - a jar's root inside

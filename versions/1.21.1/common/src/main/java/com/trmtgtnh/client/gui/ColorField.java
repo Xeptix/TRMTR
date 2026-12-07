@@ -23,11 +23,11 @@ import com.trmtgtnh.client.settings.SettingsKeys;
 import com.trmtgtnh.config.TrmtConfig;
 
 /**
- * The path color's picker, over the settings screen (0.9.228, spec M10, M17; Xep, from his GT New Horizons notes:
- * "neither is the manual color codes"). The color row is a swatch and its hex, with nothing to type into; the swatch
- * opens this, and this is the editor: the shared {@link ColorPicker}'s square, hue bar and eight ready colors, a strip
- * of worn ground drawn in the color as a map draws it, and the hex as a second way in, refused with its reason while it
- * does not read - which holds Apply. Apply hands the row the color as one edit; Cancel and Escape leave it as it was.
+ * The path color's picker, over the settings screen (0.9.228). The color row is a swatch and its hex, with
+ * nothing to type into; the swatch opens this, and this is the editor: the shared {@link ColorPicker}'s
+ * square, hue bar and eight ready colors, a strip of worn ground drawn in the color as a map draws it, and the
+ * hex as a second way in, refused with its reason while it does not read - which holds Apply. Apply hands the
+ * row the color as one edit; Cancel and Escape leave it as it was.
  *
  * <p>
  * What it decides is plain - a test makes one and types into it - and {@link Picker} is the game's half: the parent
@@ -35,7 +35,7 @@ import com.trmtgtnh.config.TrmtConfig;
  */
 public final class ColorField {
 
-    /** The setting the strip is drawn at, as the game draws the color (spec M10.3). */
+    /** The setting the strip is drawn at, as the game draws the color. */
     static final String HIGHLIGHT = TrmtConfig.CATEGORY_CLIENT + ".desirePathHighlight";
 
     /** The strip's cells, worn from nothing at its left to fully at its right. */
@@ -61,14 +61,14 @@ public final class ColorField {
         return picker;
     }
 
-    /** The hex field's text as typed: a reading moves the ring and the marker, a refusal holds Apply (spec M10.2). */
+    /** The hex field's text as typed: a reading moves the ring and the marker, a refusal holds Apply. */
     void typed(String text) {
         picker.typed(text);
     }
 
     /**
-     * Apply: the color written into the row, upper case with its {@code #}, as one edit (spec M10.5). Nothing while the
-     * typed hex is refused.
+     * Apply: the color written into the row, upper case with its {@code #}, as one edit. Nothing while the typed
+     * hex is refused.
      *
      * @return whether it was applied
      */
@@ -79,7 +79,7 @@ public final class ColorField {
     }
 
     /**
-     * The strip's colors (spec M10.3, M10.6): a run of grass worn to earth, each cell as a map draws a square that worn
+     * The strip's colors: a run of grass worn to earth, each cell as a map draws a square that worn
      * - its material, its darkening, then pulled toward the path color at the highlight set - through the very calls
      * the game makes ({@code JourneyMapColors.darkenBy}, the map at this version that is handed a color per square). At
      * a highlight of nought the color is drawn nowhere in the game, so the strip is drawn at full, where the color
@@ -108,7 +108,7 @@ public final class ColorField {
             .setScreen(new Picker(parent, new ColorField(hex, highlightOf(parent), apply)));
     }
 
-    /** The picker as the rig photographs it (spec Part 4, {@code settings-color}): nothing it chooses goes anywhere. */
+    /** The picker as the test installation photographs it ({@code settings-color}): nothing it chooses goes anywhere. */
     public static Screen forPhotograph(Screen parent, String hex) {
         return new Picker(parent, new ColorField(hex, highlightOf(parent), chosen -> {}));
     }
@@ -166,7 +166,7 @@ public final class ColorField {
             if (parent != null) parent.render(graphics, -1, -1, partial);
             canvas.frame(graphics);
             WornPathArt.plainState();
-            // The settings dimmed behind the box. Opaque enough for the alpha test (spec 1.3).
+            // The settings dimmed behind the box. Opaque enough for the alpha test.
             canvas.fill(0, 0, width, height, 0xA0000000);
             ColorPicker picker = field.picker();
             picker.draw(canvas, mouseX, mouseY);

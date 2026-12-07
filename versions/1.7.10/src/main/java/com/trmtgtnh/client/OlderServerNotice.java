@@ -16,8 +16,8 @@ import com.trmtgtnh.network.TrmtNetwork;
 import com.trmtgtnh.util.ServerBuild;
 
 /**
- * What a newer client tells its player on a server running an older build of this mod (0.9.228; Xep: "Add it, every
- * edition"): once a visit, after the server's rules, that the server runs an older build and some of what they see may
+ * What a newer client tells its player on a server running an older build of this mod (0.9.228): once a visit, after
+ * the server's rules, that the server runs an older build and some of what they see may
  * differ from it.
  *
  * <p>

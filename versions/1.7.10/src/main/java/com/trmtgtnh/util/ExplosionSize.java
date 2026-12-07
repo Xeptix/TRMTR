@@ -3,7 +3,7 @@ package com.trmtgtnh.util;
 import net.minecraft.world.Explosion;
 
 /**
- * An explosion's strength as its detonate event finds it (0.9.228; Xep: "Halve it on 1.7.10 to match").
+ * An explosion's strength as its detonate event finds it (0.9.228).
  *
  * <p>
  * Vanilla 1.7.10's {@code Explosion.doExplosionA} doubles its own {@code explosionSize} while it gathers the blocks it

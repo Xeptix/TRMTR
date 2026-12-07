@@ -10,7 +10,7 @@ package com.trmtgtnh.client.texture;
  * lwjgl3ify 3.0.42 swaps vanilla's Stitcher for its StbStitcher through its MixinStitcher when
  * {@code stbiTextureStitching} is on and FastCraft is absent; with FastCraft in, it applies the same mixin only under
  * {@code stbiIgnoreFastcraft} or for FastCraft 1.25 with OptiFine (read from its Mixins and TargetedMod classes on
- * 2026-11-18). OptiFine 1.7.10 replaces vanilla's Stitcher with its own patch of it, which fills the whole square
+ * ). OptiFine 1.7.10 replaces vanilla's Stitcher with its own patch of it, which fills the whole square
  * (OPTIFINE). FastCraft 1.25 takes the stitch from the Stitcher altogether and packs the atlas with a packer of its own
  * (FASTCRAFT). Where two of these could each be the one that packs, which is decided by their own code and was never
  * run here, the plan is held to the least that any measured stitcher packs (UNMEASURED). With lwjgl3ify's stitching

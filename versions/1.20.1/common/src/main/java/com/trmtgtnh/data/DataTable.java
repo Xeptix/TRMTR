@@ -16,7 +16,7 @@ import java.util.TreeMap;
 
 /**
  * The merged data of one read: every entry from every source, in the order that decides what wins, with where each
- * value came from (W3 spec 2.2; FORMAT.md, "Sources and load order").
+ * value came from (FORMAT.md, "Sources and load order").
  *
  * <p>
  * <strong>The merge.</strong> A later entry overrides an earlier one key by key, not file by file: a pack that sets
@@ -311,6 +311,15 @@ public final class DataTable {
         return new Facts(out);
     }
 
+    /** The spreads facts for one mover, by its entity id and (where the edition has them) its tags. */
+    public Facts spread(String entityId, Collection<String> tags) {
+        Map<String, Fact> out = new LinkedHashMap<String, Fact>();
+        for (Contribution c : candidates(DataKind.SPREADS, entityId)) {
+            if (c.selector.matchesEntity(entityId, tags)) apply(out, c);
+        }
+        return new Facts(out);
+    }
+
     private Facts merge(DataKind kind, String blockId, int meta, Map<String, String> state, Collection<String> tags) {
         Map<String, Fact> out = new LinkedHashMap<String, Fact>();
         for (Contribution c : candidates(kind, blockId)) {
@@ -432,6 +441,16 @@ public final class DataTable {
     static String render(Object value) {
         if (value == null) return "null";
         if (value instanceof Selector) return ((Selector) value).canonical();
+        if (value instanceof float[]) {
+            StringBuilder out = new StringBuilder("[");
+            float[] square = (float[]) value;
+            for (int i = 0; i < square.length; i++) {
+                if (i > 0) out.append(", ");
+                out.append(square[i]);
+            }
+            return out.append(']')
+                .toString();
+        }
         if (value instanceof int[]) {
             StringBuilder out = new StringBuilder("[");
             int[] box = (int[]) value;
@@ -474,7 +493,7 @@ public final class DataTable {
     /**
      * A fingerprint of the server's data - families, shapes and wearers, never looks, which are each client's own -
      * folded into {@code SurfaceRegistry}'s, so that a client whose mods or packs give it other data uses the server's
-     * table for the visit (W3 spec 2.2). Values and their order only: which jar or pack a value came from is not in
+     * table for the visit. Values and their order only: which jar or pack a value came from is not in
      * it, so two sides with the same data agree whatever their files are called. Nought for no server data.
      */
     public long fingerprint() {
@@ -485,7 +504,8 @@ public final class DataTable {
         StringBuilder text = new StringBuilder();
         boolean any = false;
         for (DataKind kind : DataKind.values()) {
-            if (!kind.server || kind == DataKind.PLUGIN) continue;
+            // Spreads are the server's and only the server wears ground, so a client never needs the server's.
+            if (!kind.server || kind == DataKind.PLUGIN || kind == DataKind.SPREADS) continue;
             List<Contribution> list = ranked.get(kind);
             if (list == null) continue;
             token(text, kind.folder);
@@ -569,7 +589,7 @@ public final class DataTable {
     }
 
     /**
-     * The one summary line of a read, at INFO (W3 spec 2.3): "TRMTR data: 14 files from 5 mods, 2 packs and the config
+     * The one summary line of a read, at INFO: "TRMTR data: 14 files from 5 mods, 2 packs and the config
      * folder; 211 blocks, 3 shapes, 4 wearers, 1 plugin; 1 file refused, 6 names not installed".
      *
      * @param notInstalled the names the adapter found no block or entity for
@@ -596,6 +616,10 @@ public final class DataTable {
             .append(count(targets(DataKind.WEARERS).size(), "wearer", "wearers"))
             .append(", ")
             .append(count(plugins.size(), "plugin", "plugins"));
+        // Said only where a file defines one, so a read without patterns says what it always said (trmtr-api 1.1.0).
+        int patterns = targets(DataKind.PATTERNS).size();
+        if (patterns > 0) out.append(", ")
+            .append(count(patterns, "pattern", "patterns"));
         out.append("; ")
             .append(count(filesRefused, "file refused", "files refused"))
             .append(", ")

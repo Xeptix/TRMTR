@@ -18,7 +18,7 @@ import com.trmtgtnh.fabric.mixin.BucketItemAccessor;
 
 /**
  * What a container holds, under Fabric: asked of Fabric API's fluid transfer API, as the 1.7.10 edition asks Forge's
- * fluid container registry (0.9.228, spec RL13; Xep: "Read the fluid storage").
+ * fluid container registry.
  *
  * <p>
  * The 1.7.10 edition pays a {@code fluid:} entry with any container holding at least a bucket's worth of the named

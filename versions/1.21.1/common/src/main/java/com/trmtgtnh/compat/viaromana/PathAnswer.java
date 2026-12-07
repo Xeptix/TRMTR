@@ -48,9 +48,9 @@ public final class PathAnswer {
 
     /** Whether Via Romana should count this square as road, where its own tag said it should not. */
     /**
-     * The server's road gradation as its rules packet said it, or -1 where none came (0.9.228; Xep: "Send the server's
-     * value"). Via Romana charts roads on the client and the server never checks, so the server's own setting decides
-     * here, where it sent one, and the client's otherwise - singleplayer included, whose server is the client's own.
+     * The server's road gradation as its rules packet said it, or -1 where none came (0.9.228). Via Romana charts
+     * roads on the client and the server never checks, so the server's own setting decides here, where it sent
+     * one, and the client's otherwise - singleplayer included, whose server is the client's own.
      */
     public static volatile int serverRoadGradation = -1;
 

@@ -11,9 +11,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Which loose mobs wear the ground, and how hard: the rules of 0.9.228's four switches (Xep, 2026-10-20, every detail
- * in
- * docs/goals/0.9.228-decisions.md, "Which mobs wear the ground").
+ * Which loose mobs wear the ground, and how hard: the rules of 0.9.228's four switches.
  *
  * <p>
  * A mob is in one of three groups - hostile (every monster, bosses too), villager (villagers, and wandering traders
@@ -164,7 +162,7 @@ public final class MobWear {
     }
 
     /**
-     * What is said when a settings file was set aside as broken (0.9.228; Xep: "Say so in the log line"): a fresh
+     * What is said when a settings file was set aside as broken (0.9.228): a fresh
      * file starts with an empty mob list and every switch on, so the player is told where their own list still is.
      */
     public static String keptIn(String asideName) {
@@ -186,9 +184,8 @@ public final class MobWear {
     }
 
     /**
-     * Reads a list from before 0.9.228 into the switches and the list that wear exactly as it did (Xep: "Villagers
-     * moved
-     * over", and a '*' line "Groups on at its number"). Hostile and passive off, the curated list on with the player's
+     * Reads a list from before 0.9.228 into the switches and the list that wear exactly as it did. Hostile and passive
+     * off, the curated list on with the player's
      * own lines; a line naming a villager taken out, and villagers on at its number (one where none was given) - no
      * such
      * line, villagers off; a '*' line taken out, and all three groups on at its number, a villager line's number still
@@ -305,7 +302,7 @@ public final class MobWear {
     }
 
     /**
-     * The per-chunk caps (Xep: "Movers per chunk"): at most so many movers of a kind wear the ground in one chunk at a
+     * The per-chunk caps: at most so many movers of a kind wear the ground in one chunk at a
      * time, the rest walking without wearing. "At a time" is one round of the sampled movement - every mover is asked
      * on
      * the same tick - so the count starts again with each round. A cap of nought or less is no cap. One per server,

@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "_": [
+    "Natural slabs and stairs take their surface family, and worked variants stay unworn."
+  ],
+  "entries": [
+    { "blocks": ["maidensmerrymaking:deepslate_brick_snowy_slab", "maidensmerrymaking:polished_blackstone_brick_snowy_slab", "maidensmerrymaking:stone_brick_snowy_slab"], "family": "none" }
+  ]
+}

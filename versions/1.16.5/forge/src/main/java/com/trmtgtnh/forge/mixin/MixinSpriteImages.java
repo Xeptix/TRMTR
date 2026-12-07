@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.Shadow;
 
 import com.trmtgtnh.client.texture.SpriteImages;
 
-/** A loaded sprite's own images, for the atlas check (WP30, 0.9.224): see SpriteImages. */
+/** A loaded sprite's own images, for the atlas check: see SpriteImages. */
 @Mixin(TextureAtlasSprite.class)
 public abstract class MixinSpriteImages implements SpriteImages {
 

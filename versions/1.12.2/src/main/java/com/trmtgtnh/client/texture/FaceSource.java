@@ -109,16 +109,16 @@ final class FaceSource {
 
     /**
      * Whether a block's own look takes a cover off: a looks file's {@code look} for this very block where it gives one
-     * (W3 T5), else its family's. Asked by the plan, which keys and prices the block's set by it, and by the sprite
+     *, else its family's. Asked by the plan, which keys and prices the block's set by it, and by the sprite
      * that draws it, so both answer alike.
      */
     static boolean coverLook(FamilySettings look, Block block, int meta) {
-        String pattern = lookOf(block, meta).patternOr(look == null ? null : look.wearPattern);
+        String pattern = drawnPattern(lookOf(block, meta), look == null ? null : look.wearPattern);
         return FamilySettings.PATTERN_GRASS.equals(pattern);
     }
 
     /**
-     * What the looks files say of a block state (W3 T5), or none: by its registry name, its metadata and the properties
+     * What the looks files say of a block state, or none: by its registry name, its metadata and the properties
      * of the state it takes there, so a {@code [prop=value]} selector matches. Never throws.
      */
     static BlockLooks.Look lookOf(Block block, int meta) {
@@ -134,7 +134,7 @@ final class FaceSource {
 
     /**
      * What a block draws on one side, as a name, or null when it will not say. Asked of the top to tell subtypes apart,
-     * and by the plan for every face it prices. Says nothing when a block refuses, because the census and the planner's
+     * and by the plan for every face it prices. Says nothing when a block refuses, because the survey and the planner's
      * own walk both ask every block, and one refusal is worth no more than the line the build writes for it.
      */
     static String iconName(Block block, int meta, int side) {
@@ -180,7 +180,7 @@ final class FaceSource {
      */
     static String faceName(IResourceManager manager, Block block, int meta, int side, SurfaceFamily made) {
         if (block != null) {
-            // A looks file's face, worn in place of the block's own top (W3 T5): priced and read as the top.
+            // A looks file's face, worn in place of the block's own top: priced and read as the top.
             String authored = side == 1 ? lookOf(block, meta).face : null;
             if (authored != null && WearPatterns.headerWidth(manager, authored) > 0) return authored;
             String icon = iconName(block, meta, side);
@@ -193,7 +193,7 @@ final class FaceSource {
 
     /**
      * A vanilla name as it can be read here: the name itself where its file can be, else its second choice where that
-     * one can (sculk's obsidian, deepslate's stone: FaceRules.secondChoice, 0.9.229 W4), else the name, which reads as
+     * one can (sculk's obsidian, deepslate's stone: FaceRules.secondChoice, 0.9.229), else the name, which reads as
      * nothing, as it always did. The plan prices the file the pass then reads.
      */
     static String readable(IResourceManager manager, String name) {
@@ -235,7 +235,7 @@ final class FaceSource {
     Face read(Block origin, int meta, int side, SurfaceFamily originFamily, SurfaceFamily appearance) {
         String name = null;
         if (origin != null && side == 1) {
-            // A looks file's face in place of the block's own top (W3 T5). Its own pixels by the file's choice, so not
+            // A looks file's face in place of the block's own top. Its own pixels by the file's choice, so not
             // counted as improvised; a face that will not read falls through to the block's own.
             String authored = lookOf(origin, meta).face;
             int[] pixels = authored == null ? null : fileFace(authored);
@@ -254,7 +254,7 @@ final class FaceSource {
             // stock texture.
             if (name == null) name = suffixedName(manager, origin, side);
         }
-        // Sculk worn into stone reads deepslate (FaceRules.fallbackName, 0.9.229 W4), and a vanilla name whose file is
+        // Sculk worn into stone reads deepslate (FaceRules.fallbackName, 0.9.229), and a vanilla name whose file is
         // not here its second choice: sculk's obsidian before 1.19, and in the 1.7.10 edition without Et Futurum.
         if (name == null) name = FaceRules.fallbackName(originFamily, appearance, side);
         int[] pixels = fileFace(name);
@@ -358,5 +358,40 @@ final class FaceSource {
         if (pixels != null) fileFaces++;
         files.put(name, pixels);
         return pixels;
+    }
+
+    /**
+     * The pattern a block's own look names (trmtr-api 1.1.0), from the set in use - this game's own patterns with a
+     * visited server's laid over them - or null where the look names none, or names one no side defines.
+     */
+    static CustomPattern customOf(BlockLooks.Look own) {
+        if (own == null || own.custom == null) return null;
+        try {
+            return PatternSet.inUse(com.trmtgtnh.dataload.DataLoad.table())
+                .get(own.custom);
+        } catch (RuntimeException unexpected) {
+            return null;
+        }
+    }
+
+    /**
+     * The built-in look a block's face is worked by: where its look names a pattern in use, that pattern's base (or,
+     * for a pattern this TRMTR cannot read, its fallback); else the look's own {@code look}, else the family's. The
+     * plan and the sprite both ask here, so the cover a set is planned with is the cover its pictures draw.
+     */
+    static String drawnPattern(BlockLooks.Look own, String family) {
+        CustomPattern custom = customOf(own);
+        if (custom != null) return custom.drawn();
+        return own == null ? family : own.patternOr(family);
+    }
+
+    /**
+     * The look a block's own glow is asked of: none for a pattern drawn as a pattern, whose region holds only part of
+     * its base and none of a glow the base would light (WearSprite.composeGlow); otherwise the look drawn.
+     */
+    static String glowPatternOf(BlockLooks.Look own) {
+        CustomPattern custom = customOf(own);
+        if (custom != null && custom.readable) return null;
+        return drawnPattern(own, null);
     }
 }

@@ -23,7 +23,7 @@ import com.trmtgtnh.erosion.PhysicalDecay;
 
 /**
  * The picture of snow and carpet settled onto worn ground: the block's own quads, moved down by the drop of the rut
- * under it, handed out by each loader's level-aware model question (0.9.228; Xep: "Fix both now").
+ * under it, handed out by each loader's level-aware model question.
  *
  * <p>
  * <strong>Why the model and not the offset.</strong> From 1.21.2 a block state's offset is asked with the position

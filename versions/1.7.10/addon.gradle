@@ -1,11 +1,11 @@
 // Extra build configuration, applied on top of the GTNH convention.
 
-// The version stamp says "-dirty" only for a change to what goes into the jar (0.9.229, W1).
+// The version stamp says "-dirty" only for a change to what goes into the jar (0.9.229).
 //
 // The convention's git version (its GitVersionModule, over palantir's git-version) calls the tree dirty for any
-// change at all, so the rig's own records - docs/cell-catalogue.json and docs/shot-catalogue.json, written by every
-// sweep and committed after it - stamped a development game "0.9.220-master.899+3ba2dd5a0e-dirty", and the
-// protocol-update photograph showed it. Nothing under docs/ goes into the jar, so a stamp that says dirty is asked
+// change at all, so updated test records could stamp an otherwise unchanged build as dirty. The
+// version stamp is displayed in the update notice, where that suffix would be misleading. The
+// documents do not go into the jar, so a stamp that says dirty is asked
 // again with docs/ left out, and the "-dirty" comes off when that answer is clean. The two shapes are the
 // convention's own: <tag>-<branch>.<distance>+<hash>-dirty after a tag, and <tag>-<branch>+<hash>-dirty on the
 // tag itself, which is plain <tag> when clean. A git that does not answer leaves the stamp as it was. Guarded by
@@ -29,6 +29,36 @@ if (stampedVersion.endsWith('-dirty')) {
     }
 }
 
+// A development build names the version being prepared (1.0.2). The convention's stamp starts with the nearest
+// tag, and no development tree has been tagged since 0.9.220 (bump.py tags only with --tag), so every development jar
+// of 1.0.1 named itself "0.9.220-master.1899+792f0825" and the shading check and the protocol photograph said so. A
+// build given VERSION (every snapshot and release build) is left as it is. Otherwise, where tools/release/release.json
+// names a newer version than the stamp's tag, the tag is replaced by it and the count of commits since that old tag
+// dropped, which would read as commits since the new one: "1.0.2-master+792f0825", the convention's own shape on a
+// tag, "-dirty" kept. The public tree carries no tools/, so its build is as it was. Guarded by
+// a_development_build_names_the_version_being_prepared in tools/check_tools.py.
+String givenVersion = providers.environmentVariable('VERSION').map { it.trim() }.getOrElse('')
+String preparing = providers.fileContents(layout.projectDirectory.file('tools/release/release.json')).asText.getOrElse('')
+if (givenVersion.isEmpty() && !preparing.isEmpty()) {
+    String prepared = new groovy.json.JsonSlurper().parseText(preparing)?.version?.toString() ?: ''
+    String stamp = project.version.toString()
+    def tagged = stamp =~ /^(\d+(?:\.\d+)+)-(.+?)(?:\.\d+)?(\+[0-9a-fA-F]+(?:-dirty)?)$/
+    if (prepared ==~ /\d+(?:\.\d+)+/ && tagged.matches()) {
+        List<Integer> ours = prepared.tokenize('.').collect { it as Integer }
+        List<Integer> theirs = tagged.group(1).tokenize('.').collect { it as Integer }
+        int order = 0
+        for (int i = 0; i < Math.max(ours.size(), theirs.size()) && order == 0; i++) {
+            order = (i < ours.size() ? ours[i] : 0) <=> (i < theirs.size() ? theirs[i] : 0)
+        }
+        if (order > 0) {
+            String named = prepared + '-' + tagged.group(2) + tagged.group(3)
+            logger.lifecycle("Version stamp: the nearest tag is ${tagged.group(1)} and ${prepared} is being prepared, so ${stamp} is ${named}")
+            project.version = named
+            project.ext.modVersion = named
+        }
+    }
+}
+
 // The storage-layer tests are JUnit 5. Without this the platform is never engaged and the
 // test task reports "no tests discovered" rather than running them.
 tasks.named('test', Test) {
@@ -40,16 +70,16 @@ tasks.named('test', Test) {
     // Several tests here read files rather than classes - the manual and the store copy for the
     // figures they quote, the source for the promises that are only visible in the text. Gradle
     // cannot see that from a classpath, so editing one of those documents left this task UP-TO-DATE
-    // and the guard simply did not run: watched happen on 2026-10-05, with the manual's trophy count
+    // and the guard did not run, even with the manual's trophy count
     // deliberately made wrong and the test reporting success. A test that quietly does not run is
     // worse than no test.
     inputs.files(
         fileTree(rootProject.projectDir) {
             include 'README.md'
             include 'docs/*.md'
-            // trmtr-api's surface records, which ApiSurfaceTest holds the compiled package to (0.9.229, W3).
+            // trmtr-api's surface records, which ApiSurfaceTest holds the compiled package to (0.9.229).
             include 'api/*.txt'
-            // The census goldens, which DetectionReplayTest puts through the rules (W4 spec 3.2).
+            // The survey goldens, which DetectionReplayTest puts through the rules.
             include 'docs/census/*/registry.tsv'
             // Which packs ship no TRMT data of their own, whose data lines the test holds to the shipped files.
             include 'docs/census/pack-data.tsv'
@@ -71,6 +101,16 @@ tasks.named('test', Test) {
         if (!other.isEmpty()) {
             systemProperty 'trmt.other.edition', other
         }
+    }
+
+    // Forward an optional registry fixture directory to the test worker. Track its files as inputs so changing
+    // a fixture triggers another replay. Without a separate directory, the test uses this checkout's fixtures.
+    def census = System.getProperty('trmt.census') ?: (project.findProperty('trmt.census') ?: null)
+    if (census != null) {
+        systemProperty 'trmt.census', census.toString()
+        inputs.files(fileTree(census.toString()) { include '*/registry.tsv'; include 'pack-data.tsv' })
+            .withPropertyName('theCensusGoldens')
+            .withPathSensitivity(PathSensitivity.RELATIVE)
     }
 }
 
@@ -109,7 +149,7 @@ reobfJar {
     archiveClassifier.set('forge')
 }
 
-// The TRMTR API's example mod (api/example/; 0.9.229, W3 spec 2.8, task T12): its portable plugin and data, and this
+// The TRMTR API's example mod (api/example/; 0.9.229): its portable plugin and data, and this
 // edition's one registration class, built as a mod of its own into the development runs and nowhere else. It is a
 // source set of its own so that nothing the shipped jars take - `jar`, `reobfJar`, `sourcesJar`, all of them the main
 // source set's - can reach it, and its jar is written to build/example/, outside build/libs, where staging and the
@@ -141,8 +181,8 @@ if (file('api/example').isDirectory()) {
     }
 
     // The same example reobfuscated, for a real game: exampleJar is compiled against the dev run's deobfuscated names
-    // (`Blocks.grass`), which a released 1.7.10 does not have (there it is `field_150349_c`), so the rig's copy, a
-    // real 1.7.10, crashed in the example's preInit (W3 R3, 2026-11-03). RetroFuturaGradle's own rule makes
+    // (`Blocks.grass`), which a released 1.7.10 does not have (there it is `field_150349_c`), so the test setup's copy, a
+    // real 1.7.10, crashed in the example's preInit. RetroFuturaGradle's own rule makes
     // reobf<JarTask> from a Jar task with the mappings reobfJar uses; it is written beside the dev jar under its own
     // name, and the dev runs keep the deobfuscated one. TRMTR's classes are on its reference path because the example
     // compiles against them. runServer builds it so that api_server.py, which plays that task, always finds it fresh.
@@ -187,7 +227,7 @@ if (file('api/example').isDirectory()) {
         if (project.hasProperty('only')) {
             task.systemProperty('trmt.spike.only', project.property('only').toString())
         }
-        // A saved walk, by its folder's name, opened instead of walking (0.9.229, W1 T8): the run script copies
+        // A saved walk, by its folder's name, opened instead of walking (0.9.229): the run script copies
         // the folder into saves/trmt-walk. See the harness's WORLD.
         if (project.hasProperty('world')) {
             task.systemProperty('trmt.spike.world', project.property('world').toString())
@@ -212,5 +252,5 @@ if (file('api/example').isDirectory()) {
     }
 }
 
-// The build stamp the wear picture cache keys a development build by (t14).
+// The build stamp the wear picture cache keys a development build by.
 apply from: "gradle/trmtr-build-stamp.gradle"

@@ -13,8 +13,7 @@ import com.trmtgtnh.data.PlayerLayer;
 import com.trmtgtnh.util.MobWear;
 
 /**
- * What the wearers files say of a mob, for {@code ErosionEngine.multiplierFor} (W3 spec 2.1 and 2.2, task T5; carried
- * from the 1.16.5 tree's class of the same name in T18): its {@code multiplier} and its {@code group}, laid under the
+ * What the wearers files say of a mob, for {@code ErosionEngine.multiplierFor} (carried from the 1.16.5 tree's class of the same name): its {@code multiplier} and its {@code group}, laid under the
  * player's mob list by {@link PlayerLayer#multiplier}, so the player's lines still win and a nought there still holds.
  *
  * <p>

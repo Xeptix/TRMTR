@@ -15,7 +15,7 @@ import com.trmtgtnh.apiload.ApiHooks;
 import com.trmtgtnh.network.TrmtNetwork;
 
 /**
- * Carries a record with the blocks 1.12.2's piston moves (Xep, 2026-11-08: "Wear travels"; {@link WearTravels}).
+ * Carries a record with the blocks 1.12.2's piston moves ({@link WearTravels}).
  *
  * <p>
  * Every move the piston makes, a push or a sticky piston's pull, goes through {@code doMove}, which works out what

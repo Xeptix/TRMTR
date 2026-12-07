@@ -83,7 +83,7 @@ public final class OculusGate implements IMixinConfigPlugin {
     /** The mixin that needs Jade. */
     private static final String GATED_JADE = "MixinJadeHarvestLine";
 
-    /** WTHIT's harvest line, handed the covered block as Jade's is (0.9.227, spec GF9); its mixin needs WTHIT. */
+    /** WTHIT's harvest line, handed the covered block as Jade's is (0.9.227); its mixin needs WTHIT. */
     public static final String WTHIT_HARVEST = "mcp.mobius.waila.plugin.harvest.provider.HarvestProvider";
 
     /** The mixin that needs WTHIT. */

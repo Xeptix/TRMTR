@@ -80,8 +80,8 @@ public final class TrmtForge {
         // or none of this mod's recipes is ever built there (0.9.228; OreNames.fallback).
         com.trmtgtnh.util.OreNames.fallback("forge");
         // No word from Forge for a machine's player at 1.21.1: Forge 52 has no FakePlayer, so a machine's player is its
-        // mod's own ServerPlayer and the connection is what the shared module asks, as on Fabric (Machines; spec WD59).
-        // A block keeps a tile entity, and detection must never stand a ghost in for it (spec SD6). On 1.16.5 a Forge
+        // mod's own ServerPlayer and the connection is what the shared module asks, as on Fabric (Machines).
+        // A block keeps a tile entity, and detection must never stand a ghost in for it. On 1.16.5 a Forge
         // mod could say so through IForgeBlockState.hasTileEntity without being an EntityBlock, and this told detection
         // to ask that too. Forge 1.17 took that method away: a block keeps one only as an EntityBlock, which the shared
         // module already asks, so this loader has nothing more to tell it here.
@@ -130,10 +130,10 @@ public final class TrmtForge {
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
             (net.minecraftforge.registries.IdMappingEvent moved) -> com.trmtgtnh.server.ServerEvents.idsMoved());
 
-        // The data files and trmtr-api (W3 spec 2.2 and 2.5, carried in T18): where Forge's mods are and which packs
-        // are its own packs of their files, then the first read and the plugins, at common setup - once every mod has
-        // been constructed and registered its blocks, so an example mod has set what its plugin needs, and never in
-        // this constructor, which Forge may run beside another mod's. On the main thread (enqueueWork), one at a time.
+        // The data files and trmtr-api: where Forge's mods are and which packs are its own packs of their files,
+        // then the first read and the plugins, at common setup - once every mod has been constructed and registered
+        // its blocks, so an example mod has set what its plugin needs, and never in this constructor, which Forge
+        // may run beside another mod's. On the main thread (enqueueWork), one at a time.
         com.trmtgtnh.dataload.DataLoad.useMods(ForgeData::modFiles);
         com.trmtgtnh.dataload.DataFiles.useModPacks(ForgeData::modPack);
         net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get()
@@ -161,7 +161,9 @@ public final class TrmtForge {
                     () -> new net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory(
                         (client, parent) -> com.trmtgtnh.client.gui.ConfigScreens.open(parent))));
 
-        // The game version read from the game, so the line cannot go stale as the edition is carried (see TrmtFabric).
+        // The game version read from the game, so the line cannot go stale as the edition is carried (see
+        // TrmtFabric). An older trmtr-api jar beside TRMTR stops the game. See OlderApiStop.
+        OlderApiStop.atConstruct();
         Trmt.LOG.info("{} on Forge, Minecraft {}", Trmt.NAME, net.minecraft.SharedConstants.getCurrentVersion()
             .getName());
     }

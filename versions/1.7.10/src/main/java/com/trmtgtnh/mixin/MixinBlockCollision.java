@@ -90,7 +90,7 @@ public abstract class MixinBlockCollision implements ISinkableBlock, ISettlingBl
         }
         if (!trmt$sinkable) return;
 
-        // Boxes rather than one box (W3 T6): a data file's boxes collide one by one, as the client's ghost does.
+        // Boxes rather than one box: a data file's boxes collide one by one, as the client's ghost does.
         AxisAlignedBB[] boxes = PhysicalDecay.boxesAt(world, x, y, z);
         if (boxes == null) return;
 

@@ -41,11 +41,11 @@ public final class TrmtNeoForgeClient {
     /**
      * The client logged in to a server, as the game handles its login - a proxy moving it to another server included,
      * which reaches no tick without a world: the last server's protocol is forgotten before this one's rules name its
-     * own (review R30, 0.9.229, TrmtNetwork.joinedServer).
+     * own (review , 0.9.229, TrmtNetwork.joinedServer).
      */
     @SubscribeEvent
     public static void joined(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn event) {
-        com.trmtgtnh.network.TrmtNetwork.joinedServer();
+        com.trmtgtnh.client.ClientSide.joinedServer();
     }
 
     private TrmtNeoForgeClient() {}
@@ -87,7 +87,7 @@ public final class TrmtNeoForgeClient {
     public static void tick(ClientTickEvent.Post event) {
         Minecraft client = Minecraft.getInstance();
         if (client.level == null || client.player == null) {
-            if (left) {
+            if (left || ClientSide.visitAborted(client.getConnection() != null)) {
                 left = false;
                 ClientSide.leaveWorld();
             }
@@ -130,7 +130,7 @@ public final class TrmtNeoForgeClient {
         com.trmtgtnh.client.gui.ConfigScreens.afterInit(event.getScreen(), event.getListenersList(), event::addListener);
     }
 
-    /** A chunk arriving in the client's world, which NeoForge announces once its blocks are in (spec PT18). */
+    /** A chunk arriving in the client's world, which NeoForge announces once its blocks are in. */
     @SubscribeEvent
     public static void chunkLoaded(net.neoforged.neoforge.event.level.ChunkEvent.Load event) {
         if (event.getLevel() == null || !event.getLevel()

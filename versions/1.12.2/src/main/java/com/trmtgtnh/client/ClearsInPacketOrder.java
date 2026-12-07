@@ -4,7 +4,7 @@ import com.trmtgtnh.util.MainThread;
 
 /**
  * The client's clears of its own wear and lights, handed to the client thread in the order their packets arrived
- * (spec PN33, PN34).
+ *.
  *
  * <p>
  * A chunk unloading drops that chunk's records, and the world being replaced - a join, or a respawn into another

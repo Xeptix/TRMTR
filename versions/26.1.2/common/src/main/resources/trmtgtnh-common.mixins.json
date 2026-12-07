@@ -17,13 +17,19 @@
     "MixinFaithfulBrush"
   ],
   "client": [
+    "MixinRemoteVisitConfiguration",
+    "MixinTamperHoldsItsPress",
     "MixinJadeHarvestLine",
     "MixinWthitHarvestLine",
     "MixinSettledFacesSodium",
     "MixinWornStairLightSodium",
+    "MixinWornStairCentreLight",
     "MixinGhostBlockLight",
     "MixinGhostSkyLight",
     "MixinGhostSkySources",
+    "MixinGhostLightScalableLux",
+    "MixinGhostSkyLightScalableLux",
+    "MixinGhostBlockLightScalableLux",
     "MixinSavingIndicator"
   ],
   "injectors": {

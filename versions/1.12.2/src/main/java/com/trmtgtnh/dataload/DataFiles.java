@@ -28,8 +28,8 @@ import com.trmtgtnh.data.JsonReader;
 import com.trmtgtnh.data.Selector;
 
 /**
- * Where 1.12.2 finds data files, and the read that merges them (W3 spec 2.2, task T4; carried from the 1.7.10 tree's
- * class of the same name in T16).
+ * Where 1.12.2 finds data files, and the read that merges them (carried from the 1.7.10 tree's class of the same
+ * name in).
  *
  * <p>
  * Three sources. A mod's file - the jar FML loaded it from, or in a development run the class folder and Gradle's
@@ -44,9 +44,9 @@ import com.trmtgtnh.data.Selector;
  * thousand textures cost a listing and nothing more.
  *
  * <p>
- * <strong>Nothing here throws to its caller</strong> (W3 spec 2.3: a bad file never crashes the game). A jar that will
- * not open, a folder that cannot be listed or a file that cannot be read is said once, at WARN, through the session's
- * {@link DataProblems}, and the read goes on without it. Not portable: modern editions find their files through their
+ * <strong>Nothing here throws to its caller</strong> (a bad file never crashes the game). A jar that will not open, a
+ * folder that cannot be listed or a file that cannot be read is said once, at WARN, through the session's {@link
+ * DataProblems}, and the read goes on without it. Not portable: modern editions find their files through their
  * loaders' own paths, and each tree writes its own.
  */
 public final class DataFiles {
@@ -134,7 +134,7 @@ public final class DataFiles {
     // ------------------------------------------------------------------
 
     /**
-     * A data file a plugin gave from code ({@code Registrar.data}, W3 T7), placed at {@code assets/<ns>/trmtr/<name>}
+     * A data file a plugin gave from code ({@code Registrar.data}), placed at {@code assets/<ns>/trmtr/<name>}
      * as its own mod's jar would hold it, and read as that mod's.
      */
     public static Found fromPlugin(String modId, String path, String text) {

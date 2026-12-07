@@ -124,6 +124,40 @@ public final class ConfigFile {
         this.file = file;
     }
 
+    /** A detached in-memory copy for reading a server's visit rules without editing the player's file model. */
+    ConfigFile copyForVisit() {
+        ConfigFile copy = new ConfigFile(file);
+        copy.changed = changed;
+        for (Map.Entry<String, LinkedHashSet<String>> each : declared.entrySet()) {
+            copy.declared.put(each.getKey(), new LinkedHashSet<String>(each.getValue()));
+        }
+        for (Map.Entry<String, Category> each : categories.entrySet()) {
+            Category from = each.getValue();
+            Category to = new Category(from.name);
+            to.comment = from.comment;
+            to.changed = from.changed;
+            for (Map.Entry<String, Setting> property : from.settings.entrySet()) {
+                Setting held = property.getValue();
+                Setting made = new Setting(held.name, held.type, held.comment);
+                made.value = held.value;
+                made.values = held.values == null ? null : new ArrayList<String>(held.values);
+                made.range = held.range;
+                made.min = held.min;
+                made.max = held.max;
+                made.bounded = held.bounded;
+                made.changed = held.changed;
+                made.def = held.def;
+                made.defList = held.defList == null ? null : new ArrayList<String>(held.defList);
+                made.validValues = held.validValues == null ? null : held.validValues.clone();
+                made.languageKey = held.languageKey;
+                made.requiresMcRestart = held.requiresMcRestart;
+                to.settings.put(property.getKey(), made);
+            }
+            copy.categories.put(each.getKey(), to);
+        }
+        return copy;
+    }
+
     public File getConfigFile() {
         return file;
     }
@@ -166,8 +200,7 @@ public final class ConfigFile {
      * <p>
      * A file Forge's own parser would refuse is refused here too, before anything in memory is touched:
      * {@link Unreadable} is thrown, {@link #open()} sets the file aside at start, and a re-read keeps the
-     * settings already loaded - each as the 1.7.10 edition does through Forge (0.9.223, spec CF5; Xep:
-     * "Let's match forge for a broken file"). Until then this reader took what it could from any file and
+     * settings already loaded - each as the 1.7.10 edition does through Forge (use Forge's handling of broken config files). Until then this reader took what it could from any file and
      * skipped the rest, and the save after the read wrote the file back over the broken one with no copy
      * kept. A line Forge reads past - words with no type, a value that will not parse - is still read past
      * here, as it is there; {@link #whyUnreadable} is the whole list of what is refused.
@@ -237,7 +270,7 @@ public final class ConfigFile {
         }
     }
 
-    /** A file Forge's own parser would refuse, and why (0.9.223, spec CF5). */
+    /** A file Forge's own parser would refuse, and why (0.9.223). */
     public static final class Unreadable extends RuntimeException {
 
         private static final long serialVersionUID = 1L;
@@ -248,7 +281,7 @@ public final class ConfigFile {
     }
 
     /**
-     * Opens the file at start, as Forge's constructor does (0.9.223, spec CF5): a file {@link #load()} refuses is
+     * Opens the file at start, as Forge's constructor does (0.9.223): a file {@link #load()} refuses is
      * renamed beside itself to {@code <name>_<yyyyMMdd_HHmmss>.errored}, and everything starts again at its default, the
      * file being written fresh at the next save. Returns the line to log when that happened, or null when the file read.
      * A rename that fails leaves the file where it is and the second read throws, as Forge's does: the game stops rather
@@ -277,7 +310,7 @@ public final class ConfigFile {
 
     /**
      * Why Forge 1.7.10's {@code Configuration.load()} would throw on these lines, or null when it would read them - its
-     * character scan, carried rule for rule (read in its source, 2026-10-10). It refuses five things outright: a closing
+     * character scan, carried rule for rule (read in its source). It refuses five things outright: a closing
      * brace with no category open, a setting or list outside every category, a list whose opening is not the last thing
      * on its line or whose closing has no list open, a character it does not know outside a value, a comment or a list,
      * and an unmatched quote. And it fails on a name it cannot cut out - a brace, an equals sign, a type colon or a list
@@ -453,7 +486,7 @@ public final class ConfigFile {
 
     /**
      * A switch, as Forge's {@code Configuration.get(String, String, boolean, String)} reads one in the 1.7.10 edition
-     * (0.9.228, spec CF12; Xep: "Match 1.7.10"): true or false, in any case, answer themselves, and anything else -
+     *: true or false, in any case, answer themselves, and anything else -
      * {@code yes}, {@code 1}, {@code on} - answers the switch's default and is written back as it, the way getInt
      * treats a number it cannot read. Until 0.9.228 anything but true read false and the file kept it, so a hand-typed
      * {@code yes} turned off a switch that ships on.
@@ -482,7 +515,7 @@ public final class ConfigFile {
         setting.bound(min, max);
         // Held to the range, as Forge's getInt and getFloat return it - the file keeps what was typed. Forge's other
         // bounded getter, get(..., min, max), does not, and this file's had followed that one until 0.9.222, so a
-        // hand-typed stages=40 built a forty-layer run where the 1.7.10 edition reads sixteen (spec CF10).
+        // hand-typed stages=40 built a forty-layer run where the 1.7.10 edition reads sixteen.
         return held < min ? min : held > max ? max : held;
     }
 
@@ -502,7 +535,7 @@ public final class ConfigFile {
         setting.bound(Double.parseDouble(Float.toString(min)), Double.parseDouble(Float.toString(max)));
         // Held to the range, as Forge's getInt and getFloat return it - the file keeps what was typed. Forge's other
         // bounded getter, get(..., min, max), does not, and this file's had followed that one until 0.9.222, so a
-        // hand-typed stages=40 built a forty-layer run where the 1.7.10 edition reads sixteen (spec CF10).
+        // hand-typed stages=40 built a forty-layer run where the 1.7.10 edition reads sixteen.
         return held < min ? min : held > max ? max : held;
     }
 
@@ -618,7 +651,7 @@ public final class ConfigFile {
 
     /**
      * A list of fractional numbers with bounds for the screen to draw, as Forge's own: Faithful Mode's heal days per
-     * stage (0.9.229 W5). As Forge's {@code Configuration.get} with a {@code double[]}, a held list any entry of which is
+     * stage (0.9.229). As Forge's {@code Configuration.get} with a {@code double[]}, a held list any entry of which is
      * not a number is put back to the default whole, and the bounds go to the screen alone.
      */
     public Setting get(String category, String name, double[] def, String comment, double min, double max,
@@ -692,7 +725,7 @@ public final class ConfigFile {
 
     /**
      * Puts every heading's settings in the order the code declares them, but for the headings named, which keep their
-     * own (0.9.229; 0.9.228, Xep: "Declared order everywhere"), on the screen and in the file alike, as 1.7.10's
+     * own, on the screen and in the file alike, as 1.7.10's
      * {@code OrderedConfiguration.applyOrder} hands Forge the order. A heading read from a file is otherwise held in the
      * file's order, and a setting new to the file goes after everything it already held: over a file 0.9.228 wrote,
      * Faithful Mode's switch, declared first, was listed under Rut depth. A setting the file holds that nothing declares
@@ -1124,7 +1157,7 @@ public final class ConfigFile {
 
         /**
          * The switch as the screens read it: true or false in any case themselves, anything else this setting's own
-         * default - the rule ConfigFile.getBoolean reads the file by (0.9.228, spec CF12).
+         * default - the rule ConfigFile.getBoolean reads the file by (0.9.228).
          */
         public boolean getBoolean() {
             String said = value == null ? "" : value.trim();

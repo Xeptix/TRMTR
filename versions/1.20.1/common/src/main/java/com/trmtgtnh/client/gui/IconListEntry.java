@@ -17,13 +17,11 @@ import net.minecraft.world.item.ItemStack;
  * A list of names on the settings screen that draws, beside each line, the block it names - or, for
  * the mob list, that mob's spawn egg.
  *
- * <p>
- * The 1.7.10 screen does this with {@code BlockIconArrayEntry} and {@code MobIconArrayEntry}, rows in
- * Forge's array editor (spec CF60). This screen is Cloth's, decided on 2026-10-10 to stay Cloth's, and
- * Cloth's own string list makes its rows through a constructor argument nothing outside it can
- * reach. So this is Cloth's list with its own rows: the same text field Cloth draws, moved right by an
- * icon's width, and the icon in the gap. Everything else - adding, removing, resetting, the save -
- * is Cloth's, inherited unchanged.
+ * <p> The 1.7.10 screen does this with {@code BlockIconArrayEntry} and {@code MobIconArrayEntry}, rows in
+ * Forge's array editor. This screen is Cloth's, decided to stay Cloth's, and Cloth's own string list makes its
+ * rows through a constructor argument nothing outside it can reach. So this is Cloth's list with its own rows:
+ * the same text field Cloth draws, moved right by an icon's width, and the icon in the gap. Everything else -
+ * adding, removing, resetting, the save - is Cloth's, inherited unchanged.
  *
  * <p>
  * A name nothing answers to draws nothing, the same answer 1.7.10 gives for a mob with no egg; and a

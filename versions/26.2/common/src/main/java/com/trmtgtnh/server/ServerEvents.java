@@ -113,8 +113,7 @@ public final class ServerEvents {
     }
 
     /**
-     * Whether this mover may wear the ground this round, under its kind's per-chunk cap (0.9.228; Xep: "Movers per
-     * chunk"): asked only of a mover with a weight above nought, on each sampled tick - the round, every mover asked
+     * Whether this mover may wear the ground this round, under its kind's per-chunk cap: asked only of a mover with a weight above nought, on each sampled tick - the round, every mover asked
      * on the same tick - in the chunk it stands in. A kind whose cap is off is always let through. Not asked of a
      * fall, which is one landing rather than a crowd.
      */
@@ -160,7 +159,7 @@ public final class ServerEvents {
         if (ModPotions.treadsLightly(entity, entity.getVehicle())) return;
         multiplier *= ModPotions.wearFactor(entity, entity.getVehicle());
 
-        // trmtr-api: the landing's wear carries its cause and who landed (W3 T7).
+        // trmtr-api: the landing's wear carries its cause and who landed.
         com.trmtgtnh.apiload.ApiHooks.enter(com.trmtgtnh.api.WearContext.Cause.IMPACT, entity);
         try {
             ErosionEngine.get()
@@ -202,7 +201,7 @@ public final class ServerEvents {
             .onServerTick();
         ErosionEngine.get()
             .sweepOrphans();
-        // What the chunk loading threads converted of the original mod's blocks, into the save's record (0.9.229 W5).
+        // What the chunk loading threads converted of the original mod's blocks, into the save's record (0.9.229).
         OriginalConversionData.record(Trmt.runningServer());
         // The update notice's round every eight hours (0.9.221), asked once a second.
         if ((sampleCounter % 20) == 0) com.trmtgtnh.server.UpdateNotice.serverTick();
@@ -366,7 +365,7 @@ public final class ServerEvents {
     public static void serverStarting(net.minecraft.server.MinecraftServer server) {
         // Both loaders say this on the server's own thread, as it starts. See Trmt.serverThreadAlive.
         Trmt.serverThreadIs(Thread.currentThread());
-        // Every block is registered by now, so the data read's summary can count what its files name (W3 T4).
+        // Every block is registered by now, so the data read's summary can count what its files name.
         com.trmtgtnh.dataload.DataLoad.registered();
         com.trmtgtnh.surface.SurfaceRegistry.resolve();
         com.trmtgtnh.erosion.PhysicalDecay.markSinkableBlocks();
@@ -374,13 +373,13 @@ public final class ServerEvents {
         // FTB Quests reads its folder as the server has started, so the chapter is written as it starts, before that.
         com.trmtgtnh.compat.FtbQuestsChapter.write();
         // A chunk that arrives holding wear is caught up on the healing it was owed while it was away - the engine's,
-        // handed to the store before any world loads. Never handed over until 0.9.222 (spec WH46): every chunk waited
+        // handed to the store before any world loads. Never handed over until 0.9.222: every chunk waited
         // for the sweep, and a step on one of its squares first restamped the clock and threw that healing away.
         com.trmtgtnh.erosion.ErosionStore.useEngine(com.trmtgtnh.erosion.ErosionEngine.get()::catchUpChunk);
-        // And what places a loaded chunk found on the other chains once Faithful Mode is switched (Codex review R17).
+        // And what places a loaded chunk found on the other chains once Faithful Mode is switched.
         com.trmtgtnh.erosion.ErosionStore.usePlacing(com.trmtgtnh.erosion.ErosionEngine.get()::placeChunk);
-        // Worn Path wears the same grass and owns no blocks to stand aside on, so the guard is to say so (D60, W5 spec
-        // 2.11): the log once a game, and this run's first operator or host at join (tellWornPath).
+        // Worn Path wears the same grass and owns no blocks to stand aside on, so the guard is to say so:
+        // the log once a game, and this run's first operator or host at join (tellWornPath).
         com.trmtgtnh.compat.WornPath.serverStarting(line -> Trmt.LOG.warn("{}", line));
     }
 
@@ -479,7 +478,7 @@ public final class ServerEvents {
         if (player instanceof ServerPlayer) WearBackups.get()
             .playerJoined((ServerPlayer) player);
         // First of the lines said at join, which Notices holds a second apart: a world converted from the original mod
-        // tells an operator so until one has been told (0.9.229 W5, spec 2.9).
+        // tells an operator so until one has been told (0.9.229).
         OriginalConversionData.tellAtJoin(player);
         tellWornPath(player);
         SpawnGrants.onLogin(player);
@@ -489,7 +488,7 @@ public final class ServerEvents {
 
     /**
      * Tells this run's first operator, or the host of a world of one's own, that Worn Path is installed too and wears the
-     * same grass, with the setting that leaves grass to it (0.9.229 W5, spec 2.11, questions 12 and 13). Sent past
+     * same grass, with the setting that leaves grass to it (0.9.229). Sent past
      * Notices' quiet second: it is said once a run, and the conversion's line said just before it would otherwise hold it
      * back.
      */
@@ -591,7 +590,7 @@ public final class ServerEvents {
      * A state's metadata as the 1.7.10 edition would have it: which of its block's states it is, once every property a
      * neighbour decides is set back to its default. A block put back inside the window takes its record back only as
      * the exact block with the exact metadata - a top slab is not the bottom slab that wore, a log on its side is not
-     * the upright one (spec WH74) - and until 0.9.222 both loaders handed over 0 here, so the block alone was compared.
+     * the upright one - and until 0.9.222 both loaders handed over 0 here, so the block alone was compared.
      * What a neighbour decides is left out because the old metadata never held it: a stair put back where it stood is
      * the same stair whatever its corner makes of it.
      */
@@ -640,8 +639,7 @@ public final class ServerEvents {
 
     /**
      * A data reload has finished on a running server - {@code /reload}, or a data pack switched on or off - and its
-     * new tags are bound (W3 spec 2.2: the server's data on every data-pack reload, before {@code resolve}; task T4,
-     * carried in T18). The data packs' files were read and published as the reload applied
+     * new tags are bound (the server's data on every data-pack reload, before {@code resolve}). The data packs' files were read and published as the reload applied
      * ({@code dataload.DataPackListener}); now the surface table is resolved from them, with every block tag a file
      * names, and everything derived from it rebuilt and told to the players, as {@code /trmt reload} does. Forge hears
      * it as the reload's players are synced ({@code OnDatapackSyncEvent} with no player, after the tags are bound;
@@ -728,7 +726,7 @@ public final class ServerEvents {
      *
      * <p>
      * The 1.7.10 edition's handler, which this edition did not have until 0.9.222: bone meal mended nothing here,
-     * though the patch, the purse and the settings were all carried (spec WD40 to WD43). Forge's bone meal event and
+     * though the patch, the purse and the settings were all carried (to). Forge's bone meal event and
      * Fabric's hook on the bone meal item both come here.
      *
      * @param player who applied it, or null when nobody did
@@ -739,8 +737,9 @@ public final class ServerEvents {
         if (aimed == null || !aimed.staged) return false;
         // Faithful Mode's sand takes no bone meal, as the original's did not; vanilla does what it does with it.
         if (FaithfulProfile.refusesBoneMeal(aimed)) return false;
-        // Faithful Mode's grass and dirt take bone meal as the original's did (spec 2.6): the aimed square alone,
-        // one stage back along the healing chain, free of any block, and worth no experience.
+        // Faithful Mode's grass and dirt take bone meal as the original's 0.6 does: the aimed square, its four sides
+        // and its four corners, a corner on every second handful that reaches it, each one stage back along the
+        // healing chain, free of any block, and worth no experience.
         boolean faithful = FaithfulProfile.mendsOneStage(aimed);
 
         // Creative pays nothing, and has to: the game puts back only the stack in the hand after a
@@ -757,9 +756,10 @@ public final class ServerEvents {
         boolean aimedWorn = ErosionEngine.get()
             .restorable(level, pos.getX(), pos.getY(), pos.getZ());
 
-        // The step the heal would take, so worn plain dirt goes on into grass while dirtHealsToGrass is on, as the
-        // original's eroded dirt 0 went to eroded grass 4.
-        int mended = faithful ? purse.mendSquare(level, pos.getX(), pos.getY(), pos.getZ(), 1, true, true)
+        // Faithful bone meal does nothing unless the aimed square is worn, as the original asks of the centre before
+        // it spends the handful; each square takes the step the heal would take, so worn plain dirt goes on into grass
+        // while plainDirtHealsToGrass is on, as 0.5.1's eroded dirt 0 went to eroded grass 4.
+        int mended = faithful ? (aimedWorn ? FaithfulArea.recover(level, pos, false, faithfulBoneMeal(purse)) : 0)
             : ErosionEngine.get()
                 .mendPatch(level, pos.getX(), pos.getY(), pos.getZ(), TrmtConfig.bonemealRadius, purse.patchWork());
         if (mended <= 0) {
@@ -782,6 +782,28 @@ public final class ServerEvents {
         // them are never seen.
         level.levelEvent(2005, pos.above(), 0);
         return true;
+    }
+
+    /**
+     * Faithful bone meal's ground: worn grass, dirt and coarse dirt while Faithful Mode owns them, never its sand, each
+     * square mended one stage along the healing chain from this handful's purse, which Faithful Mode makes free.
+     */
+    private static FaithfulArea.Tool faithfulBoneMeal(final MendPurse purse) {
+        return new FaithfulArea.Tool() {
+
+            @Override
+            public boolean acts(BlockState ground) {
+                com.trmtgtnh.surface.SurfaceFamily family = com.trmtgtnh.surface.SurfaceRegistry.familyOf(ground);
+                return family != null && family.staged
+                    && FaithfulProfile.mendsOneStage(family)
+                    && !FaithfulProfile.refusesBoneMeal(family);
+            }
+
+            @Override
+            public boolean recover(Level level, BlockPos pos) {
+                return purse.mendSquare(level, pos.getX(), pos.getY(), pos.getZ(), 1, true, true) > 0;
+            }
+        };
     }
 
     /**
@@ -878,7 +900,7 @@ public final class ServerEvents {
 
     /**
      * The strength the last blast was read at, or -1 before any: what each loader's hook handed over, which the
-     * harness's matched part reads back to say it is the explosion's own (0.9.228; Xep: "Own accessor").
+     * harness's matched part reads back to say it is the explosion's own.
      */
     public static volatile float lastBlastSize = -1f;
 
@@ -901,6 +923,15 @@ public final class ServerEvents {
      */
     public static void exploded(Level level, double centreX, double centreY, double centreZ, float size,
         List<BlockPos> affected) {
+        exploded(level, centreX, centreY, centreZ, size, affected, null);
+    }
+
+    /**
+     * The same, with the creature that set the blast off, whose spreads file shapes its wear: a creeper, the
+     * player who lit the TNT, or null where nothing did.
+     */
+    public static void exploded(Level level, double centreX, double centreY, double centreZ, float size,
+        List<BlockPos> affected, net.minecraft.world.entity.Entity source) {
         if (level == null || level.isClientSide()) return;
         lastBlastSize = size;
         // Before the wear switch rather than behind it, and before the list is read below, so a
@@ -912,7 +943,7 @@ public final class ServerEvents {
         // sheltered by it, so the crater's floor and walls came out unworn. The engine scours it at
         // the end of this tick, once the blocks have gone (0.9.228; ErosionEngine.blastLater).
         ErosionEngine.get()
-            .blastLater(level, centreX, centreY, centreZ, size);
+            .blastLater(level, centreX, centreY, centreZ, size, source);
     }
 
     /**

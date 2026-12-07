@@ -68,6 +68,9 @@ public final class SurfaceRegistry {
     /** The states a data file or a plugin brought into this side's own table ({@link SurfaceData#brought}). */
     private static volatile Set<Integer> brought = Collections.emptySet();
 
+    /** The ids of other mods' blocks the survey ruled ({@link SurfaceData#censusRuled}), whole blocks only. */
+    private static volatile Set<Integer> censusRuled = Collections.emptySet();
+
     /**
      * Block states that wear more slowly, mapped to how much more traffic they take.
      *
@@ -78,7 +81,7 @@ public final class SurfaceRegistry {
      */
     private static volatile Map<Integer, Float> resistance = Collections.emptyMap();
 
-    /** What a data file says also pays for mending a block state ({@code repairWith}, W3 T5), by state. */
+    /** What a data file says also pays for mending a block state ({@code repairWith}), by state. */
     private static volatile Map<Integer, String[]> repairWith = Collections.emptyMap();
 
     /**
@@ -115,13 +118,13 @@ public final class SurfaceRegistry {
     private static volatile Set<Integer> groundCoverHolds = Collections.emptySet();
 
     /**
-     * The shapes data files give block states (W3 spec 2.4, T6), by packed key: the server's while its table is held,
+     * The shapes data files give block states, by packed key: the server's while its table is held,
      * because a shape decides where somebody stands and so must be the server's on both sides.
      */
     private static volatile Map<Integer, DataShape> shapes = Collections.emptyMap();
 
     /**
-     * The chains data files give block states of their own (W3 T9), by packed key: the families each wears through to,
+     * The chains data files give block states of their own, by packed key: the families each wears through to,
      * in order, and none for one that sinks as itself. The server's while its table is held, because a block's chain
      * decides which of its records the server keeps and what its ruts show.
      */
@@ -213,6 +216,17 @@ public final class SurfaceRegistry {
     }
 
     /**
+     * Whether the survey ruled this block another mod's natural ground: this mod's own shipped files give it a family
+     * at
+     * some value, as a whole block (1.0.2). The face ceiling's order offers it a place beside vanilla's own.
+     */
+    public static boolean censusRuled(Block block) {
+        if (block == null) return false;
+        Set<Integer> current = censusRuled;
+        return !current.isEmpty() && current.contains(Integer.valueOf(Block.getIdFromBlock(block)));
+    }
+
+    /**
      * The shape a data file gives this block state, or null where none does and its class decides
      * ({@link SurfaceShape#of(Block, int)}). On the collision path, so one map read and no more.
      */
@@ -226,7 +240,7 @@ public final class SurfaceRegistry {
     }
 
     /**
-     * The block's own list a data file gives it (W3 T9), the families it wears through to in order, or null where it
+     * The block's own list a data file gives it, the families it wears through to in order, or null where it
      * follows its family's chain. An empty list sinks as itself. Not to be written to.
      */
     public static SurfaceFamily[] throughOf(Block block, int meta) {
@@ -240,7 +254,7 @@ public final class SurfaceRegistry {
 
     /**
      * The chain the ground of this block state follows: its family's, or the block's own where a data file gives it one
-     * (W3 T9; {@link ErosionChain#of(SurfaceFamily, SurfaceFamily[])}). Every question about where a record sits on its
+     * ({@link ErosionChain#of(SurfaceFamily, SurfaceFamily[])}). Every question about where a record sits on its
      * chain is asked of this, so a block with a list of its own is worn, healed and placed along it. A chain with no
      * steps where the block does not erode.
      */
@@ -321,7 +335,7 @@ public final class SurfaceRegistry {
         long wanted = publishedFingerprint;
         byte[] cached = encoded;
         if (cached != null && encodedFor == wanted) return cached;
-        // The blocks' own chains beside the codec's table (W3 T9), so a client draws each block on the server's chain.
+        // The blocks' own chains beside the codec's table, so a client draws each block on the server's chain.
         byte[] made = ChainTable.wrap(
             SurfaceTableCodec.encode(ordinals(table), groundCover, groundCoverHolds, shapes),
             chainOrdinals(ownChains));
@@ -345,7 +359,7 @@ public final class SurfaceRegistry {
             if (ordinal < 0 || ordinal >= all.length) return false;
             families.put(entry.getKey(), all[ordinal]);
         }
-        // The blocks' own chains (W3 T9), each list held by ChainTable to families this build has with stages.
+        // The blocks' own chains, each list held by ChainTable to families this build has with stages.
         Map<Integer, SurfaceFamily[]> chained = new HashMap<Integer, SurfaceFamily[]>(chains.size() * 2);
         for (Map.Entry<Integer, int[]> entry : chains.entrySet()) {
             int[] ordinals = entry.getValue();
@@ -442,7 +456,7 @@ public final class SurfaceRegistry {
 
     /**
      * The families the table in force holds at least one block of. The settings screen's Advanced fold gives a family
-     * rows only when it is here (0.9.229, W4 T17; Xep, 2026-11-09: "Rows only for held families"), so flesh and taint,
+     * rows only when it is here (0.9.229), so flesh and taint,
      * which only other mods' blocks wear as, never lengthen a vanilla player's fold.
      */
     public static Set<SurfaceFamily> familiesHeld() {
@@ -458,7 +472,7 @@ public final class SurfaceRegistry {
         Map<SurfaceFamily, Set<String>> detected = new EnumMap<SurfaceFamily, Set<String>>(SurfaceFamily.class);
         final Set<String> excluded = parseNameSet(TrmtConfig.surfaceExclude);
 
-        // The data files' families, cover, resistance and repair (W3 spec 2.2, T5), read once from the one table
+        // The data files' families, cover, resistance and repair, read once from the one table
         // the last data read published, so this rebuild sees one read and never half of the next.
         DataTable dataTable = DataLoad.table();
         SurfaceData.Read data = SurfaceData.read(dataTable, new SurfaceData.Names() {
@@ -471,6 +485,11 @@ public final class SurfaceRegistry {
             @Override
             public boolean keepsStateAt(String blockName, int meta) {
                 return dataValueKeepsState(blockName, meta);
+            }
+
+            @Override
+            public float familyResistance(String familyKey) {
+                return familyResistanceSetting(familyKey);
             }
         });
 
@@ -502,6 +521,24 @@ public final class SurfaceRegistry {
                 }
             }));
 
+        // Other mods' natural ground the survey ruled, which the face ceiling offers its places beside vanilla's.
+        // Whole blocks: a slab or a stair the survey ruled is a made variant of its ground and waits with the rest.
+        Set<Integer> ruled = new HashSet<Integer>();
+        for (Integer state : SurfaceData.censusRuled(built, data.shipped, new SurfaceData.Vanilla() {
+
+            @Override
+            public boolean isVanilla(int blockId) {
+                String name = registryName(Block.getBlockById(blockId));
+                return name != null && name.startsWith("minecraft:");
+            }
+        })) {
+            Block block = Block.getBlockById(state.intValue() >> 4);
+            if (block != null && SurfaceShape.of(block, state.intValue() & 0xF) == SurfaceShape.FULL) {
+                ruled.add(Integer.valueOf(state.intValue() >> 4));
+            }
+        }
+        censusRuled = Collections.unmodifiableSet(ruled);
+
         resistance = collectResistance(excluded, data.resistance);
         repairWith = data.repairWith;
 
@@ -509,7 +546,7 @@ public final class SurfaceRegistry {
         Set<Integer> builtCover = collectGroundCover(built, cover, data.cover);
         Set<String> holds = new java.util.TreeSet<String>();
         Set<Integer> builtHolds = collectHolders(builtCover, holds, data.cover);
-        // The shapes the files give (W3 spec 2.4, T6), resolved for the blocks this game has; sent in the table, so a
+        // The shapes the files give, resolved for the blocks this game has; sent in the table, so a
         // client that has other shape data, or none, stands where the server says.
         Map<Integer, DataShape> builtShapes = Collections
             .unmodifiableMap(SurfaceData.shapes(dataTable, new SurfaceData.Names() {
@@ -524,10 +561,10 @@ public final class SurfaceRegistry {
                     return dataValueKeepsState(blockName, meta);
                 }
             }));
-        // The blocks' own chains (W3 T9): a file's wearsThroughTo, on the states that wear as the family it was written
+        // The blocks' own chains: a file's wearsThroughTo, on the states that wear as the family it was written
         // for. Sent in the table, so a client draws each block on the server's chain.
         Map<Integer, SurfaceFamily[]> builtChains = Collections.unmodifiableMap(SurfaceData.chains(built, found, data));
-        // The server's data folded in (W3 spec 2.2): a client whose mods or packs give it other families, shapes or
+        // The server's data folded in: a client whose mods or packs give it other families, shapes or
         // wearers uses the server's table for the visit. No data leaves the fingerprint as it always was.
         ownFingerprint = SurfaceData.withData(
             ChainTable.fingerprint(
@@ -584,7 +621,7 @@ public final class SurfaceRegistry {
             // textures for the things that draw wear textures.
             if (name.startsWith(Trmt.MODID + ":")) continue;
             // The original TRMT's eroded blocks copy grass, dirt and sand, so detection would claim them and paint
-            // over that mod's wear; its namespace is never a surface here, loaded or not (D60, W5 spec 2.11).
+            // over that mod's wear; its namespace is never a surface here, loaded or not.
             if (OriginalBlocks.standsAside(name)) continue;
 
             BlockFacts facts = BlockFacts.of(block, name);
@@ -652,7 +689,7 @@ public final class SurfaceRegistry {
      * Galacticraft's moon and Mars rock are the ones that found this: one block for the ground, the
      * rock under it and the boss spawner, with the spawner's tile entity at one value alone, and asked
      * of the block as a whole that one value kept all sixteen out, 98.2% of the Moon's open ground and
-     * 99.8% of Mars's (Xep, 2026-11-09: "Fix it, per-value rule").
+     * 99.8% of Mars's.
      *
      * <p>
      * A value that says yes is kept out even where {@code createTileEntity} makes nothing: the game
@@ -719,7 +756,7 @@ public final class SurfaceRegistry {
             }
 
             if (excluded.contains(name.toLowerCase(Locale.ROOT))) continue;
-            // Not even by the player's own line: the other mod's blocks are its own (D60, W5 spec 2.11).
+            // Not even by the player's own line: the other mod's blocks are its own.
             if (OriginalBlocks.standsAside(name)) continue;
 
             Block block = Block.getBlockFromName(name);
@@ -832,6 +869,17 @@ public final class SurfaceRegistry {
         return found == null ? 1f : found.floatValue();
     }
 
+    /**
+     * A family's resistance setting, {@code families.<key>.resistance}, as a data file's {@code resistanceOf} reads it
+     * (trmtr-api 1.1): the figure the family's own resistant blocks take, so a file's block follows it as they do.
+     * NaN for a key that names no family, or one whose settings are not read yet.
+     */
+    static float familyResistanceSetting(String familyKey) {
+        SurfaceFamily family = SurfaceFamily.byKey(familyKey);
+        FamilySettings settings = family == null ? null : TrmtConfig.family(family);
+        return settings == null ? Float.NaN : settings.resistance;
+    }
+
     private static Map<Integer, Float> collectResistance(Set<String> excluded, Map<Integer, Float> fromData) {
         Map<Integer, Float> built = new HashMap<Integer, Float>();
         for (SurfaceFamily family : SurfaceFamily.values()) {
@@ -864,7 +912,7 @@ public final class SurfaceRegistry {
 
     /**
      * The id of a block a data file names, or -1 where it has none here: not installed, excluded by the player, this
-     * mod's own, or another wear mod's (D60) - the same guards detection and the lists keep, for the same reasons. A
+     * mod's own, or another wear mod's - the same guards detection and the lists keep, for the same reasons. A
      * value keeping a tile entity is the fourth, asked value by value ({@link #dataValueKeepsState}).
      */
     private static int dataBlockId(String name, Set<String> excluded) {
@@ -989,7 +1037,7 @@ public final class SurfaceRegistry {
             if (ready != null) listedHolds.add(ready);
         }
 
-        // A data file's holds or breaks between detection and the player's list (W3 T5), and never for a block the
+        // A data file's holds or breaks between detection and the player's list, and never for a block the
         // player keeps from holding.
         Map<Integer, String> data = new HashMap<Integer, String>();
         for (Map.Entry<Integer, String> each : fromData.entrySet()) {
@@ -1107,7 +1155,7 @@ public final class SurfaceRegistry {
                     any = true;
                 }
                 if (!any) continue;
-                // Not written into the list where a data file already says it is cover (W3 T5).
+                // Not written into the list where a data file already says it is cover.
                 if (!SurfaceData.decidedAnywhere(fromData, id)) detected.add(name);
             }
         }
@@ -1119,7 +1167,7 @@ public final class SurfaceRegistry {
         applyList(listed, excluded, TrmtConfig.groundCoverBlocks, SurfaceFamily.VEGETATION);
         cover.addAll(listed.keySet());
 
-        // Every block a data file gives a cover (W3 T5), unless the player excluded it from the cover.
+        // Every block a data file gives a cover, unless the player excluded it from the cover.
         Map<Integer, String> data = new HashMap<Integer, String>();
         for (Map.Entry<Integer, String> each : fromData.entrySet()) {
             String name = lowerNameOf(

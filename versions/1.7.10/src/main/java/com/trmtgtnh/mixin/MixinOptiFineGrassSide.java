@@ -32,7 +32,7 @@ import com.trmtgtnh.block.GhostRendering;
  * {@link MixinGrassSideOverlay}, exactly as on vanilla. For anything else the original goes through.
  *
  * <p>
- * Found on 2026-10-07 by applying OptiFine's own patches to vanilla's RenderBlocks and reading the
+ * Found by applying OptiFine's own patches to vanilla's RenderBlocks and reading the
  * result: OptiFine ships its renderer as binary deltas, not as classes. The comparisons it makes are
  * written down in docs/optifine-flank.md.
  */

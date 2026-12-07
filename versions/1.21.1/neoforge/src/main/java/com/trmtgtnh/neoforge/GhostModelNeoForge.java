@@ -41,8 +41,7 @@ import com.trmtgtnh.erosion.Rotations;
  * <strong>Two doors, because one of them is not always open.</strong> The seat is filled by a mixin
  * on {@code BlockRenderDispatcher.renderBatched} (1.16.5's renderModel), which is vanilla's path and not everybody's:
  * Rubidium meshes chunks itself and never calls that method, so with it installed the seat was never
- * taken and every worn square drew nothing - a hole cut in the ground, seen on 2026-10-06 in a real
- * instance. It does ask the model for its data, as any Forge-aware renderer should, so the square
+ * taken and every worn square drew nothing - a hole cut in the ground, seen in a real instance. It does ask the model for its data, as any Forge-aware renderer should, so the square
  * now arrives that way and the seat is what answers when a renderer skips both.
  *
  * <p>
@@ -312,7 +311,7 @@ public class GhostModelNeoForge implements IDynamicBakedModel {
     @Nonnull
     public TextureAtlasSprite getParticleIcon() {
         // The fallback's, unless a ghost square's dust is being spawned, which takes that square's family's
-        // picture - the 1.7.10 edition's, side by side (0.9.223, spec GF19; see GhostDust).
+        // picture - the 1.7.10 edition's, side by side (0.9.223; see GhostDust).
         return com.trmtgtnh.client.model.GhostDust.sprite(fallback.getParticleIcon());
     }
 

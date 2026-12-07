@@ -75,7 +75,7 @@ public final class PhysicalDecay {
         // GroundCover.roofedAt.
         if (GroundCover.roofedAt(world, x, y, z)) return 0;
 
-        // Through the block state's data shape too (W3 T6), so the server's depth is the one the client's ghost takes.
+        // Through the block state's data shape too, so the server's depth is the one the client's ghost takes.
         return SurfaceShape
             .sunk(entry.getFamily(), entry.getSink(), world.getBlock(x, y, z), world.getBlockMetadata(x, y, z), true);
     }
@@ -87,12 +87,12 @@ public final class PhysicalDecay {
      * The server reads the record, and takes the collision depth: in visual mode the ground has not
      * really moved there, so nothing resting on it moves either. The client is asked through the proxy,
      * which hands back the very figure the renderer moved the picture by - GhostRendering.settledDrop,
-     * which on a worn whole block in visual mode is the drawn depth (Xep, 2026-10-08). The two sides
+     * which on a worn whole block in visual mode is the drawn depth. The two sides
      * then differ there by design, as they always have; see GhostLogic.collidedHeightAt.
      */
     public static double groundDropUnder(World world, int x, int y, int z) {
         if (world == null || y <= 0) return 0.0D;
-        // A covered stair never settles (0.9.228; Xep: "Covered stair never settles"). A worn stair is drawn and
+        // A covered stair never settles (0.9.228). A worn stair is drawn and
         // stood on as the stair it covers and is never hollowed, so snow or a carpet on one has nothing to come down
         // into - and the two sides must give the same nought: the client draws it whole, and the server's collision
         // depth for a stair would otherwise lower the carpet's box into a step nobody sees sunk. Asked of the block
@@ -171,7 +171,7 @@ public final class PhysicalDecay {
 
         Block block = world.getBlock(x, y, z);
         int meta = world.getBlockMetadata(x, y, z);
-        // A data file's boxes (W3 spec 2.4, T6): one box round them all for a caller that wants one; collision proper
+        // A data file's boxes: one box round them all for a caller that wants one; collision proper
         // takes them one by one through boxesAt. Before the footing refusal below, because the file says what shape
         // the block is, and the client's GhostLogic.solidBox asks them first as well.
         DataShape boxes = boxesOf(block, meta);
@@ -201,7 +201,10 @@ public final class PhysicalDecay {
         // arrived, and it is the same answer the client reaches through GhostLogic.solidBox.
         if (GhostInherit.ownFootingAt(block, world, x, y, z) != GhostInherit.ORDINARY) return null;
         if (!shape.isPartial()) {
-            return AxisAlignedBB.getBoundingBox(x, y, z, x + 1.0D, y + SinkProfile.heightFor(sink), z + 1.0D);
+            // Never above the block's own top: sunk a pixel, worn soul sand stays the 14 its own box is, as the
+            // client's ghost does, rather than standing a pixel higher than it did unworn.
+            double height = Math.min(SinkProfile.heightFor(sink), GhostInherit.ownTopAt(block, world, x, y, z));
+            return AxisAlignedBB.getBoundingBox(x, y, z, x + 1.0D, y + height, z + 1.0D);
         }
 
         double floor = SurfaceShape.bottomOf(shape, meta);
@@ -212,7 +215,7 @@ public final class PhysicalDecay {
 
     /**
      * The boxes the server's collision gives a worn position, or null when it gives none and the block answers for
-     * itself: a data file's boxes one by one, the walked ones sunk (W3 spec 2.4, T6), and otherwise {@link #boxAt}'s
+     * itself: a data file's boxes one by one, the walked ones sunk, and otherwise {@link #boxAt}'s
      * one box. The client's ghost builds the same through {@code GhostLogic.addBoxes}.
      */
     public static AxisAlignedBB[] boxesAt(World world, int x, int y, int z) {

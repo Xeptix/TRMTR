@@ -16,8 +16,8 @@ import com.trmtgtnh.block.BlockGhost;
 import com.trmtgtnh.block.GhostInherit;
 
 /**
- * Whether a plant may stand on a worn square is the covered block's answer - the 1.7.10 edition's
- * {@code GhostLogic.sustainsPlant} (0.9.222, spec GF15).
+ * Whether a plant may stand on a worn square is the covered block's answer - the 1.7.10 edition's {@code
+ * GhostLogic.sustainsPlant} (0.9.222).
  *
  * <p>
  * Forge asks a block whether it holds a plant ({@code canSustainPlant}), and its own default answers by identity - is

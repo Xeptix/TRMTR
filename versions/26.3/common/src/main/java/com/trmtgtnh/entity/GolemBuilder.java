@@ -80,7 +80,7 @@ public final class GolemBuilder {
         world.addFreshEntity(golem);
         // A puff where the stone was, so it reads as the shape becoming the thing.
         // The block's state id, which the break effect reads its dust from - not its index in the registry, which
-        // named another block's dust until 0.9.222 (spec GO3).
+        // named another block's dust until 0.9.222.
         world.levelEvent(2001, new net.minecraft.core.BlockPos(x, y - 1, z), Block.getId(top.defaultBlockState()));
         Trmt.LOG.debug(
             "A Golem of Ways was built at {}, {}, {}",
@@ -94,7 +94,7 @@ public final class GolemBuilder {
         // 1.13 split the one skull block with its five metadata values into blocks of their own, standing and
         // hung, so the block itself is the whole answer and there is no tile entity to ask. Both: the 1.7.10
         // edition asks only the skull's type, never how it hangs, and the shape below is what places it. Until
-        // 0.9.222 a head hung on a wall was refused, on a misreading of that edition (spec GO1).
+        // 0.9.222 a head hung on a wall was refused, on a misreading of that edition.
         Block head = com.trmtgtnh.util.Worlds.blockAt(world, x, y, z);
         return head == Blocks.PLAYER_HEAD || head == Blocks.PLAYER_WALL_HEAD;
     }
@@ -118,7 +118,7 @@ public final class GolemBuilder {
                 .isEmpty()) {
                 continue;
             }
-            // An old 1.7.10 name reads as the block it became (0.9.222, spec GO2): the shipped body named
+            // An old 1.7.10 name reads as the block it became (0.9.222): the shipped body named
             // minecraft:stonebrick, which 1.13 retired, and no golem could be built.
             String name = com.trmtgtnh.util.OldNames.one(BlockEntry.nameOf(entry), BlockEntry.metaOf(entry, 0));
             if (!TrmtConfig.gtnhEnhanced && !name.startsWith("minecraft:")) continue;

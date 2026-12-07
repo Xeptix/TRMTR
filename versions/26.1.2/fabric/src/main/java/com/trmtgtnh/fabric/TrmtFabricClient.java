@@ -40,10 +40,10 @@ public final class TrmtFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        // The enabled resource packs' data files after every resource reload from now on (W3 spec 2.2); each block-atlas
+        // The enabled resource packs' data files after every resource reload from now on; each block-atlas
         // stitch reads them itself as it begins, the first one included.
         com.trmtgtnh.client.PackData.start();
-        // No relay of a tamper's left-click here (0.9.227, spec RL19): Fabric API at this version sends the dig itself when
+        // No relay of a tamper's left-click here (0.9.227): Fabric API at this version sends the dig itself when
         // the attack callback's answer accepts it - read from its interaction module's jar - so the relay 1.16.5 needs
         // (FabricEvents.sendClickToServer, for Fabric API 0.42, which sends nothing) sent every click twice. A stray
         // single click on reinforced ground then armed the take-off and took a level at once.
@@ -65,7 +65,7 @@ public final class TrmtFabricClient implements ClientModInitializer {
         // The ghost's model, swapped in after baking, as on Forge - see GhostModelProvider.
         ModelLoadingPlugin.register(new GhostModelProvider());
 
-        // Distant Horizons' far terrain told what a worn square looks like (0.9.229 W6 T16), only where that mod is
+        // Distant Horizons' far terrain told what a worn square looks like (0.9.229), only where that mod is
         // loaded: the plugin is the one class that names it, and a game without it never loads that class. See DhPlugin.
         if (net.fabricmc.loader.api.FabricLoader.getInstance()
             .isModLoaded("distanthorizons")) {
@@ -126,15 +126,15 @@ public final class TrmtFabricClient implements ClientModInitializer {
             com.trmtgtnh.client.model.TamperModels.Grade.MAP_CODEC);
 
         // A chunk arriving in the client's world with a record already held is queued, as the 1.7.10 edition's
-        // chunk load does (spec PT18).
+        // chunk load does.
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents.CHUNK_LOAD
             .register((level, chunk) -> ClientSide.chunkLoaded(chunk.getPos().x(), chunk.getPos().z()));
 
         // The client logged in to a server, as the game handles its login (Fabric's JOIN, at the end of handleLogin) - a
         // proxy moving it to another server included, which reaches no tick without a world: the last server's protocol
-        // is forgotten before this one's rules name its own (review R30, 0.9.229, TrmtNetwork.joinedServer).
+        // is forgotten before this one's rules name its own (review , 0.9.229, TrmtNetwork.joinedServer).
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN
-            .register((handler, sender, client) -> com.trmtgtnh.network.TrmtNetwork.joinedServer());
+            .register((handler, sender, client) -> com.trmtgtnh.client.ClientSide.joinedServer(handler.getConnection()));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.level == null || client.player == null) {

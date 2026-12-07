@@ -221,7 +221,7 @@ public final class ModLoot {
         List<ResourceLocation> where = wayfarerTables;
         if (wayfarer == null || where == null) return;
         // One entry, weighted by how often this table is named: the 1.7.10 edition's second filing is the same find at
-        // twice the odds (spec WD15).
+        // twice the odds.
         int named = java.util.Collections.frequency(where, name);
         if (named <= 0) return;
         add(pool, name, new ItemStack(wayfarer), TrmtConfig.lootWeightWayfarer * named, name);
@@ -360,7 +360,7 @@ public final class ModLoot {
      */
     private static void settleWayfarer(java.util.Set<ResourceLocation> known) {
         // A Wayfarer filed nowhere asks nothing: a pack that leaves it out with a weight of nought is not warned about
-        // names nobody will use, as the 1.7.10 edition's check is skipped (0.9.222, spec WD19). Asked before the
+        // names nobody will use, as the 1.7.10 edition's check is skipped. Asked before the
         // once-a-session settling, not inside it, so a weight raised later - by /trmt reload or the screen - settles
         // at the next table load rather than leaving the Wayfarer filed nowhere until a restart.
         if (TrmtConfig.lootWeightWayfarer <= 0) return;
@@ -370,7 +370,7 @@ public final class ModLoot {
         List<ResourceLocation> real = new ArrayList<ResourceLocation>();
         List<String> unused = new ArrayList<String>();
         // Every name as often as it is written: a name written twice is filed twice in the 1.7.10 edition, which doubles
-        // the odds there and is the one way a pack can weight one place above another (0.9.222, spec WD15). Warned
+        // the odds there and is the one way a pack can weight one place above another. Warned
         // about once each.
         for (String name : configured) {
             ResourceLocation table = table(name);

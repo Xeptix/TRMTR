@@ -29,7 +29,7 @@ public final class ModEnchantments {
     private ModEnchantments() {}
 
     /**
-     * Takes a switched-off unlock out of what an enchanting table has just offered (spec RL2), as 1.20.1's
+     * Takes a switched-off unlock out of what an enchanting table has just offered, as 1.20.1's
      * {@code isDiscoverable} kept it out before the offer was built. The table draws only from
      * {@code #minecraft:in_enchanting_table}, which holds the three, and offers each only on the items its file names,
      * so a switched-on unlock is offered on a chunk tamper, a magic tamper or a plain book and on nothing else, with no
@@ -45,7 +45,7 @@ public final class ModEnchantments {
     }
 
     /**
-     * A chest book drawn again if the game's draw landed on one of the three (0.9.222, spec BP29).
+     * A chest book drawn again if the game's draw landed on one of the three (0.9.222).
      *
      * <p>
      * The 1.7.10 edition's chests never hand out an unlock book: their enchanted book is rolled at level thirty, past

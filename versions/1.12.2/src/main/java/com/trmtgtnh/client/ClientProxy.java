@@ -39,6 +39,12 @@ public class ClientProxy extends CommonProxy {
         Tags.MOD_ID + ":ghost_grass",
         "normal");
 
+    /** The screen an older trmtr-api jar stops the game on, in place of a crash. See OlderApiScreen. */
+    @Override
+    public RuntimeException olderApi(com.trmtgtnh.apiload.ApiLoad.Stop stop) {
+        return new OlderApiScreen(stop);
+    }
+
     @Override
     public void preInit() {
         super.preInit();
@@ -46,9 +52,9 @@ public class ClientProxy extends CommonProxy {
         MinecraftForge.EVENT_BUS.register(this);
         inspectionRead = net.minecraftforge.fml.common.Loader.isModLoaded("waila");
         // The enabled resource packs' data files, before Trmt.preInit's first data read, and again after every
-        // resource reload (W3 spec 2.2).
+        // resource reload.
         PackData.start();
-        // Distant Horizons' far terrain told what a worn square looks like (0.9.229 W6 T17, as 1.20.1's), only where that
+        // Distant Horizons' far terrain told what a worn square looks like (0.9.229, as 1.20.1's), only where that
         // mod is loaded: the plugin is the one class that names it, and a game without it never loads it. See DhPlugin.
         if (net.minecraftforge.fml.common.Loader.isModLoaded("distanthorizons")) {
             com.trmtgtnh.client.dh.DhPlugin.register();
@@ -63,6 +69,16 @@ public class ClientProxy extends CommonProxy {
         // binding.
         com.trmtgtnh.client.gui.SettingsAccess.register();
         MinecraftForge.EVENT_BUS.register(com.trmtgtnh.client.gui.OptionsButton.EVENTS);
+    }
+
+    @Override
+    public void postInit() {
+        super.postInit();
+        // Distant Horizons' color answer for a worn square, bound after that mod's init binds its own grass tint, so the
+        // worn color is answered last. See DhPlugin.bindColors.
+        if (net.minecraftforge.fml.common.Loader.isModLoaded("distanthorizons")) {
+            com.trmtgtnh.client.dh.DhPlugin.bindColors();
+        }
     }
 
     @Override
@@ -90,9 +106,9 @@ public class ClientProxy extends CommonProxy {
                     }
                     // Everything else is the square's one color with the glow in it - the 1.7.10 edition's colorFor:
                     // the covered block's own color while it still wears as its own family, white past it or sunk as
-                    // grass. Slot nought carries it on a square's top, fringe and non-lawn flanks (0.9.223, spec GS11,
-                    // GS12, GT14, GT17), slot two on a worn stair's faces (0.9.222, spec GF7); breaking and hitting
-                    // dust asks slot nought with the real world in hand and gets the same answer (spec GF19).
+                    // grass. Slot nought carries it on a square's top, fringe and non-lawn flanks (0.9.223), slot two
+                    // on a worn stair's faces (0.9.222); breaking and hitting dust asks slot nought with the real
+                    // world in hand and gets the same answer.
                     return com.trmtgtnh.block.GhostLight.tinted(
                         com.trmtgtnh.block.BlockGhost.coveredTint(
                             world,
@@ -176,6 +192,48 @@ public class ClientProxy extends CommonProxy {
      */
     private boolean announced;
 
+    /** Whether this connection has heard a server's brand since its last login (1.0.2). */
+    private volatile boolean brandHeard;
+
+    /**
+     * The game's login arrived: this client joined a server, or a proxy moved it to another by sending the login again.
+     * A login during a visit is a new server, and until 1.0.2 the visit's {@link #announced} outlived it, its hand-back waiting for a tick with no world, which a proxy's switch never gives, so
+     * no hello went to the next server, which sent no rules and no wear, and its ground stood unworn until the client
+     * reconnected. So the last visit is handed back as a disconnect hands it back, queued behind what the old server
+     * already sent, and the tick after says hello to the new one. A first login meets nothing announced.
+     */
+    public static void joinedServer() {
+        if (!(com.trmtgtnh.Trmt.proxy instanceof ClientProxy)) return;
+        ClientProxy client = (ClientProxy) com.trmtgtnh.Trmt.proxy;
+        client.brandHeard = false;
+        if (client.announced) client.serverMoved();
+    }
+
+    /**
+     * A server's brand arrived. A game sends it once a login, so a second brand in one connection is a proxy that moved
+     * this client to another server by a respawn alone, as BungeeCord does: no login comes, so {@link #joinedServer}
+     * never hears it, and the new server, never told hello, sent nothing (1.0.2). Handed back as a new login's last
+     * visit is. A respawn is no seam for it, since a death and a dimension change respawn too; the brand is the new
+     * server's own first word, forwarded by the proxy. A server that sent its brand twice would only be greeted again.
+     */
+    public static void heardBrand() {
+        if (!(com.trmtgtnh.Trmt.proxy instanceof ClientProxy)) return;
+        ClientProxy client = (ClientProxy) com.trmtgtnh.Trmt.proxy;
+        if (client.brandHeard && client.announced) client.serverMoved();
+        client.brandHeard = true;
+    }
+
+    /** The last server's visit handed back, on the client thread, behind what it had already sent. */
+    private void serverMoved() {
+        com.trmtgtnh.util.MainThread.onClient(new Runnable() {
+
+            @Override
+            public void run() {
+                handBack();
+            }
+        });
+    }
+
     /** The last state of the settings modifier this client told the server about. */
     private boolean modifierWasDown;
 
@@ -194,7 +252,7 @@ public class ClientProxy extends CommonProxy {
     /**
      * A chunk arriving in the client's world with a record already held is queued for painting, whatever else is
      * switched on, as the 1.7.10 edition's chunk load does: the record often arrives before the blocks it describes,
-     * and until 0.9.222 only the optional packet hook, or the rescan up to two seconds later, caught it (spec PT18).
+     * and until 0.9.222 only the optional packet hook, or the rescan up to two seconds later, caught it.
      */
     @SubscribeEvent
     public void onChunkLoad(net.minecraftforge.event.world.ChunkEvent.Load event) {
@@ -204,10 +262,10 @@ public class ClientProxy extends CommonProxy {
             .overlay(chunk.x, chunk.z) == null) {
             // No record yet: the server sends none for a chunk with no wear, and sends a worn chunk's statement after the
             // chunk itself (ChunkWatchEvent.Watch), so Distant Horizons' far terrain is told only that the chunk came back
-            // bare; where no statement follows in time, whatever it remembered worn here healed while away (0.9.229 W6
-            // T17, shift 28; see DistantColors.settleBare). No chunk is handed in: this event comes before the chunk's
-            // blocks are read (NetHandlerPlayClient.handleChunkData, doPreChunk then Chunk.read), so the chunk handed over
-            // is the one held once the wait is over.
+            // bare; where no statement follows in time, whatever it remembered worn here healed while away (0.9.229; see
+            // DistantColors.settleBare). No chunk is handed in: this event comes before the chunk's blocks are read
+            // (NetHandlerPlayClient.handleChunkData, doPreChunk then Chunk.read), so the chunk handed over is the one held
+            // once the wait is over.
             if (DistantColors.pluginRegistered()) DistantColors.arrivedBare(chunk.getWorld(), null, chunk.x, chunk.z);
             return;
         }
@@ -219,7 +277,7 @@ public class ClientProxy extends CommonProxy {
      * A chunk leaving takes its overlay with it, as the 1.7.10 edition's does. Nothing needs restoring: the client is
      * discarding that copy of the world wholesale, and the server sends the chunk's wear again, whole, when it is
      * watched again - unless there is none left to send, which is exactly the case that kept an old record here until
-     * 0.9.222: a chunk healed bare or put out while the player was away came back painted from it (spec PN33).
+     * 0.9.222: a chunk healed bare or put out while the player was away came back painted from it.
      *
      * <p>
      * Run from this mod's own queue, where the unload's packet put it as it arrived (ClearsInPacketOrder), not from
@@ -240,7 +298,7 @@ public class ClientProxy extends CommonProxy {
     /**
      * The client's world being replaced - a join, or a respawn into another dimension - takes every record, light and
      * queued chunk with it. Both caches are filed by chunk position alone, so until 0.9.222 the last dimension's
-     * records sat on the next one's chunks at the same coordinates (spec PN34).
+     * records sat on the next one's chunks at the same coordinates.
      *
      * <p>
      * Run from this mod's own queue, where the join's or the respawn's packet put it as it arrived
@@ -271,7 +329,7 @@ public class ClientProxy extends CommonProxy {
     public void onClientTick(net.minecraftforge.fml.common.gameevent.TickEvent.ClientTickEvent event) {
         if (event.phase != net.minecraftforge.fml.common.gameevent.TickEvent.Phase.END) return;
         // The hold a ghost takes while its dust is spawned, let go of here, above the world check as the 1.7.10
-        // edition's is: a tick is the smallest window that covers the spawn (0.9.223, spec GF19).
+        // edition's is: a tick is the smallest window that covers the spawn (0.9.223).
         com.trmtgtnh.client.model.GhostDust.release();
         com.trmtgtnh.util.MainThread.drainClient();
         // A fresh allowance of moving-layer uploads, every tick, above the world check as the 1.7.10 edition
@@ -310,7 +368,7 @@ public class ClientProxy extends CommonProxy {
         // whole reason it works: a message sent a tick before a click arrives before that click,
         // whereas a modifier sent alongside one would be racing the click it is meant to qualify.
         // Either hand: a chunk tamper in the off hand opens its screen on a modifier click too, and until 0.9.222 the
-        // server was never told the modifier was down, so the same click also mended or pinned (spec TA50).
+        // server was never told the modifier was down, so the same click also mended or pinned.
         boolean relevant = mc.player.getHeldItemMainhand()
             .getItem() instanceof com.trmtgtnh.item.ItemChunkTamper
             || mc.player.getHeldItemOffhand()
@@ -338,16 +396,16 @@ public class ClientProxy extends CommonProxy {
         RelightRetry.get()
             .tick(lightOf(mc.world));
         // The chunks round the camera whose blending pass is drawn in an order sorted from somewhere else, sorted
-        // again (0.9.229, G17): a sunk window's sides otherwise come out over the tops in front of them.
+        // again (0.9.229): a sunk window's sides otherwise come out over the tops in front of them.
         com.trmtgtnh.client.render.TranslucentOrder.keepRound(mc);
         askAboutCrosshair(mc);
-        // At the end of the client's tick, after its clicks: whether a chunk tamper's press is still held (RL19).
+        // At the end of the client's tick, after its clicks: whether a chunk tamper's press is still held.
         followTheAttackKey(mc);
         serviceRestitch();
     }
 
     /**
-     * Tells a chunk tamper's press, each client tick, whether the attack key is still held on a block (RL19, 0.9.229).
+     * Tells a chunk tamper's press, each client tick, whether the attack key is still held on a block (0.9.229).
      *
      * <p>
      * The game's own reading of a held key for digging, as {@code Minecraft.runTick} hands it to
@@ -392,7 +450,7 @@ public class ClientProxy extends CommonProxy {
         // Digging and placing make the server send the block back, and placing the one it was set against
         // too, each over the ghost standing there - which reads in game as a path healing the instant it is
         // swung at. Those are the crosshair block and its neighbours, so all seven are looked at again every
-        // tick, as the 1.7.10 edition's verifyInteraction does (0.9.222, spec PT23).
+        // tick, as the 1.7.10 edition's verifyInteraction does (0.9.222).
         OverlayPainter painter = OverlayPainter.get();
         painter.verifyPosition(mc.world, at.getX(), at.getY(), at.getZ());
         if (com.trmtgtnh.util.InspectionReach.asks(
@@ -627,6 +685,7 @@ public class ClientProxy extends CommonProxy {
         com.trmtgtnh.client.xaero.XaeroMinimap.reset();
         com.trmtgtnh.client.journeymap.JourneyMapColors.reset();
         com.trmtgtnh.client.InspectionCache.clear();
+        ApiInspection.clear();
         // Released before the read rather than after, because this read is the designed hand-back and the
         // one read that must not have a server's numbers put back into it. The appearance sets are taken
         // first because the held rules say what the server wanted, not what this client's own file says,
@@ -635,8 +694,15 @@ public class ClientProxy extends CommonProxy {
         com.trmtgtnh.config.ServerRules.release();
         // The older server's line is said once a visit, and this is where a visit's rules are dropped (0.9.228).
         OlderServerNotice.left();
-        // And the server's protocol, so the next server is sent no message before its own rules say it reads it (RL19).
+        // And the server's protocol, so the next server is sent no message before its own rules say it reads it.
         com.trmtgtnh.network.TrmtNetwork.leftServer();
+        // The server's wear patterns are the visit's (trmtr-api 1.1.0): let go, and the pictures built again where a
+        // pattern some block draws was the server's.
+        long patternsUnderServer = drawnPatterns();
+        com.trmtgtnh.client.texture.PatternSet.release();
+        if (drawnPatterns() != patternsUnderServer) {
+            requestRestitch("Back on the wear patterns your own files give.");
+        }
         // Before the read and the rebuild below, so the rebuild publishes this client's own table rather
         // than publishing the visit's again.
         boolean tableHandedBack = com.trmtgtnh.surface.SurfaceRegistry.releaseServerTable();
@@ -686,7 +752,7 @@ public class ClientProxy extends CommonProxy {
             .restoreVanished(Minecraft.getMinecraft().world, previous, keys);
         cache.put(chunkX, chunkZ, ClientErosionCache.build(chunkX, chunkZ, keys, states, previous));
         // Distant Horizons' far terrain told of every square this statement no longer lists, healed while away or just
-        // lifted above, so it stops drawing them worn (0.9.229 W6 T17; see DistantColors). Nothing where it is not loaded.
+        // lifted above, so it stops drawing them worn (0.9.229; see DistantColors). Nothing where it is not loaded.
         if (DistantColors.pluginRegistered()) {
             net.minecraft.client.multiplayer.WorldClient world = Minecraft.getMinecraft().world;
             DistantColors.restated(world, heldChunk(world, chunkX, chunkZ), chunkX, chunkZ, keys, previous);
@@ -711,15 +777,14 @@ public class ClientProxy extends CommonProxy {
     /**
      * Re-lights a painted square whose record has just crossed into or out of sunk.
      *
-     * <p>
-     * A ghost stops all light until its ground sinks and none once it has ({@code
+     * <p> A ghost stops all light until its ground sinks and none once it has ({@code
      * BlockGhost.getLightOpacity}), and that answer is read from the record rather than from the block.
      * The 1.7.10 edition gets the re-light for nothing: sinking swaps a ghost for its separate sunken
      * variant, and a block that changes is always re-lit. One ghost standing in for both never changes
      * block when it sinks, so the change has to be told - or the cell keeps the darkness it had while it
      * was a whole block. Vanilla's renderer never reads that cell for a sunken top; the Sodium family
-     * does, and on 2026-10-07 the 1.16.5 edition's second demonstrate yard drew darker the deeper it was
-     * worn, under Rubidium only. The same light was wrong here, where nothing yet draws from it.
+     * does, and the 1.16.5 edition's second demonstrate yard drew darker the deeper it was worn, under
+     * Rubidium only. The same light was wrong here, where nothing yet draws from it.
      *
      * <p>
      * Only a square already painted is told. One about to be painted is re-lit by the paint itself,
@@ -780,10 +845,10 @@ public class ClientProxy extends CommonProxy {
             // A cleared position has to be put back before its record is dropped, or the ghost
             // would be stranded with nothing left to say what it was covering.
             OverlayPainter.get()
-                .restoreSingle(Minecraft.getMinecraft().world, chunkX, chunkZ, key, previous.originAt(key));
+                .restoreSingle(Minecraft.getMinecraft().world, chunkX, chunkZ, key, previous.originAt(key), previous.stateAt(key));
         }
         cache.put(chunkX, chunkZ, ClientErosionCache.withSingle(previous, chunkX, chunkZ, key, state));
-        // Distant Horizons' far terrain told the square has healed, so it stops drawing it worn (0.9.229 W6 T17; see
+        // Distant Horizons' far terrain told the square has healed, so it stops drawing it worn (0.9.229; see
         // DistantColors). Nothing where it is not loaded.
         if (state == com.trmtgtnh.erosion.ErosionState.NONE && DistantColors.pluginRegistered()) {
             net.minecraft.client.multiplayer.WorldClient world = Minecraft.getMinecraft().world;
@@ -803,7 +868,7 @@ public class ClientProxy extends CommonProxy {
         // the picture without the painter touching a block. Nothing else would ask for the rebuild.
         redrawAt(x, y, z);
         // And a minimap that reads the world, which is told by nothing else: this mod never sends a
-        // block packet, so a map keeping what it drew keeps it for ever (0.9.222, spec PT22).
+        // block packet, so a map keeping what it drew keeps it for ever (0.9.222).
         com.trmtgtnh.client.xaero.XaeroMinimap.chunkChanged(Minecraft.getMinecraft().world, x, z);
     }
 
@@ -825,7 +890,7 @@ public class ClientProxy extends CommonProxy {
         RelightRetry.get()
             .clear();
         // Distant Horizons' far terrain: nothing remembered stands, and each chunk whose ghosts were just lifted is
-        // handed to it again (0.9.229 W6 T17; see DistantColors).
+        // handed to it again (0.9.229; see DistantColors).
         DistantColors.forgetAll();
         net.minecraft.client.multiplayer.WorldClient world = Minecraft.getMinecraft().world;
         for (long[] chunk : held) {
@@ -835,8 +900,8 @@ public class ClientProxy extends CommonProxy {
 
     /**
      * A chunk of the client's world as it holds it, or null where it holds none - for Distant Horizons to read again,
-     * which must never be handed the empty stand-in the client gives for a chunk it has not got (0.9.229 W6 T17). Asked
-     * of DistantColors.heldChunk, the same answer it gives for whether a chunk is held (shift 28).
+     * which must never be handed the empty stand-in the client gives for a chunk it has not got (0.9.229). Asked
+     * of DistantColors.heldChunk, the same answer it gives for whether a chunk is held.
      */
     static Object heldChunk(net.minecraft.client.multiplayer.WorldClient world, int chunkX, int chunkZ) {
         return DistantColors.heldChunk(world, chunkX, chunkZ);
@@ -978,6 +1043,14 @@ public class ClientProxy extends CommonProxy {
             // A read that raced a chunk going away. Untouched is the least-wrong answer.
             return com.trmtgtnh.erosion.ErosionState.NONE;
         }
+        // A record dropped while its ghost still stands, kept for the tick the ghost outlives it: the ghost is
+        // drawn from it, as the 1.7.10 edition's stand-in goes on being drawn as its own family and stage.
+        if (record == com.trmtgtnh.erosion.ErosionState.NONE && world != null) {
+            short kept = ClientErosionCache.get()
+                .keptAt(x, y, z);
+            if (kept != com.trmtgtnh.erosion.ErosionState.NONE && world.getBlockState(new net.minecraft.util.math.BlockPos(x, y, z))
+                .getBlock() instanceof com.trmtgtnh.block.BlockGhost) record = kept;
+        }
         if (!com.trmtgtnh.block.BlockGhost.shows(record) || world == null) return record;
 
         com.trmtgtnh.surface.SurfaceFamily appearance = com.trmtgtnh.erosion.ErosionState.familyOf(record);
@@ -987,7 +1060,7 @@ public class ClientProxy extends CommonProxy {
 
         if (packedOrigin >= 0 && com.trmtgtnh.erosion.GroundCover.holdsAt(world, x, y, z)) {
             IBlockState under = net.minecraft.block.Block.getStateById(packedOrigin);
-            // The chain the block underneath follows: its own, where a data file gives it one (W3 T9).
+            // The chain the block underneath follows: its own, where a data file gives it one.
             com.trmtgtnh.erosion.ErosionChain.Chain chain = com.trmtgtnh.surface.SurfaceRegistry.chainOf(
                 under.getBlock(),
                 under.getBlock()
@@ -1023,6 +1096,12 @@ public class ClientProxy extends CommonProxy {
             sink,
             com.trmtgtnh.erosion.ErosionState.frozenOf(record),
             com.trmtgtnh.erosion.ErosionState.reinforceOf(record));
+    }
+
+    @Override
+    public boolean wearRecordedIn(int chunkX, int chunkZ) {
+        return ClientErosionCache.get()
+            .overlay(chunkX, chunkZ) != null;
     }
 
     @Override
@@ -1109,9 +1188,9 @@ public class ClientProxy extends CommonProxy {
         // Whether snow and carpet settle is the server's now (0.9.223), and it decides the footing as well as the
         // picture: the set both read is made again from what was just held.
         com.trmtgtnh.erosion.PhysicalDecay.markSettlingBlocks();
-        // Faithful Mode is the server's for the visit (0.9.229 W5, spec 2.7): where its switch is not the one this
-        // client wears by, the settings are read again, which writes Faithful Mode's numbers in or gives the player's
-        // back, and builds the server's chains. Leaving reads the file with the rules released, so its own switch.
+        // Faithful Mode is the server's for the visit (0.9.229): where its switch is not the one this client wears
+        // by, the settings are read again, which writes Faithful Mode's numbers in or gives the player's back, and
+        // builds the server's chains. Leaving reads the file with the rules released, so its own switch.
         boolean faithfulMoved = com.trmtgtnh.config.ServerRules.faithfulMoved();
         if (faithfulMoved) com.trmtgtnh.config.TrmtConfig.read();
 
@@ -1153,7 +1232,7 @@ public class ClientProxy extends CommonProxy {
     }
 
     /**
-     * Takes a server's rules for this player's own settings (0.9.229; Xep, 2026-11-18), at join and whenever the
+     * Takes a server's rules for this player's own settings (0.9.229), at join and whenever the
      * server's list changes. Nothing is taken in a world of one's own: the host's settings are its own. Where anything
      * held moved, the settings are read again with the rules in and acted on as the settings screen's Done is, so a
      * setting that rebuilds the wear pictures asks for one rebuild, which a join's own rebuild shares; the file is not
@@ -1265,7 +1344,7 @@ public class ClientProxy extends CommonProxy {
         com.trmtgtnh.surface.SurfaceTableCodec.Table decoded;
         com.trmtgtnh.surface.ChainTable.Unwrapped sent;
         try {
-            // The codec's table, with the blocks' own chains after it (W3 T9).
+            // The codec's table, with the blocks' own chains after it.
             sent = com.trmtgtnh.surface.ChainTable.unwrap(bytes);
             decoded = com.trmtgtnh.surface.SurfaceTableCodec.decode(sent.table);
         } catch (IllegalArgumentException malformed) {
@@ -1290,6 +1369,27 @@ public class ClientProxy extends CommonProxy {
         com.trmtgtnh.Trmt.LOG.info(
             "Using this server's surface table for the visit: {} block states",
             Integer.valueOf(decoded.families.size()));
+    }
+
+    /**
+     * Takes a server's wear patterns for the visit (trmtr-api 1.1.0), laid over this client's own, and rebuilds the
+     * wear pictures where that changes a pattern some block's look draws. Nothing is taken in a world of one's own,
+     * whose patterns are already this game's.
+     */
+    @Override
+    public void installServerPatterns(com.trmtgtnh.client.texture.PatternSet set) {
+        if (com.trmtgtnh.Trmt.runningServer() != null) return;
+        long before = drawnPatterns();
+        com.trmtgtnh.client.texture.PatternSet.hold(set);
+        if (drawnPatterns() != before) {
+            requestRestitch("This server's wear patterns differ from the ones your own files give.");
+        }
+    }
+
+    /** A signature of every pattern a looks file names, as the set in use defines it. */
+    private static long drawnPatterns() {
+        com.trmtgtnh.data.DataTable table = com.trmtgtnh.dataload.DataLoad.table();
+        return com.trmtgtnh.client.texture.PatternSet.drawnSignature(table, com.trmtgtnh.dataload.BlockLooks.patternsNamed(table));
     }
 
     /**
@@ -1461,8 +1561,12 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void setWearLook(com.trmtgtnh.surface.SurfaceFamily family, String pattern) {
         com.trmtgtnh.config.FamilySettings settings = com.trmtgtnh.config.TrmtConfig.family(family);
-        if (settings == null || pattern == null || pattern.equals(settings.wearPattern)) return;
-        settings.wearPattern = pattern;
+        if (settings == null || pattern == null || pattern.equals(settings.chosenLook)) return;
+        // What the file names, and what that draws: default is worked out to a look here as a read works it
+        // out, so it draws the classic look where a switch is on and the look made for the family where not.
+        settings.chosenLook = pattern;
+        settings.wearPattern = com.trmtgtnh.config.FamilySettings
+            .effectiveLook(family, pattern, com.trmtgtnh.config.TrmtConfig.classicWear, settings.classicWear);
 
         com.trmtgtnh.config.ConfigFile config = com.trmtgtnh.config.TrmtConfig.raw();
         if (config != null) {
@@ -1508,7 +1612,7 @@ public class ClientProxy extends CommonProxy {
         for (com.trmtgtnh.surface.SurfaceFamily each : com.trmtgtnh.surface.SurfaceFamily.values()) {
             com.trmtgtnh.config.FamilySettings settings = com.trmtgtnh.config.TrmtConfig.family(each);
             if (settings == null || com.trmtgtnh.config.FamilySettings.classicLook(each) == null) continue;
-            String chosen = settings.wearPattern;
+            String chosen = settings.chosenLook;
             if (config != null) {
                 com.trmtgtnh.config.ConfigFile.Setting look = config
                     .getCategory(
@@ -1532,8 +1636,17 @@ public class ClientProxy extends CommonProxy {
     }
 
     @Override
+    public com.trmtgtnh.api.Inspection apiInspect(net.minecraft.world.World world, int x, int y, int z) {
+        return world instanceof net.minecraft.client.multiplayer.WorldClient
+            ? ApiInspection.inspect((net.minecraft.client.multiplayer.WorldClient) world, x, y, z)
+            : null;
+    }
+
+    @Override
     public void acceptInspection(int x, int y, int z, float wear, float threshold, int untouchedSeconds,
         int recoverySeconds, int chainIndex, int chainLength, int reinforce, int ward) {
+        // Offered to both: the crosshair's slot and trmtr-api's each keep only a reply for the position they hold.
+        ApiInspection.accept(x, y, z, wear, threshold, untouchedSeconds, recoverySeconds, reinforce, ward);
         InspectionCache.accept(
             x,
             y,
@@ -1556,11 +1669,10 @@ public class ClientProxy extends CommonProxy {
     }
 
     /**
-     * Whether this client asked for the snapshot screen and its answer has not come yet (0.9.228, CF79, CF81; Xep:
-     * the gestures "no longer open its screen; only holding the modifier does") - the 1.7.10 edition's flag. Every
-     * gesture with the tool is answered with the tool's state, as the request is, so an answer alone cannot say which
-     * it was: the client opens the screen only for the answer it asked for. Cleared on leaving a world, so an answer
-     * that never came cannot make a later gesture's open it.
+     * Whether this client asked for the snapshot screen and its answer has not come yet (0.9.228; only holding the
+     * modifier does") - the 1.7.10 edition's flag. Every gesture with the tool is answered with the tool's state, as
+     * the request is, so an answer alone cannot say which it was: the client opens the screen only for the answer it
+     * asked for. Cleared on leaving a world, so an answer that never came cannot make a later gesture's open it.
      */
     private static boolean snapshotScreenAsked;
 

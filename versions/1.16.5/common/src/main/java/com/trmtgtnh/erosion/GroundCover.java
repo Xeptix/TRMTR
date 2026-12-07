@@ -63,7 +63,7 @@ public final class GroundCover {
 
     /**
      * Whether a solid block stands on this square, so that it is drawn and stood on at its full height whatever depth
-     * its record has reached (0.9.229; Xep, 2026-11-16: depth goes away while covered and comes back when the block is
+     * its record has reached (0.9.229: depth goes away while covered and comes back when the block is
      * removed, and the texture keeps its stage). The record is never touched: take the block away and the rut is back.
      *
      * <p>
@@ -71,7 +71,7 @@ public final class GroundCover {
      * ghost's record ({@code ghostRecordAt}) and the painter, and the server's collision asks it
      * ({@link PhysicalDecay#sinkAt}), so the three cannot disagree: until it existed the server held a covered rut
      * eight pixels down under a block the picture had filled in, and a client's collision followed its own setting
-     * (found in play, 2026-11-16). It is asked of the world alone - no setting either side keeps for itself - so a
+     * (found in play). It is asked of the world alone - no setting either side keeps for itself - so a
      * client and its server always reach the same answer. Snow, carpets and covered stairs keep the rules they have: a
      * carpet is no solid block, and a snow layer is left to its own, a full drift's shelter being a server setting no
      * client is sent.
@@ -79,7 +79,7 @@ public final class GroundCover {
      * <p>
      * On a client a worn square above is a ghost, which stands in for the block the server has there: that block
      * decides, whether or not its own top has sunk, because a block whose top is worn down still rests on the square
-     * under it (1.0.1, R1's third image). Until 1.0.1 a square above whose own top had sunk was no roof on either side,
+     * under it (1.0.1, 's third image). Until 1.0.1 a square above whose own top had sunk was no roof on either side,
      * so the square under it was drawn and stood at its own depth: an open slot under the block above, which from the
      * side was a band at the top of the wall with the world showing through it.
      */

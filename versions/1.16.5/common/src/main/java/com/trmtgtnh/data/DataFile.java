@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 
 /**
  * Reads one data file against format 1: where it sits, whether its source may give it, its JSON, its top-level keys,
- * and each entry against the key table (W3 spec 2.1 and 2.3; FORMAT.md).
+ * and each entry against the key table (FORMAT.md).
  *
  * <p>
  * What is refused, and how much: a file that does not parse, that is over 1 MB or 4,096 entries, or has a missing or
@@ -327,7 +327,8 @@ public final class DataFile {
             throw new EntryRefused(entry, "an entry must be an object, found " + entry.described());
         }
         Map<String, DataKeys.Key> keys = DataKeys.of(table);
-        String selectorKey = kind == DataKind.WEARERS ? "entities" : "blocks";
+        String selectorKey = kind == DataKind.WEARERS || kind == DataKind.SPREADS ? "entities"
+            : kind == DataKind.PATTERNS ? "id" : "blocks";
         Map<String, Object> values = new LinkedHashMap<String, Object>();
         List<Selector> selectors = null;
         int meta = Selector.ANY_META;
@@ -352,7 +353,12 @@ public final class DataFile {
                 continue;
             }
             Object value = value(key, member.getValue());
-            if (name.equals(selectorKey)) {
+            if (kind == DataKind.PATTERNS && name.equals(selectorKey)) {
+                // A pattern is named by its own id rather than by the blocks it is for, and the id is kept as the
+                // entry's one selector, so the merge takes patterns key by key and its owner first as it takes blocks
+                // (trmtr-api 1.1.0).
+                selectors = java.util.Collections.singletonList(patternId(member.getValue(), (String) value));
+            } else if (name.equals(selectorKey)) {
                 @SuppressWarnings("unchecked")
                 List<Selector> listed = (List<Selector>) value;
                 selectors = listed;
@@ -376,7 +382,7 @@ public final class DataFile {
         }
         if (kind == DataKind.FAMILIES) {
             // "none" is a whole chain in itself - the block sinks as itself - so a list that names it beside a family
-            // says two things at once, and which was meant cannot be told (W3 T9).
+            // says two things at once, and which was meant cannot be told.
             Object through = values.get("wearsThroughTo");
             if (through instanceof List && ((List<?>) through).size() > 1 && ((List<?>) through).contains("none")) {
                 throw new EntryRefused(
@@ -401,7 +407,7 @@ public final class DataFile {
                     "\"boxes\" is read only with shape \"boxes\"",
                     source.reportTo());
             }
-            // The wear is held below the walked box's height (FORMAT.md, W3 T6): a cap that would wear it through is
+            // The wear is held below the walked box's height (FORMAT.md): a cap that would wear it through is
             // held a pixel short of it, and said, so the author learns the depth they asked for is not the one drawn.
             Object cap = values.get("maxSinkPixels");
             int height = walkedHeight(shape, values.get("boxes"));
@@ -462,6 +468,19 @@ public final class DataFile {
         }
         if (readable.isEmpty()) return null;
         return new DataEntry(kind, source, path, place.namespace, index, entry.line, readable, values, meta, state);
+    }
+
+    /**
+     * A pattern's id as its one selector: {@code ns:name}, lower case. A built-in look's id has no namespace, so a file
+     * cannot give a built-in id a second meaning.
+     */
+    private static Selector patternId(JsonValue at, String id) throws EntryRefused {
+        Selector selector = id != null && DataKeys.PATTERN_ID.matcher(id)
+            .matches() ? Selector.block(id) : null;
+        if (selector == null || selector.tag || selector.meta != Selector.ANY_META || !selector.properties.isEmpty()) {
+            throw new EntryRefused(at, "\"" + id + "\" is not a pattern id (ns:name, in lower case)");
+        }
+        return selector;
     }
 
     /**
@@ -597,6 +616,11 @@ public final class DataFile {
                 for (JsonValue item : items) out.add(box(key, item));
                 return Collections.unmodifiableList(out);
             }
+            case SQUARES: {
+                List<float[]> out = new ArrayList<float[]>();
+                for (JsonValue item : items) out.add(square(item));
+                return Collections.unmodifiableList(out);
+            }
             default:
                 throw new EntryRefused(v, "\"" + key.name + "\" is a key this TRMTR cannot read");
         }
@@ -618,6 +642,32 @@ public final class DataFile {
             throw new EntryRefused(item, "a box's far corner must be past its near one on every axis, so it has room");
         }
         return box;
+    }
+
+    /**
+     * One square of a spread: {@code [right, ahead, share]}, whole blocks from the mover across and along the way
+     * it is heading, each -3 to 3 and not both nought (the mover's own square always takes the whole step), and the
+     * share of the step it takes, 0 to 1.
+     */
+    private float[] square(JsonValue item) throws EntryRefused {
+        String shape = "a square is [right, ahead, share]: two whole blocks from -" + DataKeys.SQUARE_REACH
+            + " to "
+            + DataKeys.SQUARE_REACH
+            + ", not both 0, and a share from 0 to 1";
+        if (item.kind != JsonValue.Kind.ARRAY || item.items()
+            .size() != 3) throw new EntryRefused(item, shape);
+        float[] square = new float[3];
+        for (int i = 0; i < 3; i++) {
+            JsonValue n = item.items()
+                .get(i);
+            if (n.kind != JsonValue.Kind.NUMBER || (i < 2 && !n.isWhole())) throw new EntryRefused(n, shape);
+            square[i] = (float) n.number();
+        }
+        if (Math.abs(square[0]) > DataKeys.SQUARE_REACH || Math.abs(square[1]) > DataKeys.SQUARE_REACH
+            || (square[0] == 0f && square[1] == 0f)
+            || square[2] < 0f
+            || square[2] > 1f) throw new EntryRefused(item, shape);
+        return square;
     }
 
     private String texture(DataKeys.Key key, JsonValue v) throws EntryRefused {

@@ -2,6 +2,7 @@ package com.trmtgtnh.mixin;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.NetHandlerPlayClient;
+import net.minecraft.network.play.server.SPacketCustomPayload;
 import net.minecraft.network.play.server.SPacketJoinGame;
 import net.minecraft.network.play.server.SPacketRespawn;
 import net.minecraft.network.play.server.SPacketUnloadChunk;
@@ -16,7 +17,7 @@ import com.trmtgtnh.client.ClientProxy;
 
 /**
  * The client's clears of its wear and lights, queued as their packets arrive so they keep their place among this mod's
- * own packets (spec PN33, PN34; 0.9.222).
+ * own packets (0.9.222).
  *
  * <p>
  * See {@link ClearsInPacketOrder}, which holds what this does and why. At the head, so the run on the network thread
@@ -37,8 +38,10 @@ public class MixinClearsInPacketOrder {
     /**
      * A join, which also forgets the server's protocol: a join is a new server, or a proxy's move to another without
      * leaving this one, which reaches no tick without a world, so the last server's protocol is forgotten before this
-     * one's rules name its own (review R30, 0.9.229, TrmtNetwork.joinedServer). On both runs a join has: each comes
-     * before the hello this world's first tick sends, and so before the rules that answer it.
+     * one's rules name its own (0.9.229, TrmtNetwork.joinedServer). On both runs a join has: each comes before the
+     * hello this world's first tick sends, and so before the rules that answer it. And a login during a visit is a
+     * proxy's move to another server, so the last visit is handed back ({@code ClientProxy.joinedServer}, 1.0.2), on
+     * the client thread's run alone, so it is asked once.
      */
     @Inject(method = "handleJoinGame", at = @At("HEAD"), require = 1)
     private void trmt$joined(SPacketJoinGame packet, CallbackInfo ci) {
@@ -48,6 +51,19 @@ public class MixinClearsInPacketOrder {
             packet.getDimension(),
             ClientProxy::forgetWorld);
         com.trmtgtnh.network.TrmtNetwork.joinedServer();
+        if (Minecraft.getMinecraft()
+            .isCallingFromMinecraftThread()) ClientProxy.joinedServer();
+    }
+
+    /**
+     * A server's brand heard, so a proxy that moves this client by a respawn alone (BungeeCord) is a new visit (1.0.2;
+     * {@link ClientProxy#heardBrand}). At the tail, which only the client thread's run reaches: the handler hands
+     * itself on and returns by throwing first. Optional, unlike the clears above: without it only that switch goes
+     * unheard, as before.
+     */
+    @Inject(method = "handleCustomPayload", at = @At("TAIL"), require = 0)
+    private void trmt$brandHeard(SPacketCustomPayload packet, CallbackInfo ci) {
+        if ("MC|Brand".equals(packet.getChannelName())) ClientProxy.heardBrand();
     }
 
     @Inject(method = "handleRespawn", at = @At("HEAD"), require = 1)

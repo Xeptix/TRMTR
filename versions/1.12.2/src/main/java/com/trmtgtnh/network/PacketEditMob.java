@@ -171,7 +171,7 @@ public class PacketEditMob implements IMessage {
         if (name.isEmpty()) return null;
         String looser = null;
         for (net.minecraftforge.fml.common.registry.EntityEntry known : net.minecraftforge.fml.common.registry.ForgeRegistries.ENTITIES) {
-            // The registry name is what is written (0.9.223, spec WH4); a stack made before then holds the short
+            // The registry name is what is written (0.9.223); a stack made before then holds the short
             // name, which is matched to the same entry and written as its registry name.
             String key = known.getRegistryName() == null ? null : known.getRegistryName()
                 .toString();

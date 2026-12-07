@@ -23,16 +23,15 @@ import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.ModContainer;
 
 /**
- * The 1.12.2 edition's data read (W3 spec 2.2 and 2.3, task T4, carried in T16): when the data files are read, the table they make,
- * and the one summary line each read ends with.
+ * The 1.12.2 edition's data read (and 2.3, carried in): when the data files are read, the table they make, and the
+ * one summary line each read ends with.
  *
  * <p>
- * <strong>When.</strong> At pre-init, straight after the config is loaded and before the first
- * {@code SurfaceRegistry.resolve} (spec 2.2: "1.7.10 and 1.12.2 at pre-init after the config"); again on
- * {@code /trmt reload} ({@code ConfigReload.fromDisk}); and on a client, whenever a resource reload finds that the
- * enabled packs give other data files than before ({@code client.PackData}). Each read builds a new table and
- * publishes it whole, as {@code resolve} publishes its own, so a reader on another thread sees one read or the next and
- * never half of one.
+ * <strong>When.</strong> At pre-init, straight after the config is loaded and before the first {@code
+ * SurfaceRegistry.resolve} ("1.7.10 and 1.12.2 at pre-init after the config"); again on {@code /trmt reload} ({@code
+ * ConfigReload.fromDisk}); and on a client, whenever a resource reload finds that the enabled packs give other data
+ * files than before ({@code client.PackData}). Each read builds a new table and publishes it whole, as {@code resolve}
+ * publishes its own, so a reader on another thread sees one read or the next and never half of one.
  *
  * <p>
  * <strong>What is held.</strong> The mod files' and the config folder's files from the last full read, and the
@@ -40,7 +39,7 @@ import net.minecraftforge.fml.common.ModContainer;
  * and a {@code /trmt reload} on the integrated server's thread never touches the client's pack list.
  *
  * <p>
- * <strong>What it changes in play</strong> (T5): {@code SurfaceRegistry.resolve} reads its families, cover,
+ * <strong>What it changes in play</strong>: {@code SurfaceRegistry.resolve} reads its families, cover,
  * resistance and repair ({@code SurfaceData}) and folds its fingerprint into the table's; {@code multiplierFor} reads
  * its wearers ({@code DataWearers}); the texture build reads each block's look ({@code BlockLooks}). It is shown by
  * {@code /trmt data}.
@@ -208,7 +207,7 @@ public final class DataLoad {
     }
 
     /**
-     * The data files the plugins gave from code ({@code Registrar.data}, W3 T7), handed over once their plugins are
+     * The data files the plugins gave from code ({@code Registrar.data}), handed over once their plugins are
      * loaded: each counts as its own mod's jar in the load order, is kept for every later read, and the table is
      * published again with them. Never throws.
      */

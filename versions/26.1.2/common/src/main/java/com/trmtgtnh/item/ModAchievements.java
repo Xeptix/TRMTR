@@ -33,7 +33,7 @@ import com.trmtgtnh.config.TrmtConfig;
  * <p>
  * The other edition refuses to register an achievement for a feature the config has switched off, so
  * that nothing unreachable sits on the page - nothing at all with general.achievements off. From 0.9.228
- * the files load on the same conditions (spec BP30, BP33; Xep: "Match 1.7.10"): each names the switches
+ * the files load on the same conditions: each names the switches
  * that must all be on for it under every loader's own key - NeoForge's {@code neoforge:conditions},
  * Forge's {@code forge:condition}, Fabric's {@code fabric:load_conditions} - as one condition,
  * {@code trmtgtnh:settings}, which each loader's module registers and every one answers by
@@ -137,8 +137,8 @@ public final class ModAchievements {
 
     /**
      * The advancements that hang from nothing in 1.7.10 - Ground Underfoot, It Lives, the four books read and The Whole
-     * Shelf - where the award walk stops (0.9.227, spec BP34). The tab here hangs the golem and the books from the tamper
-     * and the book-read ones from Mk I, a picture decided for this version (BP32); walked through that picture, opening
+     * Shelf - where the award walk stops (0.9.227). The tab here hangs the golem and the books from the tamper
+     * and the book-read ones from Mk I, a picture decided for this version; walked through that picture, opening
      * any guide also granted Ground Underfoot and Well Read, building a golem granted Ground Underfoot, and The Whole
      * Shelf came after three books. 1.7.10's chain gives each of these alone.
      */
@@ -162,8 +162,7 @@ public final class ModAchievements {
      */
     private static void award(Player player, Identifier which) {
         if (which == null || !(player instanceof ServerPlayer)) return;
-        // The switch the 1.7.10 edition asks before it registers anything: off, nothing is awarded (0.9.222, spec
-        // BP30). From 0.9.228 the files load on it too (see SWITCHES), and this still refuses a grant between a switch
+        // The switch the 1.7.10 edition asks before it registers anything: off, nothing is awarded. From 0.9.228 the files load on it too (see SWITCHES), and this still refuses a grant between a switch
         // turned off and the /reload that drops the files.
         if (!com.trmtgtnh.config.TrmtConfig.achievements) return;
         ServerPlayer real = (ServerPlayer) player;
@@ -178,7 +177,7 @@ public final class ModAchievements {
         // Everything it hangs from first, root down, as the 1.7.10 edition hands its achievements over - there the game
         // dropped one whose parent was still locked, so the chain was walked, and crafting a Reinforcing book gave Set in
         // Stone, By the Cubic Yard and Ground Underfoot with it. An advancement here is granted alone, so until 0.9.222
-        // the book gave one and no other (spec BP34). Only this mod's own.
+        // the book gave one and no other. Only this mod's own.
         java.util.List<AdvancementHolder> chain = new java.util.ArrayList<AdvancementHolder>();
         for (AdvancementHolder at = advancement; at != null; at = at.value()
             .parent()

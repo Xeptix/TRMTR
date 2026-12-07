@@ -12,7 +12,7 @@ import com.trmtgtnh.surface.SurfaceFamily;
 import com.trmtgtnh.util.MobWear;
 
 /**
- * Every key of data format 1, in one table (W3 spec 2.1; trmtr-api 1.0.0).
+ * Every key of data format 1, in one table (trmtr-api 1.0.0).
  *
  * <p>
  * This table is what the reader accepts, and it is held to its record: {@code tools/check_tools.py}'s
@@ -41,7 +41,7 @@ public final class DataKeys {
 
     /** The trmtr-api version whose keys this table is: a file's {@code requires} newer than this is skipped. */
     public static final int API_MAJOR = 1;
-    public static final int API_MINOR = 0;
+    public static final int API_MINOR = 1;
 
     /** At most this many entries in one file. */
     public static final int MAX_ENTRIES = 4096;
@@ -64,7 +64,8 @@ public final class DataKeys {
         STRINGS("list of strings"),
         TEXTURE("texture name"),
         TEXTURES("list of texture names"),
-        BOXES("list of boxes");
+        BOXES("list of boxes"),
+        SQUARES("list of squares");
 
         /** The record's word for the type. */
         public final String words;
@@ -78,7 +79,8 @@ public final class DataKeys {
                 || this == ENTITIES
                 || this == STRINGS
                 || this == TEXTURES
-                || this == BOXES;
+                || this == BOXES
+                || this == SQUARES;
         }
     }
 
@@ -134,12 +136,18 @@ public final class DataKeys {
         }
     }
 
+    /**
+     * {@code resistanceOf}'s values (trmtr-api 1.1): every built-in family's key, each of which has a resistance
+     * setting of its own ({@code families.<key>.resistance}).
+     */
+    public static final List<String> FAMILIES = familyKeys(false, false);
+
     /** {@code family}'s values: every built-in family's key, and {@code none}. */
     public static final List<String> FAMILIES_AND_NONE = familyKeys(false, true);
 
     /**
      * {@code wearsThroughTo}'s values: the families with stages, the only ones ground can wear through to, and
-     * {@code none} (alone: the block sinks as itself, whatever its family wears through to; W3 T9).
+     * {@code none} (alone: the block sinks as itself, whatever its family wears through to).
      */
     public static final List<String> STAGED_FAMILIES_AND_NONE = familyKeys(true, true);
 
@@ -174,6 +182,20 @@ public final class DataKeys {
             "nether_charred",
             "end_bleached"));
 
+    /**
+     * A pattern's {@code base} values: every look but the one that takes a cover off, which works from two faces and
+     * not one (trmtr-api 1.1.0; {@code CustomPattern.COVER_LOOK}).
+     */
+    public static final List<String> BASE_LOOK_IDS = withoutCover(LOOK_IDS);
+
+    /** A pattern's {@code direction} values: where on the face its wear starts and which way it spreads. */
+    public static final List<String> DIRECTIONS = Collections
+        .unmodifiableList(Arrays.asList("none", "centre", "edges", "along", "across"));
+
+    /** A pattern's id: {@code ns:name}, lower case, the namespace its file's own as a block's is its mod's. */
+    public static final java.util.regex.Pattern PATTERN_ID = java.util.regex.Pattern
+        .compile("^[a-z0-9_.-]+:[a-z0-9_./-]+$");
+
     /* The table. One key per line, in the shape the format guard reads; see the class comment. */
     // @formatter:off
     private static final Key[] TABLE = {
@@ -184,6 +206,7 @@ public final class DataKeys {
         key("families", "blocks", Type.BLOCKS, REQUIRED).items(1, ANY),
         key("families", "family", Type.STRING, OPTIONAL).values(FAMILIES_AND_NONE),
         key("families", "resistance", Type.NUMBER, OPTIONAL).range(1.0, 64.0),
+        key("families", "resistanceOf", Type.STRING, OPTIONAL).values(FAMILIES),
         key("families", "repairWith", Type.BLOCKS, OPTIONAL).items(1, ANY),
         key("families", "cover", Type.STRING, OPTIONAL).values("breaks", "holds"),
         key("families", "wearsThroughTo", Type.STRINGS, OPTIONAL).items(1, ANY).values(STAGED_FAMILIES_AND_NONE),
@@ -194,6 +217,7 @@ public final class DataKeys {
         key("looks", "innerLayer", Type.TEXTURE, OPTIONAL),
         key("looks", "stages", Type.TEXTURES, OPTIONAL).items(2, 16),
         key("looks", "turns", Type.BOOLEAN, OPTIONAL),
+        key("looks", "pattern", Type.STRING, OPTIONAL),
         key("shapes", "blocks", Type.BLOCKS, REQUIRED).items(1, ANY),
         key("shapes", "shape", Type.STRING, REQUIRED).values("full", "slab", "stair", "boxes"),
         key("shapes", "state", Type.OBJECT, OPTIONAL),
@@ -204,12 +228,32 @@ public final class DataKeys {
         key("wearers", "entities", Type.ENTITIES, REQUIRED).items(1, ANY),
         key("wearers", "multiplier", Type.NUMBER, OPTIONAL).range(0.0, 4.0),
         key("wearers", "group", Type.STRING, OPTIONAL).values(MOB_GROUPS),
+        key("patterns", "id", Type.STRING, REQUIRED),
+        key("patterns", "fallback", Type.STRING, REQUIRED).values(LOOK_IDS),
+        key("patterns", "base", Type.STRING, OPTIONAL).values(BASE_LOOK_IDS),
+        key("patterns", "noiseScale", Type.NUMBER, OPTIONAL).range(1.0, 16.0),
+        key("patterns", "edgeSoftness", Type.NUMBER, OPTIONAL).range(0.0, 1.0),
+        key("patterns", "direction", Type.STRING, OPTIONAL).values(DIRECTIONS),
+        key("patterns", "falloff", Type.NUMBER, OPTIONAL).range(0.25, 4.0),
+        key("patterns", "roughness", Type.NUMBER, OPTIONAL).range(0.0, 1.0),
+        key("patterns", "reach", Type.NUMBER, OPTIONAL).range(0.0, 1.0),
+        key("patterns", "mask", Type.TEXTURE, OPTIONAL),
+        key("patterns", "blocks", Type.BLOCKS, OPTIONAL).items(1, ANY),
+        key("spreads", "entities", Type.ENTITIES, REQUIRED).items(1, ANY),
+        key("spreads", "step", Type.SQUARES, OPTIONAL).items(1, 24),
+        key("spreads", "mount", Type.SQUARES, OPTIONAL).items(1, 24),
+        key("spreads", "blastReach", Type.NUMBER, OPTIONAL).range(0.25, 4.0),
+        key("spreads", "blastFalloff", Type.NUMBER, OPTIONAL).range(0.25, 4.0),
+        key("spreads", "blastRagged", Type.BOOLEAN, OPTIONAL),
         key("plugin", "format", Type.INTEGER, REQUIRED).range(1, 1),
         key("plugin", "requires", Type.STRING, OPTIONAL),
         key("plugin", "_", Type.ANYTHING, OPTIONAL),
         key("plugin", "class", Type.STRING, REQUIRED),
     };
     // @formatter:on
+
+    /** A square is [right, ahead, share]: two whole blocks from the mover, each -3 to 3, and a share of 0 to 1. */
+    public static final int SQUARE_REACH = 3;
 
     /** A box is six whole pixels, each 0 to 16. */
     public static final int BOX_NUMBERS = 6;
@@ -239,7 +283,7 @@ public final class DataKeys {
 
     /**
      * The keys of one kind: {@code file} (every file's top level), {@code families}, {@code looks}, {@code shapes},
-     * {@code wearers} (their entries) or {@code plugin}. Empty for a kind this format does not have.
+     * {@code wearers}, {@code patterns} (their entries) or {@code plugin}. Empty for a kind this format does not have.
      */
     public static Map<String, Key> of(String kind) {
         Map<String, Key> keys = BY_KIND.get(kind);
@@ -249,6 +293,12 @@ public final class DataKeys {
     /** Every key, in the table's order. */
     public static List<Key> all() {
         return Collections.unmodifiableList(Arrays.asList(TABLE));
+    }
+
+    private static List<String> withoutCover(List<String> looks) {
+        List<String> out = new ArrayList<String>(looks);
+        out.remove("grass");
+        return Collections.unmodifiableList(out);
     }
 
     private static List<String> familyKeys(boolean stagedOnly, boolean withNone) {

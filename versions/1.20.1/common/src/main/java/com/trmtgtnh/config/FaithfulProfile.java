@@ -21,8 +21,7 @@ import com.trmtgtnh.original.Vegetation;
 import com.trmtgtnh.surface.SurfaceFamily;
 
 /**
- * Faithful Mode: grass, dirt, sand, leaves and plants worn and healed by the original mod's numbers (0.9.229 W5;
- * docs/goals/0.9.229-w5-spec.md, 2.1).
+ * Faithful Mode: grass, dirt, sand, leaves and plants worn and healed by the original mod's numbers (0.9.229).
  *
  * <p>
  * One switch, {@code presets.faithful}, first on the presets tab, and one heading, {@code faithful}, holding the
@@ -38,13 +37,13 @@ import com.trmtgtnh.surface.SurfaceFamily;
  * figures for those five stay in the file untouched and come back on the first read with the switch off. Each read
  * starts again from the file, so nothing of Faithful Mode is left behind on the objects either.
  *
- * <p>
- * What is applied here is what the family settings can carry: the stage counts the pictures are cut to, the thresholds
- * and their flat curve, the grass-to-dirt wear-through, sand's drawn depth, and the trampling switches and drop chances
- * for leaves and plants. The chains themselves come from {@link FaithfulChains} in {@code ErosionChain.rebuild}, and
- * each step's threshold is drawn from the family it shows ({@code ErosionChain.pace}). The rest of the heading - the
- * wear and heal switches of grass, dirt and sand, the three multipliers, the heal days per stage and the plant list -
- * is read and held here for the wear, heal and trampling code to ask (spec 2.3 to 2.6).
+ * <p> What is applied here is what the family settings can carry: the stage counts the pictures are cut to,
+ * the thresholds and their flat curve, the grass-to-dirt wear-through, sand's drawn depth, and the trampling
+ * switches and drop chances for leaves and plants. The chains themselves come from {@link FaithfulChains} in
+ * {@code ErosionChain.rebuild}, and each step's threshold is drawn from the family it shows ({@code
+ * ErosionChain.pace}). The rest of the heading - the wear and heal switches of grass, dirt and sand, the three
+ * multipliers, the heal days per stage and the plant list - is read and held here for the wear, heal and
+ * trampling code to ask.
  *
  * <p>
  * The other seven families keep this mod's own numbers (spec question 2).
@@ -58,14 +57,23 @@ public final class FaithfulProfile {
     public static final String SWITCH = "faithful";
 
     /**
-     * Whether worn plain dirt heals into grass, as the original's always does (spec 2.4, question 3). Not a key of the
-     * original's file, so not in {@link OriginalSettings#KEYS}: a choice about how faithful to be, on by default.
+     * Whether worn plain dirt heals on into grass, as the original's 0.5.1 did. Off by default, because 0.6 heals worn
+     * dirt that began as plain dirt back to plain dirt and Faithful Mode follows 0.6. Not a key of the original's file,
+     * so not in {@link OriginalSettings#KEYS}: a choice about how faithful to be.
      */
-    public static final String HEALS_TO_GRASS = CATEGORY + ".dirtHealsToGrass";
+    public static final String PLAIN_DIRT_TO_GRASS = CATEGORY + ".plainDirtHealsToGrass";
 
     /**
-     * Whether the coarse end heals a stage about a minute after it forms, as the original's does by a side effect of
-     * writing it no record (spec 2.4, question 4). Not a key of the original's file; off by default.
+     * The name {@link #PLAIN_DIRT_TO_GRASS} replaced. It was on by default, so a file holding it cannot say whether
+     * anyone chose it, and it is dropped rather than carried: carried, every file written before would keep 0.5.1's
+     * heal.
+     */
+    static final String HEALS_TO_GRASS_WAS = "dirtHealsToGrass";
+
+    /**
+     * Whether the coarse end heals a stage about a minute after it forms, as the original's 0.5.1 did by a side effect
+     * of writing it no record. Off by default: 0.6 gives the coarse end a clock of its own, its coarseHealDays. Not a
+     * key of the original's file.
      */
     public static final String COARSE_FLICKER = CATEGORY + ".coarseFlicker";
 
@@ -117,10 +125,10 @@ public final class FaithfulProfile {
     }
 
     /**
-     * Which of the original's three kinds of walker this is (spec 2.3): a player, a mob on a lead, or any other mob,
-     * which the original never lets wear anything. A led mob counts as led only while the lead switch
-     * ({@code erodeFromLeashedMobs}) is on, as for this mod's own wear (Codex review R17): with it off, a mob its group
-     * lets in still wears this mod's families, but on a lead it is a loose mob to Faithful's five.
+     * Which of the original's three kinds of walker this is: a player, a mob on a lead, or any other mob, which
+     * the original never lets wear anything. A led mob counts as led only while the lead switch ({@code
+     * erodeFromLeashedMobs}) is on, as for this mod's own wear: with it off, a mob its group lets in still wears
+     * this mod's families, but on a lead it is a loose mob to Faithful's five.
      */
     public static FaithfulWear.Mover moverOf(LivingEntity walker) {
         if (walker instanceof Player) return FaithfulWear.Mover.PLAYER;
@@ -163,11 +171,12 @@ public final class FaithfulProfile {
     }
 
     /**
-     * Whether wear past a threshold goes on toward the next step: always, but for a walker's step over one of Faithful
-     * Mode's families while it is on. The original's counter starts again from nought at every stage change
-     * ({@code trmt$tryTransform}), so its passes round up stage by stage - a leashed mob takes 18 passes from grass to
-     * bare earth at the least, not 16 - and Faithful Mode does the same (director, 2026-10-30). A blast, a landing or
-     * a tamper still carries its surplus, as in this mod everywhere, since the original has none of them.
+     * Whether wear past a threshold goes on toward the next step: always, but for a walker's step over one of
+     * Faithful Mode's families while it is on. The original's counter starts again from nought at every stage
+     * change ({@code trmt$tryTransform}), so its passes round up stage by stage - a leashed mob takes 18 passes
+     * from grass to bare earth at the least, not 16 - and Faithful Mode does the same (director). A blast, a
+     * landing or a tamper still carries its surplus, as in this mod everywhere, since the original has none of
+     * them.
      */
     public static boolean carriesSurplus(SurfaceFamily base, boolean walked) {
         return !(walked && owns(base));
@@ -196,8 +205,8 @@ public final class FaithfulProfile {
     }
 
     /**
-     * Whether covered ground of this base heals at once (spec 2.4): one of Faithful Mode's three, whose original turned
-     * an eroded block back into its vanilla block the moment anything that occludes stood on it, whatever its heal
+     * Whether covered ground of this base heals at once: one of Faithful Mode's three, whose original turned an
+     * eroded block back into its vanilla block the moment anything that occludes stood on it, whatever its heal
      * toggle said.
      */
     public static boolean healsWhenCovered(SurfaceFamily base) {
@@ -205,32 +214,32 @@ public final class FaithfulProfile {
     }
 
     /**
-     * Whether rain falling on worn ground of this base shortens its days ({@code wetRecoverySpeed}): every base but
-     * Faithful Mode's three while it is on, because the original knows no weather and its days are its days, rain or
-     * shine (spec 2.4: the stage's figure, divided by the global healing speeds alone).
+     * Whether rain falling on worn ground of this base shortens its days ({@code wetRecoverySpeed}): every base
+     * but Faithful Mode's three while it is on, because the original knows no weather and its days are its days,
+     * rain or shine.
      */
     public static boolean rainMends(SurfaceFamily base) {
         return !healsFaithfully(base);
     }
 
-    /** Whether worn ground of this base heals in half the days when nothing worn is around it (spec 2.4). */
+    /** Whether worn ground of this base heals in half the days when nothing worn is around it. */
     public static boolean healsFasterAlone(SurfaceFamily base) {
         return healsFaithfully(base);
     }
 
     /**
-     * The days a stage at this index of the base's chain waits untouched before it steps back one (spec 2.4): for
-     * Faithful Mode's three, the {@code faithful} heading's figure for that stage, the coarse end's about a minute
-     * while {@link #COARSE_FLICKER} is on, halved when {@code isolated}, then divided by this mod's healing and overall
-     * speeds as every family's is; {@code ours} for every other base, for an index the original has no figure for, and
-     * for all of them with the switch off.
+     * The days a stage at this index of the base's chain waits untouched before it steps back one: for Faithful
+     * Mode's three, the {@code faithful} heading's figure for that stage, the coarse end's about a minute while
+     * {@link #COARSE_FLICKER} is on, halved when {@code isolated}, then divided by this mod's healing and overall
+     * speeds as every family's is; {@code ours} for every other base, for an index the original has no figure for,
+     * and for all of them with the switch off.
      */
     public static double healDays(SurfaceFamily base, int index, boolean isolated, double ours) {
         if (!healsFaithfully(base)) return ours;
         double days;
         if (switchedOn(COARSE_FLICKER) && FaithfulHeal.coarseEnd(base, index)) {
-            // The original's coarse end has no record, so it never waits its days at all, isolated or not: it goes
-            // back at its first random tick.
+            // 0.5.1's coarse end has no record, so it never waits its days at all, isolated or not: it goes back at
+            // its first random tick.
             days = FaithfulHeal.RANDOM_TICK_DAYS;
         } else {
             days = FaithfulHeal.days(
@@ -247,36 +256,34 @@ public final class FaithfulProfile {
     }
 
     /**
-     * Whether the step back from this index turns worn plain dirt into grass, at grass's bare earth (spec 2.4): plain
-     * dirt's first worn stage, while Faithful Mode is on and {@link #HEALS_TO_GRASS} is. Off, it heals back to plain
-     * dirt as this mod's own dirt does.
+     * Whether the step back from this index turns worn plain dirt into grass, at grass's bare earth: plain dirt's
+     * first worn stage, while Faithful Mode is on and {@link #PLAIN_DIRT_TO_GRASS} is, as 0.5.1 healed it. Off, the
+     * default, it heals back to plain dirt, as 0.6 heals dirt that began as plain dirt. A record's base is the ground
+     * the square began as, so a plain dirt base is exactly 0.6's {@code from_dirt}.
      */
     public static boolean healsIntoGrass(SurfaceFamily base, int index) {
-        return healsFaithfully(base) && switchedOn(HEALS_TO_GRASS) && FaithfulHeal.healsIntoGrass(base, index);
+        return healsFaithfully(base) && switchedOn(PLAIN_DIRT_TO_GRASS) && FaithfulHeal.healsIntoGrass(base, index);
     }
 
     /**
-     * Whether covered ground at this index of the base's chain goes back to dirt rather than to its own block: grass
-     * worn to earth, which the original's covered {@code eroded_dirt} left as dirt, while Faithful Mode is on and
-     * {@link #HEALS_TO_GRASS} is (the director's reading of W5 T3's departure 2). Off, a square keeps the ground it
-     * started as, as plain dirt healing does.
+     * Whether covered ground at this index of the base's chain goes back to dirt rather than to its own block:
+     * grass worn to earth, which the original's covered {@code eroded_dirt} leaves as dirt in 0.5.1 and 0.6 alike,
+     * while Faithful Mode is on.
      */
     public static boolean coveredToDirt(SurfaceFamily base, int index) {
-        return base == SurfaceFamily.GRASS && healsFaithfully(base)
-            && switchedOn(HEALS_TO_GRASS)
-            && index >= FaithfulHeal.bareEarth();
+        return base == SurfaceFamily.GRASS && healsFaithfully(base) && index >= FaithfulHeal.bareEarth();
     }
 
     /**
-     * Whether this step back grows short grass on the square, for a roll between 0 and 1 (spec 2.4): a step back
-     * between worn turf stages of grass, at the original's 5%, while Faithful Mode is on.
+     * Whether this step back grows short grass on the square, for a roll between 0 and 1: a step back between worn
+     * turf stages of grass, at the original's 5%, while Faithful Mode is on.
      */
     public static boolean sprouts(SurfaceFamily base, int index, double roll) {
         return healsFaithfully(base) && FaithfulHeal.sprouts(base, index, roll);
     }
 
     /**
-     * Whether a tall grass trampled down becomes short grass and stops there rather than breaking (spec 2.6): a plant
+     * Whether a tall grass trampled down becomes short grass and stops there rather than breaking: a plant
      * trampled while Faithful Mode is on, as the original's did.
      */
     public static boolean shortensTallGrass(SurfaceFamily target) {
@@ -284,8 +291,9 @@ public final class FaithfulProfile {
     }
 
     /**
-     * Whether bone meal on worn ground of this base mends as the original's did (spec 2.6): the aimed square alone,
-     * one stage, free of any block. Grass, dirt and sand while Faithful Mode is on; with it off, this mod's patch.
+     * Whether bone meal on worn ground of this base mends as the original's 0.6 does: the aimed square, its sides and
+     * its corners, one stage each, free of any block ({@code server.FaithfulArea}). Grass, dirt and sand while
+     * Faithful Mode is on, sand then refused ({@link #refusesBoneMeal}); with it off, this mod's patch.
      */
     public static boolean mendsOneStage(SurfaceFamily base) {
         return healsFaithfully(base);
@@ -297,8 +305,8 @@ public final class FaithfulProfile {
     }
 
     /**
-     * Whether a brush gives worn ground of this base back a stage as the original's did (spec 2.6, W5 T17): sand,
-     * while Faithful Mode is on. Asked by {@code server.FaithfulBrush}, in the editions that have a brush (1.20.1 on).
+     * Whether a brush gives worn ground of this base back a stage as the original's did: sand, while Faithful Mode
+     * is on. Asked by {@code server.FaithfulBrush}, in the editions that have a brush (1.20.1 on).
      */
     public static boolean brushes(SurfaceFamily base) {
         return base == SurfaceFamily.SAND && healsFaithfully(base);
@@ -314,6 +322,38 @@ public final class FaithfulProfile {
     public static String[] plants() {
         Object value = values.get("faithful.vegetation.blocks");
         return value instanceof String[] ? ((String[]) value).clone() : new String[0];
+    }
+
+    /** {@link #plants()} as names to match, made once for each reading of the heading. */
+    private static volatile Object[] plantsRead = { null, java.util.Collections.<String>emptySet() };
+
+    /**
+     * Whether Faithful Mode tramples this plant: one of {@code faithful.vegetation.blocks}, the original's {@code
+     * erodableVegetation}, named as this edition names it, case aside. The original tramples the plants of its
+     * list and no others, whatever family this mod would give them, so while Faithful Mode runs plants this is the
+     * whole question; until 1.0.2 the list was read and nothing asked it. The 1.7.10 edition's, by name alone, as
+     * this edition names a plant.
+     */
+    public static boolean tramplesPlant(String registryName) {
+        if (registryName == null) return false;
+        return plantNames().contains(registryName.toLowerCase(java.util.Locale.ROOT));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static java.util.Set<String> plantNames() {
+        Object[] read = plantsRead;
+        Map<String, Object> now = values;
+        if (read[0] == now) return (java.util.Set<String>) read[1];
+        java.util.Set<String> names = new java.util.HashSet<String>();
+        for (String each : plants()) {
+            if (each == null) continue;
+            String name = each.trim()
+                .toLowerCase(java.util.Locale.ROOT);
+            if (!name.isEmpty()) names.add(name);
+        }
+        java.util.Set<String> made = java.util.Collections.unmodifiableSet(names);
+        plantsRead = new Object[] { now, made };
+        return made;
     }
 
     /**
@@ -334,13 +374,13 @@ public final class FaithfulProfile {
      * {@code ServerRules.reassert}.
      */
     public static void apply(ConfigFile config) {
-        // The server's switch while its rules are held, the file's otherwise (spec 2.7; Codex review R15, finding 2):
-        // the chains a client places a server's records on have to be the server's, and so does the pace it shows.
+        // The server's switch while its rules are held, the file's otherwise: the chains a client places a server's
+        // records on have to be the server's, and so does the pace it shows.
         on = ServerRules.faithful(declareSwitch(config));
         FaithfulChains.switchTo(on);
         values = Collections.unmodifiableMap(read(config));
-        // This mod's own chains, from the player's numbers while they are still the live ones, so a record worn along
-        // them is placed by how far along it was once Faithful Mode's chains replace them (Codex review R15).
+        // This mod's own chains, from the player's numbers while they are still the live ones, so a record worn
+        // along them is placed by how far along it was once Faithful Mode's chains replace them.
         if (on) ErosionChain.keepOwn();
         if (on) write();
     }
@@ -370,7 +410,7 @@ public final class FaithfulProfile {
                     break;
             }
         }
-        out.put(HEALS_TO_GRASS, Boolean.TRUE);
+        out.put(PLAIN_DIRT_TO_GRASS, Boolean.FALSE);
         out.put(COARSE_FLICKER, Boolean.FALSE);
         return out;
     }
@@ -448,15 +488,21 @@ public final class FaithfulProfile {
                     break;
             }
         }
-        // This mod's two choices about how faithful the healing is (spec questions 3 and 4), after the original's own.
+        // This mod's two choices about how faithful the healing is, after the original's own: each keeps one of
+        // 0.5.1's heals, off by default because Faithful Mode follows 0.6.
+        if (config.getCategory(CATEGORY)
+            .containsKey(HEALS_TO_GRASS_WAS)) {
+            config.getCategory(CATEGORY)
+                .remove(HEALS_TO_GRASS_WAS);
+        }
         out.put(
-            HEALS_TO_GRASS,
+            PLAIN_DIRT_TO_GRASS,
             Boolean.valueOf(
                 config.getBoolean(
-                    keyOf(HEALS_TO_GRASS),
+                    keyOf(PLAIN_DIRT_TO_GRASS),
                     CATEGORY,
-                    true,
-                    "Whether worn dirt heals into grass under Faithful Mode, as in the original, where every worn earth stage heals on into turf even where it began as plain dirt. Off, worn plain dirt heals back to plain dirt.")));
+                    false,
+                    "Whether worn plain dirt heals on into grass under Faithful Mode, as in the original's version 0.5.1. Off, worn dirt that began as plain dirt heals back to plain dirt, as in its version 0.6.")));
         out.put(
             COARSE_FLICKER,
             Boolean.valueOf(
@@ -464,7 +510,7 @@ public final class FaithfulProfile {
                     keyOf(COARSE_FLICKER),
                     CATEGORY,
                     false,
-                    "Whether the coarse end of a path heals a stage about a minute after it forms under Faithful Mode, as the original's did because it kept no record of it, so a busy path's end flickers between worn earth and coarse dirt. Off, the coarse end waits its coarseHealDays like any other stage.")));
+                    "Whether the coarse end of a path heals a stage about a minute after it forms under Faithful Mode, as in the original's version 0.5.1, which kept no record of it, so a busy path's end flickers between worn earth and coarse dirt. Off, the coarse end waits its coarseHealDays like any other stage, as in its version 0.6.")));
         return out;
     }
 
@@ -501,17 +547,17 @@ public final class FaithfulProfile {
             // asks this list whether a record showing dirt still belongs to grass when the chain moves under it.
             live.wearsThroughTo = base == SurfaceFamily.GRASS ? new String[] { SurfaceFamily.DIRT.key() }
                 : new String[0];
-            // The heal clock asks healDays per stage (spec 2.4); this one figure a family is what the wear table, the
-            // screen and a visiting client's rules are shown: the first stage's, which is every turf stage's and every
-            // worn earth stage's at 0.5.1's numbers.
+            // The heal clock asks healDays per stage; this one figure a family is what the wear table, the screen
+            // and a visiting client's rules are shown: the first stage's, which is every turf stage's and every worn
+            // earth stage's at 0.5.1's numbers.
             live.healDaysPerStage = base == SurfaceFamily.DIRT ? number("faithful.dirtHealDays")
                 : perStageFirst(base == SurfaceFamily.GRASS ? "faithful.grassHealDays" : "faithful.sandHealDays");
             // Only sand sinks, and only as far as the original drew it. Grass and dirt keep the player's depth: a
             // Faithful chain never sinks them, and the other seven families' ruts into dirt are drawn by it.
             if (base == SurfaceFamily.SAND) live.maxSinkPixels = FaithfulChains.deepest(base);
             // Sand draws the original's own five pictures, which this mod carries and nothing else draws: its own
-            // sand look turns grey as it wears where the original's grows darker and warmer (R2, W5 T4). Grass's own
-            // look already follows the original's turf, and dirt is drawn as it always was.
+            // sand look turns grey as it wears where the original's grows darker and warmer. Grass's own look
+            // already follows the original's turf, and dirt is drawn as it always was.
             if (base == SurfaceFamily.SAND) live.wearPattern = FamilySettings.ORIGINAL_SAND_LOOK;
         }
         for (SurfaceFamily target : new SurfaceFamily[] { SurfaceFamily.LEAVES, SurfaceFamily.VEGETATION }) {

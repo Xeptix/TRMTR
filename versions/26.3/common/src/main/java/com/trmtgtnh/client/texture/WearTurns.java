@@ -1,9 +1,7 @@
 package com.trmtgtnh.client.texture;
 
 /**
- * How a worn block's rotation is shown: client.wearTurns (0.9.229; Xep, 2026-11-16,
- * docs/goals/0.9.229-rotation-spec.md:
- * "Turn and re-seed", "Build it").
+ * How a worn block's rotation is shown: client.wearTurns (0.9.229).
  *
  * <ul>
  * <li>{@link #BOTH}, the default: four differently seeded wear patterns, and each drawn turned by its position's own
@@ -66,8 +64,7 @@ public final class WearTurns {
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // When the turn starts: client.wearTurnStart (0.9.229; Xep, 2026-11-16, docs/goals/0.9.229-rotation-spec.md,
-    // "When the turn starts")
+    // When the turn starts: client.wearTurnStart (0.9.229)
     // ------------------------------------------------------------------------------------------------------------
 
     /**

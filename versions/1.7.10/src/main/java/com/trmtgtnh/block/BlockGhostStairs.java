@@ -11,8 +11,10 @@ import net.minecraft.entity.Entity;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.util.Vec3;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
@@ -387,6 +389,83 @@ public class BlockGhostStairs extends BlockStairs implements GhostBlock {
             default:
                 return upsideDown ? otherMinY < 0.5D : otherMaxY > 0.5D;
         }
+    }
+
+    /**
+     * The base of the stair, shaped as the stair this ghost stands in for: vanilla's own, read again through a view
+     * that answers this position's metadata with that stair's where {@link com.trmtgtnh.mixin.MixinStairMetadata}'s
+     * redirect did not apply (1.0.2). The redirect is optional, so a mod that redirects the same read keeps it and
+     * the game starts; this is the fallback, for this ghost's own shape. Where the redirect applied its read already
+     * answered with the stair's own, and the shape stands as vanilla gave it.
+     */
+    @Override
+    public void func_150147_e(IBlockAccess world, int x, int y, int z) {
+        super.func_150147_e(world, x, y, z);
+        if (!GhostStairs.shapeRedirected()) super.func_150147_e(GhostStairs.ownView(world), x, y, z);
+    }
+
+    /** The second piece, as {@link #func_150147_e}: the redirect's answer, or the fallback's where it did not apply. */
+    @Override
+    public boolean func_150145_f(IBlockAccess world, int x, int y, int z) {
+        boolean drawn = super.func_150145_f(world, x, y, z);
+        return GhostStairs.shapeRedirected() ? drawn : super.func_150145_f(GhostStairs.ownView(world), x, y, z);
+    }
+
+    /** The third piece, a corner's, as {@link #func_150147_e}. */
+    @Override
+    public boolean func_150144_g(IBlockAccess world, int x, int y, int z) {
+        boolean drawn = super.func_150144_g(world, x, y, z);
+        return GhostStairs.shapeRedirected() ? drawn : super.func_150144_g(GhostStairs.ownView(world), x, y, z);
+    }
+
+    /**
+     * What the crosshair meets on this stair. Vanilla's trace first, kept wherever the redirect read its metadata; and
+     * where it never did (a mod redirects the same read, 1.0.2), the stair's own pieces traced in its place,
+     * {@link #traceOwnShape}, since vanilla's reads this position's gradation as a bearing and there is no view of a
+     * {@code World} to hand it.
+     */
+    @Override
+    public MovingObjectPosition collisionRayTrace(World world, int x, int y, int z, Vec3 start, Vec3 end) {
+        MovingObjectPosition hit = super.collisionRayTrace(world, x, y, z, start, end);
+        if (GhostStairs.traceRedirected()) return hit;
+        return traceOwnShape(world, x, y, z, start, end);
+    }
+
+    /**
+     * The nearest of the stair's pieces a ray meets, the pieces vanilla's collision boxes are made of, shaped through
+     * the view that answers this position as the stair it stands in for: the base, the second piece, and a corner's
+     * third only where the second is drawn, as {@code BlockStairs.addCollisionBoxesToList} lays them. Leaves the bounds
+     * whole, as that does. Package-visible so the fallback is tried without a world.
+     */
+    MovingObjectPosition traceOwnShape(IBlockAccess world, int x, int y, int z, Vec3 start, Vec3 end) {
+        IBlockAccess own = GhostStairs.ownView(world);
+        double[][] pieces = new double[3][];
+        super.func_150147_e(own, x, y, z);
+        pieces[0] = bounds();
+        boolean second = super.func_150145_f(own, x, y, z);
+        pieces[1] = bounds();
+        if (second && super.func_150144_g(own, x, y, z)) pieces[2] = bounds();
+        setBlockBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        MovingObjectPosition nearest = null;
+        double closest = Double.MAX_VALUE;
+        for (double[] piece : pieces) {
+            if (piece == null) continue;
+            MovingObjectPosition met = AxisAlignedBB
+                .getBoundingBox(x + piece[0], y + piece[1], z + piece[2], x + piece[3], y + piece[4], z + piece[5])
+                .calculateIntercept(start, end);
+            if (met == null) continue;
+            double distance = met.hitVec.squareDistanceTo(start);
+            if (distance < closest) {
+                closest = distance;
+                nearest = new MovingObjectPosition(x, y, z, met.sideHit, met.hitVec);
+            }
+        }
+        return nearest;
+    }
+
+    /** The bounds a shape method just set, as minimum x, y, z then maximum. */
+    private double[] bounds() {
+        return new double[] { minX, minY, minZ, maxX, maxY, maxZ };
     }
 
     @SideOnly(Side.CLIENT)

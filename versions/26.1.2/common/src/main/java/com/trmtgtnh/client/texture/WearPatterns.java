@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import javax.imageio.ImageIO;
+import javax.imageio.stream.MemoryCacheImageInputStream;
 
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -234,7 +235,7 @@ public final class WearPatterns {
 
     /**
      * The original mod's five sand pictures at one rotation, each as the ratio it holds to vanilla sand, or null when
-     * any of them will not read (0.9.229 W5 T4). {@code sand_top_0} to {@code _4} are the original's
+     * any of them will not read (0.9.229). {@code sand_top_0} to {@code _4} are the original's
      * {@code eroded_sand_0} to {@code _4} pixel for pixel at rotation 0, and turned at the other three. Render thread,
      * as {@link #modulation} is.
      */
@@ -250,9 +251,7 @@ public final class WearPatterns {
     /**
      * One gradation of Faithful Mode's sand: the original's picture its place in the run falls on, multiplied into the
      * block's own face, so vanilla sand shows the original's picture exactly and a resource pack's sand wears as the
-     * original wore vanilla's. The gradations spread across the pictures as a looks file's authored pictures do
-     * ({@code BlockLooks.stagePicture}, which arrived with W3 T17 and replaced this edition's own copy of the
-     * arithmetic), so Faithful's stage k, drawn at k/4 of the run, lands on picture k. Pure: safe on any thread.
+     * original wore vanilla's. The gradations spread across the pictures as a looks file's authored pictures do ({@code BlockLooks.stagePicture}, which arrived with and replaced this edition's own copy of the arithmetic), so Faithful's stage k, drawn at k/4 of the run, lands on picture k. Pure: safe on any thread.
      */
     public static int[] originalSand(int[] top, int size, float[][] ratios, int stage, int stageCount) {
         float[] ratio = ratios[com.trmtgtnh.dataload.BlockLooks.stagePicture(stage, stageCount, ratios.length)];
@@ -382,7 +381,9 @@ public final class WearPatterns {
             Resource resource = resources.getResource(location)
                 .orElseThrow(() -> new java.io.FileNotFoundException(location.toString()));
             stream = resource.open();
-            return ImageIO.read(stream);
+            // Through memory, not ImageIO's own cache: read(InputStream) copies every picture into a temporary file
+            // first, and with the drive busy that copy held a stitch's readying for seconds (1.0.2).
+            return ImageIO.read(new MemoryCacheImageInputStream(stream));
         } catch (IOException missing) {
             return null;
         } catch (RuntimeException broken) {

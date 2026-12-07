@@ -20,13 +20,12 @@ import com.trmtgtnh.client.settings.SettingsKeys;
 
 /**
  * A list's lines as rows, shared by a list's own page ({@link WornPathListScreen}) and a short list opened in place on
- * the settings screen (spec S1): every line read by {@link ListLine#parse} and judged by {@link NameStatus#of} against
+ * the settings screen: every line read by {@link ListLine#parse} and judged by {@link NameStatus#of} against
  * what the game has registered, and drawn as the spec sheet's picture row - its picture, its own display name or
  * "Not in this game" in red, the line as written in its edit box, its status, and its remove (M3, M18).
  *
  * <p>
- * <b>Every list says what a line is</b> (Xep, in GT New Horizons: "I go into dimensions, see a weird table, click
- * 'add' then type what? I put 'overworld' and nothing happens."): its add buttons name their kind, an empty list shows
+ * <b>Every list says what a line is</b>: its add buttons name their kind, an empty list shows
  * a
  * hint row saying what to add, each kind of line has the row that fits it, and a dimension typed by name is
  * understood. The kinds:
@@ -40,7 +39,7 @@ import com.trmtgtnh.client.settings.SettingsKeys;
  * </ul>
  *
  * <p>
- * <b>Red is a warning only</b> (Xep, 2026-10-21): no line's status holds Save. A number that does not read - a mob's
+ * <b>Red is a warning only</b>: no line's status holds Save. A number that does not read - a mob's
  * multiplier, a grade's uses or reach - is refused red in its field and counted by {@link #refusals()}, and the line
  * keeps the last number that read, so a refusal never reaches the file.
  *
@@ -909,9 +908,8 @@ public final class ListRows {
         int statusWidth = red ? 16 : said == null ? 0 : canvas.width(said);
         SettingsGeometry.PictureRow at = SettingsGeometry.pictureRow(left, row.top, width, number, statusWidth);
         drawHandle(canvas, row, mouseX, mouseY, hover);
-        // A dimension's row is pictured as the picker's is (0.9.228; Xep, 2026-10-26, asked whether the list rows
-        // should
-        // show the dimension pictures too: "Rows too"): its ground for the vanilla three, the portal for any other.
+        // A dimension's row is pictured as the picker's is (0.9.228): its ground for the vanilla three, the portal for
+        // any other.
         boolean pictured = kind != ListLine.Kind.TEXT;
         if (pictured) {
             frame(canvas, at.frame.x0, at.frame.y0, red || line.blank ? null : host.picture(line, status));

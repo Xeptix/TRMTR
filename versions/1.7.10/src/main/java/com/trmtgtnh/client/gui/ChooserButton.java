@@ -14,22 +14,20 @@ import com.trmtgtnh.client.settings.SettingsGeometry.Rect;
 import com.trmtgtnh.client.settings.SettingsKeys;
 
 /**
- * A chooser's button and the dropdown it opens (spec M23).
+ * A chooser's button and the dropdown it opens.
  *
  * <p>
- * Xep, 2026-10-21, shown "Cost curve" = "pack" cycled on click: "How about drop down menus in some places also? For
- * better UX than clicking through things? Perhaps images where applicable to help you understand, or separate prompts
- * when hovering over each dropdown option to explain things in more detail?" So the button shows the chosen value's
+ * The button shows the chosen value's
  * title with a chevron, and opens the shared {@link Dropdown} of every value with its title, its line and its detail;
  * Left and Right step it closed, the wheel steps it while it has the focus, and a right-click steps it back.
  *
  * <p>
- * Where a picture helps (spec M23.2, S3) each value carries one, drawn in its row, at 32 by 32 in its detail panel, and
+ * Where a picture helps each value carries one, drawn in its row, at 32 by 32 in its detail panel, and
  * the chosen value's at the button's left: a family's wear look on its road block, its cost curve, the depth a preset
  * sinks a rut to and the steps a quality preset wears grass through ({@link ChooserPictures}). Two seams stand beside
  * the specification's fixed signature, and both are needed: {@link #details}, the lines a preset's detail panel lists
- * (spec S5), which the screen works out; and {@link #titles}, words filed under a chooser's own keys for a chooser
- * that is no setting's (0.9.229 W5 T9).
+ * Which the screen works out; and {@link #titles}, words filed under a chooser's own keys for a chooser
+ * that is no setting's (0.9.229).
  */
 public final class ChooserButton {
 
@@ -75,9 +73,9 @@ public final class ChooserButton {
     private Function<String, String> titleKeys;
 
     /**
-     * Words filed under keys of the chooser's own rather than a setting's (0.9.229 W5 T9, spec 2.8: "Use your TRMT
+     * Words filed under keys of the chooser's own rather than a setting's (0.9.229: "Use your TRMT
      * settings" is chosen as a preset's rung is, and holds no setting): a value's title key, its line at
-     * {@code .line} and its detail at {@code .detail}, as {@link SettingsKeys#option} files them.
+     * {@code.line} and its detail at {@code.detail}, as {@link SettingsKeys#option} files them.
      */
     public ChooserButton titles(Function<String, String> titleKeys) {
         this.titleKeys = titleKeys;

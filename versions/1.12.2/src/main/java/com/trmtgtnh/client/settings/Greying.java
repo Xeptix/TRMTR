@@ -16,8 +16,7 @@ import java.util.List;
  * <p>
  * A partial rule never greys. {@code multipliers.mobs} with {@code fromCustom} off still holds its zeros ("a mob named
  * at 0 still never wears, so the magic tamper's stop button always holds"), so greying it would say it does nothing
- * when it does something; its hover says {@code greyed.partial} instead (Xep, 2026-10-21: not greyed, and its
- * hover explains).
+ * when it does something; its hover says {@code greyed.partial} instead.
  */
 public final class Greying {
 

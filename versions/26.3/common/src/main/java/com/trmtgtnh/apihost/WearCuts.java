@@ -15,14 +15,14 @@ import java.util.List;
  * <strong>Units.</strong> Block units, 0 to 1 on each axis from the block's own lower corner (its smallest x, y and z),
  * as the game's own block bounds are. A box is clamped to the block, its corners may be given either way round, and a
  * box with no volume left (or a coordinate that is no number) cuts nothing. Every int is a stage, the smallest
- * included: which cells are cut is kept apart from the stage they were cut at (Codex review R21).
+ * included: which cells are cut is kept apart from the stage they were cut at.
  *
  * <p>
  * <strong>How.</strong> Every box edge splits the block along its axis, so the block becomes a grid of cells, each
  * either still solid or cut by a box; a face stands wherever a solid cell meets a cut one or the block's edge. A cell
  * cut by several boxes opens with the stage of the last box given. The faces of one plane that face the same way and
  * take the same picture (the block's own, or one stage) are merged into as few rectangles as a greedy sweep finds
- * (Codex review R21): sixteen boxes can split each axis 33 ways, and drawn cell by cell that was thousands of faces
+ * : sixteen boxes can split each axis 33 ways, and drawn cell by cell that was thousands of faces
  * for one block in a chunk build. Merging changes nothing drawn, because every edition lays a face's picture by its
  * place on the block, so a merged face shows exactly what its pieces did, with no seam where they met.
  *

@@ -6,7 +6,7 @@ import java.util.Map;
 
 /**
  * One entry of a data file, read and validated: the selectors this edition can use, the values it sets, and where it
- * was written (W3 spec 2.1).
+ * was written.
  *
  * <p>
  * The values are typed by the key table: a {@link String}, a {@link Double} (numbers), an {@link Integer} (integers), a

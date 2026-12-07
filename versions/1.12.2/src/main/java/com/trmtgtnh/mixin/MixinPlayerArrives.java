@@ -17,7 +17,7 @@ import com.trmtgtnh.erosion.ErosionEngine;
 
 /**
  * Tells the engine the server has just put a player somewhere, so the first square they are seen on is not counted
- * (0.9.228; Xep: "Skip that first square"; see {@link ErosionEngine#arrived}) - the 1.7.10 edition's mixin of this
+ * (0.9.228; see {@link ErosionEngine#arrived}) - the 1.7.10 edition's mixin of this
  * name.
  *
  * <p>

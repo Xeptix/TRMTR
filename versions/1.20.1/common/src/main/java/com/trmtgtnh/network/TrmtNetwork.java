@@ -85,10 +85,10 @@ public final class TrmtNetwork {
     }
 
     /**
-     * Client side: the protocol the server this client is on named in its rules, or -1 until they name one and again
-     * once the client leaves it (RL19, 0.9.229). A client joins servers of other builds, and a server disconnects a
-     * client for a message it never registered: 1.7.10's channel for a number it does not know, the other loaders for
-     * a payload. So a message newer than a server's protocol is not sent to it. A server before 0.9.228 sends no
+     * Client side: the protocol the server this client is on named in its rules, or -1 until they name one and
+     * again once the client leaves it. A client joins servers of other builds, and a server disconnects a client
+     * for a message it never registered: 1.7.10's channel for a number it does not know, the other loaders for a
+     * payload. So a message newer than a server's protocol is not sent to it. A server before 0.9.228 sends no
      * server tail and names none, which leaves this -1. Volatile: a loader may read it on a thread other than the
      * one that heard the rules.
      */
@@ -138,13 +138,13 @@ public final class TrmtNetwork {
     }
 
     /**
-     * Client side: this client joined a server, or was moved to another (review R30, 0.9.229). Leaving forgets the
-     * last server's protocol only on a client tick with no world, and a proxy moving a client between its servers
-     * (Velocity, BungeeCord) or a transfer can bring it to the next one with no such tick: it went on naming the last
+     * Client side: this client joined a server, or was moved to another. Leaving forgets the last server's
+     * protocol only on a client tick with no world, and a proxy moving a client between its servers (Velocity,
+     * BungeeCord) or a transfer can bring it to the next one with no such tick: it went on naming the last
      * server's protocol, and sent the press to a server that may never have registered it. So each loader's login
      * hook calls this as the game handles the server's login: the protocol is forgotten at once, and again behind
-     * whatever the last server sent that still waits in this mod's queue, its rules among them, so they do not name
-     * it to the next server. The next server's own rules name its own.
+     * whatever the last server sent that still waits in this mod's queue, its rules among them, so they do not
+     * name it to the next server. The next server's own rules name its own.
      */
     public static void joinedServer() {
         serverProtocol = -1;
@@ -216,12 +216,12 @@ public final class TrmtNetwork {
     private static final java.util.Map<UUID, Boolean> wanted = new ConcurrentHashMap<UUID, Boolean>();
 
     /**
-     * The protocol this build speaks on the wire: what a client and a server must agree on to read each other. 1 is
-     * every build before 0.9.223, whose hello says nothing of it; 2 from 0.9.223 - the 1.16.5 surface table carries a
-     * doubled slab in its spare nibble, and the rules carry {@code settleOnWornGround} and the chunk tamper's limits
-     * (Xep, 2026-10-10: "match with the protocol bump"); 3 from 0.9.229 (Xep, 2026-11-03: "Step to 3"), taken once in
-     * every edition and shared by the rules' Faithful Mode tail (W5 spec 2.7) and the surface table's shapes (W3 spec
-     * 2.4). Moved only with Xep's permission, in every edition at once.
+     * The protocol this build speaks on the wire: what a client and a server must agree on to read each other. 1
+     * is every build before 0.9.223, whose hello says nothing of it; 2 from 0.9.223 - the 1.16.5 surface table
+     * carries a doubled slab in its spare nibble, and the rules carry {@code settleOnWornGround} and the chunk
+     * tamper's limits; 3 from 0.9.229, taken once in every edition and shared by the rules' Faithful Mode tail
+     * and the surface table's shapes. All editions use the same protocol number so they interpret these fields
+     * consistently.
      */
     public static final int PROTOCOL = 3;
 
@@ -250,8 +250,8 @@ public final class TrmtNetwork {
     }
 
     /**
-     * Client side: a press of the attack key began on this block, with a chunk tamper in reinforce mode (RL19). Sent
-     * only to a server whose rules named a protocol that carries it, since an older server would disconnect the player
+     * Client side: a press of the attack key began on this block, with a chunk tamper in reinforce mode. Sent only
+     * to a server whose rules named a protocol that carries it, since an older server would disconnect the player
      * for using a tamper; a server that hears no press from this client keeps the two-tick rule for it.
      */
     public static void sendTamperPress(int x, int y, int z) {
@@ -348,6 +348,7 @@ public final class TrmtNetwork {
         toldToUpdate.remove(player.getUUID());
         tableSent.remove(player.getUUID());
         clientRuleFormats.remove(player.getUUID());
+        patternFormats.remove(player.getUUID());
         settingsAsks.remove(player.getUUID());
     }
 
@@ -375,6 +376,8 @@ public final class TrmtNetwork {
         setSubscribed(player, should);
         PacketServerRules.sendTo(player);
         tellToUpdateIfOlder(player);
+        // The server's wear patterns travel with its rules.
+        sendPatterns(player);
         if (should) {
             sendSurroundings(player);
         } else {
@@ -420,9 +423,9 @@ public final class TrmtNetwork {
      */
     public static void sendSurfaceTable(ServerPlayer player) {
         if (!wired() || player == null || player.getUUID() == null) return;
-        // A client older than this protocol reads a table's keys as block ids, and this one's carry a slab's form
-        // in their low four bits (spec SD20): it keeps its own table rather than misread this one, and has been
-        // told to update (tellToUpdateIfOlder).
+        // A client older than this protocol reads a table's keys as block ids, and this one's carry a slab's form in
+        // their low four bits: it keeps its own table rather than misread this one, and has been told to update
+        // (tellToUpdateIfOlder).
         if (protocolOf(player) < PROTOCOL) return;
         long fingerprint = com.trmtgtnh.surface.SurfaceRegistry.fingerprint();
         Long already = tableSent.get(player.getUUID());
@@ -491,10 +494,10 @@ public final class TrmtNetwork {
     }
 
     /**
-     * Whether this player's client is drawing worn ground: the overlay it asked for in its hello, or held on by real
-     * ruts - what the server's rules tell that client to do - and the mod on. For a player whose client has said
-     * nothing yet, this machine's own answer. So The One Probe, whose lines are written here, says of a square what
-     * that player sees, as Hwyla and Jade say what their client draws (0.9.224; Xep: "Follow the client").
+     * Whether this player's client is drawing worn ground: the overlay it asked for in its hello, or held on by
+     * real ruts - what the server's rules tell that client to do - and the mod on. For a player whose client has
+     * said nothing yet, this machine's own answer. So The One Probe, whose lines are written here, says of a
+     * square what that player sees, as Hwyla and Jade say what their client draws (0.9.224).
      */
     public static boolean drawsWearFor(Player player) {
         UUID id = player == null ? null : player.getUUID();
@@ -743,17 +746,16 @@ public final class TrmtNetwork {
             .indexOf(player.level());
         int centreX = ((int) Math.floor(player.getX())) >> 4;
         int centreZ = ((int) Math.floor(player.getZ())) >> 4;
-        // Only what this player has actually been sent: the same rule every later update follows, so the
-        // two cannot disagree about which chunks a client should hold. Walked over a square a chunk wider
-        // than the one the server watches, because that square is not quite the one its setting names:
-        // the radius is held between three and thirty-two here - this version's own chunk map's limit, where
-        // 1.7.10's is twenty, and the number copied from it left chunks 22 to 32 out with no wear (0.9.227,
-        // spec PN40) - and the square is centred where the player last
-        // moved a whole chunk rather than where they stand now, which can be a chunk behind. Walked from
-        // the setting and the standing position, a ring of watched chunks was sent no wear at all -
-        // after /trmt enable, a reload, or a player switching wear back on - and nothing sent it later,
-        // because each of those chunks had already had its watch event while the player was not
-        // subscribed. The test inside trims the square to what was really sent.
+        // Only what this player has actually been sent: the same rule every later update follows, so the two cannot
+        // disagree about which chunks a client should hold. Walked over a square a chunk wider than the one the
+        // server watches, because that square is not quite the one its setting names: the radius is held between
+        // three and thirty-two here - this version's own chunk map's limit, where 1.7.10's is twenty, and the number
+        // copied from it left chunks 22 to 32 out with no wear (0.9.227) - and the square is centred where the
+        // player last moved a whole chunk rather than where they stand now, which can be a chunk behind. Walked from
+        // the setting and the standing position, a ring of watched chunks was sent no wear at all - after /trmt
+        // enable, a reload, or a player switching wear back on - and nothing sent it later, because each of those
+        // chunks had already had its watch event while the player was not subscribed. The test inside trims the
+        // square to what was really sent.
         net.minecraft.server.MinecraftServer server = Trmt.runningServer();
         int range = server == null || server.getPlayerList() == null ? TrmtConfig.overlayDistanceChunks
             : net.minecraft.util.Mth.clamp(
@@ -891,8 +893,52 @@ public final class TrmtNetwork {
         if (!wired() || server == null || server.getPlayerList() == null) return;
         for (Object candidate : server.getPlayerList()
             .getPlayers()) {
-            if (candidate instanceof ServerPlayer) PacketServerRules.sendTo((ServerPlayer) candidate);
+            if (candidate instanceof ServerPlayer) {
+                PacketServerRules.sendTo((ServerPlayer) candidate);
+                sendPatterns((ServerPlayer) candidate);
+            }
         }
+    }
+
+    // ------------------------------------------------------------------
+    // A server's wear patterns (trmtr-api 1.1.0)
+    // ------------------------------------------------------------------
+
+    /** The wear patterns format each player's hello said it reads, 0 for none. Forgotten with the player. */
+    private static final java.util.Map<UUID, Integer> patternFormats = new ConcurrentHashMap<UUID, Integer>();
+
+    private static volatile boolean patternsTooLargeSaid;
+
+    /** Records the wear patterns format a player's hello said. */
+    public static void rememberPatterns(ServerPlayer player, int format) {
+        UUID id = player == null ? null : player.getUUID();
+        if (id != null) patternFormats.put(id, Integer.valueOf(format));
+    }
+
+    /**
+     * Sends a player every wear pattern this server's data files define, an empty set for a server with none, so a
+     * visitor who was sent another set before a reload lets it go. Not to a client whose hello said nothing of
+     * patterns, which draws with its own, and which on NeoForge never negotiated the payload. Server thread.
+     */
+    public static void sendPatterns(ServerPlayer player) {
+        if (!wired() || player == null || player.getUUID() == null) return;
+        Integer format = patternFormats.get(player.getUUID());
+        if (format == null || format.intValue() < com.trmtgtnh.client.texture.PatternSet.FORMAT) return;
+        com.trmtgtnh.client.texture.PatternSet set = com.trmtgtnh.client.texture.PatternSet
+            .of(com.trmtgtnh.dataload.DataLoad.table());
+        byte[] bytes = set.isEmpty() ? new byte[0] : set.encode();
+        if (bytes.length > com.trmtgtnh.client.texture.PatternSet.MAX_COMPRESSED) {
+            if (!patternsTooLargeSaid) {
+                patternsTooLargeSaid = true;
+                Trmt.LOG.warn(
+                    "TRMTR data: this server's {} wear patterns are {} bytes compressed, too large to send; visitors draw with their own",
+                    Integer.valueOf(set.all()
+                        .size()),
+                    Integer.valueOf(bytes.length));
+            }
+            return;
+        }
+        sendTo(new PacketPatterns(bytes), player);
     }
 
     /** Tells one player to drop its overlays and re-request, e.g. after a purge. */

@@ -49,8 +49,7 @@ import com.trmtgtnh.util.OldNames;
 import com.trmtgtnh.util.OreNames;
 
 /**
- * This edition's answers about what the game has registered, for the settings screen's lists (spec Part 3.2, M3, M4,
- * Part 6): the shared {@link NameStatus.Lookup}, every list picture and how it is drawn, the names things go by, and
+ * This edition's answers about what the game has registered, for the settings screen's lists: the shared {@link NameStatus.Lookup}, every list picture and how it is drawn, the names things go by, and
  * what each picker offers, gathered a slice a frame. The 1.7.10 edition's class of this name, asked of this game.
  *
  * <p>
@@ -74,12 +73,12 @@ public final class SettingsPictures {
 
     private SettingsPictures() {}
 
-    /** New block and item pictures a frame, and new mobs (spec Part 6). */
+    /** New block and item pictures a frame, and new mobs (). */
     static final PictureBudget ITEMS = new PictureBudget(24);
 
     static final PictureBudget MOBS = new PictureBudget(2);
 
-    /** A frame's slice for gathering a picker's entries: 4 ms (Part 6, M4.5). */
+    /** A frame's slice for gathering a picker's entries: 4 ms (Part 6). */
     static final Slicer SLICE = new Slicer(4000000L, System::nanoTime);
 
     /**
@@ -135,7 +134,7 @@ public final class SettingsPictures {
 
     /**
      * A fluid's still texture on the block atlas, as each loader names it - Forge's {@code FluidAttributes}, Fabric's
-     * {@code FluidRenderHandlerRegistry} (spec 3.2) - handed in by each loader's client start; null until then, when a
+     * {@code FluidRenderHandlerRegistry} - handed in by each loader's client start; null until then, when a
      * fluid with no bucket draws nothing.
      */
     private static volatile Function<Fluid, ResourceLocation> stillTexture;
@@ -219,7 +218,7 @@ public final class SettingsPictures {
         }
     }
 
-    /** A block with no item of its own, drawn by its particle texture (survey 2.3, spec 3.2). */
+    /** A block with no item of its own, drawn by its particle texture (survey 2.3). */
     static final class Face {
 
         final Block block;
@@ -249,7 +248,7 @@ public final class SettingsPictures {
         }
     }
 
-    /** A mob, from a line of the mob list: itself turning, else its egg, else the generic egg (M3.4, C6). */
+    /** A mob, from a line of the mob list: itself turning, else its egg, else the generic egg. */
     static final class Mob {
 
         final String line;
@@ -747,9 +746,9 @@ public final class SettingsPictures {
 
     /** A block's picture: its item where it has one, else its texture (survey 2.3). */
     /**
-     * A dimension's picture (0.9.228; Xep, from "Choose a dimension" in GT New Horizons: every row an empty frame): the
+     * A dimension's picture (0.9.228; from "Choose a dimension" in GT New Horizons: every row an empty frame): the
      * vanilla three by their ground - grass, netherrack, end stone - and any other by the portal, so no dimension is
-     * drawn as an empty frame. The portal is the default for a mod's dimension, for Xep to change.
+     * drawn as an empty frame. The portal is the default for a mod's dimension, for to change.
      */
     static Object dimensionPicture(Integer id, String name) {
         int which = DimensionPictures.of(id != null ? id : NameStatus.vanillaDimensionId(name));

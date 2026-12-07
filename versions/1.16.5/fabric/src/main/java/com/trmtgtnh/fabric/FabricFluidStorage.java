@@ -14,8 +14,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 
 /**
- * What a container holds by Fabric API's fluid transfer API, {@code fabric-transfer-api-v1} (0.9.228, RL13 on 1.16.5
- * Fabric; Xep: "Carry it to 1.16.5"). Fabric API 0.42 carries it for 1.16.5 (transfer API 1.5.0, read in its jar), so a
+ * What a container holds by Fabric API's fluid transfer API, {@code fabric-transfer-api-v1} (0.9.228, on 1.16.5
+ * Fabric). Fabric API 0.42 carries it for 1.16.5 (transfer API 1.5.0, read in its jar), so a
  * mod's cell, canister or tank pays a {@code fluid:} entry here as it does on 1.20.1 and later. Older Fabric API for
  * 1.16.5 has no such module, and this jar takes those too, so {@link FabricFluids} names this class only when the module
  * is loaded, and reads a bucket's own field otherwise.

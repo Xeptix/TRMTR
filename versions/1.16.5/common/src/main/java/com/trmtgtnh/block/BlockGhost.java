@@ -88,8 +88,8 @@ public class BlockGhost extends Block {
      * A ghost that occludes, or one that does not: only the worn stair's, {@link BlockGhostStair}, does. Whether a
      * block
      * occludes is a property of the block rather than of a state or a square at this version, so the one ghost that
-     * must - a worn stair, which stops light by its shape as this version's stairs do (0.9.223, spec GF8) - is a second
-     * block; every other ghost occludes nothing, which GF1 keeps.
+     * must - a worn stair, which stops light by its shape as this version's stairs do - is a second
+     * block; every other ghost occludes nothing.
      */
     protected BlockGhost(boolean occludes) {
         // Properties handed to super, rather than setters called on itself: that is how 1.13 onward
@@ -131,8 +131,9 @@ public class BlockGhost extends Block {
                     // it is in has to pay, and it is the same answer vanilla gives its own such blocks.
                     .dynamicShape()
                     .sound(SoundType.GRAVEL)
-                    // What this square glows, read off the state the painter chose. See LIGHT.
-                    .lightLevel(state -> state.getValue(LIGHT))
+                    // What this square glows, read off the state the painter chose. See LIGHT. Nought for the
+                    // flat ghosts' one state, which has no light of its own (BlockGhostFlat).
+                    .lightLevel(BlockGhost::lightOf)
                     // Nothing drops, because nothing is really there. Two methods there -
                     // getItemDropped answering null and quantityDropped answering nought - and one word
                     // here, because what a block drops is a loot table at this version and this is how a
@@ -140,14 +141,33 @@ public class BlockGhost extends Block {
                     // looks for one under its own name, does not find it, and logs a missing-table
                     // warning on every break.
                     .noDrops());
-        registerDefaultState(
-            getStateDefinition().any()
-                .setValue(LIGHT, Integer.valueOf(0)));
+        BlockState any = getStateDefinition().any();
+        registerDefaultState(any.hasProperty(LIGHT) ? any.setValue(LIGHT, Integer.valueOf(0)) : any);
+    }
+
+    /** What a ghost state glows, nought to fifteen: its {@link #LIGHT}, or nought for a flat ghost, which has none. */
+    public static int lightOf(BlockState state) {
+        return state.hasProperty(LIGHT) ? state.getValue(LIGHT)
+            .intValue() : 0;
     }
 
     /**
+     * Whether this is a flat ghost's state, the one a square a plugin draws is painted with where nothing lights it
+     * (1.0.2, see {@link BlockGhostFlat}).
+     */
+    public static boolean isFlat(BlockState state) {
+        return state != null && state.getBlock() instanceof FlatGhost;
+    }
+
+    /**
+     * What both flat ghosts are, the plain one and the worn stair's: a ghost with one state and no light, whose model
+     * answers no to smooth lighting for that state.
+     */
+    public interface FlatGhost {}
+
+    /**
      * Every ghost but the worn stair's says it occludes nothing: a square with a dip in it must not have the renderer
-     * cull its neighbours' faces, and a state's occlusion cannot follow a square (spec GF1).
+     * cull its neighbours' faces, and a state's occlusion cannot follow a square.
      */
     private static BlockBehaviour.Properties occlusion(BlockBehaviour.Properties properties, boolean occludes) {
         return occludes ? properties : properties.noOcclusion();
@@ -174,7 +194,15 @@ public class BlockGhost extends Block {
      * And on the worn stair's own block wherever the covered block is a stair, whichever ghost is handed in: every
      * paint
      * and every relight comes through here with the covered block in hand, so no caller can paint a stair square with
-     * the ghost that occludes nothing (0.9.223, spec GF8; see {@link BlockGhostStair}).
+     * the ghost that occludes nothing (see {@link BlockGhostStair}).
+     *
+     * <p>
+     * And on a flat ghost where the last build of the square found a plugin drawing it and nothing lights it (1.0.2,
+     *): Embeddium on 1.16.5 Forge chooses smooth or flat lighting from the state alone, before it asks the model
+     * anything at the square, and lights flat a state that glows or whose model says no to smooth lighting for it. A
+     * square that glows is flat there already, so the one state the flat ghosts add is the unlit one. Only where this
+     * session's registry holds them ({@link ModBlocks#flatHere}): on a server that does not, the square keeps the plain
+     * ghost, as before.
      */
     public static BlockState litState(BlockGhost ghost, BlockGetter access, int x, int y, int z, BlockState covered) {
         BlockGhost stair = ModBlocks.ghostStair();
@@ -191,6 +219,10 @@ public class BlockGhost extends Block {
         int level = Math.max(lit, own);
         if (level < 0) level = 0;
         if (level > 15) level = 15;
+        if (level == 0 && FlatGhosts.drawnAt(x, y, z)) {
+            BlockGhost flat = ghost instanceof BlockGhostStair ? ModBlocks.ghostStairFlat() : ModBlocks.ghostFlat();
+            if (flat != null && ModBlocks.flatHere()) return flat.defaultBlockState();
+        }
         return ghost.defaultBlockState()
             .setValue(LIGHT, Integer.valueOf(level));
     }
@@ -210,7 +242,7 @@ public class BlockGhost extends Block {
         VoxelShape stair = stairShapeAt(world, pos, origin);
         if (stair != null) return stair;
         // A data file's boxes collide one by one, as the server's PhysicalDecay.shapeOfWorn gives them, the walked ones
-        // sunk by the collision depth (W3 T6), before the block's own footing: the file says what shape the block is.
+        // sunk by the collision depth, before the block's own footing: the file says what shape the block is.
         double[][] boxes = boxesAt(Client.ghostRecordAt(world, pos.getX(), pos.getY(), pos.getZ()), origin, true);
         if (boxes != null) return union(boxes);
         // A block narrower than its own square keeps its own footing, worn or not - see
@@ -247,7 +279,7 @@ public class BlockGhost extends Block {
         if (origin < 0 || world == null) return null;
         try {
             BlockState under = Block.stateById(origin);
-            // A data file's shape first (W3 T6): a data "full" on a stair is a cube, and a data "stair" on a block that
+            // A data file's shape first: a data "full" on a stair is a cube, and a data "stair" on a block that
             // is not one stands as the straight stair SurfaceShape.stairStandIn reads from its properties.
             if (com.trmtgtnh.surface.SurfaceShape.of(under) != com.trmtgtnh.surface.SurfaceShape.STAIR) return null;
             BlockState standIn = com.trmtgtnh.surface.SurfaceShape.stairStandIn(under);
@@ -272,8 +304,8 @@ public class BlockGhost extends Block {
      *
      * <p>
      * In visual mode the two differ: the ground is drawn sunk and walked on at full height, and the box a player
-     * aims at is the one they stand on. Until 0.9.220 this edition outlined the picture instead; Xep chose the
-     * other edition's rule on 2026-10-08. Never nothing, which collision may be - a block you walk through says so
+     * aims at is the one they stand on. Until 0.9.220 this edition outlined the picture instead; chose the
+     * other edition's rule. Never nothing, which collision may be - a block you walk through says so
      * with no box at all, and an outline is drawn from whatever it is handed: then the covered block's own outline,
      * which is what is really there and what was being pointed at, and failing that the whole cell.
      */
@@ -282,7 +314,7 @@ public class BlockGhost extends Block {
         int origin = Client.ghostOriginAt(pos.getX(), pos.getY(), pos.getZ());
         VoxelShape stair = stairShapeAt(world, pos, origin);
         if (stair != null) return stair;
-        // Round a data file's boxes (W3 T6), before the block's own footing, as the collision asks them.
+        // Round a data file's boxes, before the block's own footing, as the collision asks them.
         if (boxesOf(origin) != null) return solidBox(Client.ghostRecordAt(world, pos.getX(), pos.getY(), pos.getZ()), origin);
         VoxelShape own = GhostInherit.ownFootingAt(world, pos, origin);
         VoxelShape solid = own != null ? own
@@ -308,30 +340,35 @@ public class BlockGhost extends Block {
      * else is a full cell less the collision depth, measured from the top of the cell, not from the top of the
      * block - which is the same thing for a whole cube, and for a block already short, a grass path, means its
      * first pixel of wear goes into its own shortfall. Until 0.9.220 this edition took every depth off the block's
-     * own top, a pixel deeper for a path; Xep chose the other edition's rule on 2026-10-08.
+     * own top, a pixel deeper for a path; chose the other edition's rule.
      */
     static VoxelShape solidBox(short record, int origin) {
         BlockState covered = coveredState(origin);
-        // A data file's boxes (W3 T6): one box round them all, the walked ones sunk by the collision depth, as the
+        // A data file's boxes: one box round them all, the walked ones sunk by the collision depth, as the
         // server's PhysicalDecay.boxesAt builds them from the same shape.
         DataShape boxes = boxesOf(covered);
         if (boxes != null) {
             double[] round = boxes.outline(sunk(record, covered, true));
             return Shapes.box(round[0], round[1], round[2], round[3], round[4], round[5]);
         }
-        // A data file's shape first, then the class (W3 T6), and the depth held by it (SurfaceShape.sunk).
+        // A data file's shape first, then the class, and the depth held by it (SurfaceShape.sunk).
         SurfaceShape shape = SurfaceShape.of(covered);
         if (shape.isPartial()) {
             double floor = SurfaceShape.bottomOf(shape, covered);
             double top = SurfaceShape.topOf(shape, covered);
             return box(floor, Math.max(floor, top - sunk(record, covered, true) / 16.0D));
         }
-        return box(0.0D, SinkProfile.heightFor(sunk(record, covered, true)));
+        // Never above the block's own top, as the server's box is not: worn soul sand keeps its 14 pixels.
+        return box(
+            0.0D,
+            Math.min(
+                SinkProfile.heightFor(sunk(record, covered, true)),
+                GhostInherit.ownTopAt(covered, net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO)));
     }
 
     /**
      * The boxes worn ground over a data file's boxes is drawn ({@code footing} false) or stood on as, in block units
-     * from the block's corner, or null where the covered block has none (W3 spec 2.4, T6): the walked boxes' tops
+     * from the block's corner, or null where the covered block has none: the walked boxes' tops
      * lowered by the depth, the rest as the file gives them. The 1.7.10 edition's {@code GhostLogic.boxesAt}; the same
      * boxes the server's {@code PhysicalDecay.boxesAt} builds.
      */
@@ -355,7 +392,7 @@ public class BlockGhost extends Block {
     /**
      * How far a record has sunk at the block it covers, drawn or ({@code collision}) stood on: the family's depth for
      * the shape, held by the block's data shape - nothing for {@code "sinks": false}, no deeper than its
-     * {@code maxSinkPixels}, a pixel short of its walked box (W3 T6). The one number the server's
+     * {@code maxSinkPixels}, a pixel short of its walked box. The one number the server's
      * {@code PhysicalDecay.sinkAt} takes as well, through the same {@code SurfaceShape.sunk}.
      */
     static int sunk(short record, BlockState covered, boolean collision) {
@@ -364,7 +401,7 @@ public class BlockGhost extends Block {
         return SurfaceShape.sunk(appearance, ErosionState.sinkOf(record), covered, collision);
     }
 
-    /** The drawn depth of a record over the block a square covers, as {@link #heightAt} draws it (W3 T6). */
+    /** The drawn depth of a record over the block a square covers, as {@link #heightAt} draws it. */
     public static int drawnSinkAt(short record, int origin) {
         return sunk(record, coveredState(origin), false);
     }
@@ -378,11 +415,11 @@ public class BlockGhost extends Block {
      * never below its own floor. Anything else: the block's own top, or the cell's top less the drawn depth if that
      * is lower. <strong>The drawn depth for footing too</strong>, on anything but a slab, which is that edition's
      * code rather than its comment: the comment says snow resting on worn ground in visual mode stays at walking
-     * height, the code draws it down into the rut, and Xep chose the code on 2026-10-08.
+     * height, the code draws it down into the rut, and chose the code.
      */
     public static double heightAt(short record, int origin, int outline, boolean footing) {
         BlockState covered = coveredState(origin);
-        // A data file's boxes (W3 T6): worn from the walked box's top, and never through it.
+        // A data file's boxes: worn from the walked box's top, and never through it.
         DataShape boxes = boxesOf(covered);
         if (boxes != null) return boxes.walkedTop() / 16.0D - sunk(record, covered, footing) / 16.0D;
         SurfaceShape shape = SurfaceShape.of(covered);
@@ -407,8 +444,7 @@ public class BlockGhost extends Block {
     }
 
     /**
-     * The shape of the block a square stands in for: a data file's first, then its class as SurfaceShape.of decides it
-     * (0.9.228; W3 T6).
+     * The shape of the block a square stands in for: a data file's first, then its class as SurfaceShape.of decides it.
      */
     public static SurfaceShape coveredShape(int origin) {
         return SurfaceShape.of(coveredState(origin));
@@ -420,7 +456,7 @@ public class BlockGhost extends Block {
      * <p>
      * Its shape is decided by what class it is, as the 1.7.10 edition decides it (SurfaceShape.of): a slab class is
      * a slab and anything else whole, whatever its thickness. Until 0.9.220 this edition judged by thickness, which
-     * wore a half-height block that is not a slab as a slab; Xep chose the other edition's rule on 2026-10-08.
+     * wore a half-height block that is not a slab as a slab; chose the other edition's rule.
      */
     /**
      * Whether a square standing in for the block at this origin lights its cell other than as the whole block of earth
@@ -669,8 +705,7 @@ public class BlockGhost extends Block {
 
     /**
      * Whether a face is sturdy - a torch, a lever, a ladder against it: the covered block's answer, read off its own
-     * support shape rather than the rut this ghost's collision shape has worn. See {@link GhostInherit#supportShape}
-     * (0.9.223, spec GF16).
+     * support shape rather than the rut this ghost's collision shape has worn. See {@link GhostInherit#supportShape}.
      */
     @Override
     public VoxelShape getBlockSupportShape(BlockState state, BlockGetter world, BlockPos pos) {
@@ -691,8 +726,8 @@ public class BlockGhost extends Block {
     private static boolean sunkAt(BlockGetter world, BlockPos pos) {
         if (ErosionState.sinkOf(Client.ghostRecordAt(world, pos.getX(), pos.getY(), pos.getZ())) <= 0) return false;
         // The record's sink is the chain's step; a block a data file keeps flat ("sinks": false) has not sunk whatever
-        // that step says, as its drawn top and its collision say, so it stops light and is lit as unsunk ground (W3 T6
-        // follow-up, 2026-11-04: 1.7.10's OverlayPainter.wantedGhost and GhostRendering.sunkHere).
+        // that step says, as its drawn top and its collision say, so it stops light and is lit as unsunk ground (
+        // follow-up: 1.7.10's OverlayPainter.wantedGhost and GhostRendering.sunkHere).
         BlockState covered = coveredState(Client.ghostOriginAt(pos.getX(), pos.getY(), pos.getZ()));
         return covered == null || SurfaceShape.sinks(covered);
     }
@@ -725,7 +760,7 @@ public class BlockGhost extends Block {
      */
     @Override
     public boolean propagatesSkylightDown(BlockState state, BlockGetter world, BlockPos pos) {
-        // A worn stair as the stair does, whatever depth its record carries - see getLightBlock (0.9.223, spec GF8).
+        // A worn stair as the stair does, whatever depth its record carries - see getLightBlock.
         BlockState stair = lightStair(Client.ghostOriginAt(pos.getX(), pos.getY(), pos.getZ()));
         if (stair != null) return stair.propagatesSkylightDown(world, pos);
         if (sunkAt(world, pos)) return true;
@@ -751,7 +786,7 @@ public class BlockGhost extends Block {
      * stair in the second yard drew its riser black. The older editions never meet it: 1.7.10's stair
      * stand-in, and every 1.12.2 ghost, take their light from the brightest neighbour, a flag this version
      * does not have. Answering as the stair does lets the light in, as it comes into a stair. A stair is answered
-     * before this is reached, as the covered stair itself (0.9.223, spec GF8); a slab and a path come here.</li>
+     * before this is reached, as the covered stair itself; a slab and a path come here.</li>
      * </ul>
      *
      * <p>
@@ -766,18 +801,18 @@ public class BlockGhost extends Block {
      * ({@code ModBlocks.forAppearance}, the shape first), and that stand-in is never sunk, never untinted and never
      * grass's, and stops all light: its record may carry a depth, as every family's does, and nothing about a stair
      * reads
-     * it. So the rules that read the depth, the light or the grass treatment ask this first (0.9.222, spec GF7, GF8).
+     * it. So the rules that read the depth, the light or the grass treatment ask this first.
      */
     public static BlockState coveredStair(int origin) {
         BlockState covered = coveredState(origin);
-        // A real stair a data file has not made something else (W3 T6): vanilla's stair rules this is handed read a
+        // A real stair a data file has not made something else: vanilla's stair rules this is handed read a
         // stair's own facing, half and shape, which a data file's stair over another block does not carry.
         return covered != null && covered.getBlock() instanceof net.minecraft.world.level.block.StairBlock
             && SurfaceShape.of(covered) == SurfaceShape.STAIR ? covered : null;
     }
 
     /**
-     * The stair a square answers light as: the covered stair, or a data file's stair's stand-in (W3 T6), which stands
+     * The stair a square answers light as: the covered stair, or a data file's stair's stand-in, which stands
      * as a stair whatever its block is; null for anything else.
      */
     public static BlockState lightStair(int origin) {
@@ -788,7 +823,7 @@ public class BlockGhost extends Block {
     /**
      * The state vanilla's stair rules should see at a square: the covered stair's own wherever a ghost stands over a
      * stair, and the real state everywhere else - the 1.7.10 edition's {@code GhostStairs.metadataAt}, which puts the
-     * stair's own facing and half back at the point of reading (0.9.223, spec GF5). Asked by each loader's {@code
+     * stair's own facing and half back at the point of reading. Asked by each loader's {@code
      * MixinStairNeighbours} for every square a stair reads while it decides its corner - on a shape update and as the
      * client predicts a placed stair - so an unworn stair beside a worn one keeps the corner it has beside the real
      * stair, and the client never reshapes it against a block with no facing. One type check for every block in the
@@ -840,14 +875,13 @@ public class BlockGhost extends Block {
     @Override
     public int getLightBlock(BlockState state, BlockGetter world, BlockPos pos) {
         // A worn stair as the stair it covers does, whatever its family and however deep its record says it is worn:
-        // each edition's worn stair lights as that version's real stair does, and the server still holds one (Xep,
-        // 2026-10-10: "Follow each version"; spec GF8). At this version a stair lets light into its cell and stops it
+        // each edition's worn stair lights as that version's real stair does, and the server still holds one. At this version a stair lets light into its cell and stops it
         // by its shape - which the worn stair's own block, BlockGhostStair, occludes with - so light comes through the
         // open half and not the solid back and floor. 0.9.222 stopped all of it, as the 1.7.10 and 1.12.2 stairs do,
         // and
         // lent the cell's faces the brightest light around it; vanilla stairs at both of those versions are opacity
         // 255.
-        // A data file's stair too (W3 T6), as its stand-in.
+        // A data file's stair too, as its stand-in.
         BlockState stair = lightStair(Client.ghostOriginAt(pos.getX(), pos.getY(), pos.getZ()));
         if (stair != null) return stair.getLightBlock(world, pos);
         if (sunkAt(world, pos)) return 0;
@@ -866,12 +900,11 @@ public class BlockGhost extends Block {
      * square is drawn with: its family's vanilla block's map color, gravel as stone and end stone as
      * sand, and a lawn worn past its turf or drawn untinted as earth. So does this, from the family the
      * record says the square is drawn as - not the covered block's own color, which kept a lawn worn to
-     * bare earth painting as darkened grass, and not dirt for every family with nothing recorded under it
-     * (0.9.222, spec CO25). Asked of the state at this version, so each loader's mixin asks it on the
+     * bare earth painting as darkened grass, and not dirt for every family with nothing recorded under it. Asked of the state at this version, so each loader's mixin asks it on the
      * ghost's behalf.
      *
      * <p>
-     * Darkened, which that edition does not do (spec CO26, decided): one darker palette entry, so there
+     * Darkened, which that edition does not do (decided): one darker palette entry, so there
      * is a road on the map rather than only a change of material where one has worn through - see
      * GhostMapColor. With no record there is no family, and null leaves the ghost's own ground color.
      */
@@ -882,12 +915,24 @@ public class BlockGhost extends Block {
 
     /**
      * The material a square now is, undarkened, or null where nothing is recorded - the whole of the 1.7.10 edition's
-     * answer, which {@link #mapColorAt} darkens (0.9.222, spec CO25). Public for the harness's own check, which says
+     * answer, which {@link #mapColorAt} darkens. Public for the harness's own check, which says
      * whether a worn square paints this darkened.
      */
     public static MaterialColor materialAt(BlockGetter world, BlockPos pos) {
         SurfaceFamily family = GhostFamily.familyAt(world, pos);
-        return family == null ? null : GhostMapColor.ofFamily(family, drawnUntinted(world, pos, family));
+        if (family == null) return null;
+        boolean untinted = drawnUntinted(world, pos, family);
+        // A lawn still drawn with its own top is the block it covers on a map (1.0.2, GhostMapColor.lawnOf):
+        // worn mycelium is purple, as mycelium is.
+        if (family == SurfaceFamily.GRASS && !untinted) {
+            int origin = Client.ghostOriginAt(pos.getX(), pos.getY(), pos.getZ());
+            BlockState covered = origin < 0 ? null : Block.stateById(origin);
+            // A stair of turf has the stair stand-in, which answers the family's color.
+            if (covered == null || SurfaceShape.of(covered) != SurfaceShape.STAIR) {
+                return GhostMapColor.lawnOf(covered, world, pos);
+            }
+        }
+        return GhostMapColor.ofFamily(family, untinted);
     }
 
     /**
@@ -897,7 +942,7 @@ public class BlockGhost extends Block {
      * That edition's untinted stand-in is its hollowed grass, chosen once the ground has sunk or from the start
      * when the covered block is short ({@code OverlayPainter.wantedGhost}, {@code shortBase || sink > 0}, the same
      * question {@link #wholeAt} answers); a covered stair takes the stair stand-in first, which answers
-     * {@code mapColor(appearance, false)}, so a worn stair of turf stays turf (0.9.222, spec CO25).
+     * {@code mapColor(appearance, false)}, so a worn stair of turf stays turf.
      */
     static boolean drawnUntinted(BlockGetter world, BlockPos pos, SurfaceFamily family) {
         if (family != SurfaceFamily.GRASS) return false;
@@ -953,7 +998,7 @@ public class BlockGhost extends Block {
     }
 
     /**
-     * Whether bone meal used on this square is answered as used, the way a crop answers it (0.9.222, spec WD40).
+     * Whether bone meal used on this square is answered as used, the way a crop answers it.
      *
      * <p>
      * On the client a worn square is this ghost, which is nothing bone meal grows, and the mend itself is the server's
@@ -1004,7 +1049,7 @@ public class BlockGhost extends Block {
     /**
      * The sound of the family this square is worn as - stepping, hitting, breaking and landing all ask this on Forge -
      * where every square sounded like gravel until 0.9.222. The 1.7.10 edition sets it on each stand-in from
-     * {@code GhostLogic.stepSoundFor}; see {@link GhostFamily#soundFor} (spec GF10). Forge's
+     * {@code GhostLogic.stepSoundFor}; see {@link GhostFamily#soundFor}. Forge's
      * {@code IForgeBlock.getSoundType}.
      */
     public SoundType getSoundType(BlockState state, net.minecraft.world.level.LevelReader world, BlockPos pos,
@@ -1015,7 +1060,7 @@ public class BlockGhost extends Block {
     /**
      * How slippery this square is: worn ice is ice to the client that moves its own player, as it is to the server that
      * holds the real ice. Until 0.9.222 it was 0.6 and the two disagreed about where a sliding player ended up. See
-     * {@link GhostFamily#slipperinessFor} (spec GF17). Forge's {@code IForgeBlock.getSlipperiness}.
+     * {@link GhostFamily#slipperinessFor}. Forge's {@code IForgeBlock.getSlipperiness}.
      */
     public float getSlipperiness(BlockState state, net.minecraft.world.level.LevelReader world, BlockPos pos,
         net.minecraft.world.entity.Entity entity) {
@@ -1026,7 +1071,7 @@ public class BlockGhost extends Block {
      * The covered block's break speed, its hardness and the player's tool and all, so ground a pack gates behind a
      * better pick does not break early on the client and snap back, and an unbreakable block stays unbreakable.
      * Vanilla's
-     * own question, so one answer serves both loaders. See {@link GhostInherit#destroyProgress} (spec GF11, GF12).
+     * own question, so one answer serves both loaders. See {@link GhostInherit#destroyProgress}.
      */
     @Override
     public float getDestroyProgress(BlockState state, net.minecraft.world.entity.player.Player player,
@@ -1037,7 +1082,7 @@ public class BlockGhost extends Block {
 
     /**
      * Lets the game spawn the hitting dust, the square's family held for its picture - false, so nothing here
-     * replaces the game's own placement, as the 1.7.10 edition's {@code addHitEffects} does (spec GF19). Forge's
+     * replaces the game's own placement, as the 1.7.10 edition's {@code addHitEffects} does. Forge's
      * {@code IForgeBlock.addHitEffects}; on Fabric MixinGhostDust holds at the same moment. The dust asks tint slot
      * nought with the real world in hand, which answers the square's own color for every caller since 0.9.223; its
      * picture is the family's, side by side, through the hold (client.model.GhostDust).
@@ -1059,7 +1104,7 @@ public class BlockGhost extends Block {
 
     /**
      * And the dust kicked up running across it, the same way - the 1.7.10 edition's sprinting dust takes the ghost's
-     * icon as its breaking dust does (0.9.223, spec GF19). Forge's {@code IForgeBlock.addRunningEffects}, asked on both
+     * icon as its breaking dust does. Forge's {@code IForgeBlock.addRunningEffects}, asked on both
      * sides; only a client holds. On Fabric MixinGhostSprintDust holds at the same moment.
      */
     public boolean addRunningEffects(BlockState state, Level world, BlockPos pos,

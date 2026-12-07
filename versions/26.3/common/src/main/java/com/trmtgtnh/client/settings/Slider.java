@@ -74,11 +74,9 @@ public final class Slider {
     }
 
     /**
-     * The fewest wear stages a slider's track runs through (0.9.228; Xep, 2026-10-26: "0 to 1 sliders should be more
-     * like this, with more possible options for wear ... They should have say 10 by default?", and then every slider:
-     * "Ideally the min should be 10"). The track had a square of wear per bar height, five on every bar. Six from the
-     * photographs of the worn-grass track, each cell walking grass's own wear chain (Xep, 2026-10-26, shown ten cells
-     * beside six: "6 cells").
+     * The fewest wear stages a slider's track runs through (0.9.228). The track had a square of wear per bar height,
+     * five on every bar. Six from the
+     * photographs of the worn-grass track, each cell walking grass's own wear chain.
      */
     public static final int LEAST_STAGES = 6;
 
@@ -96,9 +94,8 @@ public final class Slider {
 
     /**
      * How worn each of a track's {@code cells} is at the slider's {@code along}, its value as a fraction of its range:
-     * nought for untouched grass to one for grass worn as far as it goes before the ground sinks (0.9.228; Xep,
-     * 2026-10-26: "It should show the grass texture for that version, degrading to fully worn (top layer only) grass as
-     * you slide. So a slider in the middle of a segment would be half worn"). Every cell behind the handle fully worn,
+     * nought for untouched grass to one for grass worn as far as it goes before the ground sinks (0.9.228). Every cell
+     * behind the handle fully worn,
      * every cell ahead untouched, and the cell it stands in worn as far as the handle has come into it - so a slider at
      * its least is all grass and at its most all worn. Each edition draws a cell as its own grass top at the matching
      * gradation of this mod's own worn-grass pictures.

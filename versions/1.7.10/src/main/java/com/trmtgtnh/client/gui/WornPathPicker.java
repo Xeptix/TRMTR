@@ -58,7 +58,7 @@ public final class WornPathPicker extends GuiScreen {
         search.focus(true);
     }
 
-    /** The picker as the rig photographs it, searched for {@code query}; nothing it picks goes anywhere. */
+    /** The picker as the test setup photographs it, searched for {@code query}; nothing it picks goes anywhere. */
     public static GuiScreen forPhotograph(GuiScreen parent, PickerList.Kind kind, String query) {
         WornPathPicker picker = new WornPathPicker(
             parent,

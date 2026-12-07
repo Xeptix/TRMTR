@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import com.trmtgtnh.block.GhostInherit;
 
 /**
- * A reed may stand on worn grass, earth or sand beside water (0.9.222, spec GF15).
+ * A reed may stand on worn grass, earth or sand beside water.
  *
  * <p>
  * A reed is no bush: it asks the block below it whether it is grass, dirt, sand or another reed, by identity, and only

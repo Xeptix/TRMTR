@@ -1,8 +1,8 @@
 package com.trmtgtnh.compat;
 
 /**
- * Jade's and WTHIT's name and mod lines over a worn square, said for the block it covers (spec GF14; 0.9.227 on 1.16.5,
- * Xep: "Fix it, played"), as 1.7.10's Waila names it from the covered block's stack and 1.20.1 and 1.21.1 do from
+ * Jade's and WTHIT's name and mod lines over a worn square, said for the block it covers (0.9.227 on 1.16.5,
+ *), as 1.7.10's Waila names it from the covered block's stack and 1.20.1 and 1.21.1 do from
  * 0.9.226.
  *
  * <p>

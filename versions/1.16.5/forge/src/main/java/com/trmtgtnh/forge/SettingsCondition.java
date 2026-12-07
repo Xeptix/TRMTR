@@ -12,8 +12,7 @@ import com.trmtgtnh.Trmt;
 import com.trmtgtnh.item.ModAchievements;
 
 /**
- * {@code trmtgtnh:settings}: a load condition true when every switch it names is on (0.9.228, BP30, BP33; Xep: "Match
- * 1.7.10"). Each of this mod's advancement files names its own in {@code conditions}, which Forge reads before it
+ * {@code trmtgtnh:settings}: a load condition true when every switch it names is on. Each of this mod's advancement files names its own in {@code conditions}, which Forge reads before it
  * loads the file - {@code ConditionalAdvancement.processConditional}, called from {@code Advancement.Builder.fromJson},
  * read in this version's jar - and skips a file whose conditions fail ("Skipping loading advancement {} as it's
  * conditions were not met"). So with {@code general.achievements} off there is no tab, and with it on nothing shows

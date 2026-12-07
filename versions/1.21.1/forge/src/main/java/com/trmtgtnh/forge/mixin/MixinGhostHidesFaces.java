@@ -12,10 +12,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Hides a face against an unsunk worn square, as against the block it stands in for (0.9.229, spec GF1) - see
- * {@code client.render.GhostHide}: on (off with {@code -Dtrmt.gf1.hide=false}), and only while vanilla's mesher draws
- * the faces - under Sodium, Embeddium, Rubidium, Canvas or OptiFine it answers nothing (Xep, 2026-11-09: "Keep,
- * vanilla only").
+ * Hides a face against an unsunk worn square, as against the block it stands in for (0.9.229) - see {@code
+ * client.render.GhostHide}: on (off with {@code -Dtrmt.gf1.hide=false}), and only while vanilla's mesher draws
+ * the faces - under Sodium, Embeddium, Rubidium, Canvas or OptiFine it answers nothing.
  *
  * <p>
  * At the head of the positional {@code Block.shouldRenderFace}, before vanilla's per-state {@code OCCLUSION_CACHE}

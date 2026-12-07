@@ -17,10 +17,10 @@ import org.apache.logging.log4j.Logger;
  * <strong>Why this exists.</strong> JourneyMap 6 for 1.12.2 (6.0.0 to 6.0.10, from 2026-07) ships its own Mixin
  * 0.8.5 behind a tweaker of its own, which boots before MixinBooter. MixinBooter then warns in the debug log that
  * JourneyMap "bundles its own Mixins and this may cause issues", skips its own start - MixinExtras and the reading
- * of every other mod's manifest - and {@code mixins.trmtgtnh.json} is never even selected. Every mixin in this
- * mod went with it, silently: snow and carpet settling on worn ground, the repaint when the server rewrites a
- * chunk, the librarian's books, the OptiFine shader-material seat, and the shade a whole ghost gives the corners
- * beside it. Found on 2026-10-07 by the 0.9.219 pass, and proved by taking JourneyMap out for one run.
+ * of every other mod's manifest - and {@code mixins.trmtgtnh.json} is never even selected. Every mixin in this mod
+ * went with it, silently: snow and carpet settling on worn ground, the repaint when the server rewrites a chunk,
+ * the librarian's books, the OptiFine shader-material seat, and the shade a whole ghost gives the corners beside
+ * it. Found by the 0.9.219 pass, and proved by taking JourneyMap out for one run.
  *
  * <p>
  * MixinBooter's early loaders still run in that case, and all one does is {@code Mixins.addConfiguration}. This
@@ -31,22 +31,20 @@ import org.apache.logging.log4j.Logger;
  * registers nothing: the same config registered twice would apply every mixin twice.
  *
  * <p>
- * <strong>A pack with no MixinBooter at all</strong> (G17 R5, 2026-11-11; Xep: "Make it cope (Recommended)").
- * RLCraft 2.9.3 boots Mixin through its mods' own tweakers, from the copies they carry, and the first of them on the
- * class path is the game's - Mixin 0.8.3 from {@code framevoidpatch-1.0.0}, or 0.8 from MixinCompat. MixinBooter
- * 11.13 cannot start there: it puts itself at the end of the class path and its constructor calls
- * {@code ASM.isAtLeastVersion(II)Z}, which Mixin gained in 0.8.4, so the game died before its first screen. So this
- * jar no longer requires MixinBooter of Forge; it registers its config under whatever Mixin 0.8 or newer another mod
- * booted, as for JourneyMap, and asks for MixinBooter only where there is no Mixin at all - by handing FML
- * {@link MixinBooterWanted}, whose one requirement is MixinBooter, so the player sees Forge's own missing-mod screen
- * as before. MixinExtras comes only with MixinBooter, and {@code com.trmtgtnh.mixin.OculusGate} applies a redirect
- * form of each hook it would wrap where it is absent.
+ * <strong>A pack with no MixinBooter at all</strong>. RLCraft 2.9.3 boots Mixin through its mods' own tweakers, from
+ * the copies they carry, and the first of them on the class path is the game's - Mixin 0.8.3 from {@code
+ * framevoidpatch-1.0.0}, or 0.8 from MixinCompat. MixinBooter 11.13 cannot start there: it puts itself at the end of
+ * the class path and its constructor calls {@code ASM.isAtLeastVersion(II)Z}, which Mixin gained in 0.8.4, so the
+ * game died before its first screen. So this jar no longer requires MixinBooter of Forge; it registers its config
+ * under whatever Mixin 0.8 or newer another mod booted, as for JourneyMap, and asks for MixinBooter only where there
+ * is no Mixin at all - by handing FML {@link MixinBooterWanted}, whose one requirement is MixinBooter, so the player
+ * sees Forge's own missing-mod screen as before. MixinExtras comes only with MixinBooter, and {@code
+ * com.trmtgtnh.mixin.OculusGate} applies a redirect form of each hook it would wrap where it is absent.
  *
  * <p>
- * <strong>A loading plugin was decided against when this edition was planned</strong> - "mixins yes, a coremod of
- * our own never". The user reversed that for this case on 2026-10-07, on condition that it works with JourneyMap
- * 6.0.10 in the instance. It transforms nothing and loads no game class. {@code Trmt.mixinsLoaded} says in the log
- * if the mixins are still missing once the game is up.
+ * <strong>A loading plugin was decided against when this edition was planned</strong>, and reversed for this case
+ * on condition that it works with JourneyMap 6.0.10 in the instance. It transforms nothing and loads no game
+ * class. {@code Trmt.mixinsLoaded} says in the log if the mixins are still missing once the game is up.
  */
 @IFMLLoadingPlugin.Name("TRMT: Reimagined")
 @IFMLLoadingPlugin.MCVersion("1.12.2")
@@ -96,7 +94,7 @@ public final class TrmtLoadingPlugin implements IFMLLoadingPlugin {
 
     /**
      * Whether this plugin started MixinExtras, where it is the one to start it (the route that registers the config):
-     * null where it did not try (G17, Codex's review of R5, 2026-11-11). See {@link #mixinExtrasRuns(boolean)}.
+     * null where it did not try. See {@link #mixinExtrasRuns(boolean)}.
      */
     private static volatile Boolean extrasStarted;
 
@@ -184,7 +182,7 @@ public final class TrmtLoadingPlugin implements IFMLLoadingPlugin {
 
     /**
      * Whether MixinExtras runs in this game, for the mixin config's plugin to choose the wrapped hooks or their redirect
-     * forms by (G17, Codex's review of R5, 2026-11-11): where this plugin was the one to start it, whether the start
+     * forms by: where this plugin was the one to start it, whether the start
      * succeeded, so a MixinExtras jar that is there and will not start under the game's Mixin gets the redirect forms
      * rather than wrapped hooks that then fail to apply; elsewhere - MixinBooter starts its own, and outside a game
      * nothing started anything - whether its jar is there.
@@ -204,7 +202,7 @@ public final class TrmtLoadingPlugin implements IFMLLoadingPlugin {
     }
 
     /**
-     * What a game whose Mixin is too old is told (G17, Codex's review of R5, 2026-11-11): which Mixin, from which jar
+     * What a game whose Mixin is too old is told: which Mixin, from which jar
      * where that can be read, and what this mod needs - rather than a game that starts with every mixin of this mod
      * missing.
      */

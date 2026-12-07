@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * TRMTR's own small JSON reader, for data files (W3 spec 2.1 and open question 7, trmtr-api 1.0.0).
+ * TRMTR's own small JSON reader, for data files (and open question 7, trmtr-api 1.0.0).
  *
  * <p>
  * Not Gson, on purpose. 1.7.10 has Gson 2.2.4 from the game and the modern editions a much newer one, with different

@@ -12,8 +12,8 @@ import com.trmtgtnh.client.ClearsInPacketOrder;
 import com.trmtgtnh.client.ClientSide;
 
 /**
- * The server told the client to forget a chunk, so its wear and lights go with it (spec PN33) - queued behind this
- * mod's packets that arrived before it, not run on the spot (0.9.222).
+ * The server told the client to forget a chunk, so its wear and lights go with it - queued behind this mod's
+ * packets that arrived before it, not run on the spot (0.9.222).
  *
  * <p>
  * See {@link ClientSide#forgetChunk} for what goes and {@link ClearsInPacketOrder} for why it waits in this mod's

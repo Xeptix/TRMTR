@@ -57,7 +57,7 @@ public final class ForgeEvents {
     }
 
     // ------------------------------------------------------------------
-    // Data packs (W3 spec 2.2; T17)
+    // Data packs
     // ------------------------------------------------------------------
 
     /**
@@ -138,8 +138,7 @@ public final class ForgeEvents {
     }
 
     /**
-     * A player put into another dimension: the first square they are seen on there is not counted (0.9.228; Xep: "Skip
-     * that first square"; see ErosionEngine.arrived). The one way of moving a player that this version's server does
+     * A player put into another dimension: the first square they are seen on there is not counted (see ErosionEngine.arrived). The one way of moving a player that this version's server does
      * without {@code ServerGamePacketListenerImpl.teleport}, MixinPlayerArrives's seam - {@code
      * ServerPlayer.changeDimension} places the player through Forge's teleporter and never calls it (read in this jar).
      */
@@ -182,7 +181,7 @@ public final class ForgeEvents {
     // ------------------------------------------------------------------
 
     /**
-     * Bone meal mends a worn patch (spec WD40 to WD43); see {@link ServerEvents#boneMealed}. Allowed only when it
+     * Bone meal mends a worn patch; see {@link ServerEvents#boneMealed}. Allowed only when it
      * mended something, which is Forge's way of saying the handful was spent and grows nothing; otherwise the game
      * grows whatever it always grew. A dispenser comes here too, with Forge's fake player.
      *
@@ -289,7 +288,8 @@ public final class ForgeEvents {
             centre.y,
             centre.z,
             com.trmtgtnh.util.ExplosionSize.of(explosion),
-            event.getAffectedBlocks());
+            event.getAffectedBlocks(),
+            explosion.getSourceMob());
     }
 
     // ------------------------------------------------------------------

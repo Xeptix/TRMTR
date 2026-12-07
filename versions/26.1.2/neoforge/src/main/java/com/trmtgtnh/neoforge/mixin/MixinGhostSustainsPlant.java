@@ -13,8 +13,7 @@ import com.trmtgtnh.block.BlockGhost;
 import com.trmtgtnh.block.GhostInherit;
 
 /**
- * Whether a plant may stand on a worn square is the covered block's answer on NeoForge too (0.9.228, spec GF15; Xep:
- * "Pass the question on") - the 1.7.10 edition's {@code GhostLogic.sustainsPlant}, which hands Forge's
+ * Whether a plant may stand on a worn square is the covered block's answer on NeoForge too - the 1.7.10 edition's {@code GhostLogic.sustainsPlant}, which hands Forge's
  * {@code canSustainPlant} to the covered block, asked with its own metadata.
  *
  * <p>

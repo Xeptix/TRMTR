@@ -22,8 +22,8 @@ import com.trmtgtnh.client.settings.SettingsKeys;
 import com.trmtgtnh.config.TrmtConfig;
 
 /**
- * The path color's picker, over the settings screen (0.9.228, spec M10, M17; Xep, from his GT New Horizons notes:
- * "neither is the manual color codes"). The color row is a swatch and its hex, with nothing to type into; the swatch
+ * The path color's picker, over the settings screen (0.9.228). The color row is a swatch and its hex, with nothing to
+ * type into; the swatch
  * opens this, and this is the editor: the shared {@link ColorPicker}'s square, hue bar and eight ready colors, a strip
  * of worn ground drawn in the color as a map draws it, and the hex as a second way in, refused with its reason while it
  * does not read - which holds Apply. Apply hands the row the color as one edit; Cancel and Escape leave it as it was.
@@ -122,7 +122,7 @@ public final class ColorField {
             .displayGuiScreen(new Screen(parent, new ColorField(hex, highlightOf(parent), apply)));
     }
 
-    /** The picker as the rig photographs it (spec Part 4, {@code settings-color}): nothing it chooses goes anywhere. */
+    /** The picker as the test setup photographs it ({@code settings-color}): nothing it chooses goes anywhere. */
     public static GuiScreen forPhotograph(GuiScreen parent, String hex) {
         return new Screen(parent, new ColorField(hex, highlightOf(parent), chosen -> {}));
     }

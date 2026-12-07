@@ -98,13 +98,18 @@ public final class Trmt {
         // First, so a crash while loading the config already carries it.
         FMLCommonHandler.instance()
             .registerCrashCallable(new CrashLine());
+        // An older trmtr-api jar beside TRMTR stops the game here, before anything is set up ("Both stop the
+        // game"): a client on a screen naming the file to delete, a server in the crash it stops on. The log keeps the
+        // refusal's line (ApiLoad.olderApi).
+        com.trmtgtnh.apiload.ApiLoad.Stop olderApi = com.trmtgtnh.apiload.ApiLoad.olderApi();
+        if (olderApi != null) throw proxy.olderApi(olderApi);
         TrmtConfig.load(event.getSuggestedConfigurationFile());
         TrmtNetwork.init();
         proxy.preInit();
-        // The data files (W3 spec 2.2): after the config, whose folder holds config/trmtr, and after the client proxy
-        // has read the enabled resource packs; before the first resolve in init, which T5 feeds from this table.
+        // The data files: after the config, whose folder holds config/trmtr, and after the client proxy
+        // has read the enabled resource packs; before the first resolve in init, which feeds from this table.
         DataLoad.read();
-        // trmtr-api (W3 spec 2.5): TRMTR installed, the shading check, and every plugin the read listed loaded - after
+        // trmtr-api: TRMTR installed, the shading check, and every plugin the read listed loaded - after
         // the data read, which lists them from mod jars' plugin.json, and before the first resolve in init.
         ApiLoad.start();
     }

@@ -48,7 +48,7 @@ import com.trmtgtnh.item.ModItems;
  * Nothing is loaded into a running world by this class. BetterQuesting reads the folder when a
  * world is created or when somebody runs {@code /bq_admin default load}, and choosing to do that
  * is the player's, so the mod says the line is ready and stops there.
- * 
+ *
  * <p>
  * <strong>The file shape here is the other edition's and is unverified on 1.12.2.</strong> Every
  * other part of this is: the folder is written the same way, the fingerprint still says what was
@@ -813,8 +813,7 @@ public final class QuestbookCompat {
     }
 
     /**
-     * The vanilla stand-ins for a reward the pack has not got (0.9.225; Xep, at the review of 2026-10-14: "Vanilla
-     * stand-ins", in "Every edition" that writes the chapter into a pack). The rewards are GT New Horizons' own - its loot
+     * The vanilla stand-ins for a reward the pack has not got (use vanilla items when the pack lacks the originals). The rewards are GT New Horizons' own - its loot
      * bags and HarvestCraft's food - and a pack without them was paid only at the finale. Each bag is paid in a fixed
      * vanilla equivalent of its tier, scaled by how many bags it was: a Steam bag 4 iron ingots and 8 coal, an LV bag 2
      * gold ingots and a diamond. 1.12.2's merge holds the same table, and check_tools holds the two to each other.

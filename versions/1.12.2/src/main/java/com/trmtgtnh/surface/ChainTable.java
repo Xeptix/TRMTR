@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * The chains data files give single blocks (trmtr-api, a families entry's {@code wearsThroughTo}; W3 T9), on the wire
+ * The chains data files give single blocks (trmtr-api, a families entry's {@code wearsThroughTo}), on the wire
  * beside the surface table and folded into its fingerprint. A block's own chain decides which of its records the
  * server keeps and what its ruts show, so it is the server's, as the families and shapes are: a client that has other
  * data, or none, draws each such block on the server's chain for the visit.

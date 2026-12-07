@@ -59,10 +59,10 @@ public final class ModBlocks {
     }
 
     /**
-     * The ghost painted over a worn stair, which occludes as this version's stairs do - see {@link BlockGhostStair}
-     * (0.9.223, spec GF8). Null until registered, like the ghost. Everything that asks whether a block is a ghost asks
-     * by class, so it is one; everything that hands the ghost to a loader - a render layer, a color handler, a model -
-     * hands over both, through {@link #ghosts}.
+     * The ghost painted over a worn stair, which occludes as this version's stairs do - see {@link
+     * BlockGhostStair} (0.9.223). Null until registered, like the ghost. Everything that asks whether a block is a
+     * ghost asks by class, so it is one; everything that hands the ghost to a loader - a render layer, a color
+     * handler, a model - hands over both, through {@link #ghosts}.
      */
     public static BlockGhostStair ghostStair() {
         return ghostStair;

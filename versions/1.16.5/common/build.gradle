@@ -54,14 +54,9 @@ test {
         .withPropertyName('theSourceTheseTestsRead')
         .withPathSensitivity(PathSensitivity.RELATIVE)
 
-    // The census goldens DetectionReplayTest puts through the rules (W4 spec 3.2, T9). They live in the 1.7.10 tree's
-    // docs/census, which this tree has no copy of. tools/census.py --diff names the folder with -Dtrmt.census on
-    // Gradle's command line, and a -D there reaches Gradle and not the test worker, so it is handed on here. With none
-    // given, the trees this checkout's sibling.properties leads to are followed, a few at most, to the first that holds
-    // docs/census: this tree's sibling is 1.12.2, whose own is 1.7.10, so an ordinary suite run replays them too.
-    // Either way the goldens are inputs, or a changed golden would leave this task up to date and unread. With neither,
-    // the test says so and skips. Its replay is written to this tree's build/census-replay, where census.py reads it,
-    // not to this module's: the tests run in common/.
+    // Replay the reference registry fixtures when a fixture directory is supplied or found in a sibling checkout.
+    // Gradle passes the selected directory to the test worker. The fixtures are task inputs so an update causes
+    // a rerun. If the directory is unavailable, the test reports that and skips. Reports go in the root build directory.
     def census = System.getProperty('trmt.census') ?: (rootProject.findProperty('trmt.census') ?: null)
     def tree = rootProject.projectDir
     for (int hop = 0; hop < 3 && census == null && tree != null; hop++) {
@@ -118,5 +113,5 @@ if (sibling.exists()) {
     }
 }
 
-// The build stamp the wear picture cache keys a development build by (t14).
+// The build stamp the wear picture cache keys a development build by.
 apply from: rootProject.file("gradle/trmtr-build-stamp.gradle")

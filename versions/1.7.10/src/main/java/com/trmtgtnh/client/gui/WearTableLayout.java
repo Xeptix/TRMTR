@@ -7,7 +7,7 @@ import java.util.function.ToIntFunction;
 
 /**
  * Where the Wear Table's pieces stand on a screen of a given size, worked out apart from the game so a test and the
- * harness can hold it (1.0.0, from the screens part's photographs of 2026-11-19: the bar's sentence cut short with an
+ * harness can hold it (1.0.0, from the screens part's photographs of: the bar's sentence cut short with an
  * ellipsis, and the column key and the green/red line squeezed between Back and Edit down to the screen's bottom edge,
  * below the panel, where the chat and the hotbar draw).
  *

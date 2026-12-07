@@ -1,7 +1,11 @@
 {
   "format": 1,
-  "_": "From FTB Infinity's census (W4 T13 judged, T14 corrected, 2026-11-08). Sky Stone, value 0, is the natural dark rock of the meteors the mod scatters; its other values are the cut and brick forms, which are made. The name holds stone only inside SkyStone, after the tile word the rules read as decorative.",
+  "_": [
+    "Sky Stone, value 0, is the natural dark rock of the meteors the mod scatters; its other values are the cut and brick forms, which are made. The name holds stone only inside SkyStone, after the tile word the rules read as decorative.",
+    "Natural slabs and stairs take their surface family, and worked variants stay unworn."
+  ],
   "entries": [
-    { "blocks": ["appliedenergistics2:tile.BlockSkyStone:0"], "family": "stone" }
+    { "blocks": ["appliedenergistics2:tile.BlockSkyStone:0"], "family": "stone" },
+    { "blocks": ["appliedenergistics2:tile.SkyStoneBlockSlabBlock", "appliedenergistics2:tile.SkyStoneBlockSlabBlock.double", "appliedenergistics2:tile.SkyStoneBlockStairBlock", "appliedenergistics2:tile.SkyStoneSlabBlock", "appliedenergistics2:tile.SkyStoneSlabBlock.double", "appliedenergistics2:tile.SkyStoneStairBlock"], "family": "stone" }
   ]
 }

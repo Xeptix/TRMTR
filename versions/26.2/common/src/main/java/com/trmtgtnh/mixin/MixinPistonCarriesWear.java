@@ -13,8 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.trmtgtnh.erosion.PistonWear;
 
 /**
- * Hands every move a piston makes to {@link PistonWear}, so the records travel with the blocks (Xep, 2026-11-08: "Wear
- * travels").
+ * Hands every move a piston makes to {@link PistonWear}, so the records travel with the blocks.
  *
  * <p>
  * A push and a sticky piston's pull both go through {@code moveBlocks}. The hook is just before vanilla asks its

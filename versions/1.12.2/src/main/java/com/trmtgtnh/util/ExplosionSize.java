@@ -13,11 +13,10 @@ import com.trmtgtnh.mixin.ExplosionRadius;
  * doomed blocks, but not the one figure that says how strong it was, and that figure is the whole of
  * whether a reinforced block survives it and how far the scouring reaches.
  *
- * <p>
- * Read through this mod's own accessor onto the field by its name, {@code size} (0.9.228; Xep: "Own accessor"; see
- * {@link ExplosionRadius}). Until then it was found by reflection as the class's only {@code float} field, which held
- * only as long as nobody added a second one - a mod mixing a float into Explosion would have silently turned every
- * blast's strength unreadable, and a blast that cannot be measured spares nothing.
+ * <p> Read through this mod's own accessor onto the field by its name, {@code size} (0.9.228; see {@link
+ * ExplosionRadius}). Until then it was found by reflection as the class's only {@code float} field, which held only
+ * as long as nobody added a second one - a mod mixing a float into Explosion would have silently turned every blast's
+ * strength unreadable, and a blast that cannot be measured spares nothing.
  */
 public final class ExplosionSize {
 

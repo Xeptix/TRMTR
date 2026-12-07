@@ -21,13 +21,12 @@ import com.trmtgtnh.entity.EntityGolemOfWays;
  * the same angles. An unarmed golem holds nothing and this costs it one empty-stack check.
  *
  * <p>
- * <strong>The tool is held as 1.7.10 holds it, turn for turn</strong> (GO62, 0.9.224; Xep: "Let's fix this in
- * 0.9.224"). Until then this layer handed the item to its own {@code thirdperson_righthand} transform, which holds a
- * tool the way a 1.12.2 player does: from the south 1.7.10's golem showed the tamper's flat face and this one its
- * edge. 1.7.10 turns the fist three times - a scale of 0.9 that also flips the vertical, a hundred degrees down about
- * the arm and forty-five about the vertical - and its item renderer then turns any flat item five times more before
- * drawing it as a slab a block across. {@link #HELD} is those eight steps, and the model is drawn with no transform of
- * its own.
+ * <strong>The tool is held as 1.7.10 holds it, turn for turn</strong> (0.9.224). Until then this layer handed the item
+ * to its own {@code thirdperson_righthand} transform, which holds a tool the way a 1.12.2 player does: from the south
+ * 1.7.10's golem showed the tamper's flat face and this one its edge. 1.7.10 turns the fist three times - a scale of
+ * 0.9 that also flips the vertical, a hundred degrees down about the arm and forty-five about the vertical - and its
+ * item renderer then turns any flat item five times more before drawing it as a slab a block across. {@link #HELD} is
+ * those eight steps, and the model is drawn with no transform of its own.
  *
  * <p>
  * Not copied as written, though, for one reason: the flip. A negative scale turns every face inside out, which shows

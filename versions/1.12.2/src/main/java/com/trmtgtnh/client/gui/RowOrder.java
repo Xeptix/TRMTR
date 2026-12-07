@@ -3,7 +3,7 @@ package com.trmtgtnh.client.gui;
 import java.util.List;
 
 /**
- * The order a Wear Table row cycles its pictures in: the family's road block first (0.9.224; Xep: "Fix in 0.9.224").
+ * The order a Wear Table row cycles its pictures in: the family's road block first (0.9.224).
  *
  * <p>
  * A row cycles through every block detected for its family, in the order the registry lists them, and is opened on the

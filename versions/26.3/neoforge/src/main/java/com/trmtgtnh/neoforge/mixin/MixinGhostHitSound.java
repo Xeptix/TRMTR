@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * The knock of a pick on a worn square is its family's, on NeoForge as on the other loaders (0.9.222, spec GF10).
+ * The knock of a pick on a worn square is its family's, on NeoForge as on the other loaders (0.9.222).
  *
  * <p>
  * To 26.2 NeoForge's patch of {@code MultiPlayerGameMode.continueDestroyBlock} asked the state at its square for the

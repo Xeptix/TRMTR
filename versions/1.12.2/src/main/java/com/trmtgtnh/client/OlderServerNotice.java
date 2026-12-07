@@ -15,9 +15,9 @@ import com.trmtgtnh.network.TrmtNetwork;
 import com.trmtgtnh.util.ServerBuild;
 
 /**
- * What a newer client tells its player on a server running an older build of this mod (0.9.228; Xep: "Add it, every
- * edition") - the 1.7.10 edition's class of this name: once a visit, after the server's rules, that the server runs an
- * older build and some of what they see may differ from it.
+ * What a newer client tells its player on a server running an older build of this mod (0.9.228) - the 1.7.10 edition's
+ * class of this name: once a visit, after the server's rules, that the server runs an older build and some of what
+ * they see may differ from it.
  *
  * <p>
  * The newer client is the one speaking, so the words are its own language file's, with English fallbacks here for a

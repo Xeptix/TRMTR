@@ -1,17 +1,16 @@
 package com.trmtgtnh.client.texture;
 
 /**
- * The arithmetic of checking a wear picture's faces against the finished atlas (WP30, 0.9.224): what the atlas holds
- * for a face, as this mod's pixels, and whether it is the face the picture was composed from. Nothing here touches the
- * game, so it is held by plain tests on arrays.
+ * The arithmetic of checking a wear picture's faces against the finished atlas: what the atlas holds for a
+ * face, as this mod's pixels, and whether it is the face the picture was composed from. Nothing here touches
+ * the game, so it is held by plain tests on arrays.
  *
- * <p>
- * Why it exists at all: this edition reads every face from its file, because its pictures are served as a pack and a
- * pack is read while the atlas is being built, before any sprite has pixels. Both older editions read the atlas
- * instead - the pixels the game will actually put on screen - which covers a texture that has no file behind it, or
- * one another mod rewrites once it is loaded. So once the models are baked the faces are asked of the atlas after all,
- * and a picture whose face differs is composed again from what is on screen. A face the atlas confirms counts as taken
- * from it, as 1.7.10 counts a face it copied out of the atlas (Xep: "improvised as 1.7.10 means it").
+ * <p> Why it exists at all: this edition reads every face from its file, because its pictures are served as a
+ * pack and a pack is read while the atlas is being built, before any sprite has pixels. Both older editions
+ * read the atlas instead - the pixels the game will actually put on screen - which covers a texture that has
+ * no file behind it, or one another mod rewrites once it is loaded. So once the models are baked the faces are
+ * asked of the atlas after all, and a picture whose face differs is composed again from what is on screen. A
+ * face the atlas confirms counts as taken from it, as 1.7.10 counts a face it copied out of the atlas.
  */
 final class AtlasFaces {
 

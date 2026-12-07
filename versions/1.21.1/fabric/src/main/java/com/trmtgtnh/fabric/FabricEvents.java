@@ -42,12 +42,13 @@ public final class FabricEvents {
      * Sends a refused dig on to the server: set by the client entrypoint ({@link TrmtFabricClient}), null on a server.
      *
      * <p>
-     * <strong>Fabric API 0.42 for 1.16 swallows the click this callback answers.</strong> On the client its hook cancels
-     * the attack and sends nothing, so the server never heard a tamper's left-click on Fabric, and the gestures it
-     * carries - wear a square in, sneak to mend one - did nothing (0.9.224, found by the harness's claim part: the same
-     * click wore the square on 1.16.5 Forge and nothing on Fabric). Later Fabric API versions send the dig themselves
-     * when the answer accepts it; 0.42 is the last for 1.16, so this does what they do, and the server's own call of
-     * this callback - where a claim mod that refuses the dig is asked too (spec TA42) - is what acts.
+     * <strong>Fabric API 0.42 for 1.16 swallows the click this callback answers.</strong> On the client its hook
+     * cancels the attack and sends nothing, so the server never heard a tamper's left-click on Fabric, and the
+     * gestures it carries - wear a square in, sneak to mend one - did nothing (0.9.224, found by the harness's
+     * claim part: the same click wore the square on 1.16.5 Forge and nothing on Fabric). Later Fabric API versions
+     * send the dig themselves when the answer accepts it; 0.42 is the last for 1.16, so this does what they do,
+     * and the server's own call of this callback - where a claim mod that refuses the dig is asked too - is what
+     * acts.
      */
     public static volatile java.util.function.BiConsumer<net.minecraft.core.BlockPos, net.minecraft.core.Direction> sendClickToServer;
 
@@ -55,7 +56,9 @@ public final class FabricEvents {
         // /trmt, which is registered each time the command tree is built - once per server start
         // rather than once per launch. See the Forge module's copy of this.
         net.fabricmc.fabric.api.command.v1.CommandRegistrationCallback.EVENT
-            .register((dispatcher, dedicated) -> com.trmtgtnh.command.CommandTrmt.register(dispatcher));
+            .register((dispatcher, dedicated) -> {
+                com.trmtgtnh.command.CommandTrmt.register(dispatcher);
+            });
 
         ServerTickEvents.END_SERVER_TICK.register(server -> ServerEvents.serverTicked());
 

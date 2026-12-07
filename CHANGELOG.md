@@ -1,8 +1,363 @@
 # TRMT: Reimagined - changelog
 
-One version number across every edition. 1.0.1 is the same release on Minecraft 1.7.10, 1.12.2,
+One version number across every edition. 1.0.2 is the same release on Minecraft 1.7.10, 1.12.2,
 1.16.5, 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3, and later releases will carry whatever editions exist then. A change in one edition
 moves the number for all of them, so an edition's entry saying nothing changed is saying something true.
+
+## 1.0.2 - 2026-12-07
+
+**A chunk the client holds before its sky light is ready no longer crashes the game.** With ScalableLux, which
+replaces the game's light engine, a chunk could reach the client without the game's record of where the sky light
+falls, and re-lighting a worn square in it stopped the game with a NullPointerException. Such a chunk is now passed
+over, and the light around the worn square is still updated.
+
+*Changes: 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3.*
+
+**trmtr-api 1.1.0: what a tooltip needs beyond the record, on a client as on a server.** A mod can now ask TRMT:
+Reimagined about any square for the figures only the server keeps - how far it has worn toward its next step, when it
+next recovers and when it was last walked on - and for the reinforcement, spawn ward and path light any block may
+carry, worn or not, and whether a worn square is drawn there at all. Before, a tooltip mod reading the API on a client
+could say none of these, and nothing at all about reinforced or warded ground nobody had worn. A square still drawn
+worn for the one tick after its record has left the client is answered as it is drawn, in every edition: from 1.12.2
+the client keeps that record for the tick, as 1.7.10's worn square always kept its look.
+
+*Changes: every edition.*
+
+**A data file's resistance can follow a family's own setting.** A `families/` entry's new `resistanceOf` names the
+family whose resistance setting its blocks take, so a pack's resistant road follows `families.dirt.resistance` as the
+player or a server changes it, where a copied number stayed what it was.
+
+*Changes: every edition.*
+
+**An older trmtr-api jar beside TRMT: Reimagined stops the game, naming the file to delete.** trmtr-api's own jar is
+for mod developers, and players do not need it; where one older than the API TRMT: Reimagined includes sits in the
+mods folder, its classes could load in place of the mod's own. The game now stops at start on every loader and says
+which file to delete: on Forge and NeoForge on the loader's error screen, on 1.7.10 and 1.12.2 on a screen of its own,
+on a server in the crash it stops on, and in the log. On Fabric, Fabric Loader refuses it first, naming the file.
+
+*Changes: every edition.*
+
+**Data files can define wear looks of their own.** A new kind of data file, `trmtr/patterns/`, gives a wear look its
+own id, made from a few numbers - how coarse its noise is, how soft its edge, where on the face it starts and which
+way it spreads, how fast it grows and how far it reaches - or from a mask picture for full control, and drawn with
+the worn pixels of any built-in look. A looks file gives a block the pattern by its id beside the built-in look an
+older TRMT: Reimagined draws instead, or the pattern's own file names the blocks it is for, so a server's data pack
+or config folder can give its visitors a look of its own; a player's own looks file still wins for a block it names.
+A server sends every pattern it defines to each visitor as they join, so a visitor draws the server's patterns even
+without the file. Part of trmtr-api 1.1.0; `FORMAT.md` has every key.
+
+*Changes: every edition.*
+
+**Data files can say where wear spreads.** A new kind of data file, `trmtr/spreads/`, gives a mob or the player its
+own spread: the squares around it that a step or a ridden step wears, and how far a blast it sets off scours the
+ground, how fast that fades and whether it is ragged. A server whose own spread settings were changed from their
+defaults keeps them over any file. Part of trmtr-api 1.1.0.
+
+*Changes: every edition.*
+
+**Faithful Mode heals covered ground under the same blocks the original did.** Worn grass, dirt and sand with a block
+standing on it heals at once under Faithful Mode, and which blocks count is now the original mod's own answer, block
+for block: a slab, a fence, a snow layer, a carpet or glowstone covers the ground, and a door, a sign, a trapdoor, a
+bed, a pressure plate or iron bars does not. In 1.7.10 and 1.12.2 a door, a sign and a pressure plate covered it and a
+snow layer and a carpet did not.
+
+*Changes: 1.7.10 and 1.12.2.*
+
+**Faithful Mode tramples only the plants of its own list.** `faithful.vegetation.blocks`, the original's eighteen plants
+out of the box, is now what Faithful Mode tramples: a plant added to it is trampled, and a fern, a dead bush or another
+mod's plant left off it is not. Until now the list was kept and nothing read it.
+
+*Changes: 1.7.10, 1.12.2, 1.16.5, 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3.*
+
+**Faithful Mode's numbers are on the other settings screen.** Forge's settings screen, and Cloth Config's where it is
+installed, show a Faithful Mode heading straight after the presets, with a folder for each of grass, dirt, sand,
+leaves and plants, as the mod's own screen shows them under its Presets tab.
+
+*Changes: 1.7.10, 1.12.2, 1.16.5, 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3.*
+
+**Worn soul sand still slows you, and Soul Speed still works on it.** A worn square of soul sand let a player cross it
+at full speed while mobs on it stayed slow, and the server could pull the player back; Soul Speed did not count it as
+soul sand. Worn soul sand now slows as soul sand does, Soul Speed counts it, and worn ground never stands higher than
+its own block, so worn soul sand keeps its sunken top until wear cuts below it.
+
+*Changes: 1.7.10, 1.12.2, 1.16.5, 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3.*
+
+**A modpack's natural ground keeps its own worn look when the atlas is full.** When a large modpack has more worn
+faces than the atlas can hold, the places go first to vanilla's ground and now also to every other mod's natural
+ground this mod's data files name, ahead of decorative variants, so a mod's grass, rock or moon turf keeps its own worn
+pictures rather than its family's plain ones.
+
+*Changes: 1.7.10, 1.12.2, 1.16.5, 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3.*
+
+**Galacticraft's Moon and Mars, Thaumcraft's taint and Biomes O' Plenty's flesh wear on more versions.** On 1.12.2 the
+Moon's dirt, rock and turf and Mars's rock wear as stone with Galacticraft Legacy, and Thaumcraft 6's crusted taint wears
+as taint, as on 1.7.10; on 1.21.1 Biomes O' Plenty's flesh and porous flesh wear as flesh, as on 1.20.1 and 26.x.
+
+*Changes: 1.12.2 and 1.21.1.*
+
+**Worn ground the heal sweep clears stays cleared after the world is reloaded.** When a worn square's ground stopped
+being the surface it had worn, the record was dropped in memory but the chunk was not marked for saving, so leaving
+the world could keep the old record on disk and bring its wear back on reopening.
+
+*Changes: every edition.*
+
+**Worn ground shows on the next server after a proxy moves you there.** Moved between servers behind Velocity,
+BungeeCord or a transfer, the client did not introduce itself to the new server, which then sent no worn ground until
+you reconnected. A move is now handled as leaving one server and joining the next.
+
+*Changes: every edition.*
+
+**1.7.10: the game starts beside a mod that also changes how stairs read their facing.** Worn stairs keep their own
+shape and selection there. In a game without MixinExtras, an unworn stair right beside a worn one may join it as a
+corner while it is worn.
+
+*Changes: 1.7.10.*
+
+**1.7.10: a mod block whose texture lookup fails can no longer stop the game loading.** Its worn picture is read from
+its texture file instead.
+
+*Changes: 1.7.10.*
+
+**1.12.2: the game starts with StellarCore's parallel texture loading switched on.**
+
+*Changes: 1.12.2.*
+
+**1.16.5: a data file that names blocks by a tag now applies to them.** The first look at the blocks, before a world
+has loaded its tags, no longer writes an answer into the settings that would then outrank the data file.
+
+*Changes: 1.16.5.*
+
+**With Serene Seasons, a tropical biome's dry season no longer counts as snow.** Worn snow and ice recover while snow
+falls on them, and with Serene Seasons loaded the mod took "not raining" for snow, so a tropical biome in its dry
+season, where nothing falls at all, counted as snowing. The season's own temperature now tells the two apart: winter
+snow over a plains still counts, a dry season does not.
+
+*Changes: every edition.*
+
+**Worn mycelium is purple on a map, as mycelium is.** A worn square of mycelium, podzol or any other block that wears
+as a lawn now paints on a map in the block's own color while its top still shows, where it painted as grass. Worn
+through to earth it paints as earth, as before. On 1.7.10 mycelium and podzol are grass's color in the game itself, and
+nothing changes there.
+
+*Changes: 1.12.2, 1.16.5, 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3.*
+
+**A face beside a worn stair is lit as it is beside the real stair on 26.x.** With smooth lighting, the light at the
+middle of a face set back inside its block was read from the face's own square when a worn stair stood beside it, where
+the real stair lets it read the stair's square. The game's lighting and Fabric API's now read past a worn stair as they
+read past the stair it covers.
+
+*Changes: 26.1.2, 26.2 and 26.3.*
+
+**Wear pictures kept from an earlier session load faster.** At startup and at a resource pack switch, pictures found in
+the `trmtr-cache` folder are now read from disk a stretch at a time rather than one at a time. In a development run
+with 44,318 pictures on disk, reading them took 0.2 s where it took 1.8 s, and switching a resource pack took 2.5 s
+where it took 4.0 s. The pictures are the same, byte for byte.
+
+*Changes: every edition.*
+
+**A resource pack switch no longer waits on a busy drive.** The pictures that wear looks are drawn from were read
+through a temporary file each, so with the drive busy, or a virus scanner reading every new file, a pack switch could
+stall for seconds before any wear picture was made: in a development run on a busy machine, up to 18 seconds of one
+switch. They are now read in memory, and in the same development run that part of a switch took a tenth of a second.
+
+*Changes: every edition.*
+
+**For mods drawing their own blocks: Canvas on 1.16.5 lights a drawn block flat.** A block drawn by a trmtr-api render
+hook is drawn with no smooth lighting, so a cut is lit as the ground beside it is. Under Canvas on 1.16.5 the block kept
+smooth lighting, so a cut's corners drew darker than its middle; it now draws flat there too.
+
+*Changes: 1.16.5 Fabric.*
+
+**1.7.10 with OptiFine: the chunks at the far edge of the view now arrive.** At a render distance over ten, OptiFine's
+server ticks only the ten chunks around a player, so a chunk farther out that missed its one tick was never sent, and
+left a hole at the edge of the world while you stood still. The mod now ticks such a chunk for OptiFine, and it is sent
+as the others are.
+
+*Changes: 1.7.10.*
+
+**A setting a server suggests can be set back to your own value on Forge's or Cloth's settings screen.** That screen
+now shows the value in use during the visit; changing it, to your own value or any other, is your choice for the visit,
+and your settings file is left as it is.
+
+*Changes: every edition.*
+
+**26.x: a mod drawing more than sixteen colors on one worn block gets the nearest of the colors it already has for the
+rest.** Before, every color past the sixteenth took the sixteenth's.
+
+*Changes: 26.1.2, 26.2 and 26.3.*
+
+**Sunk worn ground and worn stairs are lit with ScalableLux on 26.x.** ScalableLux replaces the game's light engines
+with its own, which asked a worn square how much light it stops, and a worn stair which faces it turns to the light,
+without asking where it is, so each answered as a whole block of earth: a sunk square and a worn stair held no light and
+drew dark. Its light engines now ask each worn square at its place, as the game's own engines do, and both are as bright
+as the air above them.
+
+*Changes: 26.1.2 Fabric, 26.1.2 NeoForge, 26.2 Fabric, 26.2 NeoForge, 26.3 Fabric and 26.3 NeoForge.*
+
+**For mods drawing their own blocks: Embeddium on 1.16.5 lights a drawn block flat.** A block drawn by a trmtr-api
+render hook is drawn with no smooth lighting, so a cut is lit as the ground beside it is. Under Embeddium on 1.16.5 the
+block kept smooth lighting, so a cut's corners drew darker than its middle; it now draws flat there too, once its
+section has been built again after the hook starts drawing it, and where the server runs this release.
+
+*Changes: 1.16.5 Forge.*
+
+**A block's states can wear more than sixteen different looks.** From 1.16.5 a data file can give some states of a
+block a look or family of their own, and one block showed at most sixteen of them: a stair given a look for each
+facing and shape, twenty in all, drew its last four as the block itself. A block now keeps up to 256 different looks
+and families among its states.
+
+*Changes: 1.16.5, 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3.*
+
+**A look you pick for a surface stays picked, the classic one included.** Each surface's look in the settings file is
+now Default out of the box, the first choice in the wear table and the settings screen. Default draws the look made for
+the surface, or its classic look while classic wear is on. Any look picked by name is drawn whatever classic wear says.
+Before, with classic wear on, a surface set back by hand to the look made for it still drew the classic one. A settings
+file from an earlier version draws as it did: a look it holds at that version's default reads as Default, and any other
+look stays picked.
+
+*Changes: every edition.*
+
+**A held tamper is one press, as on 1.7.10.** Holding the attack key with a tamper sent the server a new click every
+tick it was held, so a mod listening for left-clicks heard forty-one in two seconds, and a tamper in any mode but
+reinforce did its work again on the same square at the end of each cooldown. A held tamper is now one click until the
+key is let go or the crosshair leaves the block, and dragging it onto another block clicks that block once.
+
+*Changes: 1.12.2, 1.16.5, 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3.*
+
+**Distant Horizons draws worn paths in far terrain on 1.7.10.** With Distant Horizons Retro 1.5.0, or GT New Horizons'
+own Distant Horizons upstream-preview8 build, worn ground beyond your view distance shows in its worn map color on the
+far terrain, as it does from 1.12.2 on, and turns off with the overlay. GT New Horizons' alpha20 build lets no mod color
+its far terrain, so with it the far terrain keeps its own colors, as before.
+
+*Changes: 1.7.10.*
+
+**A boss from another mod counts as a hostile mob.** A mob a mod marks as a boss now wears the ground with the hostile
+mobs, whatever kind of creature it is built on, as on 1.7.10 and 1.12.2. Before, a modded boss that was not also a
+monster wore as a passive mob. From 1.20.1 a boss is any mob in the loaders' boss tag, `c:bosses`, or on Forge 1.20.1
+and 1.21.1 `forge:bosses`; on 1.16.5, which has no such tag, it is a mob that may not travel between dimensions, the
+game's own boss mark there.
+
+*Changes: 1.16.5, 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3.*
+
+**Faithful Mode's plant list shows each plant's picture on Cloth Config's screen.** Each line of Faithful Mode's
+vegetation list now has the block's picture beside it on the settings screen Cloth Config draws, as the block lists
+already had, and as on 1.7.10 and 1.12.2.
+
+*Changes: 1.16.5, 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3.*
+
+**1.7.10: a stair beside a worn stair joins it as it should beside a mod that also changes how stairs read their
+facing.** Where MixinExtras is in the game, as it is in GT New Horizons and wherever UniMixins is installed, 1.7.10 now
+wraps a stair's reads of its neighbours instead of redirecting them, as the newer editions do. The other mod's change
+still applies, and an unworn stair beside a worn one joins it as it would join the real stair. Nothing new is required:
+without MixinExtras, stairs work as before.
+
+*Changes: 1.7.10.*
+
+**1.16.5 Forge: a block that keeps a tile entity in only some of its states wears in the rest.** A Forge mod's block may
+hold a tile entity in some of its states and not in others. Such a block now wears in the states that hold none, and
+only the states that hold one are left alone, as on 1.7.10. Before, one such state kept the whole block from wearing.
+
+*Changes: 1.16.5 Forge.*
+
+**Far terrain draws each worn square in the color a map mod gives it.** With Distant Horizons, a worn path beyond your
+view distance is now drawn in the color JourneyMap draws that square in: the color of the block under it, fading toward
+what that ground wears into and darkening as it wears, so a lightly worn path is lighter than a deep one and a path
+across different blocks keeps each block's own color. Before, every worn square of one material was the same darker
+color from the game's map palette, which on 1.7.10 drew worn earth black. The desire-path highlight color stays on
+JourneyMap's map alone.
+
+*Changes: every edition.*
+
+**More natural slabs and stairs wear like their full blocks.** More modded stone, earth, ice and other natural
+shapes now wear, and more worked variants such as roof tiles stay unworn. Mangrove roots and muddy mangrove roots
+wear like dirt from 1.20.1. In 1.12.2, Thaumcraft's taint soil and rock wear as taint, its block of flesh wears as
+flesh, and both purpur slabs are now unworn. Grass Overhaul's dirt-sod slab and stairs wear as grass in 1.20.1.
+
+*Changes: every edition.*
+
+**Faithful Mode follows the original TRMT 0.6.** A path's coarse end waits for its own healing time, and worn ground
+that began as plain dirt heals back to dirt. On update, `faithful.plainDirtHealsToGrass` replaces
+`faithful.dirtHealsToGrass` and starts off. Turn it on to restore 0.5.1's plain-dirt healing into grass.
+`faithful.coarseFlicker` restores 0.5.1's roughly one-minute heal at the coarse end.
+
+Bone meal heals one stage of eligible worn grass and dirt on the aimed square and its four sides. The corners take
+two applications. From 1.20.1, brushing eligible worn sand recovers the same area and skips squares occupied by a
+living creature.
+
+*Changes: every edition.*
+
+**World conversion preserves snowy grass and plain dirt from the original TRMT 0.6.** Converted grass keeps its
+snowy appearance. Converted dirt and coarse dirt marked as having started as plain dirt go on the plain-dirt wear
+chain. Conversion continues to read 0.5.1 worlds using their original state format and the dirt conversion option.
+
+*Changes: 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3.*
+
+**Settings import reports customized TRMT 0.6 options without an equivalent.** The import lists new 0.6 options that
+were changed from their defaults and have no matching setting. The notice about unused coarse-dirt thresholds applies
+to the original's 0.5.1 settings.
+
+*Changes: every edition.*
+
+**1.7.10 and 1.12.2: a change on a heading's page of Forge's settings screen is kept until Done.** In a world, going
+back from a heading's page to the top of the screen threw away every change made on that page, so Done on the top
+saved nothing from it. The changes are now kept, and Done saves them.
+
+*Changes: 1.7.10, 1.12.2.*
+
+**1.12.2: Done on Forge's settings screen saves the changes made on its pages.** Every setting on that screen sits on
+a heading's page, and opening a page let go of the settings the screen was editing, so Done on the top saved nothing
+made on any page, in a world or out of one. The screen now keeps them while its pages are open, and Escape still
+leaves without saving.
+
+*Changes: 1.12.2.*
+
+**1.16.5 Forge: update every client with the server.** A 1.16.5 Forge server of this release registers two new blocks
+for worn ground lit flat under Embeddium, and Forge refuses a client that lacks a block the server names, so a player
+with an older release of this mod cannot join it and is told only that the connection failed. A client of this release
+still joins an older server.
+
+*Changes: 1.16.5 Forge.*
+
+**Joining a server no longer rewrites your own settings file.** At the join, the settings a visit uses were saved into
+the player's own file: lists filled in with the blocks found in that game, a few settings changed and the mob
+multipliers dropped, though the file says a server never writes it. A visit's settings are now kept apart, and the file
+stays as it was, byte for byte.
+
+*Changes: 1.16.5, 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3.*
+
+**Removing TRMT: Reimagined no longer leaves dips in Distant Horizons' far terrain.** Distant Horizons saves every
+block it draws far away, and it was handed this mod's own worn-ground block for each worn square, which it reads as
+air once the mod is removed, so each worn square became a one-block hole in the far view until Distant Horizons built
+that ground again up close. It is now handed the block the worn square covers, and worn paths still draw worn in far
+terrain. Far terrain saved before keeps its old squares until Distant Horizons builds them again nearby.
+
+*Changes: 1.7.10 Forge, 1.12.2 Forge, 1.16.5 Forge, 1.16.5 Fabric, 1.20.1 Forge, 1.20.1 Fabric, 1.21.1 NeoForge, 1.21.1 Fabric, 26.1.2 NeoForge, 26.1.2 Fabric, 26.2 NeoForge, 26.2 Fabric, 26.3 NeoForge and 26.3 Fabric.*
+
+**Removing TRMT: Reimagined no longer breaks Voxy's saved far terrain.** Voxy saved this mod's worn-ground block for
+every worn square it took in, and could not read that save back once the mod was removed. It is now handed the block
+each worn square covers, and saves nothing of this mod's. A Voxy save made before keeps what it already holds until it
+is deleted for that world.
+
+*Changes: 26.1.2 Fabric, 26.2 Fabric and 26.3 Fabric.*
+
+**Gravel wears as gravel beside a mod that changes its sounds.** From 1.21.1 this mod tells vanilla's sand and gravel
+apart by their sound, so with Wilder Wild, which gives gravel sounds of its own, gravel wore as sand. Vanilla gravel,
+sand and red sand are now known by name before their sound is asked, and another mod's falling block whose sound is
+neither sand's nor gravel's no longer counts as sand by default; a data file still gives it a family.
+
+*Changes: 1.21.1, 26.1.2, 26.2 and 26.3.*
+
+**Cloth Config's settings screen names each choice in words.** A chooser on the settings screen Cloth Config draws now
+shows each value's title, such as "Default", "Vary only" or "Turn and vary", as the mod's own screen does, where it
+showed the value as the settings file holds it. The file holds the same values as before.
+
+*Changes: 1.16.5, 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3.*
+
+**The wear table's look picker draws every look's name in grey.** On 1.20.1 and 1.21.1 every name below the first was
+drawn in the block's tint, green for grass, because the tint set for a row's pictures was put back only after the last
+row. It is now put back after each row, as in every other edition.
+
+*Changes: 1.20.1 and 1.21.1.*
 
 ## 1.0.1 - 2026-11-23
 

@@ -1,7 +1,7 @@
 package com.trmtgtnh.client.model;
 
 /**
- * The colors a plugin's own quads ask for, on a game whose quads hold none (W3 T8, carried in T20).
+ * The colors a plugin's own quads ask for, on a game whose quads hold none.
  *
  * <p>
  * Up to 1.21.1 {@code GhostQuads.freeQuad} wrote a plugin's color into the quad's vertices. From 26.1 a vertex is its
@@ -13,7 +13,8 @@ package com.trmtgtnh.client.model;
  *
  * <p>
  * Sixteen colors a block is what the slots hold, each slot a longer list for every ghost block; a seventeenth color on
- * one block takes the sixteenth's slot, as API.md says. Nothing of this reaches the game, so it is tried without one.
+ * one block takes the slot of the nearest color the block already holds, as API.md says (1.0.2: sixteen kept, as no count removes the limit and each slot is paid for in every ghost block drawn). Nothing of this reaches the
+ * game, so it is tried without one.
  */
 public final class HookTints {
 
@@ -52,9 +53,29 @@ public final class HookTints {
         for (int i = 0; i < square.held; i++) {
             if (square.colors[i] == color) return FIRST_SLOT + i;
         }
-        if (square.held == SLOTS) return FIRST_SLOT + SLOTS - 1;
+        if (square.held == SLOTS) return FIRST_SLOT + nearest(square.colors, SLOTS, color);
         square.colors[square.held] = color;
         return FIRST_SLOT + square.held++;
+    }
+
+    /**
+     * The place of the held color nearest {@code color}: the least squared distance in red, green and blue, the first
+     * held of a tie.
+     */
+    static int nearest(int[] colors, int held, int color) {
+        int best = 0;
+        long bestDistance = Long.MAX_VALUE;
+        for (int i = 0; i < held; i++) {
+            int red = ((colors[i] >> 16) & 0xFF) - ((color >> 16) & 0xFF);
+            int green = ((colors[i] >> 8) & 0xFF) - ((color >> 8) & 0xFF);
+            int blue = (colors[i] & 0xFF) - (color & 0xFF);
+            long distance = (long) red * red + (long) green * green + (long) blue * blue;
+            if (distance < bestDistance) {
+                best = i;
+                bestDistance = distance;
+            }
+        }
+        return best;
     }
 
     /** What a plugin's slot stands for at this square, 0xRRGGBB; white where this thread drew no such quad here. */

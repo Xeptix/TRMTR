@@ -173,7 +173,7 @@ public final class ConfigReload {
             textures = textures * 31 + (TrmtConfig.seeThroughInnerLayers ? 1 : 0);
             // Whether glow overlays are registered at all (real glow): off leaves them out of the atlas.
             textures = textures * 31 + (TrmtConfig.glowingWear ? 1 : 0);
-            // The looks files' looks, faces, layers and pictures (W3 T5), all baked into the pictures as the settings
+            // The looks files' looks, faces, layers and pictures, all baked into the pictures as the settings
             // above are, so a look changed in the config folder and read by /trmt reload stitches again.
             textures = textures * 31
                 + com.trmtgtnh.dataload.BlockLooks.signature(com.trmtgtnh.dataload.DataLoad.table());
@@ -183,7 +183,7 @@ public final class ConfigReload {
             sink = sink * 31 + (TrmtConfig.wearThroughToOtherSurfaces ? 1 : 0);
             sink = sink * 31 + (TrmtConfig.grassWearsThroughToDirt ? 1 : 0);
             sink = sink * 31 + TrmtConfig.physicalDecay.hashCode();
-            // Faithful Mode swaps grass, dirt and sand onto the original's chains (0.9.229 W5), a new shape even where
+            // Faithful Mode swaps grass, dirt and sand onto the original's chains (0.9.229), a new shape even where
             // every figure below happens to match the one it replaces.
             sink = sink * 31 + (FaithfulProfile.on() ? 1 : 0);
 
@@ -217,7 +217,7 @@ public final class ConfigReload {
                 // a run is ever built some other way, because it reads the answer instead of
                 // predicting it. Safe to read here: the chains are rebuilt inside TrmtConfig.read,
                 // which lands between the snapshot taken before a reload and the one taken after.
-                // Every chain of the family's ground, the blocks' own as well (W3 T9): a data read that gives a block a
+                // Every chain of the family's ground, the blocks' own as well: a data read that gives a block a
                 // list of its own may reach a surface the family's chain never does, and that wants its fallback.
                 int visited = 0;
                 for (SurfaceFamily seen : ErosionChain.appearancesOf(family)) {
@@ -275,7 +275,7 @@ public final class ConfigReload {
     public static Delta fromDisk() {
         Snapshot before = Snapshot.take();
         if (!TrmtConfig.reloadFromDisk()) return null;
-        // The data files again (W3 spec 2.2: "again on /trmt reload"), before the resolve in finish, which T5 feeds
+        // The data files again (: "again on /trmt reload"), before the resolve in finish, which feeds
         // from them. Here rather than in finish, which the config screen's Done also runs: an edit on that screen
         // changes no file on disk.
         com.trmtgtnh.dataload.DataLoad.read();

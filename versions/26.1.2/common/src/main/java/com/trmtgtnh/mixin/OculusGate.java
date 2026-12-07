@@ -86,6 +86,22 @@ public final class OculusGate implements IMixinConfigPlugin {
      */
     public static final String SODIUM_LIGHT = "net.caffeinemc.mods.sodium.client.model.light.data.LightDataAccess";
 
+    /**
+     * ScalableLux's light engines (Starlight's, under its own package), which replace the game's: named here for the same
+     * reason as {@link #HOLDER}. A worn square's light is asked of the square through them (1.0.2). See
+     * {@code MixinGhostLightScalableLux}.
+     */
+    public static final String SCALABLELUX_ENGINE = "ca.spottedleaf.starlight.common.light.StarLightEngine";
+
+    /** ScalableLux's sky light engine - see {@link #SCALABLELUX_ENGINE}. */
+    public static final String SCALABLELUX_SKY = "ca.spottedleaf.starlight.common.light.SkyStarLightEngine";
+
+    /** ScalableLux's block light engine - see {@link #SCALABLELUX_ENGINE}. */
+    public static final String SCALABLELUX_BLOCK = "ca.spottedleaf.starlight.common.light.BlockStarLightEngine";
+
+    /** The end of the three mixins' names that need ScalableLux. */
+    private static final String GATED_SCALABLELUX = "ScalableLux";
+
     /** The mixin that needs Oculus. */
     private static final String GATED = "MixinOculusBlockContext";
 
@@ -108,7 +124,7 @@ public final class OculusGate implements IMixinConfigPlugin {
     /** The mixin that needs Jade. */
     private static final String GATED_JADE = "MixinJadeHarvestLine";
 
-    /** WTHIT's harvest line, handed the covered block as Jade's is (0.9.227, spec GF9); its mixin needs WTHIT. */
+    /** WTHIT's harvest line, handed the covered block as Jade's is (0.9.227); its mixin needs WTHIT. */
     public static final String WTHIT_HARVEST = "mcp.mobius.waila.plugin.harvest.provider.HarvestProvider";
 
     /** The mixin that needs WTHIT. */
@@ -122,6 +138,8 @@ public final class OculusGate implements IMixinConfigPlugin {
 
     private boolean sodiumLightPresent;
 
+    private boolean scalableLuxPresent;
+
     private boolean jadePresent;
 
     private boolean wthitPresent;
@@ -132,17 +150,19 @@ public final class OculusGate implements IMixinConfigPlugin {
         optiFinePresent = there(OPTIFINE_SEAT);
         sodiumPresent = there(SODIUM_FACES) || there(EMBEDDIUM_FACES);
         sodiumLightPresent = there(SODIUM_LIGHT);
+        scalableLuxPresent = there(SCALABLELUX_ENGINE);
         jadePresent = there(JADE_HARVEST);
         wthitPresent = there(WTHIT_HARVEST);
         // Said, because a gate that shut is otherwise silent: the seat it holds back never logs a word,
         // and worn ground then simply draws without its shader material.
         org.apache.logging.log4j.LogManager.getLogger("TRMT: Reimagined")
             .info(
-                "Shader material seats at mixin load: Oculus or Iris {}, OptiFine {}; the Sodium family's face test {}, Sodium's light cache {}",
+                "Shader material seats at mixin load: Oculus or Iris {}, OptiFine {}; the Sodium family's face test {}, Sodium's light cache {}, ScalableLux's light engines {}",
                 present ? "found" : "not found",
                 optiFinePresent ? "found" : "not found",
                 sodiumPresent ? "found" : "not found",
-                sodiumLightPresent ? "found" : "not found");
+                sodiumLightPresent ? "found" : "not found",
+                scalableLuxPresent ? "found" : "not found");
     }
 
     /** Whether either loader can see a class's bytes. */
@@ -167,6 +187,7 @@ public final class OculusGate implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.endsWith(GATED_SCALABLELUX)) return scalableLuxPresent;
         if (mixinClassName.endsWith(GATED)) return present;
         if (mixinClassName.endsWith(GATED_OPTIFINE)) return optiFinePresent;
         if (mixinClassName.endsWith(GATED_SODIUM)) return sodiumPresent;

@@ -40,7 +40,7 @@ public final class ModEnchantments {
      * At this version a chest's book takes an enchantment drawn evenly from every one registered, asking it nothing -
      * not its switch, not whether it is treasure - so the dungeon, mineshaft, desert temple and mansion chests handed
      * out the unlocks, switched off or not; the 1.7.10 edition's chests roll their books at level thirty, which none of
-     * the three can reach, and its own find is the only chest that gives one (0.9.222, spec BP29). Drawn again the way
+     * the three can reach, and its own find is the only chest that gives one (0.9.222). Drawn again the way
      * the game drew it - evenly, any level the enchantment has - from everything but the three, so every other book's
      * odds stand as they were. Called by {@code MixinChestBooksDrawAgain} with what the draw made.
      */

@@ -12,7 +12,7 @@ import com.trmtgtnh.fabric.mixin.BucketItemAccessor;
 
 /**
  * What a container holds, under Fabric: whatever Fabric API's fluid transfer API says it holds, where that module is
- * loaded (0.9.228, RL13 on 1.16.5 Fabric; Xep: "Carry it to 1.16.5").
+ * loaded.
  *
  * <p>
  * The 1.7.10 edition pays a {@code fluid:} entry with any container holding at least a bucket's worth of the named

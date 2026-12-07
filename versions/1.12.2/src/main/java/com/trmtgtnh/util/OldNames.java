@@ -14,7 +14,7 @@ import java.util.Map;
  * A settings file is promised to travel between the editions, and the 1.7.10 edition names a mob as the game named it
  * then. This version kept nearly every one of those names - {@code Villager} is still {@code Villager} - but 1.11 made
  * the wither skeleton, the zombie villager and each kind of horse a mob of its own, so a carried {@code Skeleton:0}
- * stopped skeletons and left wither skeletons wearing, and {@code EntityHorse} named nothing at all (0.9.222, spec WH4).
+ * stopped skeletons and left wither skeletons wearing, and {@code EntityHorse} named nothing at all (0.9.222).
  * Only those names are here; every other name means here what it meant there. The 1.16.5 edition's copy of this class
  * also carries its blocks, which that version renamed and this one did not.
  */

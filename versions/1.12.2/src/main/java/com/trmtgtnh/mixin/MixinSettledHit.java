@@ -18,13 +18,12 @@ import com.trmtgtnh.client.render.Settling;
  * The crosshair finds snow and carpet settled onto worn ground where they are drawn - the 1.7.10 edition's
  * MixinSettledHit (0.9.223).
  *
- * <p>
- * Both places the world's ray trace asks a block for its hit - the block the ray starts in, and every block it walks
- * through after - are put through {@link Settling#rayTrace}, which raises the ray by the rut's drop for a block that
- * settles and asks the block itself. Its outline comes down by the same test in {@link MixinSettledOutline}, and only
- * there: Xep, 2026-10-10, "lower it as long as the actual hitbox lowers with it". Not required: a mod that rewrites
- * the ray trace leaves the hit where it was, and the outline, which comes down only once a hit has, with it. A world
- * with no ghosts in it - the integrated server's - finds no drop.
+ * <p> Both places the world's ray trace asks a block for its hit - the block the ray starts in, and every block it
+ * walks through after - are put through {@link Settling#rayTrace}, which raises the ray by the rut's drop for a block
+ * that settles and asks the block itself. Its outline comes down by the same test in {@link MixinSettledOutline}, and
+ * only there, so the outline and the hit come down together. Not required: a mod that rewrites the ray trace leaves
+ * the hit where it was, and the outline, which comes down only once a hit has, with it. A world with no ghosts in it
+ * - the integrated server's - finds no drop.
  */
 @SideOnly(Side.CLIENT)
 @Mixin(World.class)

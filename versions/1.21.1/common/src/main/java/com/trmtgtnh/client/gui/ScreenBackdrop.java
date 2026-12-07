@@ -14,7 +14,7 @@ import net.minecraft.client.gui.screens.Screen;
  * gradient from {@code 0xC0101010} to {@code 0xD0101010}, and Forge's settings screen draws the game's dirt, opaque.
  * 1.20.1 does both the same way. From 1.20.5 a screen's own {@code renderBackground} draws the game's blur and then
  * {@code inworld_menu_background.png}, a texture a quarter dark (alpha 64, read in 1.21.1's jar): with the blur off,
- * as the rig keeps it, the world showed through the guide, the snapshot screen, the tamper, the wear editor and the
+ * as the test setup keeps it, the world showed through the guide, the snapshot screen, the tamper, the wear editor and the
  * discard question almost undimmed, the sky's blue at 191 where 1.7.10 has it at 74. The game still draws 1.7.10's gradient,
  * the same two colors, as {@code Screen.renderTransparentBackground}, and its container screens draw that over the
  * world and nothing else ({@code AbstractContainerScreen.renderBackground}, read in the same jar) - so this mod's panel
@@ -30,7 +30,7 @@ public final class ScreenBackdrop {
     /**
      * The brightest any channel can be under the gradient: white under its lighter end, {@code 0xC0} of 16 over 255
      * times what is left, 12 + 63 = 75, the most every 1.7.10 and 1.20.1 photograph of these screens holds. Five more
-     * for rounding; the quarter-dark texture over the rig's sky leaves 191.
+     * for rounding; the quarter-dark texture over the test setup's sky leaves 191.
      */
     public static final int DIM_CEILING = 80;
 

@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 
 import javax.imageio.ImageIO;
+import javax.imageio.stream.MemoryCacheImageInputStream;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
@@ -30,9 +31,8 @@ import com.trmtgtnh.Trmt;
  * The pictures the mod's own settings screen is drawn with: a lawn with a path worn across it, a heading laid on a
  * strip of path, a bar that wears from grass to dirt, and the Options-screen button's icon (0.9.228).
  *
- * <p>
- * Xep's brief for 26.x's own screen, carried here: "a little more themed towards my mod" - worn dirt and grass behind
- * it, headers on a path strip, sliders that wear grass to dirt, the mod's icon in the title. The newer editions draw it
+ * <p> The brief for 26.x's own screen, carried here: a screen themed towards the mod - worn dirt and grass behind it,
+ * headers on a path strip, sliders that wear grass to dirt, the mod's icon in the title. The newer editions draw it
  * from pictures their jars carry, {@code grass_top_<n>_r<k>} and {@code dirt_all_0_r<k>}. <strong>This jar carries
  * none</strong>, as the 1.7.10 edition's does not, so the same pictures are composed here as the screen first draws,
  * from the game's own grass top - tinted with the default grass color, since the file is grey as the game's is - and
@@ -162,9 +162,9 @@ public final class WornPathArt {
     static final int PATH_TONE = 0x947A50;
 
     /**
-     * A path top made from a pixel of the pack's own dirt, for the Options button's icon (0.9.228; Xep: "I like the
-     * path top better"): this game has no path block to take one from, so the dirt is drawn most of the way toward
-     * a path's tan - lighter, warmer and flatter, as trodden earth is - and still follows the loaded resource pack.
+     * A path top made from a pixel of the pack's own dirt, for the Options button's icon (0.9.228): this game has
+     * no path block to take one from, so the dirt is drawn most of the way toward a path's tan - lighter, warmer
+     * and flatter, as trodden earth is - and still follows the loaded resource pack.
      */
     static int pathTop(int argb) {
         int out = 0xFF000000;
@@ -177,7 +177,7 @@ public final class WornPathArt {
     }
 
     /**
-     * The Options-screen button's icon (Xep: "A custom icon, showing a worn grass path from in-game own textures"): a
+     * The Options-screen button's icon: a
      * square of lawn with the most worn picture under a band through the middle, untouched grass either side.
      */
     static int[] icon(int[] grass, int[] dirt, int size, int tintColor) {
@@ -196,9 +196,9 @@ public final class WornPathArt {
     }
 
     /**
-     * The settings screen's dark dirt (spec M12, 1.3): the pack's own dirt with each channel times {@code factor},
-     * opaque - {@code DIRT_BG} at 0.22 behind the panel, {@code DIRT_PANEL} at 0.16 inside it. Composed from the pack,
-     * as the lawn is, so it follows the resource pack.
+     * The settings screen's dark dirt (1.3): the pack's own dirt with each channel times {@code factor}, opaque -
+     * {@code DIRT_BG} at 0.22 behind the panel, {@code DIRT_PANEL} at 0.16 inside it. Composed from the pack, as the
+     * lawn is, so it follows the resource pack.
      */
     static int[] darkened(int[] dirt, float factor) {
         int[] out = new int[dirt.length];
@@ -308,7 +308,7 @@ public final class WornPathArt {
 
     private static ResourceLocation dirtPanel;
 
-    /** The wordmark, regular and compact (spec 1.1), and the settings screen's icons (1.3), shipped in the jar. */
+    /** The wordmark, regular and compact, and the settings screen's icons (1.3), shipped in the jar. */
     static final ResourceLocation WORDMARK = new ResourceLocation(Trmt.MODID, "textures/gui/wordmark.png");
 
     static final ResourceLocation WORDMARK_SMALL = new ResourceLocation(Trmt.MODID, "textures/gui/wordmark_small.png");
@@ -353,7 +353,7 @@ public final class WornPathArt {
     }
 
     /**
-     * The header's lawn band (spec 1.1): squares of lawn across the full width, a path worn along it, cut to the band.
+     * The header's lawn band: squares of lawn across the full width, a path worn along it, cut to the band.
      */
     static void lawnBand(int width, int height) {
         for (int top = 0, row = 0; top < height; top += LAWN_SQUARE, row++) {
@@ -377,11 +377,10 @@ public final class WornPathArt {
     }
 
     /**
-     * The compact header's wordmark on one line, TRMT then REIMAGINED (0.9.228; Xep, 2026-10-25, asked whether the
-     * compact header should read the full name: "'TRMT: Reimagined'" - the full name where it fits, TRMT alone only on
-     * a narrow window). Both halves are cut from the two shipped wordmarks, so it is the V2 artwork's own lettering:
-     * the compact TRMT, and the REIMAGINED line from under the regular one, set on TRMT's baseline. No colon between
-     * them: Xep, shown one, "I kind of like it better without the cologn in the settings menu".
+     * The compact header's wordmark on one line, TRMT then REIMAGINED (0.9.228). Both halves are cut from the two
+     * shipped wordmarks, so it is the V2 artwork's own lettering: the compact TRMT, and the REIMAGINED line from under
+     * the regular one, set on TRMT's baseline. No colon between them: it reads better without one in the settings
+     * menu.
      */
     static final int LINE_TRMT_U = 8;
 
@@ -460,7 +459,7 @@ public final class WornPathArt {
         blended(x, y, 0, 0, w, h, w, h);
     }
 
-    /** One of the settings screen's icons, by its cell in the atlas (spec 1.3). */
+    /** One of the settings screen's icons, by its cell in the atlas. */
     static void settingsIcon(int cell, int x, int y) {
         if (cell < 0) return;
         Minecraft.getMinecraft()
@@ -534,7 +533,9 @@ public final class WornPathArt {
         IResource resource = null;
         try {
             resource = resources.getResource(location);
-            return ImageIO.read(resource.getInputStream());
+            // Through memory, not ImageIO's own cache: read(InputStream) copies every picture into a temporary file
+            // first, and with the drive busy that copy held a stitch's readying for seconds (1.0.2).
+            return ImageIO.read(new MemoryCacheImageInputStream(resource.getInputStream()));
         } catch (Exception unreadable) {
             Trmt.LOG.debug("The settings screen could not read {}; drawing it plain", location, unreadable);
             return null;
@@ -620,12 +621,11 @@ public final class WornPathArt {
     }
 
     /**
-     * A slider's track, worn grass (0.9.228; Xep, 2026-10-26: "It should show the grass texture for that version,
-     * degrading to fully worn (top layer only) grass as you slide"): a row of cells, one a stage of the track
-     * ({@code Slider.stagesFor}), each this game's own grass top drawn at one of this mod's own worn-grass pictures -
-     * the very ones the ground is drawn with - from untouched grass to the last picture before the ground sinks. Cells
-     * behind the handle fully worn, cells ahead untouched, and the cell under it worn as far as the handle has come into
-     * it ({@code Slider.cellWear}). A cell wider than the bar is high is laid square by square. 1.7.10's.
+     * A slider's track, worn grass (0.9.228): a row of cells, one a stage of the track ({@code Slider.stagesFor}), each
+     * this game's own grass top drawn at one of this mod's own worn-grass pictures - the very ones the ground is drawn
+     * with - from untouched grass to the last picture before the ground sinks. Cells behind the handle fully worn, cells
+     * ahead untouched, and the cell under it worn as far as the handle has come into it ({@code Slider.cellWear}). A
+     * cell wider than the bar is high is laid square by square. 1.7.10's.
      */
     static void wornBar(int x, int y, int width, int height, double fraction, int stages) {
         int[] edges = cellEdges(width, stages);

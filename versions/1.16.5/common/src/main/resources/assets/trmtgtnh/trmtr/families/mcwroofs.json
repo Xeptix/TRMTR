@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "_": [
+    "Natural slabs and stairs take their surface family, and worked variants stay unworn."
+  ],
+  "entries": [
+    { "blocks": ["mcwroofs:andesite_lower_roof", "mcwroofs:andesite_roof", "mcwroofs:andesite_steep_roof", "mcwroofs:andesite_upper_lower_roof", "mcwroofs:andesite_upper_steep_roof", "mcwroofs:blackstone_lower_roof", "mcwroofs:blackstone_roof", "mcwroofs:blackstone_steep_roof", "mcwroofs:blackstone_upper_lower_roof", "mcwroofs:blackstone_upper_steep_roof", "mcwroofs:cobblestone_lower_roof", "mcwroofs:cobblestone_roof", "mcwroofs:cobblestone_steep_roof", "mcwroofs:cobblestone_upper_lower_roof", "mcwroofs:cobblestone_upper_steep_roof", "mcwroofs:diorite_lower_roof", "mcwroofs:diorite_roof", "mcwroofs:diorite_steep_roof", "mcwroofs:diorite_upper_lower_roof", "mcwroofs:diorite_upper_steep_roof", "mcwroofs:granite_lower_roof", "mcwroofs:granite_roof", "mcwroofs:granite_steep_roof", "mcwroofs:granite_upper_lower_roof", "mcwroofs:granite_upper_steep_roof", "mcwroofs:nether_bricks_lower_roof", "mcwroofs:nether_bricks_roof", "mcwroofs:nether_bricks_steep_roof", "mcwroofs:nether_bricks_upper_lower_roof", "mcwroofs:nether_bricks_upper_steep_roof", "mcwroofs:red_nether_bricks_lower_roof", "mcwroofs:red_nether_bricks_roof", "mcwroofs:red_nether_bricks_steep_roof", "mcwroofs:red_nether_bricks_upper_lower_roof", "mcwroofs:red_nether_bricks_upper_steep_roof", "mcwroofs:stone_lower_roof", "mcwroofs:stone_roof", "mcwroofs:stone_steep_roof", "mcwroofs:stone_upper_lower_roof", "mcwroofs:stone_upper_steep_roof"], "family": "none" }
+  ]
+}

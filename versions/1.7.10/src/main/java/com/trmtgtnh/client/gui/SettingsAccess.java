@@ -18,8 +18,8 @@ import cpw.mods.fml.client.registry.ClientRegistry;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
 /**
- * The two ways to the settings besides the mod list's Config button and the Options-screen button (0.9.228; Xep,
- * 2026-10-20: "/trmt config", "A key binding"): a key, unbound until a player binds it, in the mod's own group of the
+ * The two ways to the settings besides the mod list's Config button and the Options-screen button (0.9.228): a key,
+ * unbound until a player binds it, in the mod's own group of the
  * controls screen, and {@code /trmt config}, answered on the client and never sent to the server.
  *
  * <p>

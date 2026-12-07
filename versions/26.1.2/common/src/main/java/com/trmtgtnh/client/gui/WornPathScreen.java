@@ -46,8 +46,8 @@ import com.trmtgtnh.network.TrmtNetwork;
 import com.trmtgtnh.surface.SurfaceFamily;
 
 /**
- * The mod's own settings screen (0.9.228; Xep, 2026-10-21: "I just don't want this to be a downgrade from forge's mod
- * options / Cloth. It should feel like an upgrade"), drawn to docs/goals/0.9.228-settings-spec.md, Part 1.
+ * The mod's own settings screen (0.9.228), made to feel like an upgrade on Forge's mod
+ * options and Cloth, not a downgrade.
  *
  * <p>
  * What it shows and does is decided in {@link SettingsModel}, which a test can ask; this draws it with this edition's
@@ -93,13 +93,13 @@ public class WornPathScreen extends Screen {
     /** No key: what a character typed carries in {@link #keyTyped}, since the game hears the two apart. */
     static final int NO_KEY = -1;
 
-    /** How long the pointer rests on a control before its hover shows (spec 1.6). */
+    /** How long the pointer rests on a control before its hover shows. */
     private static final long CONTROL_HOVER_MILLIS = 500L;
 
     /** The rows the wheel moves a notch. */
     private static final int WHEEL_ROWS = 3;
 
-    // Kept for the game session, not in the file (spec M1.6, M1.7, S1.4).
+    // Kept for the game session, not in the file (spec M1.6, M1.7, .4).
     private static String lastTab;
 
     private static final Map<String, String> LAST_PAGE = new HashMap<String, String>();
@@ -112,19 +112,19 @@ public class WornPathScreen extends Screen {
 
     /**
      * The Advanced fold's photograph (settings-advanced): its row scrolled to the top of the panel. Since the Faithful row
-     * came before it on the Presets tab (0.9.229 W5), the fold sat below the frame and the photograph showed none of it.
+     * came before it on the Presets tab (0.9.229), the fold sat below the frame and the photograph showed none of it.
      */
     private boolean advancedShown;
 
     /**
-     * The Advanced fold's third photograph (settings-advanced-3; 0.9.229 W4, the design's Q5 a): its last row at the
+     * The Advanced fold's third photograph (settings-advanced-3; 0.9.229, the design's Q5 a): its last row at the
      * bottom of the panel, at the smallest GUI scale, where sculk's rows take a vanilla game's fold from 1.19 past one
      * frame, as flesh's and taint's do a pack's that holds them. With settings-advanced-2, which shows its top, the two
      * frames hold the whole fold.
      */
     private boolean advancedEnd;
 
-    /** Whether Faithful Mode's fold is open under its row (0.9.229 W5, spec 2.7). */
+    /** Whether Faithful Mode's fold is open under its row (0.9.229). */
     private static boolean faithfulOpen;
 
     private final Screen parent;
@@ -232,7 +232,7 @@ public class WornPathScreen extends Screen {
             }
         });
         this.model.otherScreen(ConfigScreens.otherExists());
-        // The original mod's settings, looked for as the screen opens, beside this mod's own (spec 2.8).
+        // The original mod's settings, looked for as the screen opens, beside this mod's own.
         this.model.original(OriginalFile.look(TrmtConfig.folder()));
         List<String> tabs = model.tabs();
         this.tab = lastTab != null && tabs.contains(lastTab) ? lastTab : tabs.isEmpty() ? null : tabs.get(0);
@@ -251,13 +251,13 @@ public class WornPathScreen extends Screen {
     // ------------------------------------------------------------------
 
     /**
-     * The screen as the rig photographs it: opened on a tab, or a Surfaces page ({@code families.grass}), and where
+     * The screen as the test harness photographs it: opened on a tab, or a Surfaces page ({@code families.grass}), and where
      * {@code hoverOf} names one of its settings, with that setting's hover shown as if the pointer rested on its name.
      * Null where there is no such tab or page.
      */
     public static WornPathScreen forPhotograph(Screen parent, String heading, String hoverOf) {
         // Each photograph from a closed screen: what the session keeps open or scrolled for a player (spec M1.6) left
-        // the folds of one photograph open in every one after it (0.9.229, D3).
+        // the folds of one photograph open in every one after it (0.9.229).
         OPEN_LISTS.clear();
         SCROLLS.clear();
         advancedOpen = false;
@@ -286,7 +286,7 @@ public class WornPathScreen extends Screen {
         return false;
     }
 
-    /** A list setting's own page, as the rig photographs it: the list {@code name} of {@code heading}, or null. */
+    /** A list setting's own page, as the test harness photographs it: the list {@code name} of {@code heading}, or null. */
     public static WornPathListScreen listForPhotograph(Screen parent, String heading, String name) {
         return listForPhotograph(parent, heading, name, null);
     }
@@ -353,8 +353,7 @@ public class WornPathScreen extends Screen {
     }
 
     /**
-     * The pointer resting on a Surfaces sub-tab, its hover up over the sub-tabs beside it (0.9.229,
-     * settings-surfaces-hover; Xep, from GT New Horizons: the sub-tabs' blocks stood on a family's hover). The rig
+     * The pointer resting on a Surfaces sub-tab, its hover up over the sub-tabs beside it (0.9.229: the sub-tabs' blocks stood on a family's hover). The test harness
      * draws a screen with the pointer far off it, so the photograph says where it rests. Null where the open tab has
      * no such sub-tab.
      */
@@ -371,7 +370,7 @@ public class WornPathScreen extends Screen {
         return showing(category, key);
     }
 
-    /** A server's values standing over this client's (spec S4): handed in, nothing reaches the rules. */
+    /** A server's values standing over this client's: handed in, nothing reaches the rules. */
     public WornPathScreen withLocked(Map<String, String> values) {
         model.locked(values);
         return this;
@@ -379,7 +378,7 @@ public class WornPathScreen extends Screen {
 
     public WornPathScreen withChangedOnly() {
         changedOnly = true;
-        // The photograph's own edit and nothing the rig's development settings hold (spec Part 4, settings-changed).
+        // The photograph's own edit and nothing the development settings hold.
         model.edits()
             .restAtOpening();
         return this;
@@ -575,7 +574,7 @@ public class WornPathScreen extends Screen {
             case FAITHFUL:
                 return SettingsGeometry.FOLDER_ROW;
             case ORIGINAL:
-                // Laid out as a preset's row: its title and line at the left, its chooser at the right (spec 2.8).
+                // Laid out as a preset's row: its title and line at the left, its chooser at the right.
                 return frame.compact ? SettingsGeometry.SETTING_ROW_COMPACT : SettingsGeometry.SETTING_ROW;
             case DETAIL:
                 return Math.max(
@@ -590,7 +589,7 @@ public class WornPathScreen extends Screen {
                         .size())
                     * 10 + 8;
             case REMEMBERED:
-                // A family's rows only for a family this pack holds a block of (0.9.229, W4 T17).
+                // A family's rows only for a family this pack holds a block of (0.9.229).
                 if (remembered == null) remembered = new RememberedRows(
                     model.edits(),
                     left + 12,
@@ -616,7 +615,7 @@ public class WornPathScreen extends Screen {
                     setting.id,
                     left + 12,
                     r - 12);
-                // A line added, removed or pasted in place moves every row under the list (spec S1).
+                // A line added, removed or pasted in place moves every row under the list.
                 rows.onResize(this::layoutRows);
                 inline.put(setting.id, rows);
             }
@@ -625,7 +624,7 @@ public class WornPathScreen extends Screen {
         return height;
     }
 
-    /** Whether a list is short enough to open in place (spec S1): at most eight lines when the tab is laid out. */
+    /** Whether a list is short enough to open in place: at most eight lines when the tab is laid out. */
     private boolean foldable(SettingsModel.Setting setting) {
         return ListEdits.foldable(
             SettingsModel.lines(model.value(setting))
@@ -787,7 +786,7 @@ public class WornPathScreen extends Screen {
         focusFrame(id, at);
     }
 
-    /** The focused control's gold frame, one pixel outside it (spec 1.4). */
+    /** The focused control's gold frame, one pixel outside it. */
     private void focusFrame(String id, Rect at) {
         if (id.equals(focus)) Canvas.frame(canvas, at.x0 - 1, at.y0 - 1, at.x1 + 1, at.y1 + 1, Canvas.GOLD);
     }
@@ -827,7 +826,7 @@ public class WornPathScreen extends Screen {
         int r = SettingsGeometry.rowWidth(frame);
         String pattern = bandPattern();
         if (pattern != null && scroll < BAND) {
-            // A family page's head (spec S3.3): its road block worn across a path, in the family's own look.
+            // A family page's head (.3): its road block worn across a path, in the family's own look.
             GuiGraphicsExtractor graphics = canvas.graphics();
             ChooserPictures.drawBand(graphics, SettingsModel.familyOf(page), pattern, rows.x0 + 4, rows.y0 + 2 - scroll, r - 8);
         }
@@ -846,7 +845,7 @@ public class WornPathScreen extends Screen {
         }
     }
 
-    /** A family page's band's height: 16 and its margins (spec S3.3). */
+    /** A family page's band's height: 16 and its margins (.3). */
     private static final int BAND = 20;
 
     /** The look a family page's band is drawn in, or null where the page has no band: not a family's, or a search. */
@@ -856,7 +855,7 @@ public class WornPathScreen extends Screen {
         return look == null ? null : model.value(look);
     }
 
-    /** The scrollbar's thumb (spec 1.1): its height the share of the rows in view. */
+    /** The scrollbar's thumb: its height the share of the rows in view. */
     private Rect thumb() {
         Rect track = frame.scrollbar;
         int visible = track.height();
@@ -941,7 +940,7 @@ public class WornPathScreen extends Screen {
         drawSetting(row, left, y, r, mouseX, mouseY, partial);
     }
 
-    /** One setting's row (spec 1.2, 1.4). */
+    /** One setting's row (1.4). */
     private void drawSetting(SettingsModel.Row row, int left, int top, int r, int mouseX, int mouseY, float partial) {
         SettingsModel.Setting setting = row.setting;
         SettingsGeometry.SettingRow at = SettingsGeometry.settingRow(left, top, r, frame.compact);
@@ -1029,7 +1028,7 @@ public class WornPathScreen extends Screen {
     }
 
     /**
-     * "Use your TRMT settings" (0.9.229 W5 T9, spec 2.8), drawn as a preset's row: its title, its line - the chosen
+     * "Use your TRMT settings" (0.9.229), drawn as a preset's row: its title, its line - the chosen
      * rung's, or the refusal of a file that cannot be read - and its chooser, whose dropdown's detail panel lists what
      * a rung changes and what could not be matched.
      */
@@ -1084,13 +1083,13 @@ public class WornPathScreen extends Screen {
         return chooser;
     }
 
-    /** A setting's control, by its kind (spec 1.8). */
+    /** A setting's control, by its kind. */
     private void drawControl(SettingsModel.Setting setting, SettingsGeometry.SettingRow at, boolean enabled, int mouseX,
         int mouseY, float partial) {
         String id = "c:" + setting.id;
         String locked = model.locked(setting);
         if (locked != null) {
-            // Set by this server (spec S4, 1.4): the control disabled, showing the server's value, not this client's.
+            // Set by this server (1.4): the control disabled, showing the server's value, not this client's.
             Rect c = at.control;
             canvas.fill(c.x0, c.y0, c.x1, c.y1, Canvas.TAB_OPEN);
             Canvas.frame(canvas, c.x0, c.y0, c.x1, c.y1, Canvas.RULE);
@@ -1267,7 +1266,7 @@ public class WornPathScreen extends Screen {
     }
 
     // ------------------------------------------------------------------
-    // Hovers (M19, S8)
+    // Hovers (M19)
     // ------------------------------------------------------------------
 
     /** The one hover this frame: what the pointer rests on, or a photograph's. */
@@ -1409,7 +1408,7 @@ public class WornPathScreen extends Screen {
 
     private List<SettingsModel.Line> hoverOf(Object what) {
         if (what == null) return null;
-        // With Shift held, the whole description (0.9.228; Xep, from GT New Horizons: "Hold Shift for the whole
+        // With Shift held, the whole description (0.9.228: "Hold Shift for the whole
         // description" showed on every hover and Shift changed nothing - this asked for the short hover always).
         if (what instanceof SettingsModel.Setting) return model.hover((SettingsModel.Setting) what, shiftDown());
         if (what instanceof Control) return model.hover(((Control) what).setting, shiftDown());
@@ -1578,7 +1577,7 @@ public class WornPathScreen extends Screen {
         relayout();
     }
 
-    /** Ctrl+Tab: the next tab, through Surfaces' sub-tabs on the way (spec 1.6). */
+    /** Ctrl+Tab: the next tab, through Surfaces' sub-tabs on the way. */
     private void nextTab(int direction) {
         List<String> pages = model.pages(tab);
         int at = pages.indexOf(page);
@@ -1619,7 +1618,7 @@ public class WornPathScreen extends Screen {
         }
     }
 
-    /** The order Tab walks (spec 1.6, M11): the header, search, Changed only, every row's controls, the footer. */
+    /** The order Tab walks (M11): the header, search, Changed only, every row's controls, the footer. */
     private FocusRing ring() {
         List<String> ids = new ArrayList<String>();
         ids.add("help");
@@ -1688,7 +1687,7 @@ public class WornPathScreen extends Screen {
             faithfulOpen = !faithfulOpen;
             layoutRows();
         } else if (ORIGINAL_ID.equals(id)) {
-            // Its dropdown opened, as a preset's chooser opens on Enter or Space (spec 2.8).
+            // Its dropdown opened, as a preset's chooser opens on Enter or Space.
             originalChooser().open(model.originalChosen());
         } else if (id.startsWith("f:")) {
             String setting = id.substring(2);
@@ -1765,7 +1764,7 @@ public class WornPathScreen extends Screen {
     }
 
     /**
-     * Save: every edit written into the settings, then the save and reload Cloth's screen reaches (spec CF49), then
+     * Save: every edit written into the settings, then the save and reload Cloth's screen reaches, then
      * back - by the restart screen where a change waits for a restart or a resource reload (M13.3).
      */
     private void save() {
@@ -1840,7 +1839,7 @@ public class WornPathScreen extends Screen {
             return;
         }
         // A list open in place with one of its boxes focused takes the keys first: typing, its suggestions, Tab
-        // through its boxes, Alt+Up and Alt+Down, and Escape out of it (spec S1, M5, S7).
+        // through its boxes, Alt+Up and Alt+Down, and Escape out of it (M5).
         for (ListRows rows : inline.values()) {
             if (rows.focused() && rows.keyTyped(typedChar, key)) return;
         }
@@ -2231,7 +2230,7 @@ public class WornPathScreen extends Screen {
         return true;
     }
 
-    /** The wheel (spec 1.6): an open dropdown, a Shift-held hover, the tab strip, a focused number, or the list. */
+    /** The wheel: an open dropdown, a Shift-held hover, the tab strip, a focused number, or the list. */
     @Override
     public boolean mouseScrolled(double x, double y, double across, double delta) {
         int notches = (int) Math.signum(delta);

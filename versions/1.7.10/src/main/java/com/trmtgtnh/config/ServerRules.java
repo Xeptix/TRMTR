@@ -117,8 +117,7 @@ public final class ServerRules {
 
         /**
          * Whether snow and carpet settle onto worn ground on this server - 1 or 0, or -1 where it sent none. It decides
-         * the collision a player stands on as well as the picture, so it is the server's (0.9.223; Xep, 2026-10-10:
-         * "make it a server rule that the client is told").
+         * the collision a player stands on as well as the picture, so it is the server's (0.9.223).
          */
         public final int settle;
 
@@ -134,7 +133,7 @@ public final class ServerRules {
         }
 
         /**
-         * Whether this server runs Faithful Mode - 1 or 0, or -1 where it sent none (0.9.229 W5, spec 2.7). Unlike the
+         * Whether this server runs Faithful Mode - 1 or 0, or -1 where it sent none (0.9.229). Unlike the
          * other minus ones here, a server's silence is not left to the client: a server too old to send it has no
          * Faithful Mode, so its ground wears along this mod's own chains and the client must too
          * ({@link ServerRules#faithful(boolean)}).
@@ -192,6 +191,8 @@ public final class ServerRules {
      * this method can see.
      */
     public static void hold(boolean force, String mode, Geometry wanted) {
+        // A server holding the overlay on answers no hello with a clear, so none is owed (TrmtNetwork's owedClears).
+        if (force) com.trmtgtnh.network.TrmtNetwork.owesNoClear();
         if (wanted == null || !wanted.usable()) return;
 
         forceOverlay = force;
@@ -288,7 +289,7 @@ public final class ServerRules {
 
     /**
      * The Faithful Mode switch this client wears by: {@code own}, its file's, unless a server's rules are held, and
-     * then the server's (0.9.229 W5, spec 2.7; Codex review R15, finding 2). Faithful Mode picks the chains grass, dirt
+     * then the server's. Faithful Mode picks the chains grass, dirt
      * and sand wear along, and a record on the wire says only which state a square shows, so a client on chains other
      * than its server's places every record on the wrong run. Asked by {@code FaithfulProfile.apply} before it writes
      * anything, so the read that follows the hold builds the server's chains and the visit's re-reads keep them; and
@@ -330,7 +331,7 @@ public final class ServerRules {
 
     /**
      * Whether a server's rules can hold a setting: every one outside the client category, and of the client's one
-     * alone, {@code settleOnWornGround} (0.9.228; Xep, 2026-10-25, offered the screen locking it: "I approve this."),
+     * alone, {@code settleOnWornGround} (0.9.228),
      * which {@link #apply} takes from the server's record on a visit, so an edit to it would be put straight back. The
      * sink start the record also carries has no setting to lock: the file retired {@code sinkStartFraction}.
      */
@@ -463,7 +464,7 @@ public final class ServerRules {
         for (int i = 0; i < families.length; i++) {
             FamilySettings settings = TrmtConfig.family(families[i]);
             if (settings != null && settings.enabled) visited[i] |= WEARS_AT_ALL;
-            // The blocks' own chains as well (W3 T9), which a server's table brings with it.
+            // The blocks' own chains as well, which a server's table brings with it.
             for (SurfaceFamily seen : ErosionChain.appearancesOf(families[i])) {
                 visited[i] |= 1 << seen.ordinal();
             }

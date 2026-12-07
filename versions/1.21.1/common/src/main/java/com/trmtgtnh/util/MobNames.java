@@ -8,10 +8,9 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * What the mobs list's names answer to in this edition (0.9.228): a name no mob in the game answers to is drawn red on
- * the settings screen and said once as a server starts (Xep: "a typed name no mob answers to shown red with a tooltip,
- * and named once in the server log at start"), and the settings screen's Add mob list offers the game's mobs by what is
- * typed in its search.
+ * What the mobs list's names answer to in this edition (0.9.228): a name no mob in the game answers to is
+ * drawn red on the settings screen and said once as a server starts, and the settings screen's Add mob list
+ * offers the game's mobs by what is typed in its search.
  *
  * <p>
  * This edition names a mob by its registry name, and reads a line written as the 1.7.10 edition writes it -

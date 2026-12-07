@@ -12,8 +12,7 @@ import com.trmtgtnh.Trmt;
 import com.trmtgtnh.util.OlderServer;
 
 /**
- * A newer client on an older server is told so, once a visit (0.9.228; Xep: "A newer client on an older server - Add
- * it, every edition"): the server runs an older build, and some of what the player sees there may differ from it.
+ * A newer client on an older server is told so, once a visit: the server runs an older build, and some of what the player sees there may differ from it.
  *
  * <p>
  * The newer client is the one speaking, so the words are its own language file's, with the English carried in

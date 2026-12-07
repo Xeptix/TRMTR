@@ -17,17 +17,16 @@ import com.trmtgtnh.surface.SurfaceFamily;
 /**
  * Which worn squares are windows, and which windows share a pane.
  *
- * <p>
- * A window is the 1.7.10 edition's word for worn ground whose own picture is cut away somewhere the layer behind it -
- * the water in Chisel's waterstone - lets light through. There the painter decides it once per square and paints a
- * window twin of the stand-in block, and the twin carries four clauses: it draws in the pass that blends, it stops
+ * <p> A window is the 1.7.10 edition's word for worn ground whose own picture is cut away somewhere the layer behind
+ * it - the water in Chisel's waterstone - lets light through. There the painter decides it once per square and paints
+ * a window twin of the stand-in block, and the twin carries four clauses: it draws in the pass that blends, it stops
  * claiming to be an opaque cube so its neighbours draw the faces it now shows them, it hides the face it shares with
  * an identical twin the way glass does, and it still stops all light while lighting what it shows from its brightest
  * neighbour. This edition paints one ghost for everything, so the same decision is made per square as it is meshed,
- * and the four clauses are answered by {@link BlockGhost#layerOf}, {@link BlockGhost#doesSideBlockRendering},
- * {@link BlockGhost#shouldSideBeRendered} and the ghost's own light answers, which already were the twin's. Until
- * 2026-10-08 none of this was carried: the picture was composed see-through and then drawn in the covered block's own
- * pass - SOLID, for Chisel's - which writes the water in the holes opaque.
+ * and the four clauses are answered by {@link BlockGhost#layerOf}, {@link BlockGhost#doesSideBlockRendering}, {@link
+ * BlockGhost#shouldSideBeRendered} and the ghost's own light answers, which already were the twin's. Until 0.9.221
+ * none of this was carried: the picture was composed see-through and then drawn in the covered block's own pass -
+ * SOLID, for Chisel's - which writes the water in the holes opaque.
  *
  * <p>
  * Asked on the chunk mesher's threads. What it reads is safe there: the setting is one field, the filing of windows is
@@ -67,7 +66,7 @@ public final class GhostWindows {
      * The 1.7.10 edition's {@code BlockGhost.shouldSideBeRendered}: {@code window && !sunken && world.getBlock(x, y, z)
      * == this}. "The same block" there is the same window twin, and the twin is chosen by the family the square wears
      * as, so two squares over different Chisel carvings that wear as one family share a pane - and grass, whose twins
-     * there carry the rule since 0.9.223, is two twins: a lawn drawing vanilla's top, and any other turf (spec GF4).
+     * there carry the rule since 0.9.223, is two twins: a lawn drawing vanilla's top, and any other turf.
      * Not every window carries the rule there, and none of these does here: a hollow one - sunk, or over a block that
      * stands short, which
      * {@link BlockGhost#wholeAt}
@@ -83,7 +82,7 @@ public final class GhostWindows {
         SurfaceFamily wears = ErosionState
             .familyOf(Trmt.proxy.ghostRecordAt(world, pos.getX(), pos.getY(), pos.getZ()));
         if (wears == null) return 0;
-        // Grass shares a pane too since 0.9.223 (spec GF4) - that edition's grass twins took the rule then - and a lawn
+        // Grass shares a pane too since 0.9.223 - that edition's grass twins took the rule then - and a lawn
         // drawing vanilla's top is a twin of its own there, so a pane of its own here.
         int origin = Trmt.proxy.ghostOriginAt(pos.getX(), pos.getY(), pos.getZ());
         if (GhostSides.tintsAsGrass(origin, wears)) return 1 + SurfaceFamily.values().length;

@@ -3,8 +3,7 @@ package com.trmtgtnh.client.settings;
 import java.util.List;
 
 /**
- * What an edition gives the shared settings widgets to draw with (0.9.228; docs/goals/0.9.228-settings-spec.md, Part
- * 2).
+ * What an edition gives the shared settings widgets to draw with (0.9.228).
  *
  * <p>
  * The settings screen is drawn the same way in all eight editions: the same rectangles, the same colors, the same
@@ -14,7 +13,7 @@ import java.util.List;
  * draws through a stand-in that writes the calls down, which is how a widget's drawing is held without a game.
  *
  * <p>
- * Every color here is an ARGB int. The palette is the V2 artwork's (spec 1.3), and on the oldest editions no fill may
+ * Every color here is an ARGB int. The palette is the V2 artwork's, and on the oldest editions no fill may
  * be fainter than {@code 0x1A} alpha, because their alpha test throws such a pixel away: every token below is opaque,
  * {@link #HOVER_BG} too since 0.9.228.
  */

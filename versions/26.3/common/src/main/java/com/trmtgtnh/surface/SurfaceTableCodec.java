@@ -28,7 +28,7 @@ import java.util.zip.Inflater;
  * class: Forge hands a joining client the server's id map before any of this is sent.
  *
  * <p>
- * <strong>Format 2</strong> (0.9.229, W3 spec 2.4, task T6) adds the shapes data files give blocks, because a shape
+ * <strong>Format 2</strong> (0.9.229) adds the shapes data files give blocks, because a shape
  * decides where a player stands and so is the server's: the distinct shapes once each, then each shaped block's
  * sixteen values as an index into them. It travels only under protocol 3, which is the same step for every edition,
  * so a build that reads format 1 is never sent one: it is told to update by the protocol paths instead.

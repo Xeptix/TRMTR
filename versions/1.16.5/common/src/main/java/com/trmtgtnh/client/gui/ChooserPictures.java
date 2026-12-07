@@ -15,8 +15,7 @@ import com.trmtgtnh.erosion.CostCurve;
 import com.trmtgtnh.surface.SurfaceFamily;
 
 /**
- * The pictures beside a chooser's values (0.9.228, spec M23.2 and S3; Xep: "Perhaps images where applicable to help you
- * understand"): a family's wear look drawn on its own picture three quarters through the run, a cost curve as a
+ * The pictures beside a chooser's values: a family's wear look drawn on its own picture three quarters through the run, a cost curve as a
  * column of gold for each of sixteen steps, the depth a preset sinks a rut to, and the steps a quality preset wears
  * grass through. The other choosers have none: a word says as much as a picture of a word would.
  *
@@ -49,7 +48,7 @@ final class ChooserPictures {
     static Picture of(String category, String key, String value) {
         if (value == null) return null;
         SurfaceFamily family = SettingsModel.familyOf(category);
-        if (family != null && WEAR_PATTERN.equals(key)) return new Look(family, PatternPreview.canonical(value));
+        if (family != null && WEAR_PATTERN.equals(key)) return new Look(family, PatternPreview.drawn(family, PatternPreview.canonical(value)));
         if (family != null && COST_CURVE.equals(key)) {
             CostCurve curve = CostCurve.byKey(value);
             return curve == null ? null : new Curve(curve);
@@ -68,7 +67,7 @@ final class ChooserPictures {
     // ------------------------------------------------------------------
 
     /**
-     * A cost curve as sixteen columns (spec S3.2): what each of sixteen equal steps along a run costs, by the curve's
+     * A cost curve as sixteen columns: what each of sixteen equal steps along a run costs, by the curve's
      * own arithmetic ({@link CostCurve#at}), as a height of at most {@code height} pixels, the dearest step the
      * tallest.
      */
@@ -87,7 +86,7 @@ final class ChooserPictures {
     }
 
     /**
-     * How worn each of four strips of grass is drawn for a quality preset (spec M23.2: "a 4-step strip of grass worn at
+     * How worn each of four strips of grass is drawn for a quality preset ("a 4-step strip of grass worn at
      * that preset's gradations"): the strips stand a quarter, a half, three quarters and the whole of the way along a
      * run, each held to the nearest picture a run of that preset's gradations has. Few gradations put two strips on one
      * picture, so Potato's strip jumps where Default's steps evenly. Wear levels are the lawn's, nought to four.
@@ -121,7 +120,7 @@ final class ChooserPictures {
     // The pictures
     // ------------------------------------------------------------------
 
-    /** A family's wear look, on its own picture, three quarters through the run (spec M23.2, S3.1). */
+    /** A family's wear look, on its own picture, three quarters through the run (.1). */
     static final class Look implements Picture {
 
         final SurfaceFamily family;
@@ -170,7 +169,7 @@ final class ChooserPictures {
     }
 
     /**
-     * Which point along the run each square of a family page's band is drawn at (spec S3.3): the band is a path
+     * Which point along the run each square of a family page's band is drawn at: the band is a path
      * across the page's head, its ends barely worn and its middle worn through - a sixteenth of the way, a half, three
      * quarters, the whole, as {@code WornPathArt.pathStrip} wears its lawn deeper toward the middle. As
      * {@link PatternPreview}'s steps.
@@ -186,18 +185,18 @@ final class ChooserPictures {
     }
 
     /**
-     * A family page's band (spec S3.3): its picture worn across a path at four wears, 16 high, in the family's own
+     * A family page's band: its picture worn across a path at four wears, 16 high, in the family's own
      * look, as many squares as fit {@code width}.
      */
     static void drawBand(PoseStack pose, SurfaceFamily family, String pattern, int x, int y, int width) {
         int[] steps = bandSteps(width / 16);
         int left = x + (width - steps.length * 16) / 2;
         for (int i = 0; i < steps.length; i++) {
-            drawLook(pose, family, PatternPreview.canonical(pattern), steps[i], left + i * 16, y);
+            drawLook(pose, family, PatternPreview.drawn(family, PatternPreview.canonical(pattern)), steps[i], left + i * 16, y);
         }
     }
 
-    /** A cost curve, a column of gold a step (spec S3.2). */
+    /** A cost curve, a column of gold a step. */
     static final class Curve implements Picture {
 
         final CostCurve curve;
@@ -222,7 +221,7 @@ final class ChooserPictures {
         }
     }
 
-    /** A depth preset: grass either side of a rut whose path sits as far down as the rung sinks it (spec M23.2). */
+    /** A depth preset: grass either side of a rut whose path sits as far down as the rung sinks it. */
     static final class Depth implements Picture {
 
         final String rung;
@@ -254,7 +253,7 @@ final class ChooserPictures {
         }
     }
 
-    /** A quality preset: four strips of grass worn as far as its gradations let a run show (spec M23.2). */
+    /** A quality preset: four strips of grass worn as far as its gradations let a run show. */
     static final class Quality implements Picture {
 
         final String rung;

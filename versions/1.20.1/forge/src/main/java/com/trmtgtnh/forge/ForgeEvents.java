@@ -55,9 +55,7 @@ public final class ForgeEvents {
         com.trmtgtnh.command.CommandTrmt.register(event.getDispatcher());
     }
 
-    // ------------------------------------------------------------------
-    // Data packs (W3 spec 2.2; T18)
-    // ------------------------------------------------------------------
+    // Data packs ------------------------------------------------------------------
 
     /**
      * The data packs' data files, read on every data reload - the world's first load and every {@code /reload} - by a
@@ -172,9 +170,9 @@ public final class ForgeEvents {
     // ------------------------------------------------------------------
 
     /**
-     * Bone meal mends a worn patch (spec WD40 to WD43); see {@link ServerEvents#boneMealed}. Allowed only when it
-     * mended something, which is Forge's way of saying the handful was spent and grows nothing; otherwise the game
-     * grows whatever it always grew. A dispenser comes here too, with Forge's fake player.
+     * Bone meal mends a worn patch; see {@link ServerEvents#boneMealed}. Allowed only when it mended something,
+     * which is Forge's way of saying the handful was spent and grows nothing; otherwise the game grows whatever it
+     * always grew. A dispenser comes here too, with Forge's fake player.
      *
      * <p>
      * Allowed on the client too, over a worn square it holds a record for, so the game stops at the main hand instead
@@ -285,7 +283,8 @@ public final class ForgeEvents {
             centre.y,
             centre.z,
             com.trmtgtnh.util.ExplosionSize.of(explosion),
-            event.getAffectedBlocks());
+            event.getAffectedBlocks(),
+            explosion.getIndirectSourceEntity());
     }
 
     // ------------------------------------------------------------------

@@ -26,7 +26,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 /**
- * The render hook in 1.7.10 (W3 T8; api/API.md, "Drawing a hooked block"): a worn ghost standing in for a block a
+ * The render hook in 1.7.10 (api/API.md, "Drawing a hooked block"): a worn ghost standing in for a block a
  * plugin registered a {@code WearRenderer} for is handed to it, and what it asks for is drawn through the renderer's
  * own face methods into the {@link Tessellator}, in place of the standard block renderer.
  *
@@ -43,11 +43,11 @@ import cpw.mods.fml.relauncher.SideOnly;
  * <strong>Nothing of the hook's reaches the tessellator until it returns true.</strong> Its boxes and quads are kept
  * and drawn after, so a hook that throws or declines leaves nothing behind and the block is drawn as usual. Only what a
  * hook writes straight to {@link #nativeContext()} goes in at once, which is the price of asking for it. Drawing what
- * it asked for is guarded the same way (Codex review R21): every picture, light and color is read before a vertex is
+ * it asked for is guarded the same way: every picture, light and color is read before a vertex is
  * written, and a failure while writing takes the written vertices back out, so the block goes back to the standard
  * renderer whole. A face with no picture hands it back too, rather than leave a hole; a tessellator whose count cannot
  * be read is never handed to a hook, and one that cannot be set back keeps what was written rather than take a second
- * block over it (Codex review R22).
+ * block over it.
  *
  * <p>
  * <strong>Units.</strong> Block units, 0 to 1, laid over the bounds the ghost is drawn in: y 1 is the ground's drawn
@@ -109,7 +109,7 @@ public final class ApiDraw implements WearDraw {
         short state = ClientErosionCache.get()
             .stateAt(x, y, z);
         Wear wear = state == ErosionState.NONE ? null : ApiBridge.clientWearOn(state, origin, originMeta);
-        // Codex review R22: a failure drawing what the hook asked for can only be taken back where the tessellator's
+        // a failure drawing what the hook asked for can only be taken back where the tessellator's
         // count can be read, so where it cannot (a tessellator another mod has rebuilt) the hook is not asked at all
         // and TRMTR draws the block itself: nothing of the hook's is ever left under the standard renderer's faces.
         // Taken before the hook, so a failure takes back what it wrote to nativeContext() too.
@@ -140,7 +140,7 @@ public final class ApiDraw implements WearDraw {
                     + WearCuts.MOST_BOXES
                     + " boxes in one draw; the rest were not cut - report this to that mod");
         }
-        // Codex review R21: a failure drawing what the hook asked for hands the block back to the standard renderer.
+        // a failure drawing what the hook asked for hands the block back to the standard renderer.
         // Everything that asks another mod or the world is read first, before a vertex is written; what is written
         // after it is taken back out of the tessellator if it fails part way.
         Throwable failed;
@@ -152,7 +152,7 @@ public final class ApiDraw implements WearDraw {
         }
         if (failed == null) return true;
         if (draw.stuck) {
-            // Codex review R22: what was written could not be taken back out. Drawing the standard block over it
+            // what was written could not be taken back out. Drawing the standard block over it
             // would lay two blocks' faces in one place; the part already written is kept instead, said once.
             host.sayOnce(
                 "stuck|" + name,
@@ -212,7 +212,7 @@ public final class ApiDraw implements WearDraw {
             IIcon icon = face.outer ? GhostRendering.iconFor(ghost, world, x, y, z, face.face)
                 : face.stage > 0 ? GhostRendering.iconFor(ghost, world, x, y, z, face.face, face.stage)
                     : ownSprite(face.face);
-            // Codex review R22: a face with no picture would be a hole, so the whole block goes back instead.
+            // a face with no picture would be a hole, so the whole block goes back instead.
             if (icon == null) throw new IllegalStateException("no picture for face " + face.face);
             Planned each = new Planned();
             each.face = face.face;
@@ -228,7 +228,7 @@ public final class ApiDraw implements WearDraw {
                 : light();
             each.rgb = face.face == WearCuts.UP ? tintTop : tintSide;
             // A grass side takes its tinted fringe over it, as the standard renderer draws one over any side whose
-            // picture is grass_side (Codex review R21): thinned as the ground's wear, or as the cut's stage, thins it.
+            // picture is grass_side: thinned as the ground's wear, or as the cut's stage, thins it.
             if (fringes && face.face >= WearCuts.NORTH && "grass_side".equals(icon.getIconName())) {
                 IIcon vanilla = BlockGrass.getIconSideOverlay();
                 each.overlay = face.outer ? GhostRendering.grassSideOverlay(ghost, x, y, z, vanilla)
@@ -332,9 +332,9 @@ public final class ApiDraw implements WearDraw {
 
     /**
      * Where the tessellator's buffer stood before a hooked block was written, so a failure part way can take back what
-     * was written (Codex review R21). The tessellator keeps its count in private fields, read by their development and
+     * was written. The tessellator keeps its count in private fields, read by their development and
      * game names. Where they cannot be read (a tessellator some other mod has rebuilt), the hook is not asked and the
-     * standard renderer draws the block (Codex review R22); where they cannot be written back, what was written is kept
+     * standard renderer draws the block; where they cannot be written back, what was written is kept
      * and the standard renderer does not draw over it.
      */
     static final class Mark {

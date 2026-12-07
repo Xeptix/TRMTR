@@ -187,7 +187,7 @@ public final class OreRecipes {
             List<Ingredient> ingredients = ingredients(parts);
             if (ingredients == null) return null;
             // The group as given, which Fabric kept on the client only in 1.21.1 - and this runs as the server
-            // builds its recipes. Found by tools/server_safe.py on 2026-10-07. Built from the parts here rather than
+            // builds its recipes. Built from the parts here rather than
             // read back off a shapeless recipe, whose result and ingredients are private from 1.21.2.
             return new RecipeDraught(id, band, made, ingredients, displays(parts), brew);
         };

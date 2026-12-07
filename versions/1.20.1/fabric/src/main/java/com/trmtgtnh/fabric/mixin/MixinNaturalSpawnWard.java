@@ -12,7 +12,7 @@ import net.minecraft.world.level.NaturalSpawner;
 import com.trmtgtnh.server.ServerEvents;
 
 /**
- * A ward refuses a natural spawn whatever the mob makes of its own spawn rules (0.9.222, spec RL33).
+ * A ward refuses a natural spawn whatever the mob makes of its own spawn rules (0.9.222).
  *
  * <p>
  * {@link MixinMob} asks at the head of {@code Mob.checkSpawnRules}, and a mob that answers that question itself without

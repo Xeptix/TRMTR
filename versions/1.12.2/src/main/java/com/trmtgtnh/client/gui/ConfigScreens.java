@@ -10,27 +10,26 @@ import com.trmtgtnh.config.TrmtConfig;
  * Which settings screen opens: this mod's own ({@link WornPathScreen}), or Forge's built-in one ({@link TrmtConfigGui})
  * where {@code client.settingsScreen} asks for it (0.9.228).
  *
- * <p>
- * Xep, 2026-10-20: "could we make it toggleable for 1.7.10 and 1.12.2 if users don't like it?" - and "Our own" by
- * default. Every way to the settings comes through here: the mod list's Config button ({@link TrmtGuiFactory}, which
- * Forge asks for a screen at every press, so a change to the setting takes at the next press), {@code /trmt config},
- * the key, and the Options-screen button. Forge's screen is part of every 1.12.2 game, so the other screen always
- * exists here; the newer editions ask whether Cloth Config is installed instead.
+ * <p> The screen can be toggled, and the mod's own is the default. Every way to the settings comes through here: the
+ * mod list's Config button ({@link TrmtGuiFactory}, which Forge asks for a screen at every press, so a change to the
+ * setting takes at the next press), {@code /trmt config}, the key, and the Options-screen button. Forge's screen is
+ * part of every 1.12.2 game, so the other screen always exists here; the newer editions ask whether Cloth Config is
+ * installed instead.
  *
- * <p>
- * {@code -Dtrmt.config.ownScreen=true} opens the own screen whatever the setting says, and
- * {@code -Dtrmt.config.otherScreen=true} Forge's - how the rig photographs both in one game.
+ * <p> {@code -Dtrmt.config.ownScreen=true} opens the own screen whatever the setting says,
+ * and {@code -Dtrmt.config.otherScreen=true} Forge's - how the test setup photographs both
+ * in one game.
  */
 public final class ConfigScreens {
 
-    /** The way back's size: a 20 by 20 icon button, the game's own button height (spec M14.3). */
+    /** The way back's size: a 20 by 20 icon button, the game's own button height. */
     static final int WAY_BACK = 20;
 
     /**
      * Where the way back goes on Forge's screen, as {x, y} (0.9.228): at {@code width - 26, 8}, unless something of
      * that screen's own stands there, then one button further down its right edge while there is room, then one
      * further left along its top. Down before left, unlike Cloth's on 1.16.5: GT New Horizons gives Forge's screen a
-     * search field from its title to the right edge (Xep: it covered the way back), and puts the title just left of
+     * search field from its title to the right edge, and puts the title just left of
      * it, where no widget list can see a drawn string - the right edge below the field is clear in that screen and in
      * Forge's own. Never over a widget, by {@link OptionsButton}'s own test of a spot; null where nothing is free.
      */
@@ -68,8 +67,8 @@ public final class ConfigScreens {
     }
 
     /**
-     * Whether there is another settings screen to switch to (spec M14.1, M14.5): Forge's is part of every 1.12.2 game,
-     * so the toggle is always drawn here.
+     * Whether there is another settings screen to switch to: Forge's is part of every 1.12.2 game, so the toggle is
+     * always drawn here.
      */
     public static boolean otherExists() {
         return true;
@@ -81,11 +80,10 @@ public final class ConfigScreens {
     }
 
     /**
-     * The screen to switch to - the own one, or the other - over the same parent, the choice written into
-     * {@code client.settingsScreen} first (spec M14.2, M14.3; Xep: "We should be able to easily toggle between the old
-     * settings screen and our own"). Written at once and alone, not on the next Save: the next way in - the Options
-     * button, the key, {@code /trmt config}, the mod list - reads it at its press, and a switch that waited for a
-     * Save would be forgotten by everybody who switched and left.
+     * The screen to switch to - the own one, or the other - over the same parent, the choice written into {@code
+     * client.settingsScreen} first. Written at once and alone, not on the next Save: the next way in - the Options
+     * button, the key, {@code /trmt config}, the mod list - reads it at its press, and a switch that waited for a Save
+     * would be forgotten by everybody who switched and left.
      */
     public static GuiScreen switchTo(boolean own, GuiScreen parent) {
         remember(TrmtConfig.raw(), own);

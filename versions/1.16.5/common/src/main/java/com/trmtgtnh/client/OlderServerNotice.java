@@ -16,8 +16,7 @@ import com.trmtgtnh.util.ServerBuild;
 import com.trmtgtnh.util.Translate;
 
 /**
- * What a newer client tells its player on a server running an older build of this mod (0.9.228; Xep: "Add it, every
- * edition"): once a visit, after the server's rules, that the server runs an older build and some of what they see may
+ * What a newer client tells its player on a server running an older build of this mod: once a visit, after the server's rules, that the server runs an older build and some of what they see may
  * differ from it - the 1.7.10 edition's OlderServerNotice.
  *
  * <p>

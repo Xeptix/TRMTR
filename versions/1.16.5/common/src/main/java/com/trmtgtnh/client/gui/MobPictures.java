@@ -28,7 +28,7 @@ import com.trmtgtnh.util.EntityNames;
 /**
  * The picture beside a line of the mob list, on both settings screens (0.9.228), in the order
  * {@link ConfigLayout#picture} gives: the mob itself, drawn small, the way this version draws an entity in a screen
- * ({@code InventoryScreen.renderEntityInInventory}, which draws the player in the inventory), turning slowly (spec C6); else its spawn egg; else
+ * ({@code InventoryScreen.renderEntityInInventory}, which draws the player in the inventory), turning slowly; else its spawn egg; else
  * this mod's own generic egg, {@code textures/gui/mob_egg.png}. A name no mob answers to gets none, and is red.
  *
  * <p>
@@ -155,12 +155,12 @@ public final class MobPictures {
         return mob;
     }
 
-    /** A line's picture as the settings screen's list rows draw it: the line worked out, then drawn (spec M3.4). */
+    /** A line's picture as the settings screen's list rows draw it: the line worked out, then drawn. */
     static void draw(PoseStack pose, String line, int x, int y) {
         draw(pose, shown(line), line, x, y);
     }
 
-    /** The generic egg, for {@code *} in the mob list: every mob no line names (spec M3.2, ANY_MOB). */
+    /** The generic egg, for {@code *} in the mob list: every mob no line names (ANY_MOB). */
     static void drawGenericEgg(PoseStack pose, int x, int y) {
         WornPathArt.picture(pose, GENERIC, x, y, 16);
     }
@@ -183,7 +183,7 @@ public final class MobPictures {
 
     /**
      * The mob drawn as the inventory draws the player ({@code InventoryScreen.renderEntityInInventory}), but turned
-     * about its upright axis to {@code angle} rather than towards the pointer (spec C6): body, head and look all at the
+     * about its upright axis to {@code angle} rather than towards the pointer: body, head and look all at the
      * one angle, nought facing out of the screen as there, and set back afterwards, since the mob is kept and drawn
      * again. The inventory's own steps otherwise, read from this version's {@code InventoryScreen}.
      */

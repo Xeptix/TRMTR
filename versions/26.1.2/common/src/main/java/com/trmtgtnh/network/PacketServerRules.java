@@ -156,7 +156,7 @@ public class PacketServerRules implements Message {
 
     /**
      * The server's settle switch, 1 or 0, and its chunk tamper limits - or -1 each where an older server sent no
-     * switches tail, whose clients keep their own (0.9.223; Xep, 2026-10-10). An older client stops reading before it.
+     * switches tail, whose clients keep their own (0.9.223). An older client stops reading before it.
      */
     private int settle = -1;
 
@@ -168,8 +168,7 @@ public class PacketServerRules implements Message {
     static final int SERVER_FORMAT = 1;
 
     /**
-     * The server's protocol and its build's name, from the server tail (0.9.228; Xep: "A newer client on an older
-     * server - Add it, every edition"), or -1 and null where a server sent none - every server before 0.9.228, whose
+     * The server's protocol and its build's name, from the server tail, or -1 and null where a server sent none - every server before 0.9.228, whose
      * rules end after the switches. A 0.9.227 client stops reading before it; a newer client finding none tells its
      * player the server runs an older build ({@code client/OlderServerNotice}). The protocol does not move for it:
      * the wire's geometry is unchanged, and every frame tolerates bytes a reader leaves unread.
@@ -183,8 +182,7 @@ public class PacketServerRules implements Message {
 
     /**
      * The server's Via Romana road gradation (integration.viaRomanaRoadGradation), or -1 where the server sent none
-     * - an older server, or an edition with no such setting, which writes 255 (0.9.228; Xep: "Send the server's
-     * value"). Via Romana charts roads on the client, so without it the client's own setting decided on a server.
+     * - an older server, or an edition with no such setting, which writes 255 (the client's display uses the server's value). Via Romana charts roads on the client, so without it the client's own setting decided on a server.
      */
     int roadGradation = -1;
 
@@ -194,8 +192,7 @@ public class PacketServerRules implements Message {
     private static final int FAITHFUL_FORMAT = 1;
 
     /**
-     * Whether the server runs Faithful Mode, 1 or 0, or -1 where an older server sent no Faithful tail (0.9.229 W5,
-     * spec 2.7). It decides which chains grass, dirt and sand wear along, so a client places the server's records on
+     * Whether the server runs Faithful Mode, 1 or 0, or -1 where an older server sent no Faithful tail. It decides which chains grass, dirt and sand wear along, so a client places the server's records on
      * the server's chains (ServerRules.faithful): a server that sent none has no Faithful Mode, and its client wears
      * with it off. Written last, so a 0.9.228 client stops reading before it; the protocol steps with it.
      */
@@ -206,7 +203,7 @@ public class PacketServerRules implements Message {
 
     /**
      * The server's rules for its players' own settings, as ClientSettingRules encodes them, or null where an older
-     * server sent no such tail (0.9.229; Xep, 2026-11-18). Written last, so a client that does not know it stops
+     * server sent no such tail (0.9.229). Written last, so a client that does not know it stops
      * before it and keeps its own settings; a client that knows it and finds none sets nothing.
      */
     byte[] clientRules;
@@ -631,7 +628,7 @@ public class PacketServerRules implements Message {
                     Client.considerServerTable(message.hasTable, message.tableFingerprint);
                     // And after the rules are applied, whether this server is older than this client (0.9.228).
                     Client.considerServerBuild(message.hasServerTail, message.serverProtocol, message.serverBuild);
-                    // And which messages it reads: one newer than its protocol is not sent to it (RL19, 0.9.229).
+                    // And which messages it reads: one newer than its protocol is not sent to it (0.9.229).
                     TrmtNetwork.heardServerProtocol(message.serverProtocol);
                     // Last, after the server's own rules are held, so its settings are applied on the ground they
                     // describe (0.9.229). An older server sent none, and nothing is set.

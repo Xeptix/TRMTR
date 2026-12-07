@@ -66,9 +66,8 @@ public final class TrmtNetwork {
      * The protocol this build speaks on the wire: what a client and a server must agree on to read each other. 1 is
      * every build before 0.9.223, whose hello says nothing of it; 2 from 0.9.223 - the 1.16.5 surface table carries a
      * doubled slab in its spare nibble, and the rules carry {@code settleOnWornGround} and the chunk tamper's limits
-     * (Xep, 2026-10-10: "match with the protocol bump"); 3 from 0.9.229 (Xep, 2026-11-03: "Step to 3"), taken once in
-     * every edition and shared by the rules' Faithful Mode tail (W5 spec 2.7) and the surface table's shapes (W3 spec
-     * 2.4). Moved only with Xep's permission, in every edition at once.
+     * Protocol 3 started in 0.9.229 with the rules' Faithful Mode tail and surface table shapes. Keep the version
+     * in sync across editions.
      */
     public static final int PROTOCOL = 3;
 
@@ -77,6 +76,39 @@ public final class TrmtNetwork {
 
     /** The players already told this visit that their build is older than the server's. */
     private static final java.util.Set<UUID> toldToUpdate = ConcurrentHashMap.newKeySet();
+
+    /**
+     * Client side: the clears owed to this client's own hellos saying the overlay is off (0.9.229, the review of far
+     * terrain following the switch; carried in 1.0.2 from the 1.12.2 edition, where it began). A server answers
+     * such a hello with a clear-all ({@link #answerHello}), which is no heal, so Distant Horizons' far terrain keeps
+     * what it remembers across that clear and no other ({@code DistantColors.forgetAll}): a server unsubscribing this
+     * client after its mod or rules changed, or refusing it, has it forget everything, switched off or not. Counted
+     * rather than flagged, since each hello saying off is answered by a clear of its own. Let go of wherever no such
+     * answer will come: a hello saying on, answered with the ground; a server whose rules hold the overlay on, which
+     * answers no hello with a clear ({@code ServerRules.hold}); this client leaving the server
+     * ({@code ClientProxy.handBack}); and far terrain asking of another world ({@code DistantColors}), whose
+     * remembered colors are forgotten anyway.
+     */
+    private static final java.util.concurrent.atomic.AtomicInteger owedClears = new java.util.concurrent.atomic.AtomicInteger();
+
+    /** Client side: takes one clear owed to a hello saying the overlay is off; true where one was owed. */
+    public static boolean takeClearOwed() {
+        for (;;) {
+            int owed = owedClears.get();
+            if (owed <= 0) return false;
+            if (owedClears.compareAndSet(owed, owed - 1)) return true;
+        }
+    }
+
+    /** Client side: how many such clears are still owed, for the harness's line. */
+    public static int clearsOwed() {
+        return owedClears.get();
+    }
+
+    /** Client side: no such clear will come (see {@link #owedClears}). */
+    public static void owesNoClear() {
+        owedClears.set(0);
+    }
 
     private TrmtNetwork() {}
 
@@ -108,6 +140,8 @@ public final class TrmtNetwork {
         channel.registerMessage(PacketClientSettingsAsk.Handler.class, PacketClientSettingsAsk.class, 21, Side.CLIENT);
         channel
             .registerMessage(PacketClientSettingsCopy.Handler.class, PacketClientSettingsCopy.class, 22, Side.SERVER);
+        // A server's wear patterns, for every visitor that reads them (trmtr-api 1.1.0).
+        channel.registerMessage(PacketPatterns.Handler.class, PacketPatterns.class, 23, Side.CLIENT);
     }
 
     // ------------------------------------------------------------------
@@ -160,6 +194,7 @@ public final class TrmtNetwork {
         toldToUpdate.remove(player.getUniqueID());
         tableSent.remove(player.getUniqueID());
         clientRuleFormats.remove(player.getUniqueID());
+        patternFormats.remove(player.getUniqueID());
         settingsAsks.remove(player.getUniqueID());
     }
 
@@ -187,6 +222,8 @@ public final class TrmtNetwork {
         setSubscribed(player, should);
         PacketServerRules.sendTo(player);
         tellToUpdateIfOlder(player);
+        // The server's wear patterns travel with its rules (trmtr-api 1.1.0).
+        sendPatterns(player);
         if (should) {
             sendSurroundings(player);
         } else {
@@ -233,7 +270,7 @@ public final class TrmtNetwork {
     public static void sendSurfaceTable(EntityPlayerMP player) {
         if (channel == null || player == null || player.getUniqueID() == null) return;
         // A build older than this protocol cannot read the table's format (format 2 carries the data files' shapes,
-        // W3 T6), so it is not sent one: it draws with its own table, as the ports do, and is told to update.
+        // ), so it is not sent one: it draws with its own table, as the ports do, and is told to update.
         if (protocolOf(player) < PROTOCOL) return;
         long fingerprint = com.trmtgtnh.surface.SurfaceRegistry.fingerprint();
         Long already = tableSent.get(player.getUniqueID());
@@ -671,8 +708,54 @@ public final class TrmtNetwork {
         net.minecraft.server.MinecraftServer server = Trmt.runningServer();
         if (channel == null || server == null || server.getConfigurationManager() == null) return;
         for (Object candidate : server.getConfigurationManager().playerEntityList) {
-            if (candidate instanceof EntityPlayerMP) PacketServerRules.sendTo((EntityPlayerMP) candidate);
+            if (candidate instanceof EntityPlayerMP) {
+                PacketServerRules.sendTo((EntityPlayerMP) candidate);
+                sendPatterns((EntityPlayerMP) candidate);
+            }
         }
+    }
+
+    // ------------------------------------------------------------------
+    // A server's wear patterns (trmtr-api 1.1.0)
+    // ------------------------------------------------------------------
+
+    /** The wear patterns format each player's hello said it reads, 0 for none. Forgotten with the player. */
+    private static final java.util.Map<UUID, Integer> patternFormats = new ConcurrentHashMap<UUID, Integer>();
+
+    private static volatile boolean patternsTooLargeSaid;
+
+    /** Records the wear patterns format a player's hello said. */
+    public static void rememberPatterns(EntityPlayerMP player, int format) {
+        UUID id = player == null ? null : player.getUniqueID();
+        if (id != null) patternFormats.put(id, Integer.valueOf(format));
+    }
+
+    /**
+     * Sends a player every wear pattern this server's data files define ("Server sends it"), an empty set for a
+     * server with none, so a visitor who was sent another set before a reload lets it go. Not to a client whose hello
+     * said nothing of patterns, which draws with its own, nor to the host of a world of its own, whose patterns are
+     * already its own. Server thread.
+     */
+    public static void sendPatterns(EntityPlayerMP player) {
+        if (channel == null || player == null || player.getUniqueID() == null) return;
+        Integer format = patternFormats.get(player.getUniqueID());
+        if (format == null || format.intValue() < com.trmtgtnh.client.texture.PatternSet.FORMAT) return;
+        com.trmtgtnh.client.texture.PatternSet set = com.trmtgtnh.client.texture.PatternSet
+            .of(com.trmtgtnh.dataload.DataLoad.table());
+        byte[] bytes = set.isEmpty() ? new byte[0] : set.encode();
+        if (bytes.length > com.trmtgtnh.client.texture.PatternSet.MAX_COMPRESSED) {
+            if (!patternsTooLargeSaid) {
+                patternsTooLargeSaid = true;
+                Trmt.LOG.warn(
+                    "TRMTR data: this server's {} wear patterns are {} bytes compressed, too large to send; visitors draw with their own",
+                    Integer.valueOf(
+                        set.all()
+                            .size()),
+                    Integer.valueOf(bytes.length));
+            }
+            return;
+        }
+        channel.sendTo(new PacketPatterns(bytes), player);
     }
 
     /** Tells one player to drop its overlays and re-request, e.g. after a purge. */
@@ -752,6 +835,13 @@ public final class TrmtNetwork {
 
     /** Client side: announce this client and whether it wants overlays at all. */
     public static void sendHello(boolean wantsOverlays) {
+        // Owed before it is sent, so its answer is never heard first (see owedClears). A client is wired long before
+        // it says hello; where one is not, nothing answers, and the next hello saying on or the next server lets it go.
+        if (wantsOverlays) {
+            owesNoClear();
+        } else {
+            owedClears.incrementAndGet();
+        }
         if (channel != null) channel.sendToServer(new PacketHello(wantsOverlays));
     }
 

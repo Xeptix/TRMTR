@@ -99,7 +99,7 @@ public final class GeneratedPack implements PackResources {
             return new Sheet(null, width, height, mcmeta, encode(this));
         }
 
-        /** A picture already encoded, as the cache of pictures already made keeps it (1.0.1, W3). */
+        /** A picture already encoded, as the cache of pictures already made keeps it. */
         static Sheet ofPng(int width, int height, String mcmeta, byte[] png) {
             return new Sheet(null, width, height, mcmeta, png);
         }
@@ -342,9 +342,9 @@ public final class GeneratedPack implements PackResources {
      * <p>
      * Until 1.0.1 this went through {@code BufferedImage} and {@code ImageIO}, written through a stream held in memory
      * (until 0.9.220 through the one ImageIO picks, a temporary file for every picture: ninety seconds of thread time a
-     * stitch, measured on 2026-10-08). ImageIO's PNG writer makes zlib's state afresh for every picture from the
+     * stitch, measured). ImageIO's PNG writer makes zlib's state afresh for every picture from the
      * process's native heap, and after a reload in a large pack that heap is crowded enough to make the same encoding
-     * five to sixty times as slow (1.0.1, W3: the freeze); {@link PngWriter} keeps one compressor a thread. The pixels a
+     * five to sixty times as slow (1.0.1: the freeze); {@link PngWriter} keeps one compressor a thread. The pixels a
      * reader gets back are the same, which {@code PngWriterTest} holds against ImageIO's reader and writer.
      */
     static byte[] encode(Sheet sheet) throws IOException {

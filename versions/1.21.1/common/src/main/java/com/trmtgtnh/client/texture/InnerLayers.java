@@ -57,7 +57,7 @@ public final class InnerLayers {
         unresolved.clear();
         // A fresh set to note into, rather than the painter's emptied in place: what is drawn goes on
         // reading the last stitch's set until this one publishes its own.
-        windowsBuilding = StateFiling.<Block, Boolean>builder();
+        windowsBuilding = StateFiling.<Block, Boolean>builder(StateSets.PLACES);
         // The budget and the switch read once, as the pass begins, so every surface of one stitch is priced against the
         // same figure and counted under the same answer.
         ledger = new MovingLayerLedger(MovingLayerLedger.budgetBytes(TrmtConfig.innerLayerAnimationBudgetMb));
@@ -68,10 +68,10 @@ public final class InnerLayers {
     }
 
     /**
-     * Reads the config list into the lookup {@link #textureFor} answers from. Render thread. Called by {@link #prime},
-     * and before that by registration, which plans the sets of pictures and keys them on the layer behind each block,
-     * so the table has to be this stitch's by then: read only as the sprite pass began, the planner of a first stitch
-     * saw an empty table and the stitch after it the previous one (2026-10-08).
+     * Reads the config list into the lookup {@link #textureFor} answers from. Render thread. Called by {@link
+     * #prime}, and before that by registration, which plans the sets of pictures and keys them on the layer behind
+     * each block, so the table has to be this stitch's by then: read only as the sprite pass began, the planner of
+     * a first stitch saw an empty table and the stitch after it the previous one.
      */
     public static void readTable() {
         String[] lines = TrmtConfig.innerLayerTextures;
@@ -115,7 +115,7 @@ public final class InnerLayers {
             String any = table.get(key);
             if (any != null) return any;
         }
-        // Then a looks file's innerLayer (W3 T5): the player's own line above wins over any file.
+        // Then a looks file's innerLayer: the player's own line above wins over any file.
         return FaceSource.lookOf(origin, meta).innerLayer;
     }
 
@@ -158,7 +158,7 @@ public final class InnerLayers {
      * The set the current stitch notes into, taken fresh by {@link #prime} and copied out by
      * {@link #publishWindows}. Render thread.
      */
-    private static StateFiling.Builder<Block, Boolean> windowsBuilding = StateFiling.<Block, Boolean>builder();
+    private static StateFiling.Builder<Block, Boolean> windowsBuilding = StateFiling.<Block, Boolean>builder(StateSets.PLACES);
 
     /** Notes that this covered state has something see-through behind it. Render thread. */
     static void noteWindow(Block origin, int meta) {
@@ -169,13 +169,12 @@ public final class InnerLayers {
      * Files as a window every covered state drawn from a set of pictures one of whose states was noted as one. Render
      * thread, as the sprite pass ends and before {@link #publishWindows}.
      *
-     * <p>
-     * A window is noted by the harvest, which reads the pixels of one state per set - the one the set was made from -
-     * and the planner gives every state that reports the same face, family and layer that same set: their pictures are
-     * the same pictures, see-through or not. Noted for the one state only, the rest draw a see-through picture in their
-     * block's own pass, which writes what is behind the holes opaque. Found on 1.12.2 on 2026-10-08, where two of
-     * Chisel's carvings share a face, and carried to every edition to keep the rule one rule. Meta is nought on this
-     * version, so every state filed is one the block draws.
+     * <p> A window is noted by the harvest, which reads the pixels of one state per set - the one the set was made
+     * from - and the planner gives every state that reports the same face, family and layer that same set: their
+     * pictures are the same pictures, see-through or not. Noted for the one state only, the rest draw a
+     * see-through picture in their block's own pass, which writes what is behind the holes opaque. Found on
+     * 1.12.2, where two of Chisel's carvings share a face, and carried to every edition to keep the rule one rule.
+     * Meta is nought on this version, so every state filed is one the block draws.
      *
      * @param sets each covered state with pictures of its own, to the set holding them, as this stitch filed them
      */

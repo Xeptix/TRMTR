@@ -12,7 +12,7 @@ import net.minecraft.world.level.Explosion;
  * whether a reinforced block survives it and how far the scouring reaches.
  *
  * <p>
- * <strong>Read through an accessor of this mod's own, by the field's name</strong> (0.9.228; Xep: "Own accessor").
+ * <strong>Read through an accessor of this mod's own, by the field's name</strong>.
  * Until 0.9.228 this found the explosion's only {@code float} field by reflection, by its type - which a mod adding a
  * second float field to {@code Explosion} would have broken with nothing but a line in the log, and a blast that
  * cannot be measured spares no reinforced block. Each loader's {@code MixinExplosionRadius} gives every {@code

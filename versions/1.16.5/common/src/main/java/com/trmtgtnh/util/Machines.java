@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Player;
  * Both older editions ask whether the player is Forge's {@code FakePlayer}, which the shared module cannot name. A
  * machine's player usually has no connection, which is what this edition asked alone until 0.9.222 - in five places,
  * each its own copy - and a machine whose player is given a connection anyway passed as a person: it earned experience
- * for mending, which its mending enchantment then spent on the tool (spec WD59), and was told things. So the connection
+ * for mending, which its mending enchantment then spent on the tool, and was told things. So the connection
  * is asked here, once, and the loader's own word as well: Forge hands over its {@code FakePlayer} test; Fabric has no
  * fake player of its own, and its mods' stand-ins are caught by the connection.
  */

@@ -23,14 +23,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * {@link OriginView} for a plant that was handed a whole level: the level with one square handed back to the block a
- * ghost stands in for, and every other question - light, sky, biome, the chunk - passed to the level itself (0.9.223,
- * spec GF15).
+ * ghost stands in for, and every other question - light, sky, biome, the chunk - passed to the level itself.
  *
  * <p>
  * Fabric's soil hooks put a plant's own question to the covered block through a view, and until 0.9.223 that view was a
  * bare {@code BlockGetter}, so a plant whose soil test reads the light, or a mod's plant that takes the world it is
  * handed for the level it was asked from, met a view that could not answer. Forge asks the 1.7.10 edition's question
- * through the world it was handed, and so does this, wherever that world is a level: Xep, 2026-10-10, "Carry all five".
+ * through the world it was handed, and so does this, wherever that world is a level.
  *
  * <p>
  * Only the three questions about a square are answered here, as the narrower view answers them; everything a level

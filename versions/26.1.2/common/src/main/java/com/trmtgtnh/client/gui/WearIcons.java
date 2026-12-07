@@ -27,7 +27,7 @@ public final class WearIcons {
 
     /**
      * A surface's road block, and for a family with none - flesh and taint, which no vanilla block is - the first block
-     * of it the running pack holds (0.9.229, W4 T17; the rig's settings-advanced-2 in FTB Infinity drew the Advanced
+     * of it the running pack holds (the test installation's settings-advanced-2 in FTB Infinity drew the Advanced
      * fold's two rows with no picture). Null where the pack holds none. The settings screen asks
      * {@link #familyPicture}, whose first two answers these are.
      */
@@ -46,9 +46,8 @@ public final class WearIcons {
     }
 
     /**
-     * The picture a family is shown by in the settings screen - its Surfaces sub-tab (spec M1.2), its Advanced fold row
-     * (M16.2) and its chip in a list of families (C1) - and never nothing (0.9.229; Xep, from GT New Horizons: the
-     * Flesh sub-tab was an empty square, and Leaves and Vegetation were dirt). The sub-tabs drew the road block, which
+     * The picture a family is shown by in the settings screen - its Surfaces sub-tab, its Advanced fold row
+     * and its chip in a list of families (C1) - and never nothing (Flesh needs a dedicated icon, and Leaves and Vegetation need icons distinct from dirt). The sub-tabs drew the road block, which
      * flesh, taint, cloud and, before 1.19, sculk have none of, and which for leaves and vegetation is dirt, the ground
      * their yard is laid on. So: the family's own vanilla block where it is one; else the first block of it the running
      * game holds; else its {@link #standIn}. A block or an item, as {@code SettingsCanvas.picture} takes either.
@@ -203,12 +202,12 @@ public final class WearIcons {
             case ICE:
                 return Blocks.ICE;
             case SCULK:
-                // Vanilla's own from 1.19, so it has a road, a yard platform and a row to open on (0.9.229, W4).
+                // Vanilla's own from 1.19, so it has a road, a yard platform and a row to open on (0.9.229).
                 return Blocks.SCULK;
             case FLESH:
             case TAINT:
             case CLOUD:
-                // No vanilla block is flesh, taint or cloud (0.9.229, W4 T17; cloud, W4): a row with none of its
+                // No vanilla block is flesh, taint or cloud (0.9.229, cloud): a row with none of its
                 // own detected shows nothing rather than another family's block.
                 return null;
             default:

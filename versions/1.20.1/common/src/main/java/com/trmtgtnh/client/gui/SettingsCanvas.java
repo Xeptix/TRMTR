@@ -248,14 +248,14 @@ final class SettingsCanvas implements Canvas {
             return;
         }
         if (ref instanceof com.trmtgtnh.surface.SurfaceFamily) {
-            // A family, as its sub-tab (spec M1.2), its Advanced fold row (M16.2) and its chip draw it: its own
-            // block, the pack's first block of it, or its stand-in, never nothing (0.9.229, WearIcons.familyPicture).
+            // A family, as its sub-tab, its Advanced fold row and its chip draw it: its own block, the pack's first
+            // block of it, or its stand-in, never nothing (0.9.229, WearIcons.familyPicture).
             Object shown = WearIcons.familyPicture((com.trmtgtnh.surface.SurfaceFamily) ref);
             if (shown != null) picture(shown, x, y);
             return;
         }
         if (ref instanceof ChooserPictures.Picture) {
-            // A chooser value's picture (spec M23.2): a wear look, a cost curve, a preset's depth or steps.
+            // A chooser value's picture: a wear look, a cost curve, a preset's depth or steps.
             ((ChooserPictures.Picture) ref).draw(graphics, x, y);
             RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
             return;
@@ -265,8 +265,8 @@ final class SettingsCanvas implements Canvas {
             return;
         }
         if (SettingsPictures.draws(ref)) {
-            // A list's picture: a block, its texture, an item, a fluid, a sprite, a mob (spec M3), within the frame's
-            // budget of first tries (Part 6).
+            // A list's picture: a block, its texture, an item, a fluid, a sprite, a mob, within the frame's budget
+            // of first tries (Part 6).
             SettingsPictures.draw(graphics, ref, x, y);
             afterPicture(graphics);
             return;

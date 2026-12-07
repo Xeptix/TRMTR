@@ -16,7 +16,7 @@ import com.trmtgtnh.Trmt;
 import com.trmtgtnh.item.ModAchievements;
 
 /**
- * The {@code trmtgtnh:settings} condition on Fabric (0.9.228, BP30, BP33; Xep: "Match 1.7.10"): an advancement file
+ * The {@code trmtgtnh:settings} condition on Fabric (0.9.228): an advancement file
  * loads only with every switch it names on, as 1.7.10 registers an achievement only for what the pack can reach.
  * Fabric API's resource conditions read a file's {@code fabric:load_conditions} array - for advancements in
  * {@code ServerAdvancementLoaderMixin} at this version - and drop the file when one fails; each is dispatched by its

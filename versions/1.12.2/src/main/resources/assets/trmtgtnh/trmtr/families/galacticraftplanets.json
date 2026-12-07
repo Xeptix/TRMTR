@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "_": [
+    "Mars's ground wears as stone, matching the 1.7.10 edition, whose GT New Horizons survey judged Mars Surface Rock, Mars Sub-Surface Rock and Mars Stone stone (1.0.2). Galacticraft Legacy names them galacticraftplanets:mars at values 5, 6 and 9 (mars_surface, mars_middle, mars_stone), read from its own source (TeamGalacticraft/Galacticraft-Legacy, master-1.12: BlockBasicMars.EnumBlockBasic, Material.ROCK, registered in MarsBlocks as mars); the same values as 1.7.10's mars block. Its ores, cobblestone, dungeon brick and desh block are not named."
+  ],
+  "entries": [
+    { "blocks": ["galacticraftplanets:mars:5", "galacticraftplanets:mars:6", "galacticraftplanets:mars:9"], "family": "stone" }
+  ]
+}

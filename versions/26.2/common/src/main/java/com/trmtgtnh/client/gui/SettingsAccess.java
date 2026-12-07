@@ -10,8 +10,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.trmtgtnh.Trmt;
 
 /**
- * The two ways to the settings besides the mod list's Config button (0.9.228; Xep, 2026-10-20: "/trmt config", "A key
- * binding", and the Options-screen button, {@link OptionsButton}): a key, unbound until a player binds it, and a client
+ * The two ways to the settings besides the mod list's Config button ({@code /trmt config}, a key binding, and {@link OptionsButton}): a key, unbound until a player binds it, and a client
  * command. Each loader registers the key and the command in its own way and hands its client tick here; what they do is
  * this class's, the same on every loader.
  *

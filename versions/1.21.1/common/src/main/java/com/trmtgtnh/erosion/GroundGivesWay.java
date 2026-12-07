@@ -63,11 +63,10 @@ public final class GroundGivesWay {
         if (entry.isFrozen() || entry.getReinforce() > 0 || entry.getWard() != 0 || entry.isLit()) return false;
         if (!entry.isVisible()) return false;
 
-        // The end of the whole run, and only while a ceiling lets ground reach it. A ceiling below
-        // the whole run promises ground stops where it is told to, and this used to read the capped
-        // end as the end: at a quarter, a flat and barely darkened path went to air after one more
-        // threshold of traffic.
-        // On the chain the block follows: its own, where a data file gives it one (W3 T9).
+        // The end of the whole run, and only while a ceiling lets ground reach it. A ceiling below the whole run
+        // promises ground stops where it is told to, and this used to read the capped end as the end: at a quarter,
+        // a flat and barely darkened path went to air after one more threshold of traffic. On the chain the block
+        // follows: its own, where a data file gives it one.
         int full = chain.length();
         if (full <= 0 || chain.cappedLength() < full) return false;
         if (chain.indexOf(entry.getFamily(), entry.getStage(), entry.getSink()) != full - 1) {

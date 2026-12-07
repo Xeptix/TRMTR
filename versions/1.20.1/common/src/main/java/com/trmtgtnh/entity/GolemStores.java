@@ -292,8 +292,8 @@ final class GolemStores {
      */
     private static boolean isTransit(BlockEntity tile) {
         return tile instanceof Hopper || tile instanceof DispenserBlockEntity
-            // Every furnace, as 1.7.10's every furnace is (0.9.227, spec GO37): the smoker and the blast furnace are
-            // furnaces too, and a golem was putting its surplus into them.
+            // Every furnace, as 1.7.10's every furnace is (0.9.227): the smoker and the blast furnace are furnaces
+            // too, and a golem was putting its surplus into them.
             || tile instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity
             || tile instanceof BrewingStandBlockEntity;
     }
@@ -378,7 +378,7 @@ final class GolemStores {
             return;
         // The chest says which side its other half is on. At this version two single chests can stand side by side,
         // so a chest of the same block beside this one is not always its partner, and claiming every one skipped a
-        // separate chest (0.9.222, spec GO36).
+        // separate chest (0.9.222).
         net.minecraft.world.level.block.state.BlockState state = world.getBlockState(tile.getBlockPos());
         // A modded chest may be a ChestBlock with a state of its own, no TYPE in it (0.9.222).
         if (!(state.getBlock() instanceof ChestBlock) || !state.hasProperty(ChestBlock.TYPE)) return;
@@ -679,8 +679,8 @@ final class GolemStores {
 
                 int before = held.getCount();
                 ItemStack left = InventoryAccess.put(inventory, held, store.side);
-                // Null when all of it went: put answers EMPTY then, and an EMPTY kept here read as a slot still full,
-                // so a golem that had unloaded everything went on being full (0.9.222, spec GO46).
+                // Null when all of it went: put answers EMPTY then, and an EMPTY kept here read as a slot still
+                // full, so a golem that had unloaded everything went on being full (0.9.222).
                 carried[slot] = left == null || left.isEmpty() ? null : left;
                 if (left == null) {
                     put++;

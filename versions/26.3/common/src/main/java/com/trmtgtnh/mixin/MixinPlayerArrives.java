@@ -16,8 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import com.trmtgtnh.erosion.ClientAnswered;
 
 /**
- * The first square a player is seen on after joining or a teleport is not counted (0.9.228; Xep: "Skip that first
- * square"): the server's own "the player is now here" seam tells the engine the player has arrived.
+ * The first square a player is seen on after joining or a teleport is not counted: the server's own "the player is now here" seam tells the engine the player has arrived.
  *
  * <p>
  * {@code ServerGamePacketListenerImpl.teleport(PositionMoveRotation, Set<Relative>)} is where every vanilla way of

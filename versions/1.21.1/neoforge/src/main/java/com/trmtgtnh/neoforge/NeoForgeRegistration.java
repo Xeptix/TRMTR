@@ -35,7 +35,7 @@ import com.trmtgtnh.item.ModPotions;
  * names belong to the common module, which is where both loaders read them from. Handing each block
  * over as it arrives keeps one list of what exists rather than two that have to agree.
  */
-// The mod's bus named (0.9.228, step 9; Xep: "Fix the code too"): FML 4.0.40 (NeoForge 21.1.181) and later ignore
+// The mod's bus named (0.9.228): FML 4.0.40 (NeoForge 21.1.181) and later ignore
 // it and send each listener to the mod's bus or the game's by its event's type, but every FML before reads it and
 // takes the game's bus when none is named - where a mod-bus event is refused, the mod's subscribers are not
 // registered, and NeoForge 21.1.68 to 21.1.180 never got as far as a world. Every listener here is the mod's bus's,
@@ -58,7 +58,7 @@ public final class NeoForgeRegistration {
      */
     /**
      * The {@code trmtgtnh:settings} condition every advancement file names, put into the loader's condition registry
-     * (0.9.228, BP30, BP33): see {@code NeoForgeConditions}.
+     * (0.9.228): see {@code NeoForgeConditions}.
      */
     @SubscribeEvent
     public static void conditions(RegisterEvent event) {

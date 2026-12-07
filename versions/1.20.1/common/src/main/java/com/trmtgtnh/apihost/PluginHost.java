@@ -21,8 +21,8 @@ import com.trmtgtnh.api.WearerRule;
 import com.trmtgtnh.data.Selector;
 
 /**
- * trmtr-api's host: the plugins a session loaded, what each registered, and every call into them (W3 spec 2.3 and
- * 2.5; api/API.md, "Failures").
+ * trmtr-api's host: the plugins a session loaded, what each registered, and every call into them (api/API.md,
+ * "Failures").
  *
  * <p>
  * <strong>A plugin never stops the game.</strong> Loading a plugin's class, making it, its {@code register} and every
@@ -51,7 +51,7 @@ import com.trmtgtnh.data.Selector;
  * while the chunk is still being finished, and a chunk caught up there is healed there, so a listener told at once
  * reads a block of a chunk that cannot finish, because the thread that would finish it is the one reading. The dev
  * 1.16.5 Fabric run parked its server thread for ever that way, in the example's own {@code afterChange}, and the
- * sweep read the run as cut short on a saturated disk (0.9.229, W3). So between {@link #enterLoading} and
+ * sweep read the run as cut short on a saturated disk (0.9.229). So between {@link #enterLoading} and
  * {@link #leaveLoading} a change is held, and {@link #deliverHeld} tells it on the server's next tick, in order, on the
  * server thread; a change after it waits behind it, so the listeners hear every change in the order it happened. At
  * most {@link #MOST_HELD} wait, {@link #MOST_TOLD_A_TICK} are told a tick, and {@link #dropHeld} throws the rest away
@@ -88,7 +88,7 @@ public final class PluginHost {
      * The most a listener's amount, a wearer rule's multiplier or an {@code Actions.wear} may be: far past anything
      * traffic or a blast gives (a step is about 1, the middle of a dynamite blast 168 by default), and small enough
      * that wear banked with it stays
-     * finite (Codex review R16).
+     * finite.
      */
     public static final float MOST_AMOUNT = 1.0e6f;
 
@@ -687,7 +687,7 @@ public final class PluginHost {
     }
 
     /**
-     * Hands a worn block to the renderer registered for it (W3 T8): the most particular selector that takes it wins
+     * Hands a worn block to the renderer registered for it: the most particular selector that takes it wins
      * (one naming its metadata or properties before one naming the block alone, a tag last), and between equals the
      * first registered. Returns the renderer's answer: true when it drew the block, false when there is none, it
      * declined, or it threw - in which case it is switched off for the session, said once naming its mod, and TRMTR
@@ -726,7 +726,7 @@ public final class PluginHost {
     }
 
     /**
-     * An answer held to {@link #MOST_AMOUNT}, said once for the hook that gave more (Codex review R16): a finite answer
+     * An answer held to {@link #MOST_AMOUNT}, said once for the hook that gave more: a finite answer
      * as large as {@code Float.MAX_VALUE}, added to the wear a record has banked, would make it infinite.
      */
     private float held(Hook<?> hook, String method, float answer) {
@@ -808,7 +808,7 @@ public final class PluginHost {
         return data;
     }
 
-    /** The renderers registered, by their selectors' canonical text; for the render hook (T8). */
+    /** The renderers registered, by their selectors' canonical text; for the render hook. */
     public Map<String, WearRenderer> renderers() {
         Map<String, WearRenderer> out = new LinkedHashMap<String, WearRenderer>();
         for (Map.Entry<String, Hook<WearRenderer>> each : renderers.entrySet()) {

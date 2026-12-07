@@ -1,6 +1,6 @@
 // The Forge jar, for Forge 66 on Minecraft 26.3 - its shadow jar, with the common module folded in. Outside
 // Architectury's template, as at 1.21.1; Loom's own tests build Forge at 26.1 and 26.2 under the no-remap plugin. If it
-// will not build or launch here, the fallback Xep chose is a ForgeGradle 7 module beside the others.
+// will not build or launch here, the fallback is a ForgeGradle 7 module beside the others.
 
 plugins {
     id "com.gradleup.shadow"
@@ -96,7 +96,7 @@ tasks.matching { it.name == "runServer" }.configureEach {
 // The TRMTR API's example mod, on the development runs only
 // ---------------------------------------------------------------------------
 //
-// The example mod (0.9.229, W3 spec 2.8, carried in T19 and T20) lives in the 1.7.10 tree's api/example/: its portable plugin
+// The example mod lives in the 1.7.10 tree's api/example/: its portable plugin
 // and data in common/, and this loader's one registration class in 26.3/forge/. That tree is found through the
 // untracked sibling.properties at the root: its apiHome line where one is given (a worktree names its own 1.7.10
 // worktree there), otherwise by following otherEdition to the tree each names in turn. Where neither leads to the

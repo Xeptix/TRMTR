@@ -10,7 +10,7 @@ import java.util.Map;
  * The original mod's {@code config/trmt.json}, read as found and put into this mod's {@code faithful} settings.
  *
  * <p>
- * What "Use your TRMT settings" offers (docs/goals/0.9.229-w5-spec.md, 2.8). Every key the file holds is read, and only
+ * What "Use your TRMT settings" offers. Every key the file holds is read, and only
  * a key it does not hold falls back to 0.5.1's default, because the original kept a file's values when it loaded one:
  * a file 0.4 wrote still says sand wears at 4 to 8 and grass heals over 1, 2, 3, 5 and 8 days, and that is the player's
  * setting, not a stale one (tools/original_trmt_051.json, writtenBy04).
@@ -18,8 +18,14 @@ import java.util.Map;
  * <p>
  * The {@code faithful} category exists so that this is one key to one key. What still cannot be matched is said, never
  * dropped in silence: the coarse-dirt thresholds, which nothing in 0.5.1 reads; a plant this edition does not have; a
- * value outside this mod's range, given with the number applied in its place; and a file that cannot be read at all,
- * from which nothing is taken. A key missing from the file is said as well, with the default used for it.
+ * value outside this mod's range, given with the number applied in its place; a key 0.6 added that this mod has no
+ * setting for, when the file sets it away from 0.6's default; and a file that cannot be read at all, from which
+ * nothing is taken. A key missing from the file is said as well, with the default used for it.
+ *
+ * <p>
+ * A file is 0.6's when it holds any key 0.6 added ({@link #ADDED_IN_06}): 0.6 writes every one of them back into the
+ * file it loads, and no earlier version writes any. 0.6 reads the coarse-dirt thresholds, so its file is not told that
+ * nothing reads them; they are still not matched, because Faithful Mode wears the coarse end along the dirt figures.
  *
  * <p>
  * Pure: it is handed the file's text and this edition's name, and names nothing from the game, so it is the same file
@@ -83,6 +89,8 @@ public final class OriginalSettings {
             NO_SUCH_PLANT,
             /** A value outside this mod's range: {@link #given} held to {@link #applied}. */
             OUT_OF_RANGE,
+            /** A key 0.6 added, set away from 0.6's default, that this mod has no setting for. */
+            NO_SUCH_SETTING,
             /** A key the file does not hold: the original's default, {@link #applied}, is used. */
             NOT_IN_FILE
         }
@@ -128,6 +136,8 @@ public final class OriginalSettings {
                     return key + ": the original mod never reads this, so there is nothing to match it to";
                 case NO_SUCH_PLANT:
                     return key + ": this edition of Minecraft has no such plant";
+                case NO_SUCH_SETTING:
+                    return key + ": this mod has no setting to match it to, so it is left out";
                 case OUT_OF_RANGE:
                     return key + ": "
                         + number(given)
@@ -154,9 +164,12 @@ public final class OriginalSettings {
         private final Map<String, Object> values;
         private final List<Problem> unmatched;
         private final List<Problem> absent;
+        private final boolean fromZeroSix;
 
-        Reading(Problem refusal, Map<String, Object> values, List<Problem> unmatched, List<Problem> absent) {
+        Reading(Problem refusal, Map<String, Object> values, List<Problem> unmatched, List<Problem> absent,
+            boolean fromZeroSix) {
             this.refusal = refusal;
+            this.fromZeroSix = fromZeroSix;
             this.values = Collections.unmodifiableMap(values);
             this.unmatched = Collections.unmodifiableList(unmatched);
             this.absent = Collections.unmodifiableList(absent);
@@ -165,6 +178,11 @@ public final class OriginalSettings {
         /** Whether the file could be read. When it could not, there are no values and nothing is to be changed. */
         public boolean readable() {
             return refusal == null;
+        }
+
+        /** Whether the file is 0.6's: it holds a key 0.6 added. False for a file that could not be read. */
+        public boolean fromZeroSix() {
+            return fromZeroSix;
         }
 
         /** Why the file could not be read, or null. */
@@ -203,7 +221,10 @@ public final class OriginalSettings {
     /** The wear multipliers: this mod's {@code multipliers} range. */
     private static final double MULTIPLIER_MAX = 100d;
 
-    /** The key in the original's file that nothing in 0.5.1 reads: coarse dirt is never walked on as itself. */
+    /**
+     * The key in the original's file that nothing in 0.5.1 reads: coarse dirt is never walked on as itself. 0.6 reads
+     * it, so a 0.6 file is not told this.
+     */
     public static final String UNREAD = "erosionThresholds.coarseDirt";
 
     /** Every key read from the file, in the file's own order, with 0.5.1's default (tools/original_trmt_051.json). */
@@ -275,6 +296,48 @@ public final class OriginalSettings {
         KEYS = Collections.unmodifiableList(keys);
     }
 
+    /** No block or mob named: the default of each list 0.6 added. */
+    private static final String[] NONE = new String[0];
+
+    /**
+     * The keys 0.6 added to the file, dotted, each beside 0.6's default: a {@code Boolean}, a {@code Double} or an
+     * empty list (read from its {@code TRMTConfig} and the classes it holds). This mod has no setting for any of them,
+     * so each is said under "could not be matched" when a file sets it away from that default, and taken from no file.
+     */
+    public static final Object[][] ADDED_IN_06 = { { "erosion.snowEnabled", Boolean.TRUE },
+        { "erosionMultipliers.freeRoaming", Double.valueOf(1.0d) },
+        { "erosionThresholds.snow.min", Double.valueOf(0.4d) }, { "erosionThresholds.snow.max", Double.valueOf(0.9d) },
+        { "erosionThresholds.snow.dropChance", Double.valueOf(0.0d) },
+        { "erosionThresholds.snowBlock.min", Double.valueOf(0.5d) },
+        { "erosionThresholds.snowBlock.max", Double.valueOf(1.0d) }, { "pathSpeedBuff.enabled", Boolean.TRUE },
+        { "pathSpeedBuff.tier1Percent", Double.valueOf(8.0d) }, { "pathSpeedBuff.tier2Percent", Double.valueOf(16.0d) },
+        { "pathSpeedBuff.tier3Percent", Double.valueOf(25.0d) },
+        { "pathSpeedBuff.tier2MinDepth", Double.valueOf(1.75d) },
+        { "pathSpeedBuff.tier3MinDepth", Double.valueOf(2.5d) },
+        { "pathSpeedBuff.pathBlocks.erodedGrass", Boolean.TRUE },
+        { "pathSpeedBuff.pathBlocks.erodedDirt", Boolean.TRUE },
+        { "pathSpeedBuff.pathBlocks.erodedCoarseDirt", Boolean.TRUE },
+        { "pathSpeedBuff.pathBlocks.erodedSand", Boolean.TRUE }, { "revertAlwaysBlocks", NONE },
+        { "revertNeverBlocks", NONE }, { "erosionMobWhitelist", NONE },
+        { "permanentStages.grass.stage1", Boolean.FALSE }, { "permanentStages.grass.stage2", Boolean.FALSE },
+        { "permanentStages.grass.stage3", Boolean.FALSE }, { "permanentStages.grass.stage4", Boolean.FALSE },
+        { "permanentStages.grass.stage5", Boolean.FALSE }, { "permanentStages.dirt.erodedDirt", Boolean.FALSE },
+        { "permanentStages.dirt.erodedCoarseDirt", Boolean.FALSE }, { "permanentStages.sand.stage1", Boolean.FALSE },
+        { "permanentStages.sand.stage2", Boolean.FALSE }, { "permanentStages.sand.stage3", Boolean.FALSE },
+        { "permanentStages.sand.stage4", Boolean.FALSE }, { "permanentStages.sand.stage5", Boolean.FALSE },
+        { "entryExpiryDays", Double.valueOf(5.0d) } };
+
+    /**
+     * Where 0.6's keys begin in a file, one for each place 0.6 added to: whichever of these a file holds makes it
+     * 0.6's.
+     */
+    private static final String[] SIGNS_OF_06 = { "erosion.snowEnabled", "erosionMultipliers.freeRoaming",
+        "erosionThresholds.snow", "erosionThresholds.snowBlock", "pathSpeedBuff", "revertAlwaysBlocks",
+        "revertNeverBlocks", "erosionMobWhitelist", "permanentStages", "entryExpiryDays" };
+
+    /** How near 0.6's default a number is taken as that default: 0.6 holds them as floats. */
+    private static final double SAME = 1e-6d;
+
     private OriginalSettings() {}
 
     private static Key number(String original, String faithful, double fallback, double min, double max) {
@@ -345,10 +408,56 @@ public final class OriginalSettings {
             return unreadable(refused);
         }
 
-        if (find(root, UNREAD) != null) {
+        boolean six = fromZeroSix(root);
+        if (six) {
+            for (Object[] added : ADDED_IN_06) {
+                String key = (String) added[0];
+                if (setAway(find(root, key), added[1])) {
+                    unmatched.add(new Problem(Problem.What.NO_SUCH_SETTING, key, 0d, 0d, 0, 0, null));
+                }
+            }
+        } else if (find(root, UNREAD) != null) {
             unmatched.add(0, new Problem(Problem.What.NOTHING_READS_IT, UNREAD, 0d, 0d, 0, 0, null));
         }
-        return new Reading(null, values, unmatched, absent);
+        return new Reading(null, values, unmatched, absent, six);
+    }
+
+    /** Whether the file holds any key 0.6 added. */
+    private static boolean fromZeroSix(OriginalJson.Node root) {
+        for (String sign : SIGNS_OF_06) {
+            if (find(root, sign) != null) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Whether a value the file holds for a key 0.6 added is away from 0.6's default. A key the file does not hold, and
+     * a value of the wrong kind, which 0.6 itself replaces by its default, are not.
+     */
+    private static boolean setAway(OriginalJson.Node node, Object fallback) {
+        if (node == null) return false;
+        if (fallback instanceof Boolean) {
+            if (node.type != OriginalJson.Type.BOOLEAN && node.type != OriginalJson.Type.STRING) return false;
+            String text = node.text == null ? "" : node.text.trim();
+            if (!"true".equalsIgnoreCase(text) && !"false".equalsIgnoreCase(text)) return false;
+            return "true".equalsIgnoreCase(text) != ((Boolean) fallback).booleanValue();
+        }
+        if (fallback instanceof Double) {
+            if (node.type != OriginalJson.Type.NUMBER && node.type != OriginalJson.Type.STRING) return false;
+            double given;
+            try {
+                given = Double.parseDouble(node.text.trim());
+            } catch (NumberFormatException notOne) {
+                return false;
+            }
+            if (Double.isNaN(given)) return false;
+            return Math.abs(given - ((Double) fallback).doubleValue()) > SAME;
+        }
+        if (node.type != OriginalJson.Type.ARRAY) return false;
+        for (OriginalJson.Node item : node.items) {
+            if (item.type != OriginalJson.Type.NULL) return true;
+        }
+        return false;
     }
 
     private static Reading unreadable(OriginalJson.Refused refused) {
@@ -364,7 +473,8 @@ public final class OriginalSettings {
             problem,
             new LinkedHashMap<String, Object>(),
             Collections.singletonList(problem),
-            new ArrayList<Problem>());
+            new ArrayList<Problem>(),
+            false);
     }
 
     private static void put(Map<String, Object> values, Key key, double value) {

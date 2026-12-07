@@ -2,10 +2,12 @@ package com.trmtgtnh.forge;
 
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
+import net.minecraftforge.fml.ModLoader;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 import com.trmtgtnh.Trmt;
+import com.trmtgtnh.apiload.ApiLoad;
 
 /**
  * The two client registrations that have to wait until the registries are full.
@@ -44,7 +46,7 @@ public final class ForgeClientSetup {
 
     /** What client setup does, run by {@link #client} on the game's own thread. */
     private static void onTheGamesThread() {
-        // The enabled resource packs' data files after every resource reload from now on (W3 spec 2.2); each block-atlas
+        // The enabled resource packs' data files after every resource reload from now on; each block-atlas
         // stitch reads them itself as it begins, the first one included.
         com.trmtgtnh.client.PackData.start();
         // No pass is declared for the ghosts any more, and none is looked up for the blocks they cover. 1.21.1 offered
@@ -95,6 +97,7 @@ public final class ForgeClientSetup {
      */
     @SubscribeEvent
     public static void renderers(net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+        if (!canRegisterGolemRendering()) return;
         event.registerEntityRenderer(
             com.trmtgtnh.entity.ModEntities.golemType(),
             com.trmtgtnh.client.render.RenderGolemOfWays::new);
@@ -107,8 +110,14 @@ public final class ForgeClientSetup {
      */
     @SubscribeEvent
     public static void layers(net.minecraftforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions event) {
+        if (!canRegisterGolemRendering()) return;
         event.registerLayerDefinition(
             com.trmtgtnh.client.render.ModelGolemOfWays.LAYER,
             com.trmtgtnh.client.render.ModelGolemOfWays::createBodyLayer);
+    }
+
+    private static boolean canRegisterGolemRendering() {
+        // Forge 64 posts these events from the client reload even after the registry events have been refused.
+        return ModLoader.isLoadingStateValid() && ApiLoad.olderApi() == null;
     }
 }

@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.trmtgtnh.compat.viaromana.PathAnswer;
 
 /**
- * Via Romana's road test asks this mod again where its own answer is no (0.9.228; Xep's decision of 2026-10-20, "Via
- * Romana", part one): a square worn far enough counts as road, and a worn square counts as the block it covers.
+ * Via Romana's road test asks this mod again where its own answer is no (0.9.228): a square worn far enough
+ * counts as road, and a worn square counts as the block it covers.
  *
  * <p>
  * The target is Via Romana's {@code net.rasanovum.viaromana.util.PathUtils.isBlockValidPath}, static, of a

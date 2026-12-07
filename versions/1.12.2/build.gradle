@@ -176,7 +176,7 @@ dependencies {
     compileOnly ('curse.maven:hwyla-253449:2568751') {
         transitive = false
     }
-    // Distant Horizons' API, compile only and never shipped (0.9.229 W6 T17, as 1.20.1's): that mod is LGPL-3.0, and the
+    // Distant Horizons' API, compile only and never shipped (0.9.229, as 1.20.1's): that mod is LGPL-3.0, and the
     // plugin that names it (com.trmtgtnh.client.dh) is loaded only where a player has it installed. From Modrinth's Maven,
     // which gradle/scripts/dependencies.gradle already names for maven.modrinth alone; 7.2.0 is the API inside
     // DistantHorizons-3.3.3-1.12.2-forge.jar (its ModInfo).
@@ -227,7 +227,7 @@ apply from: 'gradle/scripts/dependencies.gradle'
         if (project.hasProperty('only')) {
             task.systemProperty('trmt.spike.only', project.property('only').toString())
         }
-        // A saved walk, by its folder's name, opened instead of walking (0.9.229, W1 T8): the run script copies
+        // A saved walk, by its folder's name, opened instead of walking (0.9.229): the run script copies
         // the folder into saves/trmt-walk. See the harness's WORLD.
         if (project.hasProperty('world')) {
             task.systemProperty('trmt.spike.world', project.property('world').toString())
@@ -409,8 +409,8 @@ test {
     // for, whether the settings text is this edition's, whether the shader seam still switches
     // itself off rather than failing. Gradle cannot see that from a classpath, so a change to the
     // source text or to a resource left this task UP-TO-DATE and the guard simply did not run -
-    // watched happen in the 1.7.10 edition on 2026-10-05, where a figure was made wrong on purpose
-    // and the test reported success. A test that quietly does not run is worse than no test.
+    // watched happen in the 1.7.10 edition, where a figure was made wrong on purpose and the test
+    // reported success. A test that quietly does not run is worse than no test.
     inputs.files(
         fileTree(projectDir) {
             include 'src/main/java/**'
@@ -422,12 +422,12 @@ test {
         .withPropertyName('theFilesTheseTestsRead')
         .withPathSensitivity(PathSensitivity.RELATIVE)
 
-    // The census goldens DetectionReplayTest puts through the rules (W4 spec 3.2). They live in the 1.7.10 tree's
-    // docs/census, which this tree has no copy of. tools/census.py --diff names the folder with -Dtrmt.census on
-    // Gradle's command line, and a -D there reaches Gradle and not the test worker, so it is handed on here; with none
-    // given, the 1.7.10 tree named by this checkout's own sibling.properties is read, so an ordinary suite run replays
-    // them too. Either way the goldens are inputs, or a changed golden would leave this task up to date and unread.
-    // With neither, the test says so and skips.
+    // The goldens DetectionReplayTest puts through the rules. They live in a folder of the 1.7.10 tree, which this
+    // tree has no copy of. The 1.7.10 tree's survey tool names the folder with a -D property on Gradle's command line,
+    // and a -D there reaches Gradle and not the test worker, so it is handed on here; with none given, the 1.7.10 tree
+    // named by this checkout's own sibling.properties is read, so an ordinary suite run replays them too. Either way
+    // the goldens are inputs, or a changed golden would leave this task up to date and unread. With neither, the test
+    // says so and skips.
     def census = System.getProperty('trmt.census') ?: (project.findProperty('trmt.census') ?: null)
     if (census == null) {
         def sibling = file('sibling.properties')
@@ -531,5 +531,5 @@ idea.project.settings {
 apply from: 'gradle/scripts/publishing.gradle'
 apply from: 'gradle/scripts/extra.gradle'
 
-// The build stamp the wear picture cache keys a development build by (t14).
+// The build stamp the wear picture cache keys a development build by.
 apply from: rootProject.file("gradle/trmtr-build-stamp.gradle")

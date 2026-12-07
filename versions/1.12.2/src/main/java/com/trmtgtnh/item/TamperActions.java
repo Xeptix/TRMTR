@@ -203,7 +203,7 @@ public final class TamperActions {
         // -1 both for a position with nothing showing yet and for one whose appearance no longer
         // belongs to this block's chain, and +1 is right for both - the same arithmetic the
         // engine's own advance does with the same value.
-        // Along the chain the block follows, its own where a data file gives it one (W3 T9), as forceStage reads it.
+        // Along the chain the block follows, its own where a data file gives it one, as forceStage reads it.
         ErosionChain.Chain chain = ErosionEngine.chainFor(world, x, y, z, base);
         int index = entry == null || !entry.isVisible() ? -1
             : chain.indexOf(entry.getFamily(), entry.getStage(), entry.getSink());
@@ -312,7 +312,7 @@ public final class TamperActions {
 
         Item self = Item.getItemFromBlock(block);
         // Air is this version's answer for a block with no item form, where 1.7.10's is null - and null is what the
-        // purse asks for, so such a square was priced in nothing and named as short of Air (0.9.222, spec WD47).
+        // purse asks for, so such a square was priced in nothing and named as short of Air (0.9.222).
         return self == null || self == net.minecraft.init.Items.AIR ? null
             : new ItemStack(self, 1, block.damageDropped(com.trmtgtnh.util.Worlds.stateAt(world, x, y, z)));
     }

@@ -3,9 +3,7 @@ package com.trmtgtnh.client.texture;
 import java.util.Locale;
 
 /**
- * Whether a block's face may be turned a quarter where it is worn, read from the face's own pixels (0.9.229, Xep,
- * 2026-11-16: "If possible to have the patternless flag be smarter, I'd prefer that, so the entire family of nether
- * isn't impacted because it has nether bricks for example"; docs/goals/0.9.229-rotation-spec.md).
+ * Whether a block's face may be turned a quarter where it is worn, read from the face's own pixels (0.9.229).
  *
  * <p>
  * A worn block's whole face picture turns by its position's quarter turn so worn ground does not read as a repeating
@@ -29,7 +27,7 @@ import java.util.Locale;
  * against their variation, which the lines measure passes: a frame round a busy face, a carving's border. The line is
  * {@link #STRAIGHT}.</li>
  * </ul>
- * Measured on 2026-11-16 on every vanilla top face of a family that wears, in 1.7.10 and 26.3 (tools/face_turns.py):
+ * Measured on every vanilla top face of a family that wears, in 1.7.10 and 26.3 (tools/face_turns.py):
  * the patternless faces came to lines 4.35, grain 2.07 and straight 0.47 at most (26.3's stone, terracotta, and
  * reinforced deepslate's top), the directional faces no name names to lines 5.42, and straight 0.61 at least (the
  * target's top, the bricks' courses). A face whose light does not vary at all has no direction to show, and turns.
@@ -42,7 +40,7 @@ import java.util.Locale;
  * only where the face could not be read.
  *
  * <p>
- * Two vanilla faces are named rather than measured (2026-11-16, decided from the first classification table: keep
+ * Two vanilla faces are named rather than measured (decided from the first classification table: keep
  * both still). 26.3's dripstone block has streaks that run one way, and reinforced deepslate's top is a frame. Their
  * measures (lines 3.87 and 3.19, straight 0.34 and 0.47) sit among the ground's own: 1.7.10's snow reads straight
  * 0.47 too, so no line drawn between them would leave every other vanilla verdict where it is. So "dripstone" and

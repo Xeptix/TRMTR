@@ -34,6 +34,10 @@
     "MixinWornCollision"
   ],
   "client": [
+    "MixinGhostSpeedFactor",
+    "MixinGhostSoulSpeed",
+    "MixinServerBrandHeard",
+    "MixinTamperHoldsItsPress",
     "MixinModelManagerBaked",
     "MixinPresenceFootstepsGround",
     "MixinQuadSprite",

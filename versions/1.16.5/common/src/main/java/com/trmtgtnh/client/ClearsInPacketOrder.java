@@ -3,8 +3,7 @@ package com.trmtgtnh.client;
 import com.trmtgtnh.util.MainThread;
 
 /**
- * The client's clears of its own wear and lights, handed to this mod's queue in the order their packets arrived
- * (spec PN33, PN34).
+ * The client's clears of its own wear and lights, handed to this mod's queue in the order their packets arrived.
  *
  * <p>
  * A chunk forgotten drops that chunk's records, and the world being replaced - a respawn into another dimension, or a

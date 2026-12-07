@@ -16,9 +16,9 @@ import com.trmtgtnh.apihost.WearCuts;
 import com.trmtgtnh.surface.SurfaceRegistry;
 
 /**
- * The render hook in 1.12.2 (W3 T8; api/API.md, "Drawing a hooked block"; carried from the 1.7.10 tree's class of the
- * same name in T16): a worn ghost standing in for a block a plugin registered a {@code WearRenderer} for is handed to
- * it, and what it asks for is built as quads into the ghost's baked model in place of TRMTR's own.
+ * The render hook in 1.12.2 (api/API.md; carried from the 1.7.10 tree's class of the same name in): a worn ghost
+ * standing in for a block a plugin registered a {@code WearRenderer} for is handed to it, and what it asks for is
+ * built as quads into the ghost's baked model in place of TRMTR's own.
  *
  * <p>
  * <strong>Where.</strong> {@code GhostBakedModel.getQuads}, the one point every chunk build reaches a ghost through -
@@ -31,13 +31,12 @@ import com.trmtgtnh.surface.SurfaceRegistry;
  * <strong>Nothing of the hook's is drawn until it returns true.</strong> Its boxes and quads are kept and built after,
  * into lists of this draw's own, so a hook that throws or declines leaves nothing behind and the model draws the block
  * as TRMTR does. What a hook adds to {@link #nativeContext()} (the list of quads being built) is in a list of this
- * draw's own as well, and goes with the rest. Every picture is read before a quad is built (Codex review R21); a face
- * with no picture hands the whole block back rather than leave a hole (Codex review R22). The 1.7.10 edition's
- * tessellator mark and its "stuck" draw have no counterpart here: nothing is written anywhere until the lists are
- * handed to the renderer whole.
+ * draw's own as well, and goes with the rest. Every picture is read before a quad is built; a face with no picture
+ * hands the whole block back rather than leave a hole. The 1.7.10 edition's tessellator mark and its "stuck" draw have
+ * no counterpart here: nothing is written anywhere until the lists are handed to the renderer whole.
  *
  * <p>
- * <strong>Light (0.9.229; found by the rig, 2026-11-06).</strong> 1.7.10 draws a hooked block with smooth lighting off,
+ * <strong>Light (0.9.229; found by).</strong> 1.7.10 draws a hooked block with smooth lighting off,
  * its outer faces lit by the cell each looks into and everything else - a cut's walls and floors, a hook's own quads -
  * by the cell above, what {@link #light()} reports. A model's quad cannot be handed its light on the game's own path:
  * it takes the cell the quad points into or its own, both solid under a cut, so walls drew near black. Here the model
@@ -182,7 +181,7 @@ public final class ApiDraw implements WearDraw {
                     + WearCuts.MOST_BOXES
                     + " boxes in one draw; the rest were not cut - report this to that mod");
         }
-        // Codex review R21: a failure building what the hook asked for hands the block back to the model whole. Every
+        // A failure building what the hook asked for hands the block back to the model whole. Every
         // picture is read before a quad is built, and nothing built reaches the renderer unless all of it was.
         try {
             return draw.build();
@@ -203,7 +202,7 @@ public final class ApiDraw implements WearDraw {
         float floor = painter.floor();
         float height = painter.height();
         List<WearCuts.Face> faces = cuts.faces();
-        // Every picture first (Codex review R21, R22): a face with none hands the whole block back, before a quad.
+        // Every picture first: a face with none hands the whole block back, before a quad.
         TextureAtlasSprite[] sprites = new TextureAtlasSprite[faces.size()];
         TextureAtlasSprite[] overlays = new TextureAtlasSprite[faces.size()];
         for (int i = 0; i < faces.size(); i++) {
@@ -211,8 +210,8 @@ public final class ApiDraw implements WearDraw {
             sprites[i] = face.outer ? painter.outer(face.face)
                 : face.stage > 0 ? painter.atStage(face.face, face.stage) : ownSprite(face.face);
             if (sprites[i] == null) throw new IllegalStateException("no picture for face " + face.face);
-            // A grass side keeps its tinted fringe over it (Codex review R21), as the ghost's own model and the
-            // covered block's own draw one: thinned as the ground's wear, or as the cut's stage, thins it.
+            // A grass side keeps its tinted fringe over it, as the ghost's own model and the covered block's
+            // own draw one: thinned as the ground's wear, or as the cut's stage, thins it.
             if (face.face >= WearCuts.NORTH) {
                 overlays[i] = face.outer ? painter.outerOverlay(face.face)
                     : face.stage > 0 ? painter.overlayAtStage(face.face, face.stage) : painter.ownOverlay(face.face);

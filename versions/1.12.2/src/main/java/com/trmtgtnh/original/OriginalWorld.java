@@ -15,9 +15,9 @@ import com.trmtgtnh.surface.SurfaceFamily;
  *
  * <p>
  * The original keeps a square's wear in the block itself: {@code trmt:eroded_grass_block[stage=2]} is the third worn
- * picture of turf, and nothing else in the world says so (docs/goals/0.9.229-w5-original.md, 8.3). Without the original
+ * picture of turf, and nothing else in the world says so. Without the original
  * the game cannot resolve that name and the square loads as air, and a registry remap would keep the block but drop the
- * {@code stage}. So the conversion reads the section palettes before the game does (spec 2.9): each original entry is
+ * {@code stage}. So the conversion reads the section palettes before the game does: each original entry is
  * replaced by its vanilla block in place, and the positions using it are listed with the step of wear they showed, for
  * the store to turn into records once the chunk is in its level.
  *
@@ -97,7 +97,10 @@ public final class OriginalWorld {
         /** 0 to 15 within the chunk. */
         public final int z;
 
-        /** The chain the record is on: grass, dirt (only with the dirt-becomes-grass switch off) or sand. */
+        /**
+         * The chain the record is on: grass, dirt (with the dirt-becomes-grass switch off, or for dirt 0.6 marks as
+         * begun as plain dirt) or sand.
+         */
         public final SurfaceFamily base;
 
         /** How far along the original's own chain the square was (spec 2.2), for {@link OriginalGradation#index}. */
@@ -155,13 +158,17 @@ public final class OriginalWorld {
      * Replaces every original entry in these sections by its vanilla block and lists the worn squares.
      *
      * <p>
-     * Worn grass becomes a grass block. Worn dirt and the coarse end become a grass block too while
-     * {@code dirtBecomesGrass} is on (the shipped choice, spec question 3: the original heals every worn dirt into
-     * grass, and a block state cannot say whether a square began as grass or as dirt), carrying a grass record past the
-     * turf; with it off they become dirt on the dirt chain, and the bare first step, which looks exactly like dirt,
-     * carries no record. Worn sand becomes sand, losing any water it held, since sand cannot hold it. A chunk with no
-     * name of the original's comes back as {@link Result#NONE} with nothing touched, and so does a chunk already
-     * converted, which is what makes reading one twice before it is saved harmless.
+     * Worn grass becomes a grass block, snowy when the original's was (0.6 gave its worn grass a {@code snowy}
+     * property; a 0.5.1 state has none and is written not snowy). Worn dirt and the coarse end that began as plain
+     * dirt, which 0.6 marks {@code from_dirt=true}, become dirt on the dirt chain whatever {@code dirtBecomesGrass}
+     * says, because 0.6 heals that dirt back to dirt. Other worn dirt and coarse dirt - 0.6's {@code from_dirt=false},
+     * and every 0.5.1 state, which has no such property and so cannot say whether a square began as grass or as dirt -
+     * become a grass block too while {@code dirtBecomesGrass} is on (the shipped choice: 0.5.1 heals every worn dirt
+     * into grass), carrying a grass record past the turf; with it off they become dirt on the dirt chain. On the dirt
+     * chain the bare first step, which looks exactly like dirt, carries no record. Worn sand becomes sand, losing any
+     * water it held, since sand cannot hold it. A chunk with no name of the original's comes back as {@link
+     * Result#NONE} with nothing touched, and so does a chunk already converted, which is what makes reading one twice
+     * before it is saved harmless.
      */
     public static Result convert(List<Section> sections, boolean dirtBecomesGrass) {
         if (!mentionsOriginal(sections)) return Result.NONE;
@@ -193,13 +200,14 @@ public final class OriginalWorld {
         String name = entry.name;
         if (GRASS.equals(name)) return new Square(0, 0, 0, SurfaceFamily.GRASS, stage(entry, 4));
         if (SAND.equals(name)) return new Square(0, 0, 0, SurfaceFamily.SAND, stage(entry, 4));
+        boolean toGrass = toGrass(entry, dirtBecomesGrass);
         if (DIRT.equals(name)) {
             int stage = stage(entry, 3);
-            if (dirtBecomesGrass) return new Square(0, 0, 0, SurfaceFamily.GRASS, 5 + stage);
+            if (toGrass) return new Square(0, 0, 0, SurfaceFamily.GRASS, 5 + stage);
             return stage == 0 ? null : new Square(0, 0, 0, SurfaceFamily.DIRT, stage - 1);
         }
         if (COARSE_DIRT.equals(name)) {
-            if (dirtBecomesGrass) return new Square(0, 0, 0, SurfaceFamily.GRASS, 9);
+            if (toGrass) return new Square(0, 0, 0, SurfaceFamily.GRASS, 9);
             return new Square(0, 0, 0, SurfaceFamily.DIRT, 3);
         }
         return null;
@@ -209,10 +217,12 @@ public final class OriginalWorld {
     private static boolean replace(Entry entry, boolean dirtBecomesGrass) {
         String name = entry.name;
         boolean dirt = DIRT.equals(name) || COARSE_DIRT.equals(name);
-        if (GRASS.equals(name) || (dirt && dirtBecomesGrass)) {
+        if (GRASS.equals(name) || (dirt && toGrass(entry, dirtBecomesGrass))) {
+            // Only worn grass can be snowy: the original's dirt blocks have no such property.
+            boolean snowy = GRASS.equals(name) && "true".equals(trimmed(entry.properties.get("snowy")));
             entry.name = "minecraft:grass_block";
             entry.properties.clear();
-            entry.properties.put("snowy", "false");
+            entry.properties.put("snowy", snowy ? "true" : "false");
             return true;
         }
         if (dirt) {
@@ -231,6 +241,18 @@ public final class OriginalWorld {
             return true;
         }
         return false;
+    }
+
+    /**
+     * Whether worn dirt or the coarse end becomes a grass block: while {@code dirtBecomesGrass} is on, unless the state
+     * says the square began as plain dirt ({@code from_dirt=true}, which only 0.6 writes). Read before it is replaced.
+     */
+    private static boolean toGrass(Entry entry, boolean dirtBecomesGrass) {
+        return dirtBecomesGrass && !"true".equals(trimmed(entry.properties.get("from_dirt")));
+    }
+
+    private static String trimmed(String value) {
+        return value == null ? null : value.trim();
     }
 
     /** The entry's {@code stage}, held to 0 and the block's last; 0 when it has none (0.2's blocks had none). */

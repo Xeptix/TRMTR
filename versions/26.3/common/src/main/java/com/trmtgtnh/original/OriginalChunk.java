@@ -23,13 +23,12 @@ import com.trmtgtnh.surface.SurfaceFamily;
 
 /**
  * The original mod's chunks, converted as they are read: this edition's adapter between a saved chunk's
- * {@code CompoundTag} and the portable {@link OriginalWorld} (docs/goals/0.9.229-w5-spec.md, 2.9; spike S1, 2.10).
+ * {@code CompoundTag} and the portable {@link OriginalWorld} (2.9; spike , 2.10).
  *
  * <p>
  * <strong>Where it is called.</strong> From 1.21.2 a chunk is read in two steps, so here it is one line in a new
  * {@code HEAD} hook on {@code SerializableChunkData.parse}, before vanilla decodes the palette: it is seen there with
- * the original's {@code stage} property still in it, which no registry remap or alias keeps (0.9.229-found.md, W5
- * finding 5). {@code parse} has no level and the rewrite needs none, as it reads only the tag; the squares ride on the
+ * the original's {@code stage} property still in it, which no registry remap or alias keeps (0.9.229, finding 5). {@code parse} has no level and the rewrite needs none, as it reads only the tag; the squares ride on the
  * parsed record beside the wear's bytes and are handed to the store in the existing {@code read} hook, where the level
  * is known. That runs off the server thread, so this does no more than rewrite the tag and list the worn squares; they
  * become records on the server thread when the chunk is promoted ({@link #place}, called by the store).
@@ -133,9 +132,8 @@ public final class OriginalChunk {
         if (!result.changed) return Collections.emptyList();
 
         // The light the chunk was saved with is the original's: its sunk sand was no whole block and let the sky in,
-        // and the sand that replaces it is opaque, so a converted chunk kept that light inside whole blocks (R1, point
-        // 7). The chunk is handed to the game as one whose light was never worked out: marked unlit, and with no light
-        // stored in any section. The mark alone is not enough (R1 again, 2026-11-02, 46 squares still lit inside): the
+        // and the sand that replaces it is opaque, so a converted chunk kept that light inside whole blocks (point 7). The chunk is handed to the game as one whose light was never worked out: marked unlit, and with no light
+        // stored in any section. The mark alone is not enough (again, 46 squares still lit inside): the
         // game's chunk reader queues every section's stored BlockLight and SkyLight whatever the mark says, and the
         // light step of an unlit chunk only propagates from the light's sources, which raises light and never lowers
         // what is stored inside a block that has turned opaque. With nothing stored the light step works the chunk out
@@ -149,7 +147,7 @@ public final class OriginalChunk {
         unrecordedSquares.addAndGet(result.squares.size());
         long chunks = convertedChunks.incrementAndGet();
         long squaresSoFar = convertedSquares.addAndGet(result.squares.size());
-        // The [S1] lines are debug from 1.0.1 (D21): one for every chunk and palette entry converted is the
+        // The [S1] lines are debug from 1.0.1: one for every chunk and palette entry converted is the
         // harness's to read (its original part raises this logger first), not a line in a player's log.
         Trmt.LOG.debug("[S1] Converted chunk {},{}: {} worn squares, {} us; {} chunks and {} squares so far.", chunkX, chunkZ,
             result.squares.size(), micros, chunks, squaresSoFar);
@@ -303,8 +301,7 @@ public final class OriginalChunk {
     }
 
     /**
-     * Turns converted squares into records in a chunk's wear, on the server thread, against the chains in force now
-     * (spec 2.9, "The record"). A record already at a square keeps whichever of the two is further worn. Returns how
+     * Turns converted squares into records in a chunk's wear, on the server thread, against the chains in force now. A record already at a square keeps whichever of the two is further worn. Returns how
      * many records were written.
      */
     public static int place(ChunkErosionData data, List<OriginalWorld.Square> squares, boolean faithful, int nowSeconds,

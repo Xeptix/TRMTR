@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.Shadow;
 
 import com.trmtgtnh.client.texture.QuadSprite;
 
-/** The sprite a baked quad draws, for the atlas check (WP30, 0.9.224): see QuadSprite. */
+/** The sprite a baked quad draws, for the atlas check: see QuadSprite. */
 @Mixin(BakedQuad.class)
 public abstract class MixinQuadSprite implements QuadSprite {
 

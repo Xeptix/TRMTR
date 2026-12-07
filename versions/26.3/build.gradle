@@ -1,10 +1,9 @@
-// Root build for the 26.3 edition, carried from 1.21.1 (0.9.227, docs/goals/0.9.227-goal.txt step 4).
+// Root build for the 26.3 edition, carried from 1.21.1.
 //
 // Minecraft is unobfuscated from 26.1: the game ships with Mojang's own names, so there is no mappings line at all and
 // no remapping - Architectury's no-remap Loom, as Architectury API's own 26.1 branch builds. Parchment, the mod*
 // configurations and remapJar are gone with the obfuscation; each loader's jar is its shadow jar. Forge sits outside
-// Architectury's template, as it did at 1.21.1, and Loom's own tests build it at 26.1 and 26.2; the fallback, decided
-// by Xep, is a Forge module built with ForgeGradle 7 beside the others, sharing the common code.
+// Architectury's template, as it did at 1.21.1, and Loom's own tests build it at 26.1 and 26.2; the fallback is a Forge module built with ForgeGradle 7 beside the others, sharing the common code.
 
 plugins {
     id "architectury-plugin" version "3.5.170"
@@ -28,11 +27,10 @@ subprojects {
                 if (project.hasProperty("walk")) property("trmt.spike.walk", "true")
                 if (project.hasProperty("shots")) property("trmt.spike.shots", "true")
                 if (project.hasProperty("only")) property("trmt.spike.only", project.property("only").toString())
-                // GF1's hide, on unless asked off, for the meshtime part's measure (G17 t2): sweep.py --hide or
-                // --no-hide sets GF1_HIDE to true or false, and tools/run_client.sh turns it into -Pgf1hide=<it>.
+                // Set the covered face culling option for development runs. It defaults to on.
                 // See MeshTime.HIDE and GhostHide.ON.
                 if (project.hasProperty("gf1hide")) property("trmt.gf1.hide", project.property("gf1hide").toString())
-                // A saved walk, by its folder's name, opened instead of walking (0.9.229, W1 T8): the run script
+                // A saved walk, by its folder's name, opened instead of walking: the run script
                 // copies the folder into saves/trmt-walk. See the harness's WORLD.
                 if (project.hasProperty("world")) property("trmt.spike.world", project.property("world").toString())
                 // The wear chain's older world, opened through the game's own upgrade (tools/wear_chain.py in the
@@ -50,9 +48,7 @@ subprojects {
         }
     }
 
-    // Every @Redirect's `at` written as one annotation, never as a list of one (0.9.228, step 9; Xep, told the Fabric
-    // jars crashed at startup on every Fabric Loader before 0.19.5: "if we can do the mixins in a way where it
-    // satisfies old and new, that would be the most ideal"). Fabric's Mixin from 0.17.4 - which Fabric Loader 0.19.5
+    // Every @Redirect's `at` written as one annotation, never as a list of one. Fabric's Mixin from 0.17.4 - which Fabric Loader 0.19.5
     // and NeoForge's newer builds bring - declares Redirect.at as At[] where every Mixin before it declared one At, so
     // javac compiling against it writes each @Redirect's `at` as an array. The MixinExtras older loaders bundle (0.5.0
     // to 0.5.4: Fabric Loader 0.17 to 0.19.4, NeoForge before 26.1.2.114 on 26.1.2) read that value as one annotation in

@@ -158,8 +158,7 @@ public final class Worlds {
      * the other two editions wear it and draw it. Found by the second yard's bench photographs.
      *
      * <p>
-     * <strong>A snow layer is never an opaque cube here either, unless the settings say a full drift is</strong>
-     * (0.9.228; Xep: "Match, with a setting"). A drift eight layers deep answers {@code isSolidRender} yes at this
+     * <strong>A snow layer is never an opaque cube here either, unless the settings say a full drift is</strong>. A drift eight layers deep answers {@code isSolidRender} yes at this
      * version - its occlusion shape is the whole cell - so until 0.9.228 every question of cover asked here sheltered
      * the ground under one: no wear, no tamper, no golem, nothing painted. The 1.7.10 edition's {@code
      * BlockSnow.isOpaqueCube()} answers false at every depth, so there a full drift is trodden a layer at a time like

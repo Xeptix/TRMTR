@@ -437,7 +437,7 @@ public class ContainerGolem extends AbstractContainerMenu {
     }
 
     /**
-     * Every order sent as the screen opens (0.9.227, spec GO48). At this version a data slot is sent only when it differs
+     * Every order sent as the screen opens. At this version a data slot is sent only when it differs
      * from the last value sent, and the last value starts at nought - so an order of exactly nought, which the first
      * press of a minus gives, was never sent, and the held block's row read "hold a block" with its buttons greyed.
      * 1.7.10 fills its last-sent values with a number no order can be and sends every one at open; 1.20.1 and after
@@ -592,14 +592,14 @@ public class ContainerGolem extends AbstractContainerMenu {
             // shift-click put a sword or a stack of rotten flesh into a golem that refuses both
             // from an ordinary click - and the rule that only tampers and mending stock go in was
             // only ever true of the slower way of doing it.
-            // EMPTY, never null: the game's quick move asks what came back whether it is empty (0.9.222, spec GO45).
+            // EMPTY, never null: the game's quick move asks what came back whether it is empty.
             if (!EntityGolemOfWays.acceptsIntoStorage(held)) return ItemStack.EMPTY;
             if (!moveItemStackTo(held, 0, Math.min(golem.slotCount(), storage.length), false)) return ItemStack.EMPTY;
         }
 
         if (held.isEmpty()) {
             // EMPTY, never null: a whole stack moved in leaves the player's own slot empty, and the player's inventory
-            // refuses null at this version (0.9.222, spec GO45).
+            // refuses null at this version.
             slot.set(ItemStack.EMPTY);
         } else {
             slot.setChanged();

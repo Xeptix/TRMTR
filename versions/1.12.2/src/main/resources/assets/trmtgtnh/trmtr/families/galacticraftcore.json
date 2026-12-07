@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "_": [
+    "The Moon's ground wears as stone, matching the 1.7.10 edition, whose GT New Horizons survey judged Moon Dirt, Moon Rock and Moon Turf stone (1.0.2). Galacticraft Legacy names them galacticraftcore:basic_block_moon at values 3, 4 and 5 (moon_dirt_moon, moon_stone, moon_turf), read from its own source (TeamGalacticraft/Galacticraft-Legacy, master-1.12: BlockBasicMoon.EnumBlockBasicMoon, Material.ROCK, registered in GCBlocks as basic_block_moon); the same values as 1.7.10's moonBlock. Its ores and its dungeon brick are not named."
+  ],
+  "entries": [
+    { "blocks": ["galacticraftcore:basic_block_moon:3", "galacticraftcore:basic_block_moon:4", "galacticraftcore:basic_block_moon:5"], "family": "stone" }
+  ]
+}

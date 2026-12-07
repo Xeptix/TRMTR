@@ -504,8 +504,8 @@ public final class AtlasPlan {
         }
 
         /**
-         * The same, with what client.wearTurns' turn only draws with one pattern rather than one per rotation (0.9.229,
-         * docs/goals/0.9.229-rotation-spec.md: "a quarter of the atlas space"): that part of the fallback tier, and
+         * The same, with what client.wearTurns' turn only draws with one pattern rather than one per rotation
+         * (0.9.229): that part of the fallback tier, and
          * a flag per surface set, in the order of surfaceSets. A set so flagged is priced at one rotation whatever the
          * rotations, so dropping rotations for room never touches it.
          */
@@ -539,7 +539,7 @@ public final class AtlasPlan {
 
         /**
          * The same, with the glow overlays among the appearances counted only at the stages where they can light
-         * (2026-11-17, GlowStagesTest): per recorded set, how many of its appearances are glows and, indexed by the
+         * : per recorded set, how many of its appearances are glows and, indexed by the
          * gradations drawn, how many glow sprites those come to at one rotation; and the same for the fallback tier.
          * Their slots are still priced at every stage, so the room is only ever more than enough.
          */
@@ -722,7 +722,7 @@ public final class AtlasPlan {
      * wanted, the ceiling of 1024 kept the first of them, and vanilla's nether wart block, warped wart, grass and dried
      * kelp sorted after chipped's and chisel's carvings: a worn nether wart block drew brown dirt while a thousand
      * decorative variants kept their own pixels. Ground that generates is what a path is worn across, so it is offered
-     * a place before any variant of it (Xep, 2026-11-08: "Both"). Stable within each part, so a pack's order is the
+     * a place before any variant of it. Stable within each part, so a pack's order is the
      * same at every stitch and a set keeps its place while nothing is added.
      */
     public static <T> List<T> naturalFirst(List<T> surfaces, Ground<? super T> ground) {
@@ -1107,9 +1107,8 @@ public final class AtlasPlan {
      * refusal is returned into nothing and every sample from the atlas comes back black - the whole
      * atlas, every block in the game, with not a word in the log. This mod does not ask for that
      * texture - unless the player has said, in client.largerAtlas, that their card can hold one: then
-     * a card reporting sixteen thousand is planned to that, and no further whatever it reports. Xep's
-     * choice on 2026-10-08, off by default, for a pack whose faces will not fit an 8192 square at the
-     * gradations asked for - Chisel for 1.12.2 drew every ramp at 62 of 80.
+     * a card reporting sixteen thousand is planned to that limit. The option is off by default. It can help a pack
+     * whose faces cannot fit an 8192-square atlas at the requested gradations. Chisel for 1.12.2 fit at 62 of 80.
      *
      * <p>
      * A card whose probe failed reports minus one, and is planned as 8192 whatever the setting says.
@@ -1270,8 +1269,8 @@ public final class AtlasPlan {
      *
      * <p>
      * Where nothing was trimmed this is the proportional map the lookup always used: stage times the gradations over
-     * the steps. Where up to a tenth of the asked gradations were trimmed to keep a rotation (Xep, 2026-11-15: "up to
-     * 8 of 80 stages would look the same as another stage"), the stages are all still there, and a trimmed gradation
+     * the steps. Where up to a tenth of the asked gradations were trimmed to keep a rotation, the stages are all still
+     * there, and a trimmed gradation
      * draws the picture of the one before it, which costs no sprite. The twins are every other gradation across the
      * middle of the ramp, spread rather than clustered: the first gradations, where wear first shows, and the last,
      * the fully worn ones, stay distinct. A trim past the tenth is not a trim, and the map is the proportional one of
@@ -1546,8 +1545,7 @@ public final class AtlasPlan {
 
     /**
      * Choose what gives way when the wear art does not fit the atlas, before any wear sprite is registered, in the
-     * order Xep set (2026-11-14 and 2026-11-15: "We should first drop the extra rotations rather than drop blocks /
-     * wear levels for blocks", and "Fewer stages, then colors"): before a rotation is dropped, up to a tenth of the
+     * following order. Before dropping a rotation, the planner may trim up to a tenth of the
      * gradations asked may be trimmed (a trimmed gradation draws its neighbour's picture and the stages stay as they
      * were, see {@link #pictureMap}); then rotations, four down to one, each with that trim; then gradations at one
      * rotation, really fewer, down to one; never a surface's own pixels while any of that can still give; and only as
@@ -1741,7 +1739,7 @@ public final class AtlasPlan {
      * and the walk grows with the square of the number of sprites. Sprites of one size kept that tolerable; a pack
      * of mixed sizes does not. Chisel for 1.12.2, whose faces are sixteen to sixty-four pixels and whose wear is
      * drawn at each face's own size since 0.9.220, spent 165 seconds of a 211-second texture load inside that walk
-     * (sampled on the client thread, 2026-10-08), where 1.7.10's Chisel, all sixteen pixels, stitched more
+     * Where 1.7.10's Chisel, all sixteen pixels, stitched more
      * sprites in seconds.
      *
      * <p>
@@ -1847,7 +1845,7 @@ public final class AtlasPlan {
         @Override
         public boolean take(int asked, int askedCells, boolean one, int glows, int[] glowLit, int glowCells, int pixels,
             int glowPixels) {
-            // Granted on the slots the census recorded beside the pixels, so a walk that answers differently the
+            // Granted on the slots the survey recorded beside the pixels, so a walk that answers differently the
             // second time still comes out with fewer sets than were priced, never more.
             return take(asked, askedCells);
         }

@@ -43,23 +43,20 @@ import com.trmtgtnh.network.TrmtNetwork;
 import com.trmtgtnh.surface.SurfaceFamily;
 
 /**
- * The mod's own settings screen (0.9.228; Xep, 2026-10-21: "I just don't want this to be a downgrade from forge's mod
- * options / Cloth. It should feel like an upgrade"), drawn to docs/goals/0.9.228-settings-spec.md, Part 1.
+ * The mod's own settings screen (0.9.228).
  *
- * <p>
- * What it shows and does is decided in {@link SettingsModel}, which a test can ask; this draws it with this edition's
- * screens and hears the keys and the pointer. Top to bottom, each band where {@code SettingsGeometry} puts it: the
- * header - a lawn band, the wordmark, the help button with the keyboard map, and the header's icon buttons (the toggle
- * to the other screen, the Wear Table, Push to server; M14, M15) - then the tabs (M1), Surfaces' family icons, the
- * search field and "Changed only" (M2, C5), the banner while a value is refused (M6), the list on the pack's own dark
- * dirt (M12), and the footer: Undo all, Reset tab..., Cancel and Save (M8, M9).
+ * <p> What it shows and does is decided in {@link SettingsModel}, which a test can ask; this draws it with this
+ * edition's screens and hears the keys and the pointer. Top to bottom, each band where {@code SettingsGeometry} puts
+ * it: the header - a lawn band, the wordmark, the help button with the keyboard map, and the header's icon buttons
+ * (the toggle to the other screen, the Wear Table, Push to server) - then the tabs, Surfaces' family icons, the search
+ * field and "Changed only" (C5), the banner while a value is refused, the list on the pack's own dark dirt, and the
+ * footer: Undo all, Reset tab..., Cancel and Save.
  *
- * <p>
- * Each row is its setting's plain title and summary (M21), a gold mark and bar when changed this visit, its control by
+ * <p> Each row is its setting's plain title and summary, a gold mark and bar when changed this visit, its control by
  * its kind (1.8: On and Off, a dropdown, a slider and its field, a field, a color swatch, a list in place or on its
  * page), an undo arrow while changed and a reset; a number shows its range while focused and its reason while refused.
- * The hover is short and fits the screen; Shift shows the whole description, paged (M19). Tab walks every control
- * (M11). Nothing is written until Save; Escape or Cancel asks first when there is something to lose.
+ * The hover is short and fits the screen; Shift shows the whole description, paged. Tab walks every control. Nothing
+ * is written until Save; Escape or Cancel asks first when there is something to lose.
  *
  * <p>
  * It edits the mod's own settings ({@link ConfigFile}), as 26.3's does, rather than the copy Forge's screen is handed
@@ -96,13 +93,13 @@ public class WornPathScreen extends GuiScreen {
 
     private static final int ASK_RESET = 1;
 
-    /** How long the pointer rests on a control before its hover shows (spec 1.6). */
+    /** How long the pointer rests on a control before its hover shows. */
     private static final long CONTROL_HOVER_MILLIS = 500L;
 
     /** The rows the wheel moves a notch. */
     private static final int WHEEL_ROWS = 3;
 
-    // Kept for the game session, not in the file (spec M1.6, M1.7, S1.4).
+    // Kept for the game session, not in the file.
     private static String lastTab;
 
     private static final Map<String, String> LAST_PAGE = new HashMap<String, String>();
@@ -115,19 +112,19 @@ public class WornPathScreen extends GuiScreen {
 
     /**
      * The Advanced fold's photograph (settings-advanced): its row scrolled to the top of the panel. Since the Faithful row
-     * came before it on the Presets tab (0.9.229 W5), the fold sat below the frame and the photograph showed none of it.
+     * came before it on the Presets tab (0.9.229), the fold sat below the frame and the photograph showed none of it.
      */
     private boolean advancedShown;
 
     /**
-     * The Advanced fold's third photograph (settings-advanced-3; 0.9.229 W4, the design's Q5 a): its last row at the
-     * bottom of the panel, at the smallest GUI scale, where sculk's rows take a vanilla game's fold from 1.19 past one
-     * frame, as flesh's and taint's do a pack's that holds them. With settings-advanced-2, which shows its top, the two
-     * frames hold the whole fold.
+     * The Advanced fold's third photograph (settings-advanced-3; 0.9.229): its last row at the bottom of the panel, at
+     * the smallest GUI scale, where sculk's rows take a vanilla game's fold from 1.19 past one frame, as flesh's and
+     * taint's do a pack's that holds them. With settings-advanced-2, which shows its top, the two frames hold the whole
+     * fold.
      */
     private boolean advancedEnd;
 
-    /** Whether Faithful Mode's fold is open under its row (0.9.229 W5, spec 2.7). */
+    /** Whether Faithful Mode's fold is open under its row (0.9.229). */
     private static boolean faithfulOpen;
 
     private final GuiScreen parent;
@@ -181,14 +178,14 @@ public class WornPathScreen extends GuiScreen {
 
     private boolean draggingThumb;
 
-    /** The first line of a Shift-held hover, which the wheel pages (spec M19.3). */
+    /** The first line of a Shift-held hover, which the wheel pages. */
     private int hoverLine;
 
     private Object hoverWhat;
 
     private long hoverSince;
 
-    // A photograph's state, handed in through the builder hooks (spec Part 4); null and false in a game.
+    // A photograph's state, handed in through the builder hooks; null and false in a game.
     private String hoverShown;
 
     private boolean shiftShown;
@@ -205,9 +202,9 @@ public class WornPathScreen extends GuiScreen {
     private String dropdownShown;
 
     /**
-     * The setting a photograph is about, scrolled into the middle of the panel as a hover's is (spec Part 4): the last
-     * one an edit, focus, slider, fold, dropdown or file text was handed in for. A photograph of a setting below the
-     * panel's first rows otherwise shows the top of its tab and not the state it was taken for.
+     * The setting a photograph is about, scrolled into the middle of the panel as a hover's is: the last one an edit,
+     * focus, slider, fold, dropdown or file text was handed in for. A photograph of a setting below the panel's first
+     * rows otherwise shows the top of its tab and not the state it was taken for.
      */
     private String shownSetting;
 
@@ -233,7 +230,7 @@ public class WornPathScreen extends GuiScreen {
             }
         });
         this.model.otherScreen(ConfigScreens.otherExists());
-        // The original mod's settings, looked for as the screen opens, beside this mod's own (spec 2.8).
+        // The original mod's settings, looked for as the screen opens, beside this mod's own.
         this.model.original(OriginalFile.look(TrmtConfig.folder()));
         List<String> tabs = model.tabs();
         this.tab = lastTab != null && tabs.contains(lastTab) ? lastTab : tabs.isEmpty() ? null : tabs.get(0);
@@ -247,18 +244,18 @@ public class WornPathScreen extends GuiScreen {
         return kept != null && pages.contains(kept) ? kept : pages.isEmpty() ? tabId : pages.get(0);
     }
 
-    // ------------------------------------------------------------------
-    // The photograph's hooks (spec Part 4): each returns the screen, and nothing reaches the file
+    // ------------------------------------------------------------------ The photograph's hooks:
+    // each returns the screen, and nothing reaches the file
     // ------------------------------------------------------------------
 
     /**
-     * The screen as the rig photographs it: opened on a tab, or a Surfaces page ({@code families.grass}), and where
-     * {@code hoverOf} names one of its settings, with that setting's hover shown as if the pointer rested on its name.
-     * Null where there is no such tab or page.
+     * The screen as the test setup photographs it: opened on a tab, or a Surfaces page ({@code families.grass}), and
+     * where {@code hoverOf} names one of its settings, with that setting's hover shown as if the pointer rested on its
+     * name. Null where there is no such tab or page.
      */
     public static WornPathScreen forPhotograph(GuiScreen parent, String heading, String hoverOf) {
-        // Each photograph from a closed screen: what the session keeps open or scrolled for a player (spec M1.6) left
-        // the folds of one photograph open in every one after it (0.9.229, D3).
+        // Each photograph from a closed screen: what the session keeps open or scrolled for a player left the folds
+        // of one photograph open in every one after it (0.9.229).
         OPEN_LISTS.clear();
         SCROLLS.clear();
         advancedOpen = false;
@@ -266,7 +263,7 @@ public class WornPathScreen extends GuiScreen {
         WornPathScreen screen = new WornPathScreen(parent);
         if (!screen.open(heading)) return null;
         screen.hoverShown = hoverOf;
-        // A Surfaces page is photographed for its wear look's live picture, below the page's first rows (spec Part 4).
+        // A Surfaces page is photographed for its wear look's live picture, below the page's first rows.
         if (hoverOf == null && screen.model.setting(heading + ".wearPattern") != null) {
             screen.shownSetting = heading + ".wearPattern";
         }
@@ -287,7 +284,7 @@ public class WornPathScreen extends GuiScreen {
         return false;
     }
 
-    /** A list setting's own page, as the rig photographs it: the list {@code name} of {@code heading}, or null. */
+    /** A list setting's own page, as the test setup photographs it: the list {@code name} of {@code heading}, or null. */
     public static WornPathListScreen listForPhotograph(GuiScreen parent, String heading, String name) {
         return listForPhotograph(parent, heading, name, null);
     }
@@ -309,7 +306,7 @@ public class WornPathScreen extends GuiScreen {
         return shown == null ? null : new WornPathListScreen(screen, shown);
     }
 
-    /** A value edited, as if typed (spec Part 4, {@code withEdit}): a value that does not read is refused, red. */
+    /** A value edited, as if typed ({@code withEdit}): a value that does not read is refused, red. */
     public WornPathScreen withEdit(String category, String key, String value) {
         SettingsModel.Setting setting = model.setting(category + "." + key);
         if (setting != null) {
@@ -355,9 +352,8 @@ public class WornPathScreen extends GuiScreen {
 
     /**
      * The pointer resting on a Surfaces sub-tab, its hover up over the sub-tabs beside it (0.9.229,
-     * settings-surfaces-hover; Xep, from GT New Horizons: the sub-tabs' blocks stood on a family's hover). The rig
-     * draws a screen with the pointer far off it, so the photograph says where it rests. Null where the open tab has
-     * no such sub-tab.
+     * settings-surfaces-hover). The test setup draws a screen with the pointer far off it, so the photograph says
+     * where it rests. Null where the open tab has no such sub-tab.
      */
     public WornPathScreen withPointerOnPage(String page) {
         if (!model.pages(tab)
@@ -372,7 +368,7 @@ public class WornPathScreen extends GuiScreen {
         return showing(category, key);
     }
 
-    /** A server's values standing over this client's (spec S4): handed in, nothing reaches the rules. */
+    /** A server's values standing over this client's: handed in, nothing reaches the rules. */
     public WornPathScreen withLocked(Map<String, String> values) {
         model.locked(values);
         return this;
@@ -380,7 +376,7 @@ public class WornPathScreen extends GuiScreen {
 
     public WornPathScreen withChangedOnly() {
         changedOnly = true;
-        // The photograph's own edit and nothing the rig's development settings hold (spec Part 4, settings-changed).
+        // The photograph's own edit and nothing the test setup's development settings hold (settings-changed).
         model.edits()
             .restAtOpening();
         return this;
@@ -419,7 +415,7 @@ public class WornPathScreen extends GuiScreen {
     }
 
     /**
-     * A value as if read from the file (spec Part 4, {@code withFileText}): shown as the screen shows what it reads.
+     * A value as if read from the file ({@code withFileText}): shown as the screen shows what it reads.
      */
     public WornPathScreen withFileText(String category, String key, String text) {
         SettingsModel.Setting setting = model.setting(category + "." + key);
@@ -475,7 +471,7 @@ public class WornPathScreen extends GuiScreen {
         sliders.clear();
         choosers.clear();
         inline.clear();
-        // Made again at the panel's new width (spec M16.2): its rows are laid from the left and width it is given.
+        // Made again at the panel's new width: its rows are laid from the left and width it is given.
         remembered = null;
         relayout();
         int at = model.tabs()
@@ -577,7 +573,7 @@ public class WornPathScreen extends GuiScreen {
             case FAITHFUL:
                 return SettingsGeometry.FOLDER_ROW;
             case ORIGINAL:
-                // Laid out as a preset's row: its title and line at the left, its chooser at the right (spec 2.8).
+                // Laid out as a preset's row: its title and line at the left, its chooser at the right.
                 return frame.compact ? SettingsGeometry.SETTING_ROW_COMPACT : SettingsGeometry.SETTING_ROW;
             case DETAIL:
                 return Math.max(
@@ -592,7 +588,7 @@ public class WornPathScreen extends GuiScreen {
                         .size())
                     * 10 + 8;
             case REMEMBERED:
-                // A family's rows only for a family this pack holds a block of (0.9.229, W4 T17).
+                // A family's rows only for a family this pack holds a block of (0.9.229).
                 if (remembered == null) remembered = new RememberedRows(
                     model.edits(),
                     left + 12,
@@ -618,7 +614,7 @@ public class WornPathScreen extends GuiScreen {
                     setting.id,
                     left + 12,
                     r - 12);
-                // A line added, removed or pasted in place moves every row under the list (spec S1).
+                // A line added, removed or pasted in place moves every row under the list.
                 rows.onResize(this::layoutRows);
                 inline.put(setting.id, rows);
             }
@@ -627,14 +623,14 @@ public class WornPathScreen extends GuiScreen {
         return height;
     }
 
-    /** Whether a list is short enough to open in place (spec S1): at most eight lines when the tab is laid out. */
+    /** Whether a list is short enough to open in place: at most eight lines when the tab is laid out. */
     private boolean foldable(SettingsModel.Setting setting) {
         return ListEdits.foldable(
             SettingsModel.lines(model.value(setting))
                 .size());
     }
 
-    /** The line under a control: a refused value's reason in red, or a focused number's range (spec M6.1, M6.2). */
+    /** The line under a control: a refused value's reason in red, or a focused number's range. */
     private String underLine(SettingsModel.Setting setting) {
         NumberWords.Refusal refusal = model.refusal(setting.id);
         if (refusal != null) return model.refusalWords(refusal);
@@ -693,7 +689,7 @@ public class WornPathScreen extends GuiScreen {
             mouseX = (pointer.x0 + pointer.x1) / 2;
             mouseY = (pointer.y0 + pointer.y1) / 2;
         }
-        // A frame's room for first tries of list pictures, and its slice of a picker's gathering (spec Part 6).
+        // A frame's room for first tries of list pictures, and its slice of a picker's gathering.
         SettingsPictures.frame();
         // The last frame's hover or item left the game's lighting on; the background is drawn without it.
         WornPathArt.plainState();
@@ -729,8 +725,7 @@ public class WornPathScreen extends GuiScreen {
         drawPanel(mouseX, mouseY);
         drawFooter(mouseX, mouseY);
         ChooserButton open = drawnChooser();
-        // An open dropdown or the screen's own hover over the sub-tabs' blocks and the rows' pictures (0.9.229; Xep,
-        // from GT New Horizons: the sub-tabs' blocks stood on a family's hover - see SettingsCanvas.overPictures).
+        // An open dropdown or the screen's own hover over the sub-tabs' blocks and the rows' pictures (0.9.229).
         canvas.overPictures();
         if (open != null) open.drawDropdown(canvas, mouseX, mouseY, frame.rows, new Rect(0, 0, width, height));
         else drawHover(mouseX, mouseY);
@@ -787,7 +782,7 @@ public class WornPathScreen extends GuiScreen {
         focusFrame(id, at);
     }
 
-    /** The focused control's gold frame, one pixel outside it (spec 1.4). */
+    /** The focused control's gold frame, one pixel outside it. */
     private void focusFrame(String id, Rect at) {
         if (id.equals(focus)) Canvas.frame(canvas, at.x0 - 1, at.y0 - 1, at.x1 + 1, at.y1 + 1, Canvas.GOLD);
     }
@@ -826,7 +821,7 @@ public class WornPathScreen extends GuiScreen {
         int r = SettingsGeometry.rowWidth(frame);
         String pattern = bandPattern();
         if (pattern != null && scroll < BAND) {
-            // A family page's head (spec S3.3): its road block worn across a path, in the family's own look.
+            // A family page's head: its road block worn across a path, in the family's own look.
             ChooserPictures.drawBand(SettingsModel.familyOf(page), pattern, rows.x0 + 4, rows.y0 + 2 - scroll, r - 8);
             WornPathArt.plainState();
         }
@@ -845,7 +840,7 @@ public class WornPathScreen extends GuiScreen {
         }
     }
 
-    /** A family page's band's height: 16 and its margins (spec S3.3). */
+    /** A family page's band's height: 16 and its margins. */
     private static final int BAND = 20;
 
     /** The look a family page's band is drawn in, or null where the page has no band: not a family's, or a search. */
@@ -855,7 +850,7 @@ public class WornPathScreen extends GuiScreen {
         return look == null ? null : model.value(look);
     }
 
-    /** The scrollbar's thumb (spec 1.1): its height the share of the rows in view. */
+    /** The scrollbar's thumb: its height the share of the rows in view. */
     private Rect thumb() {
         Rect track = frame.scrollbar;
         int visible = track.height();
@@ -940,7 +935,7 @@ public class WornPathScreen extends GuiScreen {
         drawSetting(row, left, y, r, mouseX, mouseY);
     }
 
-    /** One setting's row (spec 1.2, 1.4). */
+    /** One setting's row (1.4). */
     private void drawSetting(SettingsModel.Row row, int left, int top, int r, int mouseX, int mouseY) {
         SettingsModel.Setting setting = row.setting;
         SettingsGeometry.SettingRow at = SettingsGeometry.settingRow(left, top, r, frame.compact);
@@ -966,7 +961,7 @@ public class WornPathScreen extends GuiScreen {
         int titleColor = locked != null ? Canvas.GREY : greyed ? Canvas.GREYED : changed ? Canvas.GOLD : Canvas.WHITE;
         canvas.text(shownTitle, titleLeft, at.title.y0, titleColor, true);
         for (int[] span : row.spans) {
-            // The parts a search matched, gold over the title (spec M2.4).
+            // The parts a search matched, gold over the title.
             if (span[0] >= shownTitle.length()) continue;
             int end = Math.min(span[1], shownTitle.length());
             canvas.text(
@@ -1011,7 +1006,7 @@ public class WornPathScreen extends GuiScreen {
             canvas.icon("reset", at.reset.x0 - 1, at.reset.y0 - 1);
             if (model.edits()
                 .atDefault(setting.id) || !enabled) {
-                // Greyed at its default (spec M8.1): the icon dimmed by the panel's own dark.
+                // Greyed at its default: the icon dimmed by the panel's own dark.
                 canvas.fill(at.reset.x0, at.reset.y0, at.reset.x1, at.reset.y1, 0xB0100A06);
             }
             focusFrame("r:" + setting.id, at.reset);
@@ -1028,9 +1023,9 @@ public class WornPathScreen extends GuiScreen {
     }
 
     /**
-     * "Use your TRMT settings" (0.9.229 W5 T9, spec 2.8), drawn as a preset's row: its title, its line - the chosen
-     * rung's, or the refusal of a file that cannot be read - and its chooser, whose dropdown's detail panel lists what
-     * a rung changes and what could not be matched.
+     * "Use your TRMT settings" (0.9.229), drawn as a preset's row: its title, its line - the chosen rung's, or the
+     * refusal of a file that cannot be read - and its chooser, whose dropdown's detail panel lists what a rung changes
+     * and what could not be matched.
      */
     private void drawOriginal(SettingsModel.Row row, int left, int top, int r, int mouseX, int mouseY) {
         SettingsGeometry.SettingRow at = SettingsGeometry.settingRow(left, top, r, frame.compact);
@@ -1083,13 +1078,13 @@ public class WornPathScreen extends GuiScreen {
         return chooser;
     }
 
-    /** A setting's control, by its kind (spec 1.8). */
+    /** A setting's control, by its kind. */
     private void drawControl(SettingsModel.Setting setting, SettingsGeometry.SettingRow at, boolean enabled, int mouseX,
         int mouseY) {
         String id = "c:" + setting.id;
         String locked = model.locked(setting);
         if (locked != null) {
-            // Set by this server (spec S4, 1.4): the control disabled, showing the server's value, not this client's.
+            // Set by this server (1.4): the control disabled, showing the server's value, not this client's.
             Rect c = at.control;
             canvas.fill(c.x0, c.y0, c.x1, c.y1, Canvas.TAB_OPEN);
             Canvas.frame(canvas, c.x0, c.y0, c.x1, c.y1, Canvas.RULE);
@@ -1130,7 +1125,7 @@ public class WornPathScreen extends GuiScreen {
                 return;
             }
             case COLOR: {
-                // A swatch and its hex; no field to type in (spec M17): the swatch opens the picker.
+                // A swatch and its hex; no field to type in: the swatch opens the picker.
                 Rect s = at.swatch;
                 ColorMath.Parsed parsed = ColorMath.parse(model.value(setting));
                 int rgb = parsed.reads() ? parsed.rgb : 0xAA44CC;
@@ -1261,7 +1256,7 @@ public class WornPathScreen extends GuiScreen {
     }
 
     // ------------------------------------------------------------------
-    // Hovers (M19, S8)
+    // Hovers
     // ------------------------------------------------------------------
 
     /** The one hover this frame: what the pointer rests on, or a photograph's. */
@@ -1308,7 +1303,7 @@ public class WornPathScreen extends GuiScreen {
         return Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT);
     }
 
-    /** A hover's lines in its box, inside the screen; a Shift-held whole description paged (spec M19.3). */
+    /** A hover's lines in its box, inside the screen; a Shift-held whole description paged. */
     private void drawLines(List<SettingsModel.Line> wrapped, boolean whole, int x, int y) {
         List<String> lines = SettingsModel.texts(wrapped);
         HoverText.Page shown = HoverText.page(lines, hoverLine, height);
@@ -1401,8 +1396,7 @@ public class WornPathScreen extends GuiScreen {
 
     private List<SettingsModel.Line> hoverOf(Object what) {
         if (what == null) return null;
-        // With Shift held, the whole description (0.9.228; Xep, from GT New Horizons: "Hold Shift for the whole
-        // description" showed on every hover and Shift changed nothing - this asked for the short hover always).
+        // With Shift held, the whole description (0.9.228).
         if (what instanceof SettingsModel.Setting) return model.hover((SettingsModel.Setting) what, shiftDown());
         if (what instanceof Control) return model.hover(((Control) what).setting, shiftDown());
         String said = (String) what;
@@ -1499,7 +1493,7 @@ public class WornPathScreen extends GuiScreen {
             .playSound(PositionedSoundRecord.getMasterRecord(SoundEvents.UI_BUTTON_CLICK, 1.0F));
     }
 
-    /** The header's buttons: the toggle, the Wear Table, Push to server (spec M14, M15). */
+    /** The header's buttons: the toggle, the Wear Table, Push to server. */
     private void headerPressed(String action) {
         if (SettingsModel.HEADER_PUSH.equals(action)) {
             // Shown to everybody, as before: a client cannot tell whether it is an operator; the server decides.
@@ -1515,12 +1509,12 @@ public class WornPathScreen extends GuiScreen {
                 mc.displayGuiScreen(ConfigScreens.switchTo(false, parent));
                 return;
             }
-            // Asked first with something unsaved (spec M14.2): save and switch, switch and lose it, or stay.
+            // Asked first with something unsaved: save and switch, switch and lose it, or stay.
             mc.displayGuiScreen(toggleQuestion());
         }
     }
 
-    /** "Save before switching?" with its three answers (spec M14.2): Save and leave, Leave without saving, Stay. */
+    /** "Save before switching?" with its three answers: Save and leave, Leave without saving, Stay. */
     private GuiScreen toggleQuestion() {
         final WornPathScreen self = this;
         List<SettingsQuestion.Answer> answers = new ArrayList<SettingsQuestion.Answer>();
@@ -1570,7 +1564,7 @@ public class WornPathScreen extends GuiScreen {
         relayout();
     }
 
-    /** Ctrl+Tab: the next tab, through Surfaces' sub-tabs on the way (spec 1.6). */
+    /** Ctrl+Tab: the next tab, through Surfaces' sub-tabs on the way. */
     private void nextTab(int direction) {
         List<String> pages = model.pages(tab);
         int at = pages.indexOf(page);
@@ -1611,7 +1605,7 @@ public class WornPathScreen extends GuiScreen {
         }
     }
 
-    /** The order Tab walks (spec 1.6, M11): the header, search, Changed only, every row's controls, the footer. */
+    /** The order Tab walks: the header, search, Changed only, every row's controls, the footer. */
     private FocusRing ring() {
         List<String> ids = new ArrayList<String>();
         ids.add("help");
@@ -1680,7 +1674,7 @@ public class WornPathScreen extends GuiScreen {
             faithfulOpen = !faithfulOpen;
             layoutRows();
         } else if (ORIGINAL_ID.equals(id)) {
-            // Its dropdown opened, as a preset's chooser opens on Enter or Space (spec 2.8).
+            // Its dropdown opened, as a preset's chooser opens on Enter or Space.
             originalChooser().open(model.originalChosen());
         } else if (id.startsWith("f:")) {
             String setting = id.substring(2);
@@ -1747,8 +1741,8 @@ public class WornPathScreen extends GuiScreen {
 
     /**
      * Save: every edit written into the settings, then the save and reload Forge's screen reaches through its
-     * config-changed event (spec CF49), then back - by the restart screen where a change waits for a restart or a
-     * resource reload (M13.3).
+     * config-changed event, then back - by the restart screen where a change waits for a restart or a
+     * resource reload.
      */
     private void save() {
         if (model.saveHeld()) return;
@@ -1800,11 +1794,11 @@ public class WornPathScreen extends GuiScreen {
             return;
         }
         // A list open in place with one of its boxes focused takes the keys first: typing, its suggestions, Tab
-        // through its boxes, Alt+Up and Alt+Down, and Escape out of it (spec S1, M5, S7).
+        // through its boxes, Alt+Up and Alt+Down, and Escape out of it.
         for (ListRows rows : inline.values()) {
             if (rows.focused() && rows.keyTyped(typedChar, key)) return;
         }
-        // The Advanced fold's own fields (spec M16.2): digits, Up and Down, Tab through them, Escape out.
+        // The Advanced fold's own fields: digits, Up and Down, Tab through them, Escape out.
         if (remembered != null && remembered.focused() && remembered.keyTyped(typedChar, key)) {
             edited();
             return;
@@ -1892,7 +1886,7 @@ public class WornPathScreen extends GuiScreen {
         clampScroll();
     }
 
-    /** Tab in a name field showing a suggestion takes it (spec M5.1): the suggestions are the list rows' own. */
+    /** Tab in a name field showing a suggestion takes it: the suggestions are the list rows' own. */
     private boolean suggestionTaken(GuiTextField field) {
         return false;
     }
@@ -1903,7 +1897,7 @@ public class WornPathScreen extends GuiScreen {
         return field != null && field.isFocused() ? field : null;
     }
 
-    /** Text typed into a setting's field: kept, or refused red with its reason (spec M6.2). */
+    /** Text typed into a setting's field: kept, or refused red with its reason. */
     private void typedInto(SettingsModel.Setting setting, String text) {
         if (model.type(setting, text) != null) typed.put(setting.id, text);
         else typed.remove(setting.id);
@@ -1912,7 +1906,7 @@ public class WornPathScreen extends GuiScreen {
         edited();
     }
 
-    /** Up, Down or the wheel on a focused number (spec M6.4). */
+    /** Up, Down or the wheel on a focused number. */
     private void stepField(SettingsModel.Setting setting, GuiTextField field, int direction) {
         String stepped = model.step(setting, field.getText(), direction, isShiftKeyDown(), isCtrlKeyDown());
         field.setText(stepped);
@@ -2169,7 +2163,7 @@ public class WornPathScreen extends GuiScreen {
         }
     }
 
-    /** The wheel (spec 1.6): an open dropdown, a Shift-held hover, the tab strip, a focused number, or the list. */
+    /** The wheel: an open dropdown, a Shift-held hover, the tab strip, a focused number, or the list. */
     @Override
     public void handleMouseInput() throws IOException {
         super.handleMouseInput();

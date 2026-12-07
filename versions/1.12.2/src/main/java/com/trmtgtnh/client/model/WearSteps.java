@@ -31,7 +31,7 @@ public final class WearSteps {
      * block a pixel on its way past, and a rut with walls on four sides carries its own reading. So the first run gets
      * more than its share of the ramp. See {@link #eased}.
      */
-    private static final float SHALLOW_SHARE = 0.40f;
+    public static final float SHALLOW_SHARE = 0.40f;
 
     private WearSteps() {}
 
@@ -55,9 +55,8 @@ public final class WearSteps {
     /**
      * The picture a step of a surface's wear chain has its top drawn with, as {@link #topLayer} places it on the ground:
      * the step's own appearance, gradation and depth, read from the chain rather than from a world. A settings screen
-     * slider's track wears grass through these, up to the chain's last step before the ground sinks (0.9.228; Xep:
-     * "degrading to fully worn (top layer only) grass as you slide"). -1 for a step the chain does not have. 1.7.10's
-     * {@code GhostRendering.chainPicture}.
+     * slider's track wears grass through these, up to the chain's last step before the ground sinks (0.9.228). -1 for a
+     * step the chain does not have. 1.7.10's {@code GhostRendering.chainPicture}.
      */
     public static int chainPicture(SurfaceFamily base, int index) {
         SurfaceFamily appearance = com.trmtgtnh.erosion.ErosionChain.familyAt(base, index);
@@ -78,7 +77,7 @@ public final class WearSteps {
      */
     public static int topLayer(SurfaceFamily appearance, short record) {
         int layer = ErosionState.layerOf(record);
-        // Asked first, so chainPicture, which comes here, places Faithful Mode's stages the same way (0.9.229 W5 T4).
+        // Asked first, so chainPicture, which comes here, places Faithful Mode's stages the same way (0.9.229).
         int faithful = faithfulPicture(appearance, layer);
         if (faithful >= 0) return faithful;
         FamilySettings settings = TrmtConfig.family(appearance);
@@ -109,23 +108,21 @@ public final class WearSteps {
 
     /**
      * The picture a grass or sand surface layer shows under Faithful Mode, or -1 where Faithful Mode does not decide
-     * it (0.9.229 W5 T4; docs/goals/0.9.229-w5-spec.md, 2.2 "Which picture", question 7). 1.7.10's
+     * it (0.9.229, 2.2 "Which picture", question 7). 1.7.10's
      * {@code GhostRendering.faithfulPicture}.
      *
-     * <p>
-     * The original drew five pictures for each and its first is already worn. This mod's first picture of a run is a
-     * worn one as well, not clean ground (R2, 2026-11-03: grass's first shows a twentieth of its earth against the
-     * original's tenth, and sand's first is the original's own {@code eroded_sand_0}), so layer k of five goes at k/4
-     * of the run: the first stage on the first picture, the last on the last. At (k+1)/5, as the spec first proposed
-     * for a clean first picture, sand's five stages would land on the original's pictures 1, 2, 2, 3 and 4.
+     * <p> The original drew five pictures for each and its first is already worn. This mod's first picture of a run
+     * is a worn one as well, not clean ground (grass's first shows a twentieth of its earth against the original's
+     * tenth, and sand's first is the original's own {@code eroded_sand_0}), so layer k of five goes at k/4 of the
+     * run: the first stage on the first picture, the last on the last. At (k+1)/5, as the spec first proposed for a
+     * clean first picture, sand's five stages would land on the original's pictures 1, 2, 2, 3 and 4.
      *
-     * <p>
-     * Placed by the layer alone, not by the depth the step is drawn at or the player's depth, gradation and blending
-     * settings: sand's stages sink 0, 2, 2, 4 and 6 pixels, and placed by depth as this mod's own sand is, stages 1 and
-     * 2 shared a picture and the first sunken stage jumped half the run (R2: pictures 0, 41, 42, 67, 76); grass keeps
-     * the player's depth under Faithful Mode, and any depth on grass squeezed its turf into the first two fifths of
-     * its pictures. Dirt is not decided here: its stages are drawn as they always were, the original's bare earth at
-     * the start of the dirt run.
+     * <p> Placed by the layer alone, not by the depth the step is drawn at or the player's depth, gradation and
+     * blending settings: sand's stages sink 0, 2, 2, 4 and 6 pixels, and placed by depth as this mod's own sand is,
+     * stages 1 and 2 shared a picture and the first sunken stage jumped half the run (pictures 0, 41, 42, 67, 76);
+     * grass keeps the player's depth under Faithful Mode, and any depth on grass squeezed its turf into the first two
+     * fifths of its pictures. Dirt is not decided here: its stages are drawn as they always were, the original's bare
+     * earth at the start of the dirt run.
      */
     static int faithfulPicture(SurfaceFamily appearance, int layer) {
         if (appearance != SurfaceFamily.GRASS && appearance != SurfaceFamily.SAND) return -1;

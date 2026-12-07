@@ -3,7 +3,7 @@ package com.trmtgtnh.client.texture;
 import com.mojang.blaze3d.platform.NativeImage;
 
 /**
- * A loaded sprite's own images, one per mip level with every frame on level nought (WP30, 0.9.224): what the game
+ * A loaded sprite's own images, one per mip level with every frame on level nought: what the game
  * keeps after upload for its animation, and what the atlas check reads a face from and writes a recomposed picture
  * into. Every TextureAtlasSprite answers it, through a mixin in each loader's module (MixinSpriteImages): a mixin that
  * names a field writes that name into a refmap, and the common module's refmap is in Fabric's names, which Forge will

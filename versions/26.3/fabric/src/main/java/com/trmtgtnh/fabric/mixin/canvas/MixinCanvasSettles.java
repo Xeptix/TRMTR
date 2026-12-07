@@ -17,7 +17,7 @@ import com.trmtgtnh.client.render.Settling;
  * {@link Settling} answers through. Canvas asks first whether the block's offset type is none, and asks the state
  * for an offset only when it is not - and snow and carpet have none, so it never asked, and a snowed-over rut was
  * drawn with its snow standing at the height of the road beside it. Found by the bench's snow and carpet
- * photographs on 2026-10-08, where Canvas alone drew them flat. So Canvas's one question is answered by
+ * test images where Canvas alone drew them flat. So Canvas's one question is answered by
  * {@link Settling#offsetFor}: an offset for a block that settles, the block's own for anything
  * else. Vanilla's offset itself still reads the real type, so a settling block not on worn ground is drawn where
  * it stands.

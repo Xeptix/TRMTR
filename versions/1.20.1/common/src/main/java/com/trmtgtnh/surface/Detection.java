@@ -3,14 +3,13 @@ package com.trmtgtnh.surface;
 import java.util.Locale;
 
 /**
- * The rules of detection, with no game in them: which family a block's facts make it (W4 spec 3.2).
+ * The rules of detection, with no game in them: which family a block's facts make it.
  *
- * <p>
- * {@link SurfaceRegistry#resolve} walks the block registry and asks {@link BlockFacts#of} what a block is, then asks
- * this class what follows. Split so the census can write those facts down and every tree's suite can put each pack's
- * whole registry through the rules again in seconds, with no pack on disk and no game ({@code DetectionReplayTest}):
- * a change here shows as the lines that moved, which is what makes reviewing each pack's diff before a change lands
- * affordable (D34).
+ * <p> {@link SurfaceRegistry#resolve} walks the block registry and asks {@link BlockFacts#of} what a block is,
+ * then asks this class what follows. Split so a block survey can write those facts down and every tree's suite
+ * can put each pack's whole registry through the rules again in seconds, with no pack on disk and no game
+ * ({@code DetectionReplayTest}): a change here shows as the lines that moved, which is what makes reviewing
+ * each pack's diff before a change lands affordable.
  *
  * <p>
  * Material leads, name only excludes. An earlier version required the name to say "grass" or "dirt" as well, and that

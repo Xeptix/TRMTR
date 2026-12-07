@@ -9,8 +9,7 @@ import net.minecraft.client.gui.screens.Screen;
 import com.trmtgtnh.client.settings.SettingsKeys;
 
 /**
- * What the settings screen says after Save when a change waits for a restart or a resource reload (0.9.228, spec M13.3:
- * restart, honestly). A restart: its line and note, then "Quit the game" - the game's own shutdown - and "Later". A
+ * What the settings screen says after Save when a change waits for a restart or a resource reload (0.9.228, restart, honestly). A restart: its line and note, then "Quit the game" - the game's own shutdown - and "Later". A
  * resource reload alone: its line, "Reload resources now" - the game's own reload, as F3+T does it - and "Later". Both:
  * both lines and all three buttons. "Later", and Escape, go back where Save was going.
  *
@@ -54,13 +53,13 @@ public class WornPathRestartScreen extends SettingsQuestion {
         return out;
     }
 
-    /** The screen as the rig photographs it (spec Part 4, {@code settings-restart}): nothing it offers is pressed. */
+    /** The screen as the test installation photographs it ({@code settings-restart}): nothing it offers is pressed. */
     public static Screen forPhotograph(Screen parent, boolean restart, boolean reload) {
         return new WornPathRestartScreen(parent, restart, reload);
     }
 
     /**
-     * What the screen says and offers, by what waits (spec M13.3). Plain, apart from the screen, so a test can ask it
+     * What the screen says and offers, by what waits. Plain, apart from the screen, so a test can ask it
      * without building a screen.
      */
     static final class Offer {

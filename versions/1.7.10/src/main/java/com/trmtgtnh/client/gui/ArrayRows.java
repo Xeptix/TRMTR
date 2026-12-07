@@ -9,7 +9,7 @@ import cpw.mods.fml.client.config.ConfigGuiType;
  * Forge's array editor builds the rows a list holds when it opens from the setting's own row class - for this mod's
  * block lists {@link BlockIconArrayEntry}, for the mobs list {@link MobIconArrayEntry}, each drawing its picture - and
  * a row added with its "+" always as a plain text row, which draws none. So a block or a mob typed into a new row had
- * no picture until the list was closed and opened again (Xep, 2026-10-20, in GT New Horizons). The mixin on that add
+ * no picture until the list was closed and opened again. The mixin on that add
  * ({@code MixinNewArrayRow}) asks this which class the new row should be, and is otherwise Forge's own: a list of
  * another mod's, or of any kind but words, is left exactly as Forge builds it.
  */

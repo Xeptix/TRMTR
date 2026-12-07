@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "_": [
+    "Natural slabs and stairs take their surface family, and worked variants stay unworn."
+  ],
+  "entries": [
+    { "blocks": ["mcwpaths:andesite_crystal_floor_slab", "mcwpaths:andesite_flagstone_slab", "mcwpaths:andesite_running_bond_slab", "mcwpaths:andesite_windmill_weave_slab", "mcwpaths:blackstone_crystal_floor_slab", "mcwpaths:blackstone_flagstone_slab", "mcwpaths:blackstone_running_bond_slab", "mcwpaths:blackstone_windmill_weave_slab", "mcwpaths:dark_prismarine_flagstone_slab", "mcwpaths:deepslate_crystal_floor_slab", "mcwpaths:deepslate_flagstone_slab", "mcwpaths:deepslate_running_bond_slab", "mcwpaths:deepslate_windmill_weave_slab", "mcwpaths:diorite_crystal_floor_slab", "mcwpaths:diorite_flagstone_slab", "mcwpaths:diorite_running_bond_slab", "mcwpaths:diorite_windmill_weave_slab", "mcwpaths:granite_crystal_floor_slab", "mcwpaths:granite_flagstone_slab", "mcwpaths:granite_running_bond_slab", "mcwpaths:granite_windmill_weave_slab", "mcwpaths:mossy_stone_crystal_floor_slab", "mcwpaths:mossy_stone_flagstone_slab", "mcwpaths:mossy_stone_running_bond_slab", "mcwpaths:mossy_stone_windmill_weave_slab", "mcwpaths:stone_crystal_floor_slab", "mcwpaths:stone_flagstone_slab", "mcwpaths:stone_running_bond_slab", "mcwpaths:stone_windmill_weave_slab"], "family": "stone" },
+    { "blocks": ["mcwpaths:cobbled_deepslate_crystal_floor_slab", "mcwpaths:cobbled_deepslate_flagstone_slab", "mcwpaths:cobbled_deepslate_running_bond_slab", "mcwpaths:cobbled_deepslate_windmill_weave_slab"], "family": "cobble" }
+  ]
+}

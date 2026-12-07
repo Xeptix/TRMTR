@@ -296,7 +296,7 @@ public final class GolemCombat {
             if (owner != null && !owner.isEmpty()) return false;
         }
         // A horse keeps its owner its own way at this version and is no tamed animal: cast to one, a hostile modded
-        // horse threw ClassCastException in the golem's tick (0.9.222, spec GO53).
+        // horse threw ClassCastException in the golem's tick (0.9.222).
         // The horses moved to animal.equine in 1.21.11, and an owner is a reference rather than an id from 1.21.5,
         // absent when there is none; the same question.
         if (thing instanceof net.minecraft.world.entity.animal.equine.AbstractHorse
@@ -594,7 +594,7 @@ public final class GolemCombat {
         /**
          * The candidate test without its look: at this version the conditions themselves ask for
          * sight unless told not to, whatever the goal was built with, so the default ones left a
-         * monster round a corner alone (0.9.222, spec GO52). Reach is still asked, by canAttack.
+         * monster round a corner alone (0.9.222). Reach is still asked, by canAttack.
          */
         private static final net.minecraft.world.entity.ai.targeting.TargetingConditions UNSEEN = net.minecraft.world.entity.ai.targeting.TargetingConditions.forCombat()
             .ignoreLineOfSight();

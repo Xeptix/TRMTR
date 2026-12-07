@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.Block;
 import com.trmtgtnh.block.GhostFamily;
 
 /**
- * An item dropped on worn ice slides as it would on ice (0.9.222, spec GF17).
+ * An item dropped on worn ice slides as it would on ice (0.9.222).
  *
  * <p>
  * One of the five places vanilla reads a block's friction, all of which Forge patches to ask the block at the square;

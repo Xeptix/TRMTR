@@ -122,7 +122,7 @@ public class PacketInspect implements IMessage {
         // Where this sits on the whole run from pristine to fully sunk, which is the
         // only number that means anything across a chain that changes surface part
         // way. The stage on its own restarts counting when grass gives way to earth.
-        // On the chain the block follows: its own, where a data file gives it one (W3 T9).
+        // On the chain the block follows: its own, where a data file gives it one.
         ErosionChain.Chain chain = com.trmtgtnh.surface.SurfaceRegistry
             .chainOf(world.getBlock(x, y, z), world.getBlockMetadata(x, y, z));
         SurfaceFamily base = chain.base;

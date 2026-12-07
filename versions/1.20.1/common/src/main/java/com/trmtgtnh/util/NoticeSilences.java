@@ -9,9 +9,8 @@ import java.io.OutputStream;
 import java.util.Properties;
 
 /**
- * Who has quieted the update notice on this server, and how (0.9.221; Xep, 2026-10-09: a link "for silencing that
- * message, allowing you to choose that version (silence just that update) or to disable the update notify feature
- * entirely"). Each player's own choice, kept by the server in its config folder by the player's id: one build
+ * Who has quieted the update notice on this server, and how (0.9.221). Each player's own choice, kept by the server in
+ * its config folder by the player's id: one build
  * silenced - and a newer build is told as usual - or notices off for them altogether, until they turn them on again.
  * Nobody else's notice changes.
  *

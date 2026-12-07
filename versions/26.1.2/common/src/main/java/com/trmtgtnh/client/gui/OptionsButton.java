@@ -19,8 +19,7 @@ import com.trmtgtnh.Trmt;
 import com.trmtgtnh.config.TrmtConfig;
 
 /**
- * A small button for this mod's settings on the game's own Options screen (0.9.228; Xep, 2026-10-20: "Can we make it like
- * Distant Horizons button? Just a small one off to the side?"). Distant Horizons puts a square icon button just left of
+ * A small button for this mod's settings on the game's own Options screen. Distant Horizons puts a square icon button just left of
  * the top row; this one is its mirror, just right of the top row's right-hand button, the row's own height, four pixels
  * off. On by default, {@code client.optionsButton} hides it, and it is never on the pause menu.
  *
@@ -31,8 +30,7 @@ import com.trmtgtnh.config.TrmtConfig;
  *
  * <p>
  * Its picture is composed as it is drawn from the game's own pictures - its grass top, tinted, with a band of its path
- * worn across the middle - so it follows whatever resource pack is loaded (Xep: "A custom icon, showing a worn grass path
- * from in-game own textures").
+ * worn across the middle - so it follows whatever resource pack is loaded.
  */
 public final class OptionsButton {
 
@@ -124,7 +122,7 @@ public final class OptionsButton {
         @Override
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
             // The button's own face first: from 26.1 a button's contents are all it draws, its sprite included, so
-            // without this the icon stood on nothing (0.9.228; Xep saw it in compare-screens-options-buttons.png).
+            // without this the icon stood on nothing.
             extractDefaultSprite(graphics);
             int picture = 16;
             int x = getX() + (getWidth() - picture) / 2;

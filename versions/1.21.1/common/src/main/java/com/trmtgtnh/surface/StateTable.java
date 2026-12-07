@@ -10,8 +10,8 @@ import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * The block states a data file sets apart from the rest of their block: FORMAT.md's {@code ns:name[half=bottom]}, "the
- * states with these properties", from 1.16.5 on (Xep, 2026-11-04).
+ * The block states a data file sets apart from the rest of their block: FORMAT.md's {@code
+ * ns:name[half=bottom]}, "the states with these properties", from 1.16.5 on.
  *
  * <p>
  * From 1.16.5 the surface tables are kept by block and form (a block, and a slab's doubled form), which is what built-in

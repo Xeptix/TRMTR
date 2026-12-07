@@ -1,8 +1,11 @@
 package com.trmtgtnh;
 
+import java.io.File;
+
 import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.ICrashCallable;
+import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
@@ -44,13 +47,13 @@ import com.trmtgtnh.util.Support;
     // same version on both sides, so a client carrying this mod could not join a server without it.
     // See checkRemoteVersions.
     acceptableRemoteVersions = "*",
-    // The mixin loader, ordered before this mod and no longer required of Forge (G17 R5, 2026-11-11;
-    // Xep: "Make it cope (Recommended)"). Required until then, which stopped every pack that boots an
-    // older Mixin of its own, RLCraft among them: Forge would not start without MixinBooter, and
-    // MixinBooter 11.13 cannot start under that Mixin. A pack without it is still told: where there is
-    // no Mixin at all, TrmtLoadingPlugin hands Forge MixinBooterWanted, whose one requirement is
-    // MixinBooter, and Forge refuses the launch on the same screen as before. Elsewhere the plugin
-    // registers the mixin config itself, under the Mixin the pack booted.
+    // The mixin loader, ordered before this mod and no longer required of Forge. Required until then,
+    // which stopped every pack that boots an older Mixin of its own, RLCraft among them: Forge would
+    // not start without MixinBooter, and MixinBooter 11.13 cannot start under that Mixin. A pack
+    // without it is still told: where there is no Mixin at all, TrmtLoadingPlugin hands Forge
+    // MixinBooterWanted, whose one requirement is MixinBooter, and Forge refuses the launch on the
+    // same screen as before. Elsewhere the plugin registers the mixin config itself, under the Mixin
+    // the pack booted.
     dependencies = "after:mixinbooter",
     guiFactory = "com.trmtgtnh.client.gui.TrmtGuiFactory")
 public class Trmt {
@@ -141,16 +144,27 @@ public class Trmt {
         // First, so a crash while loading the config already carries it.
         FMLCommonHandler.instance()
             .registerCrashCallable(new CrashLine());
+        // An older trmtr-api jar beside TRMTR stops the game here, before anything is set up: a client on a screen
+        // naming the file to delete, a server in the crash it stops on. The log keeps the refusal's line
+        // (ApiLoad.olderApi).
+        File game = Loader.instance()
+            .getConfigDir()
+            .getAbsoluteFile()
+            .getParentFile();
+        com.trmtgtnh.apiload.ApiLoad.Stop olderApi = com.trmtgtnh.apiload.ApiLoad.olderApi(
+            new File(game, "mods"),
+            Loader.MC_VERSION);
+        if (olderApi != null) throw proxy.olderApi(olderApi);
         LOG.info("{} {} for Minecraft 1.12.2", NAME, Tags.VERSION);
         mixinsLoaded();
         TrmtConfig.load(event.getSuggestedConfigurationFile());
         com.trmtgtnh.network.TrmtNetwork.init();
         proxy.preInit();
-        // The data files (W3 spec 2.2): after the config, whose folder holds config/trmtr, and after the client proxy
-        // has read the enabled resource packs; before the first resolve in init, which T5 feeds from this table.
+        // The data files: after the config, whose folder holds config/trmtr, and after the client proxy has read
+        // the enabled resource packs; before the first resolve in init, which is fed from this table.
         com.trmtgtnh.dataload.DataLoad.read();
-        // trmtr-api (W3 spec 2.5): TRMTR installed, the shading check, and every plugin the read listed loaded - after
-        // the data read, which lists them from mod jars' plugin.json, and before the first resolve in init.
+        // trmtr-api: TRMTR installed, the shading check, and every plugin the read listed loaded - after the data
+        // read, which lists them from mod jars' plugin.json, and before the first resolve in init.
         com.trmtgtnh.apiload.ApiLoad.start();
     }
 
@@ -202,6 +216,7 @@ public class Trmt {
         // recipes, because both describe things this mod has only just finished deciding it has.
         com.trmtgtnh.compat.TrophyCompat.writeDefinitions();
         com.trmtgtnh.compat.QuestbookCompat.writeQuests();
+        proxy.postInit();
     }
 
     /**

@@ -6,8 +6,7 @@ import com.trmtgtnh.config.MobNames;
 import com.trmtgtnh.util.MobEntries;
 
 /**
- * What a row of the mobs list page says, decided without the screen (0.9.228; Xep, 2026-10-20: "each row's multiplier
- * a field of its own, defaulting to 1.0"): a row's name and its number, the line they write, whether a name answers to
+ * What a row of the mobs list page says, decided without the screen (the multiplier is a separate field and defaults to 1.0): a row's name and its number, the line they write, whether a name answers to
  * no mob, and which picture the row is drawn with. Plain Java over {@link MobEntries} and the rules, so the page reads
  * a line exactly as the server does and a test can ask every rule - the 1.7.10 edition's {@code MobRows}, with this
  * game's names: a registry name standing alone, {@code minecraft:pig}, is a name and its number 1.0, and a 1.7.10
@@ -92,8 +91,7 @@ final class MobRows {
     }
 
     /**
-     * Which picture, in Xep's order ("always try to show the mob itself, and fallback to spawn egg where possible, and
-     * perhaps we make a generic spawn egg icon or something as the final fallback"): the mob itself where it can be
+     * The icon fallback order: the mob itself where it can be
      * drawn, else its spawn egg where it has one, else the generic egg - so a mob without an egg still looks different
      * from a name no mob answers to, which gets none.
      */

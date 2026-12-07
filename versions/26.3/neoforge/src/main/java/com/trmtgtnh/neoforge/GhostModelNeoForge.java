@@ -42,7 +42,7 @@ import com.trmtgtnh.erosion.Rotations;
  * <strong>Two doors, because one of them is not always open.</strong> The seat is filled by a mixin on
  * {@code ModelBlockRenderer.tesselateBlock} (1.21.1's {@code BlockRenderDispatcher.renderBatched}), which is vanilla's
  * path and not everybody's: Rubidium meshed chunks itself and never called the 1.16.5 method, so with it installed the
- * seat was never taken and every worn square drew nothing - a hole cut in the ground, seen on 2026-10-06 in a real
+ * seat was never taken and every worn square drew nothing - a hole cut in the ground, seen in a real
  * instance. It did ask the model for its data, as any Forge-aware renderer should, so the square arrived that way and
  * the seat is what answers when a renderer skips both.
  *
@@ -79,7 +79,7 @@ public class GhostModelNeoForge implements DynamicBlockStateModel {
     public Object createGeometryKey(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random) {
         Inputs inputs = inputs(level, pos);
         if (inputs == null) return fallback.createGeometryKey(level, pos, state, random);
-        // A plugin's render hook draws what it likes at each square (W3 T8), which these inputs cannot speak for.
+        // A plugin's render hook draws what it likes at each square, which these inputs cannot speak for.
         if (com.trmtgtnh.apiload.ApiDraw.draws()) return null;
         return inputs;
     }
@@ -100,7 +100,7 @@ public class GhostModelNeoForge implements DynamicBlockStateModel {
             return;
         }
         // Through the level-aware build, where trmtr-api's render hook is asked for a ghost over a block a plugin draws
-        // (W3 T8). The plain two-argument form's square is the seat's, as inputs found it.
+        //. The plain two-argument form's square is the seat's, as inputs found it.
         boolean unseen = level == null || level == BlockAndTintGetter.EMPTY || pos == null;
         // The game's turn the key was made with (When the turn starts), for the top built from it.
         GhostQuads.gameTurnHere(inputs.gameTurn);
@@ -200,7 +200,7 @@ public class GhostModelNeoForge implements DynamicBlockStateModel {
 
     /**
      * The particle picture: the fallback's, unless a ghost square's dust is being spawned, which takes that square's
-     * family's picture - the 1.7.10 edition's, side by side (0.9.223, spec GF19; see GhostDust). From 1.21.5 a model
+     * family's picture - the 1.7.10 edition's, side by side (0.9.223, see GhostDust). From 1.21.5 a model
      * answers a material, a sprite and whether it is forced see-through, where 1.21.1 answered the sprite alone.
      */
     @Override

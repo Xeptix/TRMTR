@@ -51,7 +51,7 @@ dependencies {
     // through its message as 1.20.1's Forge jar asked, so a pack without it never touches them.
     compileOnly "maven.modrinth:the-one-probe:${rootProject.top_neoforge_version}"
 
-    // Distant Horizons' API, compile only and never shipped (0.9.229 W6 T17): that mod is LGPL-3.0, and the plugin
+    // Distant Horizons' API, compile only and never shipped (0.9.229): that mod is LGPL-3.0, and the plugin
     // that names it (com.trmtgtnh.neoforge.dh) is loaded only where a player has it installed. From Modrinth's Maven; 7.2.0 is
     // the API inside DistantHorizons-3.3.3-26.1.2-fabric-neoforge.jar, one jar for Fabric and NeoForge.
     compileOnly "maven.modrinth:distanthorizonsapi:${rootProject.distanthorizons_api_version}"
@@ -87,7 +87,7 @@ assemble.dependsOn shadowJar
 // The TRMTR API's example mod, on the development runs only
 // ---------------------------------------------------------------------------
 //
-// The example mod (0.9.229, W3 spec 2.8, carried in T19 and T20, as Forge's module has it) lives in the 1.7.10 tree's api/example/: its portable plugin
+// The example mod (0.9.229, and, as Forge's module has it) lives in the 1.7.10 tree's api/example/: its portable plugin
 // and data in common/, and this loader's one registration class in 26.1.2/neoforge/. That tree is found through the
 // untracked sibling.properties at the root: its apiHome line where one is given (a worktree names its own 1.7.10
 // worktree there), otherwise by following otherEdition to the tree each names in turn. Where neither leads to the folder, this tree and its public repository build exactly as before. It is a source

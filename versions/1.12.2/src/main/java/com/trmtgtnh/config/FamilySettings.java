@@ -70,13 +70,11 @@ public final class FamilySettings {
     public static final String PATTERN_CRACK_DIRT_LITE = "crack_dirt_lite";
 
     /**
-     * The four looks made for 0.9.229's four new families (Xep, 2026-11-12: "make 4 new wear patterns tailored to
-     * these families"), drawn in {@code TailoredWear}. Each is named for the material it was made for, as grass is,
-     * because what it draws is that material wearing rather than one of the three operators: flesh bruises and goes
-     * wet, taint blights and veins, sculk's glints go out and it goes dead, cloud packs down into a denser white. Each
-     * still works from the block's own pixels, so like every look here it is safe on any block. Frozen as the others
-     * are the moment they ship. Each is its family's own look (Xep, 2026-11-12, shown the comparison: "Let's go with
-     * the new ones").
+     * The four looks made for 0.9.229's four new families, drawn in {@code TailoredWear}. Each is named for the
+     * material it was made for, as grass is, because what it draws is that material wearing rather than one of the
+     * three operators: flesh bruises and goes wet, taint blights and veins, sculk's glints go out and it goes dead,
+     * cloud packs down into a denser white. Each still works from the block's own pixels, so like every look here it
+     * is safe on any block. Frozen as the others are the moment they ship. Each is its family's own look.
      */
     public static final String PATTERN_FLESH = "flesh";
 
@@ -87,15 +85,13 @@ public final class FamilySettings {
     public static final String PATTERN_CLOUD = "cloud";
 
     /**
-     * Seven looks made for the older families, drawn in {@code TailoredGround} (Xep, 2026-11-12: new patterns for the
-     * families that were already there, added beside the old ones, which stay). Each id names its material and what
-     * a foot does to it, because sand, gravel and the rest are already a family's name and, for sand, an older look's
+     * Seven looks made for the older families, drawn in {@code TailoredGround}. Each id names its material and what a
+     * foot does to it, because sand, gravel and the rest are already a family's name and, for sand, an older look's
      * id: sand_trodden packs a firm line, gravel_parted opens dark gaps between the stones, cobble_polished polishes
      * the tops and grinds the mortar, snow_packed packs a grey-blue glossy track, ice_scuffed clouds to frost,
      * nether_charred chars and end_bleached bleaches pale. Frozen as every id is the moment it ships. Each is its
-     * family's default (Xep, 2026-11-12, from the comparison sheets: "Let's do new, with the idea I had before of a
-     * global + per family toggle for bringing back the old wear styles"), and the look each family had before is
-     * its classic look, brought back by classic wear ({@link #classicLook}).
+     * family's default, and the look each family had before is its classic look, brought back by classic wear ({@link
+     * #classicLook}).
      */
     public static final String PATTERN_SAND_TRODDEN = "sand_trodden";
 
@@ -112,12 +108,21 @@ public final class FamilySettings {
     public static final String PATTERN_END_BLEACHED = "end_bleached";
 
     /**
-     * Every look the file's wearPattern key offers, in the order it offers them: every look that draws something of
-     * its own, and never the older sand and polish names, which are read but fall to the rub. Held here rather than
+     * No choice: the look made for the family, or its classic look while a classic wear switch is on
+     * ({@link #effectiveLook}). What a settings file holds out of the box, so that every look named there is somebody's
+     * choice, the look made for the family and its classic look among them. Never drawn: it is worked out to a look
+     * as the file is read.
+     */
+    public static final String PATTERN_DEFAULT = "default";
+
+    /**
+     * Every look the file's wearPattern key offers, in the order it offers them: default, which is no choice, then
+     * every look that draws something of its own, and never the older sand and polish names, which are read but fall
+     * to the rub. Held here rather than
      * written inline at the key so the test that holds the picker, the settings screen and the data format to one list
      * can ask it.
      */
-    private static final String[] OFFERED_LOOKS = { PATTERN_GRASS, PATTERN_CRACK, PATTERN_CRACK_LITE, PATTERN_SMOOTH,
+    private static final String[] OFFERED_LOOKS = { PATTERN_DEFAULT, PATTERN_GRASS, PATTERN_CRACK, PATTERN_CRACK_LITE, PATTERN_SMOOTH,
         PATTERN_SMOOTH_HEAVY, PATTERN_DIRT, PATTERN_DIRT_LITE, PATTERN_SMOOTH_CRACK, PATTERN_SMOOTH_DIRT,
         PATTERN_CRACK_DIRT, PATTERN_CRACK_DIRT_LITE, PATTERN_FLESH, PATTERN_TAINT, PATTERN_SCULK, PATTERN_CLOUD,
         PATTERN_SAND_TRODDEN, PATTERN_GRAVEL_PARTED, PATTERN_COBBLE_POLISHED, PATTERN_SNOW_PACKED, PATTERN_ICE_SCUFFED,
@@ -128,10 +133,9 @@ public final class FamilySettings {
     }
 
     /**
-     * Whether a worn face of this family turns with its position where the face itself cannot be read (0.9.229,
-     * docs/goals/0.9.229-rotation-spec.md). Only the default: a face that can be read is judged by its own pixels and
-     * names ({@code FaceDirection}), and a looks file's {@code turns} wins over both, so nether bricks keep still while
-     * netherrack beside them turns.
+     * Whether a worn face of this family turns with its position where the face itself cannot be read (0.9.229). Only
+     * the default: a face that can be read is judged by its own pixels and names ({@code FaceDirection}), and a looks
+     * file's {@code turns} wins over both, so nether bricks keep still while netherrack beside them turns.
      *
      * <p>
      * Conservative, because a face no reader can open is most often a mod's block drawn by a loader of its own, and
@@ -156,7 +160,7 @@ public final class FamilySettings {
 
     /**
      * The original mod's own five sand pictures, carried as ratios against vanilla sand and drawn on the block's own
-     * face (0.9.229 W5 T4). Set on sand's live settings by Faithful Mode alone ({@code FaithfulProfile}) and never
+     * face (0.9.229). Set on sand's live settings by Faithful Mode alone ({@code FaithfulProfile}) and never
      * offered in the file's list, so this mod's own sand keeps the look its file gives it; the older {@code sand} name
      * a file may still hold goes on meaning the plain rub, as it has since the pattern was dropped.
      */
@@ -251,10 +255,16 @@ public final class FamilySettings {
     public float wetRecoverySpeed = 1.0f;
 
     /**
-     * Which look this family's textures are drawn in: the look the file names, or this family's classic look where a
-     * classic wear switch covers it and the file names nothing but the shipped default ({@link #effectiveLook}).
+     * Which look this family's textures are drawn in: the look the file names, or where it names default, the look
+     * made for the family or its classic look where a classic wear switch covers it ({@link #effectiveLook}).
      */
     public String wearPattern;
+
+    /**
+     * What the file's wearPattern names: {@link #PATTERN_DEFAULT}, no choice, or a look chosen by name. The
+     * wear table and the settings screen show this; {@link #wearPattern} is what is drawn.
+     */
+    public String chosenLook = PATTERN_DEFAULT;
 
     /**
      * Whether this family is drawn in its classic look, the one it shipped with before the look made for it (0.9.229):
@@ -442,15 +452,12 @@ public final class FamilySettings {
                 // than turf regrowing over it and faster than anything made of stone.
                 return new FamilySettings(family, 16, 8f, 12f, 100d / 79d, CostCurve.SOD, PATTERN_DIRT, 1.0f, 8, 0f);
             case SAND:
-                // Buffed flat and then trodden, rather than only trodden. Sand has almost no relief
-                // to lose, so a plain rub had little to take and read as a stain; flattening the
-                // whole face first gives the track something to be darker than. Four and a half
-                // levels darker at the end of its run than the rub was, and the first picture is
-                // the one that moves most. That was the classic look, smooth_dirt, and classic wear
-                // brings it back; sand now ships the look made for it, a firm trodden line with the
-                // grains pushed aside (Xep, 2026-11-12, from the v2 comparison sheets: "Let's do new, with the idea I
-                // had before of a
-                // global + per family toggle for bringing back the old wear styles").
+                // Buffed flat and then trodden, rather than only trodden. Sand has almost no relief to lose, so a
+                // plain rub had little to take and read as a stain; flattening the whole face first gives the track
+                // something to be darker than. Four and a half levels darker at the end of its run than the rub was,
+                // and the first picture is the one that moves most. That was the classic look, smooth_dirt, and
+                // classic wear brings it back; sand now ships the look made for it, a firm trodden line with the
+                // grains pushed aside.
                 return new FamilySettings(
                     family,
                     16,
@@ -463,15 +470,12 @@ public final class FamilySettings {
                     8,
                     0f);
             case GRAVEL:
-                // Stones rather than grains, and it shows at both ends. A little more traffic to
-                // mark than sand - four and a fifth passes a gradation against sand's three and
-                // three fifths - because a foot displaces gravel instead of sinking into it. And
-                // half as long again to recover, because nothing levels gravel back out: wind
-                // fills a footprint in sand and does nothing whatever to a rut in loose rock. Its
-                // classic look was the plain rub; it ships the look made for it, the stones parting
-                // over dark gaps as the ground grimes (Xep, 2026-11-12, from the v2 comparison sheets: "Let's do new,
-                // with the idea I had before of a
-                // global + per family toggle for bringing back the old wear styles").
+                // Stones rather than grains, and it shows at both ends. A little more traffic to mark than sand -
+                // four and a fifth passes a gradation against sand's three and three fifths - because a foot
+                // displaces gravel instead of sinking into it. And half as long again to recover, because nothing
+                // levels gravel back out: wind fills a footprint in sand and does nothing whatever to a rut in loose
+                // rock. Its classic look was the plain rub; it ships the look made for it, the stones parting over
+                // dark gaps as the ground grimes.
                 return new FamilySettings(
                     family,
                     16,
@@ -484,15 +488,12 @@ public final class FamilySettings {
                     8,
                     0f);
             case COBBLE:
-                // The crack it always had, with a path worn through it. Cobble is the one surface
-                // already made of pieces, so the fissures had nothing to add that the stone did not
-                // already say; a track across them is what tells you which way people walked. Two
-                // and a half levels darker at the end than the plain crack, and rather more than
-                // that at the halfway mark. That cracked rub is its classic look; it ships the look
-                // made for it, the stones polished and dulled over darker mortar, cracking and
-                // scuffing as the run goes on (Xep, 2026-11-12, from the v2 comparison sheets: "Let's do new, with the
-                // idea I had before of a
-                // global + per family toggle for bringing back the old wear styles").
+                // The crack it always had, with a path worn through it. Cobble is the one surface already made of
+                // pieces, so the fissures had nothing to add that the stone did not already say; a track across them
+                // is what tells you which way people walked. Two and a half levels darker at the end than the plain
+                // crack, and rather more than that at the halfway mark. That cracked rub is its classic look; it ships
+                // the look made for it, the stones polished and dulled over darker mortar, cracking and scuffing as
+                // the run goes on.
                 return new FamilySettings(
                     family,
                     16,
@@ -513,16 +514,12 @@ public final class FamilySettings {
                 // wear the whole way through. It also comes back faster than anything else, and for
                 // a reason nothing else has: snow is the one surface that gets replaced from above.
                 // Six in-game days to lose a whole path, against stone's three hundred and twenty.
-                //
-                // The lightest of the compounds, which is the only one that suits it. Snow shows
-                // wear harder than anything else here - the plain rub took it seventy levels down,
-                // more than any other family loses - so the look that reads on stone flattens snow
-                // to grey. This one stops a little over halfway along its parent's run and lands
-                // five levels lighter than the rub did, while a crack through it gives packed snow
-                // the broken surface it actually has. That is its classic look; it ships the look
-                // made for it, a packed, cooler, walked-in track (Xep, 2026-11-12, from the v2 comparison sheets:
-                // "Let's do new, with the idea I had before of a
-                // global + per family toggle for bringing back the old wear styles").
+                //The lightest of the compounds, which is the only one that suits it. Snow shows wear harder than
+                // anything else here - the plain rub took it seventy levels down, more than any other family
+                // loses - so the look that reads on stone flattens snow to grey. This one stops a little over
+                // halfway along its parent's run and lands five levels lighter than the rub did, while a crack
+                // through it gives packed snow the broken surface it actually has. That is its classic look; it
+                // ships the look made for it, a packed, cooler, walked-in track.
                 return new FamilySettings(
                     family,
                     16,
@@ -546,15 +543,11 @@ public final class FamilySettings {
                 // simply not there any more, no filling in and nothing growing over it. Its rut
                 // stays shallow whatever happens - half the depth the earthy families reach -
                 // because the surface is being scuffed dull rather than carried away.
-                //
-                // Cracked and then trodden, which is what scratching dull looks like on something
-                // clear. It is by far the biggest change of the six - eighty-seven levels at the
-                // end of the run against the rub's forty-nine - and it can be, because ice starts
-                // brighter than anything else in the game and had the furthest to fall. That is its
-                // classic look; it ships the look made for it, which scuffs toward white frost and
-                // cracks only late, since scratched ice goes milky rather than dark (Xep, 2026-11-12, from the v2
-                // comparison sheets: "Let's do new, with the idea I had before of a
-                // global + per family toggle for bringing back the old wear styles").
+                //Cracked and then trodden, which is what scratching dull looks like on something clear. It is by
+                // far the biggest change of the six - eighty-seven levels at the end of the run against the rub's
+                // forty-nine - and it can be, because ice starts brighter than anything else in the game and had
+                // the furthest to fall. That is its classic look; it ships the look made for it, which scuffs
+                // toward white frost and cracks only late, since scratched ice goes milky rather than dark.
                 return new FamilySettings(
                     family,
                     16,
@@ -567,45 +560,43 @@ public final class FamilySettings {
                     4,
                     0f);
             case FLESH:
-                // Biomes O' Plenty's flesh (0.9.229, W4 T17), the floor of five of its Nether biomes. Read from its
-                // jar: sponge material, 0.4 to dig, gravel's sound, a collision box an eighth short of the top and a
-                // drag on whatever walks in it - soul sand's twin in all but what it is made of, and soul sand wears
-                // as sand. So sand's prices, as soft as anything here but snow. Snow's curve rather than sand's,
+                // Biomes O' Plenty's flesh (0.9.229), the floor of five of its Nether biomes. Read from its jar:
+                // sponge material, 0.4 to dig, gravel's sound, a collision box an eighth short of the top and a drag
+                // on whatever walks in it - soul sand's twin in all but what it is made of, and soul sand wears as
+                // sand. So sand's prices, as soft as anything here but snow. Snow's curve rather than sand's,
                 // because flesh is pressed rather than displaced: cheap at first, dearer once there is nothing left
                 // to squeeze. Its mend is sand's and a quarter again, the Nether's own rule, as nothing falls on it
                 // there: thirty-seven and a half days for a whole path. Its look is the one made for it, bruised and
-                // wet where trodden (Xep, 2026-11-12, shown it beside the smoothed rub flesh arrived with: "Let's go
-                // with the new ones"): a buffed rub read as worn sand, and flesh is pressed, not worn away.
+                // wet where trodden: a buffed rub read as worn sand, and flesh is pressed, not worn away.
                 return new FamilySettings(family, 16, 1.2f, 2.4f, 0.46875d, CostCurve.PACK, PATTERN_FLESH, 1.0f, 8, 0f);
             case TAINT:
-                // Thaumcraft's crusted taint (0.9.229, W4 T17), the crust of the Tainted Land. Read from its jar:
+                // Thaumcraft's crusted taint (0.9.229), the crust of the Tainted Land. Read from its jar:
                 // 1.75 to dig, between stone and cobblestone, and it drops nothing. A crust breaks before it wears,
                 // so cobblestone's prices at one price the whole way. Its mend is turf's, a hundred and twenty-five
                 // days for a whole path, because taint is the one ground here besides grass that grows: it ticks and
                 // creeps across its biome, and a road through it closes over the way a lawn does. Its look is the one
-                // made for it, blighted (Xep's choice of 2026-11-12, as flesh's above), where it arrived with
+                // made for it, blighted, where it arrived with
                 // cobblestone's cracked rub: a crack cuts dark lines into stone, and taint's fibres stand out lighter
                 // than its crust while the blight grows back over the path.
                 return new FamilySettings(family, 16, 12.5f, 20f, 1.5625d, CostCurve.FLAT, PATTERN_TAINT, 1.0f, 8, 0f);
             case SCULK:
-                // The deep dark's living skin (0.9.229, W4; the design, 0.9.229-new-families.md 3). Vanilla's sculk is
-                // 0.2 to dig and Et Futurum's 0.6, softer than flesh either way, and both are soft living floor that a
+                // The deep dark's living skin (0.9.229; the design, 0.9.229-new-families.md 3). Vanilla's sculk is 0.2
+                // to dig and Et Futurum's 0.6, softer than flesh either way, and both are soft living floor that a
                 // foot presses rather than carries away: so flesh's prices and snow's curve, cheap at first and dearer
                 // once there is nothing left to press. Its face is within sixty-five levels of black and its specks
-                // are its whole character, so its look is the one made for it (Xep's choice of 2026-11-12, as
-                // flesh's above), where it arrived with the heavy buff, which took every speck down together: here
-                // its glints go out one at a time, then the skin goes smooth, grey and dead, and as no worn picture
-                // moves the first worn layer also stops the pulse. Trodden sculk goes still. Dirt's mend, a hundred
-                // days for a whole path: nothing falls in the deep dark and sculk never grows back by itself, only
-                // spreading where something dies by a catalyst, which is colonisation from the edges, what dirt's
-                // figure is.
+                // are its whole character, so its look is the one made for it, where it arrived with the heavy buff,
+                // which took every speck down together: here its glints go out one at a time, then the skin goes
+                // smooth, grey and dead, and as no worn picture moves the first worn layer also stops the pulse.
+                // Trodden sculk goes still. Dirt's mend, a hundred days for a whole path: nothing falls in the deep
+                // dark and sculk never grows back by itself, only spreading where something dies by a catalyst, which
+                // is colonisation from the edges, what dirt's figure is.
                 return new FamilySettings(family, 16, 1.2f, 2.4f, 1.25d, CostCurve.PACK, PATTERN_SCULK, 1.0f, 8, 0f);
             case CLOUD:
-                // Twilight Forest's fluffy cloud (0.9.229, W4; the design, 0.9.229-new-families.md 4). Not ground
+                // Twilight Forest's fluffy cloud (0.9.229; the design, 0.9.229-new-families.md 4). Not ground
                 // that is carried away: a foot presses a dent and the fluff closes round it. Its face has ten levels
                 // of relief in all, so a look that flattens changes nothing and only one that marks a track shows,
                 // and snow, the other white family, showed a full rub takes white to grey. It arrived with the
-                // lightest rub and ships the look made for it (Xep's choice of 2026-11-12, as flesh's above): packed
+                // lightest rub and ships the look made for it: packed
                 // flatter, a denser track pressed in, and a lighter rim of the fluff pushed aside, which is what
                 // makes a white track legible at all. Snow's prices, curve and pace throughout, the softest
                 // thing a foot meets, and filled again as quickly as a footprint in fresh snow, six days for a whole
@@ -632,12 +623,8 @@ public final class FamilySettings {
                 // both come out about four levels lighter than the plain crack as well, which
                 // matters more for end stone than for anything else here, since it wears further
                 // than any surface in the game.
-                //
-                // That smoothed crack is both families' classic look. Each now ships the look made
-                // for it: the Nether's ground chars, and end stone bleaches pale, unevenly, with grit
-                // and faint cracks (Xep, 2026-11-12, from the v2 comparison sheets: "Let's do new, with the idea I had
-                // before of a
-                // global + per family toggle for bringing back the old wear styles").
+                //That smoothed crack is both families' classic look. Each now ships the look made for it: the
+                // Nether's ground chars, and end stone bleaches pale, unevenly, with grit and faint cracks.
                 return new FamilySettings(
                     family,
                     16,
@@ -666,12 +653,11 @@ public final class FamilySettings {
     /**
      * The look a family shipped with before the look made for it, or null for a family whose look never changed.
      *
-     * <p>
-     * Xep, 2026-11-12, choosing the new looks for all eleven families that have one: "Let's do new, with the idea I had
-     * before of a global + per family toggle for bringing back the old wear styles", the old ones "just left there in
-     * case users want to use them". For the seven older families this is what 0.9.228 shipped, read from its
-     * {@code defaultsFor}; flesh, taint, sculk and cloud were not in 0.9.228, and theirs is the look each arrived with
-     * in 0.9.229's snapshots. Like every look id, these never change: a classic look is a promise about the past.
+     * <p> The new looks are the default for all eleven families that have one, with a global and a per-family toggle
+     * for bringing back the old wear styles, the old ones just left there in case users want to use them. For the seven
+     * older families this is what 0.9.228 shipped, read from its {@code defaultsFor}; flesh, taint, sculk and cloud
+     * were not in 0.9.228, and theirs is the look each arrived with in 0.9.229's snapshots. Like every look id, these
+     * never change: a classic look is a promise about the past.
      */
     public static String classicLook(SurfaceFamily family) {
         switch (family) {
@@ -702,38 +688,46 @@ public final class FamilySettings {
      * The look a family is drawn in, from the look its file names and the two classic wear switches.
      *
      * <p>
-     * A switch brings back the classic look only where the file names the family's shipped default: that is a family
-     * nobody has chosen a look for. Any other look in the file was chosen by somebody, and it wins over both switches,
-     * the same line the rest of the config draws between what the mod wrote and what a player typed. The cost of
-     * drawing it there is that the shipped default itself, chosen by hand, cannot be told from no choice: with a switch
-     * on, a family set back to its new look by hand still draws the classic one, and the way to see the new look is to
-     * turn its switch off.
+     * {@link #PATTERN_DEFAULT} is a family nobody has chosen a look for: it draws the look made for the family, or its
+     * classic look where either switch is on. Any look named was chosen by somebody and is drawn whatever the switches
+     * say, the same line the rest of the config draws between what the mod wrote and what a player typed: a family
+     * set by hand to its classic look keeps it with both switches off, and one set by hand to the look made for it
+     * keeps that with a switch on. Until 1.0.2 the file had no word for no choice and the shipped look named there
+     * stood for it, so that look chosen by hand could not be told from no choice; a file from then reads as default
+     * where it holds its build's default untouched ({@link #untouchedOldLook}).
      */
     public static String effectiveLook(SurfaceFamily family, String chosen, boolean classicEverywhere,
         boolean classicHere) {
+        if (!PATTERN_DEFAULT.equals(chosen)) return chosen;
         String classic = classicLook(family);
-        if (classic == null || !(classicEverywhere || classicHere)) return chosen;
-        return defaultsFor(family).wearPattern.equals(chosen) ? classic : chosen;
+        if (classic != null && (classicEverywhere || classicHere)) return classic;
+        return defaultsFor(family).wearPattern;
     }
 
     /**
-     * Whether a settings file holds a family's look at its classic look, written there by a build whose default it
-     * was: untouched, rather than chosen.
+     * Whether a settings file holds a family's look at this value, written there by a build whose default it was:
+     * untouched, rather than chosen. Such a look reads as default.
      *
      * <p>
      * Forge keeps whatever is in the file and writes a default only into a file that has none, so every settings file
-     * 0.9.228 (or a 0.9.229 snapshot) wrote holds the old look by name, and the new default would reach nobody who had
-     * run the mod before. The 1.7.10 edition tells an untouched value by the comment Forge writes above the key, which
-     * ends with the default of the build that saved it. This edition's own reader ({@link ConfigFile}) writes no
-     * default for a string, so here the comment itself is the mark: every save writes the saving build's own comment
-     * above the key, and every build whose default the classic look was ended it with {@link #OLD_LOOK_COMMENT_END},
-     * which this build's comment does not. So the old look under that comment is a file nobody has changed since;
-     * the same look under this build's comment is somebody choosing the classic look again, and stays. A file the
+     * an earlier build wrote holds that build's default look by name: 0.9.228's (and a 0.9.229 snapshot's) the classic
+     * look, 0.9.229 to 1.0.1's the look made for the family, from before the file had a word for no choice. The 1.7.10
+     * edition tells an untouched value by the comment Forge writes above the key, which ends with the default of the
+     * build that saved it. This edition's own reader ({@link ConfigFile}) writes no default for a string, so here the
+     * comment itself is the mark: every save writes the saving build's own comment above the key, and each build
+     * ended it in words of its own, those whose default the classic look was at {@link #OLD_LOOK_COMMENT_END} and
+     * 0.9.229 to 1.0.1 at {@link #SHIPPED_LOOK_WORDS}. So a build's default under that build's comment is a file
+     * nobody has changed since; the same look under this build's comment is somebody choosing it, and stays. A file the
      * 1.7.10 edition wrote, which this edition reads as its own, is told by its default as that edition tells it. The
      * rule {@code TrmtConfig.writtenAtOldCeiling} keeps for the textured-surfaces ceiling, here for one family's
      * block.
      */
     static boolean untouchedOldLook(String text, String key, String old) {
+        return untouchedOldLook(text, key, old, OLD_LOOK_COMMENT_END);
+    }
+
+    /** Whether this look sits directly under help ending in these words, in this family's block of the file. */
+    static boolean untouchedOldLook(String text, String key, String old, String ending) {
         if (text == null || old == null) return false;
         java.util.regex.Matcher open = java.util.regex.Pattern
             .compile("(?m)^\\s*" + java.util.regex.Pattern.quote(key) + "\\s*\\{\\s*$")
@@ -748,7 +742,7 @@ public final class FamilySettings {
                 .compile(
                     "(?m)(?:default: " + quoted
                         + "\\]|"
-                        + java.util.regex.Pattern.quote(OLD_LOOK_COMMENT_END)
+                        + java.util.regex.Pattern.quote(ending)
                         + ")[ \\t]*\\R\\s*S:wearPattern\\s*=\\s*"
                         + quoted
                         + "\\s*$")
@@ -760,10 +754,18 @@ public final class FamilySettings {
 
     /**
      * How the wearPattern key's comment ended in every build whose defaults were the classic looks, from the change
-     * that set them (2026-09-16) to the build before this one, and in none since: what this edition's settings file
+     * that set them to the build before this one, and in none since: what this edition's settings file
      * carries above an untouched old default ({@link #untouchedOldLook}).
      */
     static final String OLD_LOOK_COMMENT_END = "Change this to experiment: a family's whole look follows from it.";
+
+    /**
+     * How the wearPattern key's comment ended from 0.9.229 to 1.0.1, which shipped the look made for each family as
+     * its default and had no word for no choice: the mark that the look made for a family, under it, is
+     * untouched.
+     */
+    static final String SHIPPED_LOOK_WORDS = "A file an earlier build wrote with the old default here untouched is"
+        + " moved on to the new default the first time this build reads it.";
 
     private static String fileText(ConfigFile config) {
         java.io.File file = config.getConfigFile();
@@ -798,7 +800,7 @@ public final class FamilySettings {
             case SCULK:
                 // The rock the deep dark's sculk is spread over, drawn as deepslate (FaceRules.fallbackName), and on
                 // by default: sculk answers to this list alone, as grass answers to its own switch (TrmtConfig
-                // .wearsThroughTo; Xep, 2026-11-11, "Yes, by default"). Emptied, sculk sinks as itself.
+                // .wearsThroughTo). Emptied, sculk sinks as itself.
                 return new String[] { SurfaceFamily.STONE.key() };
             default:
                 return new String[0];
@@ -987,19 +989,28 @@ public final class FamilySettings {
         settings.wearPattern = config.getString(
             "wearPattern",
             category,
-            shippedLook,
-            "Which wear look shapes this family's textures, all worked from the block's own pixels so any of them is safe on a block nobody drew art for. grass takes the cover off in patches and lets the face underneath show through, which is what turf does and what anything with a different underside does - podzol, mycelium, mossy stone over clean. crack dulls a surface down and splits it open, for stone that fissures and grimes over rather than polishing smooth, and crack_lite is the same run stopped a little over halfway along, so a face grimes and hairlines without ever breaking up. smooth flattens a surface toward its own average, for something that buffs shiny underfoot, and smooth_heavy takes rather more of the relief with it, leaving about a third of the light and dark the block began with. dirt rubs a growing patch of the surface away, which is what a trodden path is, and dirt_lite rubs a narrower and shallower one, leaving three fifths of the face exactly as it was. The last four do two of those in one look, and every id is written in the order its own halves run, so a file says what will happen without anybody reading the source. smooth_crack and smooth_dirt buff the whole face flat before cracking it or before wearing a track across part of it, because everything the second half of those aims at is read out of the surface it is handed and buffing afterwards would only close up the fissures and the track that had just been made. crack_dirt goes the other way round, and for a measured reason rather than a preference: a crack run last blurs a track's edge away to a quarter of what it was, while a track worn last leaves two fifths of the face carrying the fracture network exactly as a plain crack drew it, pixel for pixel. It is shown in the wear table as cracked rubbed, and crack_dirt_lite is that same run stopped early - the identical call with the eased progress at 0.55 of itself and nothing else altered, so every picture it draws is one crack_dirt genuinely passes through, pixel for pixel. It is shown in the wear table as cracked rubbed lite. The four after those were made for one material each and are named for it. flesh darkens a growing trodden patch toward the block's own shadow color, closes its grain up and puts a few wet highlights on its raised points, for something soft that bruises rather than wears. taint darkens the ground in spreading blotches while the block's own lighter strands, and a fine network drawn over them, swell toward its brightest color, for a blight that grows back over a path. sculk puts most of the block's glints out one at a time, keeps about a fifth of them lit to the end, and flattens, greys and dulls the rest of the face, for a living skin trodden still. cloud packs the whole face flatter and presses a denser, slightly greyer track into it with a lighter rim of pushed-up fluff, for a soft white solid. Seven more were made for the older families, each named for its material and what a foot does to it: sand_trodden packs a firmer, darker line with loose grains heaped lighter along its edges; gravel_parted opens the gaps between stones and darkens them while the whole trodden ground grimes over, so the flint stands out; cobble_polished polishes the stone tops smooth and dulls them, grinds the mortar darker, and from a quarter of the way cracks and scuffs them, more finely and darker still toward the end; snow_packed packs a smoother, cooler, grey-blue track, walked in darker in patches, with a few glassy glints; ice_scuffed clouds the surface toward white frost in a spreading haze crossed by fine scratches, and past three quarters of the way dark cracks open through it; nether_charred chars a track darker, flatter and sootier, with flecks of ash; end_bleached bleaches a track paler, greyer and polished smooth, unevenly, with grit ground into it and, from two fifths of the way, a faint network of cracks. Each takes every color it uses from the block itself, lightened, darkened or greyed, so each is as safe on any block as the rest. dirt is what anything unrecognised falls back to - including the older sand and polish names, which are still read so that no file breaks. Read by your own client and by nobody else, so this is your choice on somebody else's server as much as in a world of your own, and a server's copy of this key changes nothing for anybody. Change this to experiment: a family's whole look follows from it. Each family with a look made for it ships that look; the look it shipped with before is its classic look, which classicWear below and client.classicWear bring back while this names the shipped default, and any other look written here wins over both. A file an earlier build wrote with the old default here untouched is moved on to the new default the first time this build reads it.",
+            PATTERN_DEFAULT,
+            "Which wear look shapes this family's textures, all worked from the block's own pixels so any of them is safe on a block nobody drew art for. grass takes the cover off in patches and lets the face underneath show through, which is what turf does and what anything with a different underside does - podzol, mycelium, mossy stone over clean. crack dulls a surface down and splits it open, for stone that fissures and grimes over rather than polishing smooth, and crack_lite is the same run stopped a little over halfway along, so a face grimes and hairlines without ever breaking up. smooth flattens a surface toward its own average, for something that buffs shiny underfoot, and smooth_heavy takes rather more of the relief with it, leaving about a third of the light and dark the block began with. dirt rubs a growing patch of the surface away, which is what a trodden path is, and dirt_lite rubs a narrower and shallower one, leaving three fifths of the face exactly as it was. The last four do two of those in one look, and every id is written in the order its own halves run, so a file says what will happen without anybody reading the source. smooth_crack and smooth_dirt buff the whole face flat before cracking it or before wearing a track across part of it, because everything the second half of those aims at is read out of the surface it is handed and buffing afterwards would only close up the fissures and the track that had just been made. crack_dirt goes the other way round, and for a measured reason rather than a preference: a crack run last blurs a track's edge away to a quarter of what it was, while a track worn last leaves two fifths of the face carrying the fracture network exactly as a plain crack drew it, pixel for pixel. It is shown in the wear table as cracked rubbed, and crack_dirt_lite is that same run stopped early - the identical call with the eased progress at 0.55 of itself and nothing else altered, so every picture it draws is one crack_dirt genuinely passes through, pixel for pixel. It is shown in the wear table as cracked rubbed lite. The four after those were made for one material each and are named for it. flesh darkens a growing trodden patch toward the block's own shadow color, closes its grain up and puts a few wet highlights on its raised points, for something soft that bruises rather than wears. taint darkens the ground in spreading blotches while the block's own lighter strands, and a fine network drawn over them, swell toward its brightest color, for a blight that grows back over a path. sculk puts most of the block's glints out one at a time, keeps about a fifth of them lit to the end, and flattens, greys and dulls the rest of the face, for a living skin trodden still. cloud packs the whole face flatter and presses a denser, slightly greyer track into it with a lighter rim of pushed-up fluff, for a soft white solid. Seven more were made for the older families, each named for its material and what a foot does to it: sand_trodden packs a firmer, darker line with loose grains heaped lighter along its edges; gravel_parted opens the gaps between stones and darkens them while the whole trodden ground grimes over, so the flint stands out; cobble_polished polishes the stone tops smooth and dulls them, grinds the mortar darker, and from a quarter of the way cracks and scuffs them, more finely and darker still toward the end; snow_packed packs a smoother, cooler, grey-blue track, walked in darker in patches, with a few glassy glints; ice_scuffed clouds the surface toward white frost in a spreading haze crossed by fine scratches, and past three quarters of the way dark cracks open through it; nether_charred chars a track darker, flatter and sootier, with flecks of ash; end_bleached bleaches a track paler, greyer and polished smooth, unevenly, with grit ground into it and, from two fifths of the way, a faint network of cracks. Each takes every color it uses from the block itself, lightened, darkened or greyed, so each is as safe on any block as the rest. dirt is what anything unrecognised falls back to - including the older sand and polish names, which are still read so that no file breaks. Read by your own client and by nobody else, so this is your choice on somebody else's server as much as in a world of your own, and a server's copy of this key changes nothing for anybody. Change this to experiment: a family's whole look follows from it. default, as it ships, is no choice: the look made for this family, or its classic look, the one it shipped with before, while classicWear below or client.classicWear is on. Any look named here is a choice and wins over both switches, the look made for the family and its classic look among them. A file an earlier build wrote with that build's default here untouched reads as default the first time this build reads it.",
             offeredLooks());
         String classic = classicLook(family);
-        if (classic != null && classic.equals(settings.wearPattern) && untouchedOldLook(text, family.key(), classic)) {
+        // A look held at the default of the build that wrote it, under that build's own help, was nobody's choice
+        //, and reads as default from here on: 0.9.228's, the classic look (the look made for it, for a family
+        // that has none), and 0.9.229 to 1.0.1's, the look made for it. Not while a server holds the setting this
+        // visit: the value read is then the server's, and the file's is put back as it was when the read closes.
+        String oldDefault = classic != null ? classic : shippedLook;
+        String named = settings.wearPattern;
+        if (named != null && !PATTERN_DEFAULT.equals(named) && ClientSettingsHeld.effective(category, "wearPattern") == null
+            && (named.equals(oldDefault) && untouchedOldLook(text, family.key(), named, OLD_LOOK_COMMENT_END)
+                || named.equals(shippedLook) && untouchedOldLook(text, family.key(), named, SHIPPED_LOOK_WORDS))) {
             config.getCategory(category)
                 .get("wearPattern")
-                .set(shippedLook);
+                .set(PATTERN_DEFAULT);
             com.trmtgtnh.Trmt.LOG.info(
-                "families.{}.wearPattern was the old default {}; now {}, the look made for it (classicWear brings the old one back)",
-                new Object[] { family.key(), classic, shippedLook });
-            settings.wearPattern = shippedLook;
+                "families.{}.wearPattern was {}, the default of the build that wrote it, untouched; now default, the look made for it (classicWear brings the classic one back)",
+                new Object[] { family.key(), named });
+            settings.wearPattern = PATTERN_DEFAULT;
         }
+        settings.chosenLook = settings.wearPattern;
         if (classic != null) {
             settings.classicWear = config.getBoolean(
                 "classicWear",
@@ -1010,9 +1021,7 @@ public final class FamilySettings {
                     + classic
                     + ", the one it shipped with before the look made for it, "
                     + shippedLook
-                    + ". Only while wearPattern above names "
-                    + shippedLook
-                    + ": a look written there by hand wins over this. client.classicWear does the same for every family that has a classic look. Read by your own client and by nobody else. Takes effect on the next resource reload.");
+                    + ". Only while wearPattern above is default: a look named there wins over this. client.classicWear does the same for every family that has a classic look. Read by your own client and by nobody else. Takes effect on the next resource reload.");
         }
         settings.wearPattern = effectiveLook(
             family,

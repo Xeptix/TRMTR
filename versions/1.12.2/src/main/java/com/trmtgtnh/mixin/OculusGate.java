@@ -56,7 +56,7 @@ public final class OculusGate implements IMixinConfigPlugin {
     private static final String GATED_OPTIFINE = "MixinOptiFineShaderSeat";
 
     /**
-     * The mixins that wrap a call through MixinExtras, each with its redirect form (G17 R5, 2026-11-11).
+     * The mixins that wrap a call through MixinExtras, each with its redirect form.
      *
      * <p>
      * MixinExtras comes in MixinBooter's jar. A pack that boots its own Mixin and has no MixinBooter - RLCraft 2.9.3,
@@ -66,7 +66,7 @@ public final class OculusGate implements IMixinConfigPlugin {
      * wrapped form applies, as it always has, and the redirect form never does. One of each pair, never both: both
      * would answer the call twice. Runs, not merely is there: where the loading plugin starts MixinExtras, its word on
      * whether the start succeeded decides ({@code TrmtLoadingPlugin.mixinExtrasRuns}), so a jar that will not start
-     * under the game's Mixin gets the redirect forms (Codex's review of R5, 2026-11-11).
+     * under the game's Mixin gets the redirect forms.
      */
     public static final String[][] WRAPPED = { { "MixinGhostNeighbourLightCache", "MixinGhostNeighbourLightCacheRedirected" },
         { "MixinGhostNeighbourLightWorld", "MixinGhostNeighbourLightWorldRedirected" },
@@ -74,7 +74,7 @@ public final class OculusGate implements IMixinConfigPlugin {
         { "MixinStairNeighbours", "MixinStairNeighboursRedirected" } };
 
     /**
-     * The priority of the ghost's neighbour-light mixins, both forms (G17, the W4 census's E2E crash, 2026-11-11).
+     * The priority of the ghost's neighbour-light mixins, both forms (the 's E2E crash).
      *
      * <p>
      * Lighting engines overwrite the light reads those mixins inject into: Alfheim 1.6 overwrites

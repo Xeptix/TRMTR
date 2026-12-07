@@ -5,7 +5,7 @@ import com.trmtgtnh.surface.SurfaceFamily;
 
 /**
  * The original mod's wear chains, step for step, as this mod's packed states: what Faithful Mode wears grass, dirt
- * and sand along (docs/goals/0.9.229-w5-spec.md, 2.2).
+ * and sand along.
  *
  * <p>
  * A fixed table rather than something {@code ErosionChain.rebuild} works out from the family settings, because the

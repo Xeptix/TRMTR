@@ -36,12 +36,20 @@ public class PacketHello implements IMessage {
      */
     private int clientRules;
 
+    /**
+     * The format of a server's wear patterns this client reads, 0 for a hello that says none (trmtr-api 1.1.0):
+     * after the client rules byte, so a server too old to read it stops before it, and only a client that says it is
+     * sent the server's patterns.
+     */
+    private int patterns;
+
     public PacketHello() {}
 
     public PacketHello(boolean wantsOverlays) {
         this.wantsOverlays = wantsOverlays;
         this.protocol = TrmtNetwork.PROTOCOL;
         this.clientRules = com.trmtgtnh.util.ClientSettingRules.FORMAT;
+        this.patterns = com.trmtgtnh.client.texture.PatternSet.FORMAT;
     }
 
     @Override
@@ -49,6 +57,7 @@ public class PacketHello implements IMessage {
         wantsOverlays = buf.readBoolean();
         protocol = buf.readableBytes() >= 4 ? buf.readInt() : 1;
         clientRules = buf.readableBytes() >= 1 ? buf.readUnsignedByte() : 0;
+        patterns = buf.readableBytes() >= 1 ? buf.readUnsignedByte() : 0;
     }
 
     @Override
@@ -56,6 +65,7 @@ public class PacketHello implements IMessage {
         buf.writeBoolean(wantsOverlays);
         buf.writeInt(protocol);
         buf.writeByte(clientRules);
+        buf.writeByte(patterns);
     }
 
     public static class Handler implements IMessageHandler<PacketHello, IMessage> {
@@ -73,6 +83,7 @@ public class PacketHello implements IMessage {
             TrmtNetwork.rememberWanted(player, wants);
             TrmtNetwork.rememberProtocol(player, message.protocol);
             TrmtNetwork.rememberClientRules(player, message.clientRules);
+            TrmtNetwork.rememberPatterns(player, message.patterns);
             MainThread.onServer(new Runnable() {
 
                 @Override

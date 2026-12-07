@@ -22,8 +22,7 @@ import com.trmtgtnh.config.TrmtConfig;
 import com.trmtgtnh.surface.SurfaceFamily;
 
 /**
- * What the presets remember, under the Presets tab's Advanced fold (0.9.228, spec M16.2; Xep, from his GT New Horizons
- * notes: "The 'Remembered' section in general is very hard to understand from a UX perspective"). Until 0.9.228 these
+ * What the presets remember, under the Presets tab's Advanced fold. Until 0.9.228 these
  * were ten rows of raw text - {@code grass=0;dirt=8;sand=8}, {@code 80,4,262144,1024,1} - in the Presets list itself.
  *
  * <p>
@@ -128,16 +127,15 @@ public final class RememberedRows {
      * The surfaces, by their first {@link #cell}, an entry that names others did not name when the fold opened: a
      * config
      * written before the surface was added, as flesh and taint are to one from before 0.9.229. Each shows what Custom
-     * brings back for it, its own numbers ({@code Presets.unremembered}), never an empty field (W4 T17; the rig's
-     * settings-advanced-2 in FTB Infinity drew them empty). Taken when the fold opens, so a named row emptied while it
+     * brings back for it, its own numbers ({@code Presets.unremembered}), never an empty field (the test installation's settings-advanced-2 in FTB Infinity drew them empty). Taken when the fold opens, so a named row emptied while it
      * is
-     * open stays empty as typed; nothing remembered at all still opens its rows empty (M16.2).
+     * open stays empty as typed; nothing remembered at all still opens its rows empty.
      */
     private final java.util.Set<String> unnamed = new java.util.HashSet<String>();
 
     /**
      * {@code held} is what the running pack holds a block of ({@code SurfaceRegistry.familiesHeld}): a family's rows
-     * show only for those (0.9.229, W4 T17; see {@link FoldFamilies}).
+     * show only for those ({@link FoldFamilies}).
      */
     public RememberedRows(Edits edits, int left, int width, Collection<SurfaceFamily> held) {
         this.edits = edits;
@@ -238,7 +236,7 @@ public final class RememberedRows {
     }
 
     /**
-     * A number typed into a field, written back in the file's own form (spec M16.2): a surface's number into its
+     * A number typed into a field, written back in the file's own form: a surface's number into its
      * {@code key=value} entry, a quality number into its place in the comma list. One edit.
      *
      * <p>

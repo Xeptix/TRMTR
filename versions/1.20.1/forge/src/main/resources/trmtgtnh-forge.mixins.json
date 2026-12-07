@@ -22,6 +22,10 @@
     "MixinFaithfulBrush"
   ],
   "client": [
+    "MixinGhostSpeedFactor",
+    "MixinGhostSoulSpeed",
+    "MixinServerBrandHeard",
+    "MixinTamperHoldsItsPress",
     "MixinModelManagerBaked",
     "MixinPresenceFootstepsGround",
     "MixinSpriteImages",

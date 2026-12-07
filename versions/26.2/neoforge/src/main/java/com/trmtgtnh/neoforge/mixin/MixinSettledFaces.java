@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public abstract class MixinSettledFaces {
 
     // Optional, as the 1.7.10 edition's cosmetic hooks are: its loss costs a picture, where a required one that a
-    // pack's renderer had moved would stop the game from starting (0.9.222, spec SU21).
+    // pack's renderer had moved would stop the game from starting (0.9.222).
     // shouldRenderFace is handed the neighbour's position as well from 1.18; the question is asked of the face.
     // From 1.21.2 vanilla's test takes the two states and the face alone; NeoForge keeps one beside it that takes the
     // level and the position too, (level, pos, state, neighbour's state, face), and its ModelBlockRenderer asks that

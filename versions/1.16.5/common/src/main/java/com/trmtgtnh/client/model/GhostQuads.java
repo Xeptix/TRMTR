@@ -51,7 +51,7 @@ public final class GhostQuads {
      * block's own color while the square wears as its own family, white past it or sunk as grass, the path light
      * multiplied in; see GhostTint.coveredTint. Named for grass because until 0.9.223 only a lawn's top and fringe took
      * it, and with the biome's grass color; since then every face that edition multiplies its color onto carries it -
-     * the top, the fringe, and the flanks of anything but a lawn (spec GS11, GS12, GT14, GT17).
+     * the top, the fringe, and the flanks of anything but a lawn.
      */
     public static final int GRASS_TINT = 0;
 
@@ -61,7 +61,7 @@ public final class GhostQuads {
     /**
      * The tint slot a worn stair's faces take the covered block's own color through, the path light multiplied in - see
      * GhostTint. The 1.7.10 edition multiplies that color into every face of its stair stand-in, which is never untinted
-     * and never grass's; until 0.9.222 these took the path light alone (spec GF7).
+     * and never grass's; until 0.9.222 these took the path light alone.
      */
     public static final int COVERED_TINT = 2;
 
@@ -100,7 +100,7 @@ public final class GhostQuads {
     public static List<BakedQuad> build(short record, int origin, int outline, int rotation, int fringeTurn,
         boolean snowed, Direction side, List<AABB> boxes) {
         if (boxes != null && !boxes.isEmpty()) return stairs(record, origin, rotation, fringeTurn, snowed, side, boxes);
-        // A data file's boxes (W3 spec 2.4, T6): drawn box by box, the walked boxes' tops lowered by the drawn depth,
+        // A data file's boxes: drawn box by box, the walked boxes' tops lowered by the drawn depth,
         // with the ghost's own worn pictures on every face. After a stair's boxes (a data stair is drawn as one) and,
         // through the level-aware build below, after the render hook, so a plugin that draws its block still does.
         // The 1.7.10 edition's GhostBoxes, 1.12.2's GhostBakedModel.boxes.
@@ -110,7 +110,7 @@ public final class GhostQuads {
         // The other edition's GhostLogic.bottomAt and heightAt, drawn: a slab from its own floor and never below
         // it - worn through, it would otherwise be a sheet of nothing hanging in its own space - and anything else
         // from the top of its cell, so a block already short loses its first pixel into its own shortfall. Until
-        // 0.9.220 this sank everything from the block's own top; Xep chose the other edition's rule on 2026-10-08.
+        // 0.9.220 this sank everything from the block's own top; chose the other edition's rule.
         float floor = (float) BlockGhost.bottomAt(origin);
         float height = (float) BlockGhost.heightAt(record, origin, outline, false);
 
@@ -121,19 +121,19 @@ public final class GhostQuads {
         // the block underneath while the square still wears as that block's own family, and the block of the
         // family its wear has reached once it does not - the 1.7.10 edition's rule; see ShaderMaterial. Whether a
         // wear picture exists changes what is drawn, never the claim: until 0.9.223 a missing picture claimed
-        // earth, so a shader pack lit a sand square with no picture as dirt (spec GF23).
+        // earth, so a shader pack lit a sand square with no picture as dirt.
         com.trmtgtnh.client.render.ShaderMaterial.claim(origin, appearance);
         // No wear picture: the family's own stock top, as the 1.7.10 edition's fallbackIcon draws it - grass's top
         // tinted as grass is - rather than earth for every family, which drew a sand or stone square with no
-        // picture as dirt (0.9.222, spec GT11). Earth only where the family has no stock top of its own.
+        // picture as dirt. Earth only where the family has no stock top of its own.
         if (top == null) top = stockTop(appearance, earth);
         // The top takes the square's one color, whatever the family: the covered block's own, which is the biome's
         // green for a lawn, a modded turf's own tint for a turf, and white for a block that colors nothing - so a red
         // block detected into the grass family is never green - and white once worn past its family or sunk as
-        // grass, where a dirt rut washed green would be a very strange road (0.9.223, spec GT14, GT17).
+        // grass, where a dirt rut washed green would be a very strange road.
         int tint = GRASS_TINT;
         // A lawn's flanks go down grass's path in the 1.7.10 edition - MixinGrassTint: untinted sides, the tinted
-        // fringe drawn over them - and every other square's take its one color, as any block's do (spec GS11).
+        // fringe drawn over them - and every other square's take its one color, as any block's do.
         int flankTint = GhostSides.tintsAsGrass(origin, appearance) ? LIGHT_TINT : GRASS_TINT;
 
         // The top is handed over with no side, so nothing culls it, because a sunk top is not a face of the cell at
@@ -141,7 +141,7 @@ public final class GhostQuads {
         // handed over as one, so that a window above it of the same pane hides it as glass does - the 1.7.10
         // edition's shouldSideBeRendered asks this of every side, the top included, and 1.12.2 hands it over the
         // same way. Until 0.9.222 this edition handed every top over with no side, so a stack of worn windows drew
-        // the face each pair shares (spec GT31).
+        // the face each pair shares.
         boolean paned = floor <= 0F && height >= 1F && GhostWindows.windowOf(origin);
         if (side == null) {
             return paned ? Collections.<BakedQuad>emptyList()
@@ -187,15 +187,13 @@ public final class GhostQuads {
      * picture, so the two can never disagree about a square.
      */
     public static BlockState claimOf(short record, int origin, int rotation) {
-        // From the block and the family its wear has reached, whether or not a wear picture exists (0.9.227, spec
-        // GF23): build stopped claiming earth for a square with no picture in 0.9.223, and this, the Fabric module's
+        // From the block and the family its wear has reached, whether or not a wear picture exists. The build stopped claiming earth for a square with no picture in 0.9.223, and this, the Fabric module's
         // claim for Canvas and OptiFabric, went on doing it - a sand square with no picture lit as dirt there.
         return com.trmtgtnh.client.render.ShaderMaterial.claimFor(origin, ErosionState.familyOf(record));
     }
 
     /**
-     * The turn the game itself gives the unworn block at the square being drawn, on this thread (0.9.229; the rotation
-     * spec's "When the turn starts"): set by {@link #rotationAt} where the square's rotation is worked out, and read by
+     * The turn the game itself gives the unworn block at the square being drawn, on this thread: set by {@link #rotationAt} where the square's rotation is worked out, and read by
      * {@link #topTurn}, so the square's top and its glow overlay keep the game's turn before the first sink.
      */
     private static final ThreadLocal<int[]> GAME_TURN = new ThreadLocal<int[]>() {
@@ -283,8 +281,7 @@ public final class GhostQuads {
     }
 
     /**
-     * How many quarter turns clockwise, seen from above with north up, this square's worn top is drawn turned by
-     * (0.9.229, docs/goals/0.9.229-rotation-spec.md): asked of WearTextures with exactly what {@link #topOf} asks it,
+     * How many quarter turns clockwise, seen from above with north up, this square's worn top is drawn turned by: asked of WearTextures with exactly what {@link #topOf} asks it,
      * so the turn is the drawn set's, and none where the square draws no wear picture.
      */
     private static int topTurn(short record, SurfaceFamily appearance, int origin, int rotation) {
@@ -420,8 +417,7 @@ public final class GhostQuads {
     }
 
     /**
-     * The glow overlays for one face of one worn square, drawn over what {@link #build} draws for the same arguments
-     * (0.9.228, real glow; Xep, 2026-11-15: "I'd prefer a true glow"). Wherever {@code build} lays a wear picture whose
+     * The glow overlays for one face of one worn square, drawn over what {@link #build} draws for the same arguments. Wherever {@code build} lays a wear picture whose
      * look has glowing pixels - the end's cracks, the nether's ash - this lays the picture's overlay at the same place
      * and the same shift: the top, every side, the underside, every box of a stair and of a data file's shape. Each is
      * the picture's own pixels again, lit as brightly as the glow says, so by day it adds nothing and in the dark it
@@ -578,12 +574,12 @@ public final class GhostQuads {
         com.trmtgtnh.client.render.ShaderMaterial.claim(origin, appearance);
         // No wear picture: the family's own stock top, as the 1.7.10 edition's fallbackIcon draws it - grass's top
         // tinted as grass is - rather than earth for every family, which drew a sand or stone square with no
-        // picture as dirt (0.9.222, spec GT11). Earth only where the family has no stock top of its own.
+        // picture as dirt. Earth only where the family has no stock top of its own.
         if (top == null) top = stockTop(appearance, earth);
         // The covered block's own tint on every face, the top included: the 1.7.10 edition's stair stand-in is never
         // grass's and never untinted, and multiplies that one color into every face it has, the stock top it falls back
         // to included. Until 0.9.222 a stair drawn with vanilla's grass top took the biome's grass color here as a lawn
-        // does, and every other face the path light alone (spec GF7).
+        // does, and every other face the path light alone.
         int tint = COVERED_TINT;
 
         List<BakedQuad> out = new ArrayList<BakedQuad>(boxes.size() * 6);
@@ -616,7 +612,7 @@ public final class GhostQuads {
                     0F));
 
             // The covered block's own tint on every side, as on every face of the other edition's stair stand-in
-            // (0.9.222, spec GF7) - never the path light alone.
+            // - never the path light alone.
             for (Direction compass : Direction.Plane.HORIZONTAL) {
                 GhostSides.Face face = GhostSides
                     .of(record, origin, compass.get3DDataValue(), rotation, fringeTurn, snowed);
@@ -631,7 +627,7 @@ public final class GhostQuads {
     }
 
     /**
-     * Worn ground over a block a data file gives boxes (W3 spec 2.4, T6), every face of every box, uncullable as a
+     * Worn ground over a block a data file gives boxes, every face of every box, uncullable as a
      * stair's are and for the same reason: a face of a box is not a face of the cell. Each box takes the ghost's own
      * pictures - its wear picture on top, whatever {@code GhostSides} says for each side and the underside - and its
      * own tints, so a boxes block wears as the ground around it does. Faces where two boxes touch are drawn inside the
@@ -678,11 +674,11 @@ public final class GhostQuads {
     }
 
     // ------------------------------------------------------------------
-    // trmtr-api's render hook (W3 T8)
+    // trmtr-api's render hook
     // ------------------------------------------------------------------
 
     /**
-     * The quads for one face of one worn square, as each loader's model asks for them (W3 T8): the render hook first,
+     * The quads for one face of one worn square, as each loader's model asks for them: the render hook first,
      * where a plugin registered a renderer for the block the square covers, and otherwise {@link #build} as it always
      * drew. The one point every renderer that draws worn ground reaches - Forge's model, which vanilla's renderer,
      * Rubidium and OptiFine ask, and Fabric's, which Indigo, the Sodium family and Canvas ask - so the hook is
@@ -692,6 +688,9 @@ public final class GhostQuads {
         net.minecraft.core.BlockPos pos, short record, int origin, int outline, int rotation, int fringeTurn,
         boolean snowed, Direction side, List<AABB> stairs) {
         List<BakedQuad> hooked = hooked(level, pos, record, origin, outline, rotation, fringeTurn, snowed, stairs, side);
+        // The faces with no side are a build's last ask of the square, so what the hook answered is told there, once a
+        // build: a square standing on the wrong ghost for it is owed a repaint (1.0.2, FlatGhosts).
+        if (side == null) com.trmtgtnh.block.FlatGhosts.built(level, pos, hooked != null);
         if (hooked != null) return hooked;
         return build(record, origin, outline, rotation, fringeTurn, snowed, side, stairs);
     }
@@ -708,7 +707,7 @@ public final class GhostQuads {
     private static final Object DECLINED = new Object();
 
     /**
-     * Whether a plugin's renderer draws this square (W3 T8), so the square is to be drawn with smooth lighting off, as
+     * Whether a plugin's renderer draws this square, so the square is to be drawn with smooth lighting off, as
      * 1.7.10 draws a hooked block (ApiDraw, "Light"). Asked before the renderer asks for the square's quads; the drawing
      * it causes is the one those asks are answered with.
      */
@@ -743,7 +742,7 @@ public final class GhostQuads {
     }
 
     /**
-     * The quads a plugin's renderer gives this face of this square (W3 T8), or null where no renderer drew it and the
+     * The quads a plugin's renderer gives this face of this square, or null where no renderer drew it and the
      * model draws it itself.
      */
     static List<BakedQuad> hooked(net.minecraft.world.level.BlockAndTintGetter level, net.minecraft.core.BlockPos pos,
@@ -818,7 +817,7 @@ public final class GhostQuads {
     }
 
     /**
-     * The model's half of a hooked block (W3 T8): the ghost's own pictures and tints, the covered block's own from its
+     * The model's half of a hooked block: the ghost's own pictures and tints, the covered block's own from its
      * model, the pictures a cut opens at a box's stage, and the quads built as the model builds its own.
      */
     static final class Painter implements com.trmtgtnh.apiload.ApiDraw.Painter {
@@ -854,7 +853,7 @@ public final class GhostQuads {
         }
 
         /**
-         * The record as a cut at {@code stage} shows it (Codex review R21): its own depth, with the stage as its
+         * The record as a cut at {@code stage} shows it: its own depth, with the stage as its
          * layer, held to the layers a record can carry - the 1.7.10 edition's {@code GhostRendering.atStage}.
          */
         static short atStage(SurfaceFamily appearance, short record, int stage) {
@@ -906,7 +905,7 @@ public final class GhostQuads {
 
         /**
          * The fringe the covered block's own model lays over a grass side: a tinted second quad over a face whose
-         * picture is vanilla's grass side, as vanilla's grass model draws its overlay (Codex review R21).
+         * picture is vanilla's grass side, as vanilla's grass model draws its overlay.
          */
         @Override
         public Object ownOverlay(int face) {
@@ -998,7 +997,7 @@ public final class GhostQuads {
     }
 
     /**
-     * A quad a plugin placed itself (W3 T8): its four corners in the cell's frame, in its order, uv 0 to 1 across the
+     * A quad a plugin placed itself: its four corners in the cell's frame, in its order, uv 0 to 1 across the
      * sprite, and its color written into the vertices rather than through a tint slot, since a plugin's color is its
      * own. Packed as every quad here is, eight ints a vertex in the block format.
      */

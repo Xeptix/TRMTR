@@ -181,7 +181,7 @@ public final class SettingsKeys {
     public static final String GREYED_PARTIAL = OWN + "greyed.partial";
     public static final String LOCKED = OWN + "locked";
     public static final String LOCKED_NOTE = OWN + "locked.note";
-    /** A setting a server suggests, and the player's own line at join (0.9.229; Xep, 2026-11-18). */
+    /** A setting a server suggests, and the player's own line at join (0.9.229). */
     public static final String SUGGESTED = OWN + "suggested";
     public static final String SUGGESTED_NOTE = OWN + "suggested.note";
     public static final String SERVER_SETS_ONE = OWN + "server.sets.one";
@@ -263,8 +263,8 @@ public final class SettingsKeys {
     public static final String ADVANCED_LAYERS = OWN + "advanced.layers";
 
     /**
-     * The heading of a page's Advanced folder, at its end (0.9.229; Xep, 2026-11-18: "could we add some settings to
-     * control this behavior? Advanced settings or something?"). Not the Presets tab's Advanced fold above, which is
+     * The heading of a page's Advanced folder, at its end (0.9.229). Not the Presets tab's Advanced fold above, which
+     * is
      * what Custom brings back.
      */
     public static final String FOLDER_ADVANCED = OWN + "folder.advanced";
@@ -366,6 +366,7 @@ public final class SettingsKeys {
         choosers.put(
             "wearPattern",
             Arrays.asList(
+                "default",
                 "grass",
                 "crack",
                 "crack_lite",
@@ -412,6 +413,7 @@ public final class SettingsKeys {
                 "costCurve.settle",
                 "costCurve.pack",
                 "costCurve.glaze",
+                "wearPattern.default",
                 "wearPattern.grass",
                 "wearPattern.crack_lite",
                 "wearPattern.dirt",

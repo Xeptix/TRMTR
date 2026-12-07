@@ -104,7 +104,7 @@ public final class HealingCost {
             aimedAt,
             Item.getItemFromBlock(covered),
             covered.damageDropped(meta),
-            // The family's list and what a data file says of this very block (repairWith, W3 T5): both pay.
+            // The family's list and what a data file says of this very block (repairWith): both pay.
             SurfaceData
                 .joined(settings == null ? null : settings.repairBlocks, SurfaceRegistry.repairWithOf(covered, meta)));
     }

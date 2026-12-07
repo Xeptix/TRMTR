@@ -14,9 +14,9 @@ import com.trmtgtnh.server.WearBackups;
 import com.trmtgtnh.util.MainThread;
 
 /**
- * The single-player screen as a world opens with wear lost (0.9.229; docs/goals/0.9.229-wear-backup-spec.md, "Single
- * player"): how many chunks lost wear and when the newest backup was taken, with Restore, Ignore, and Don't ask again
- * for this world. Escape is Ignore, which changes nothing. Each answer goes to the world's own server, on its thread.
+ * The single-player screen as a world opens with wear lost (0.9.229): how many chunks lost wear and when the newest
+ * backup was taken, with Restore, Ignore, and Don't ask again for this world. Escape is Ignore, which changes
+ * nothing. Each answer goes to the world's own server, on its thread.
  */
 public class GuiWearRestore extends SettingsQuestion {
 
@@ -80,7 +80,7 @@ public class GuiWearRestore extends SettingsQuestion {
     private static List<String> lines(int chunks, long newest, boolean newer, boolean mirror, boolean data) {
         List<String> out = new ArrayList<String>();
         out.add(headline(chunks).get(0));
-        // This world's own records missing at load count as the whole gone (Xep, after phase 1): said, and put back.
+        // This world's own records missing at load count as the whole gone: said, and put back.
         if (data && chunks > 0) out.add(I18n.format(SettingsKeys.BACKUPS_ASK_DATA));
         // The mirror, where it holds the wear, is the newest copy, and offered as such; then the newest backup.
         if (mirror) out.add(I18n.format(SettingsKeys.BACKUPS_ASK_MIRROR));

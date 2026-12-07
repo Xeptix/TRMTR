@@ -25,7 +25,7 @@ import com.trmtgtnh.surface.SurfaceFamily;
  * cube, so its neighbours draw the faces behind it; it hides the face it shares with an identical twin, as glass does;
  * and while it still stops all light, the faces seen through it are lit from its brightest neighbour. This edition
  * carried the pictures - composed with the holes left open - and none of the four, so until 0.9.220 a worn waterstone
- * drew its water opaque, as blue stone (found 2026-10-08). Here there is one ghost, so each clause is asked per square:
+ * drew its water opaque, as blue stone (observed with the same pack). Here there is one ghost, so each clause is asked per square:
  * the pass in GhostLayers.of, the neighbours' faces already (the ghost never occludes), the shared face in the
  * renderers' own face tests, and the light at the one method every renderer on this version reads a cell's light
  * through.
@@ -69,7 +69,7 @@ public final class GhostWindows {
      * "The same block" there is the same window twin, chosen by the family the square wears as, so two squares over
      * different blocks that wear as one family share a pane. A hollow (sunk, or over a short block) and a stair never
      * share one. Grass does since 0.9.223, when that edition's grass twins took the rule, and a lawn drawing vanilla's
-     * top is a twin of its own there, so a pane of its own here (spec GF4).
+     * top is a twin of its own there, so a pane of its own here.
      */
     public static int paneAt(BlockGetter world, BlockPos pos) {
         if (world == null || pos == null || !(world.getBlockState(pos)
@@ -78,7 +78,7 @@ public final class GhostWindows {
         if (!windowSquareAt(world, pos, origin) || !BlockGhost.wholeAt(world, pos)) return 0;
         SurfaceFamily wears = ErosionState.familyOf(Client.ghostRecordAt(world, pos.getX(), pos.getY(), pos.getZ()));
         if (wears == null) return 0;
-        // Grass shares a pane too since 0.9.223 (spec GF4) - that edition's grass twins took the rule then - and a lawn
+        // Grass shares a pane too since 0.9.223 - that edition's grass twins took the rule then - and a lawn
         // drawing vanilla's top is a twin of its own there, so a pane of its own here.
         if (GhostSides.tintsAsGrass(origin, wears)) return 1 + SurfaceFamily.values().length;
         return 1 + wears.ordinal();
@@ -106,7 +106,7 @@ public final class GhostWindows {
      * own, the asking block's own light as a floor. That flag is gone from this version, so the read is answered here,
      * at LevelRenderer.getLightColor (LightCoordsUtil.getLightCoords from 26.2) - the one method vanilla, Forge's
      * renderer, Indigo, Sodium and its forks, Canvas and OptiFine all read a cell's light through (read with javap
-     * from each, 2026-10-08) - Xep's choice of exactly that rule over letting light into the cell. The position
+     * from each). The position
      * decides, never the state handed in: the flat path asks with the face owner's state and the neighbour's position.
      */
     public static int lightAt(BlockAndTintGetter level, BlockState state, BlockPos pos) {
@@ -115,8 +115,7 @@ public final class GhostWindows {
             .getBlock() instanceof BlockGhost)) return -1;
         int origin = Client.ghostOriginAt(pos.getX(), pos.getY(), pos.getZ());
         // A window only. A worn stair was lent the same from 0.9.222, when it stopped all light as the 1.7.10 edition's
-        // does; since 0.9.223 it lights as this version's stairs do, light in its cell and stopped by its shape
-        // (BlockGhostStair; spec GF8), so its cell holds its own light and is read as any cell is.
+        // does; since 0.9.223 it lights as this version's stairs do, light in its cell and stopped by its shape (BlockGhostStair), so its cell holds its own light and is read as any cell is.
         if (!windowSquareAt(level, pos, origin)) return -1;
         // From 26.2 a state says whether it draws emissive with no level or square (BlockStateBase.emissiveRendering(),
         // a Predicate of the state alone in 26.2's merged jar); no vanilla block's answer had read either.
@@ -134,8 +133,7 @@ public final class GhostWindows {
 
     /**
      * The packed light an entity is drawn with when the point it is lit from stands in a cell {@link #lightAt} answers:
-     * the brighter of what its renderer read there and the light lent to that cell, each kind on its own (0.9.222, spec
-     * GF8).
+     * the brighter of what its renderer read there and the light lent to that cell, each kind on its own.
      *
      * <p>
      * A window stops all light and its cell holds none, and anything small enough to be lit from inside the cell is lit

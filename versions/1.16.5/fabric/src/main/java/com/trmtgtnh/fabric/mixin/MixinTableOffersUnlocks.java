@@ -14,7 +14,7 @@ import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import com.trmtgtnh.item.ModEnchantments;
 
 /**
- * An enchanting table offers the three unlocks on a chunk tamper, and on no other tool (spec RL2).
+ * An enchanting table offers the three unlocks on a chunk tamper, and on no other tool.
  *
  * <p>
  * See {@link ModEnchantments#offerAtTable}, which holds the questions. This loader's table asks an enchantment's

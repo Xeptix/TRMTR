@@ -18,9 +18,9 @@ import com.trmtgtnh.client.settings.SettingsGeometry.Rect;
 import com.trmtgtnh.client.settings.SettingsKeys;
 
 /**
- * A list's picker (spec M4): every block, item, fluid, enchantment, mob, texture or dimension the game has registered,
- * each with its picture, its own name and what is written for it, sorted by name and searched as the settings are
- * searched (M2.8), so a line is chosen by sight rather than typed from memory. It replaces the mob picker of step 5.
+ * A list's picker: every block, item, fluid, enchantment, mob, texture or dimension the game has registered, each with
+ * its picture, its own name and what is written for it, sorted by name and searched as the settings are searched, so a
+ * line is chosen by sight rather than typed from memory. It replaces the mob picker of step 5.
  *
  * <p>
  * A click adds the line and goes back; a Shift-click adds it and stays, the row ticked gold for a second
@@ -59,7 +59,7 @@ public final class WornPathPicker extends GuiScreen {
         search.focus(true);
     }
 
-    /** The picker as the rig photographs it, searched for {@code query}; nothing it picks goes anywhere. */
+    /** The picker as the test setup photographs it, searched for {@code query}; nothing it picks goes anywhere. */
     public static GuiScreen forPhotograph(GuiScreen parent, PickerList.Kind kind, String query) {
         WornPathPicker picker = new WornPathPicker(
             parent,
@@ -124,7 +124,7 @@ public final class WornPathPicker extends GuiScreen {
         mc.displayGuiScreen(back);
     }
 
-    /** A row pressed: its line added, and the picker shut after a plain press (M4.3). */
+    /** A row pressed: its line added, and the picker shut after a plain press. */
     private void pressed(PickerList.Entry entry, boolean every) {
         String line = model.press(entry, every, System.currentTimeMillis());
         if (line != null) chosen.accept(line);
@@ -339,7 +339,7 @@ public final class WornPathPicker extends GuiScreen {
             Canvas.RULE);
     }
 
-    /** The picker's title (M4.1). */
+    /** The picker's title. */
     static String titleKey(PickerList.Kind kind) {
         String key = ListRows.pickWords(kind);
         return key == null ? SettingsKeys.SEARCH_MOB : key;

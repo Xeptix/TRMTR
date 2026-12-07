@@ -12,7 +12,7 @@ import net.minecraft.block.BlockSlab;
 import net.minecraft.block.material.Material;
 
 /**
- * Every input {@link Detection} has, behind one interface (W4 spec 3.2), so the rules can be asked of a live block in a
+ * Every input {@link Detection} has, behind one interface, so the rules can be asked of a live block in a
  * game or of a line of a golden file with no game.
  *
  * <p>
@@ -25,7 +25,7 @@ import net.minecraft.block.material.Material;
  * game still does.
  *
  * <p>
- * {@link #dump} is the opposite and only the census calls it: everything, of every block, written down as {@link Dump}
+ * {@link #dump} is the opposite and only the survey calls it: everything, of every block, written down as {@link Dump}
  * for the golden file, each question guarded because nothing else is asking it. {@link #parse} reads that back with no
  * game, which is what {@code DetectionReplayTest} replays.
  *
@@ -34,7 +34,7 @@ import net.minecraft.block.material.Material;
  * mod made for itself has none, and is {@link #OTHER}, which no rule reads.
  *
  * <p>
- * Carries (W4 T8-T11): {@link #vanillaClass} is the answer step 5 of the rules gives, not a Java class's name, so an
+ * Carries ( -): {@link #vanillaClass} is the answer step 5 of the rules gives, not a Java class's name, so an
  * edition with other tests fits it: 26.3's {@code block == Blocks.DIRT || COARSE_DIRT || PODZOL} gives {@code dirt},
  * and
  * its {@code ColoredFallingBlock} gives {@code gravel} or {@code sand} by the block's sound. What cannot fold into a
@@ -91,7 +91,7 @@ public interface BlockFacts {
     /**
      * Whether it keeps state of its own at the position at this metadata value: the answer of
      * {@code SurfaceRegistry.keepsItsOwnState} for that value alone, which counts a value that cannot answer as one
-     * that does (Xep, 2026-11-09, "Fix it, per-value rule").
+     * that does.
      */
     boolean keepsStateAt(int meta);
 
@@ -229,7 +229,7 @@ public interface BlockFacts {
     }
 
     /**
-     * Everything about a block, asked at once. For the census alone, which asks every block of a pack by name in a run
+     * Everything about a block, asked at once. For the survey alone, which asks every block of a pack by name in a run
      * of its own: each question is guarded, because here it is asked of blocks the rules would never have put it to.
      * A throw gives the answer that keeps a block out.
      */
@@ -325,7 +325,7 @@ public interface BlockFacts {
         return new Dump(name, material, shape, slab, cube, opaque, keepsAt, vanillaClass, subtypes);
     }
 
-    /** A block's facts as plain values: written by the census, read from a golden file, and game-free. */
+    /** A block's facts as plain values: written by the survey, read from a golden file, and game-free. */
     final class Dump implements BlockFacts {
 
         private final String name;

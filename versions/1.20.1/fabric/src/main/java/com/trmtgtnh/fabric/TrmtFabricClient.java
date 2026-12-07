@@ -40,11 +40,11 @@ public final class TrmtFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        // The enabled resource packs' data files after every resource reload from now on (W3 spec 2.2); each block-atlas
-        // stitch reads them itself as it begins, the first one included.
+        // The enabled resource packs' data files after every resource reload from now on; each block-atlas stitch
+        // reads them itself as it begins, the first one included.
         com.trmtgtnh.client.PackData.start();
-        // No relay of a tamper's left-click here (0.9.227, spec RL19): Fabric API at this version sends the dig itself when
-        // the attack callback's answer accepts it - read from its interaction module's jar - so the relay 1.16.5 needs
+        // No relay of a tamper's left-click here (0.9.227): Fabric API at this version sends the dig itself when the
+        // attack callback's answer accepts it - read from its interaction module's jar - so the relay 1.16.5 needs
         // (FabricEvents.sendClickToServer, for Fabric API 0.42, which sends nothing) sent every click twice. A stray
         // single click on reinforced ground then armed the take-off and took a level at once.
         FabricClientChannel.open();
@@ -65,8 +65,8 @@ public final class TrmtFabricClient implements ClientModInitializer {
         // The ghost's model, swapped in after baking, as on Forge - see GhostModelProvider.
         ModelLoadingPlugin.register(new GhostModelProvider());
 
-        // Distant Horizons' far terrain told what a worn square looks like (0.9.229 W6 T16), only where that mod is
-        // loaded: the plugin is the one class that names it, and a game without it never loads that class. See DhPlugin.
+        // Distant Horizons' far terrain told what a worn square looks like (0.9.229), only where that mod is loaded:
+        // the plugin is the one class that names it, and a game without it never loads that class. See DhPlugin.
         if (net.fabricmc.loader.api.FabricLoader.getInstance()
             .isModLoaded("distanthorizons")) {
             com.trmtgtnh.fabric.dh.DhPlugin.register();
@@ -108,8 +108,8 @@ public final class TrmtFabricClient implements ClientModInitializer {
         // are tinted through ItemTints - its stand-in for a null set was refused by Fabric API, which allows one set).
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(started -> com.trmtgtnh.client.gui.ItemTints.use(started.itemColors));
 
-        // A fluid's still texture, for the settings screen's picture of a fluid with no bucket (0.9.228, spec 3.3):
-        // Fabric API's fluid render handler names its sprites, the still one first. Asked with no world and no square,
+        // A fluid's still texture, for the settings screen's picture of a fluid with no bucket (0.9.228): Fabric
+        // API's fluid render handler names its sprites, the still one first. Asked with no world and no square,
         // which a handler that reads them answers by throwing, and the screen then draws nothing for that fluid.
         com.trmtgtnh.client.gui.SettingsPictures.useStillTextures(fluid -> {
             net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandler handler =
@@ -147,19 +147,19 @@ public final class TrmtFabricClient implements ClientModInitializer {
         }
 
         // A chunk arriving in the client's world with a record already held is queued, as the 1.7.10 edition's
-        // chunk load does (spec PT18).
+        // chunk load does.
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents.CHUNK_LOAD
             .register((level, chunk) -> ClientSide.chunkLoaded(chunk.getPos().x, chunk.getPos().z));
 
-        // The client logged in to a server, as the game handles its login (Fabric's JOIN, at the end of handleLogin) - a
-        // proxy moving it to another server included, which reaches no tick without a world: the last server's protocol
-        // is forgotten before this one's rules name its own (review R30, 0.9.229, TrmtNetwork.joinedServer).
+        // The client logged in to a server, as the game handles its login (Fabric's JOIN, at the end of handleLogin)
+        // - a proxy moving it to another server included, which reaches no tick without a world: the last server's
+        // protocol is forgotten before this one's rules name its own.
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN
-            .register((handler, sender, client) -> com.trmtgtnh.network.TrmtNetwork.joinedServer());
+            .register((handler, sender, client) -> com.trmtgtnh.client.ClientSide.joinedServer());
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.level == null || client.player == null) {
-                if (left) {
+                if (left || ClientSide.visitAborted(client.getConnection() != null)) {
                     left = false;
                     ClientSide.leaveWorld();
                 }

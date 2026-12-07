@@ -22,7 +22,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 /**
- * Real glow on worn ground in 1.7.10 (Xep, 2026-11-15): each face the renderer draws for a worn ghost is drawn a second
+ * Real glow on worn ground in 1.7.10: each face the renderer draws for a worn ghost is drawn a second
  * time with its glow picture, where it has one - end stone's late purple cracks and the nether's ash flecks - lit at
  * the brighter of the glow's light and the world's.
  *

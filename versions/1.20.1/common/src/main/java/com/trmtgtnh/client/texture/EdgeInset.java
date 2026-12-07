@@ -6,9 +6,8 @@ package com.trmtgtnh.client.texture;
  * <p>
  * A face drawn with coordinates exactly on its sprite's edge samples the picture beside it in the atlas wherever a
  * pixel's centre falls on the face's edge: the GPU's interpolation carries the coordinate a hair past the edge, and
- * the nearest texel there is the neighbour's. Found on 2026-11-16 in the 1.12.2 rotation photographs: the harness's
- * camera put one block edge exactly on a row of pixel centres, and that one-pixel row carried another picture's texels
- * in every field, grey across worn nether bricks where Xep circled it. Vanilla's own faces from 1.14 on are pulled in
+ * the nearest texel there is the neighbour's. When a quad edge lands exactly at a pixel centre, it can pick up
+ * another picture's texels, visible as a grey seam across worn nether bricks. Vanilla faces from 1.14 on are pulled in
  * by a shrink ratio for this; these quads are this mod's, so they are pulled in here.
  *
  * <p>

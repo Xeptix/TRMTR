@@ -40,7 +40,7 @@ public final class ErosionChain {
      */
     private static volatile Map<SurfaceFamily, short[]> own = emptyChains();
 
-    /** A chunk's records were last placed on this mod's own chains: every save from before 0.9.229 W5 says so. */
+    /** A chunk's records were last placed on this mod's own chains: every save from before 0.9.229 says so. */
     public static final byte PLACED_OWN = 0;
 
     /** A chunk's records were last placed on Faithful Mode's chains. */
@@ -51,7 +51,7 @@ public final class ErosionChain {
 
     /**
      * The chains of blocks a data file gives a list of their own (trmtr-api, a families entry's {@code wearsThroughTo};
-     * W3 T9), by base and list as written. Each is built from the settings in force the first time a block on it is
+     * ), by base and list as written. Each is built from the settings in force the first time a block on it is
      * asked about, and all are dropped at every {@link #rebuild}, so a block's own chain is always built from the same
      * settings as the family chains beside it. Records hold states, never indexes, so a block whose chain changes keeps
      * its record and is placed again on the new chain ({@link Chain#reseatIndex}).
@@ -84,7 +84,7 @@ public final class ErosionChain {
 
     /**
      * Which chains records are placed on now: Faithful Mode's while the chains in force are its, this mod's own
-     * otherwise (Codex review R17). A chunk whose records were placed on the other is placed again, whole, by
+     * otherwise. A chunk whose records were placed on the other is placed again, whole, by
      * {@link #placeAcross}, before anything reads it.
      */
     public static byte placing() {
@@ -114,7 +114,7 @@ public final class ErosionChain {
             FamilySettings settings = TrmtConfig.family(family);
             if (settings == null || !settings.enabled) continue;
 
-            // Faithful Mode wears grass, dirt and sand along the original mod's own chains, step for step (0.9.229 W5,
+            // Faithful Mode wears grass, dirt and sand along the original mod's own chains, step for step (0.9.229,
             // spec 2.2). A table rather than the builder below, because the original wears grass through to level
             // earth, and the builder only ever reaches the material underneath by sinking into it.
             if (FaithfulChains.wears(family)) {
@@ -152,7 +152,7 @@ public final class ErosionChain {
     /**
      * The chain a block follows: its family's, or, when a data file gives the block a {@code wearsThroughTo} of its
      * own,
-     * that list's (trmtr-api, W3 T9). Built as the family's is - the family's own run on its face, its depth and layers
+     * that list's (trmtr-api). Built as the family's is - the family's own run on its face, its depth and layers
      * -
      * with the block's list for what the ground shows as it sinks, held to the same switches and the same rules as a
      * family's list ({@link #honoured}); an empty list ({@code "none"} in the file) sinks as itself. Faithful Mode's
@@ -189,12 +189,12 @@ public final class ErosionChain {
     /**
      * What a block's own list wears through to as the settings stand: the same rules {@code TrmtConfig.wearsThroughTo}
      * holds a family's list to. The player's switches first (the player beats data): grass's own switch for a grass
-     * block, none for a sculk block, whose list answers to itself as sculk's does (0.9.229, W4), and the wholesale
+     * block, none for a sculk block, whose list answers to itself as sculk's does (0.9.229), and the wholesale
      * switch for every other; then the block's own family, a family without stages and one switched off are passed
      * over, and a family named twice counts once.
      */
     static List<SurfaceFamily> honoured(SurfaceFamily base, SurfaceFamily[] through) {
-        // Sculk's own list answers to itself, as its family's list does (TrmtConfig.wearsThroughTo; 0.9.229, W4).
+        // Sculk's own list answers to itself, as its family's list does (TrmtConfig.wearsThroughTo; 0.9.229).
         if (base == SurfaceFamily.GRASS ? !TrmtConfig.grassWearsThroughToDirt
             : base != SurfaceFamily.SCULK && !TrmtConfig.wearThroughToOtherSurfaces) {
             return Collections.emptyList();
@@ -211,7 +211,7 @@ public final class ErosionChain {
 
     /**
      * The lists data files give blocks of their own, by the family those blocks wear as, published by the edition's
-     * surface table each time it is built or a server's is held (W3 T9). Each family a list names is remembered for
+     * surface table each time it is built or a server's is held. Each family a list names is remembered for
      * the session as one its blocks may have been worn into ({@link #canEverShow}).
      */
     public static void ownLists(Map<SurfaceFamily, List<SurfaceFamily[]>> byFamily) {
@@ -282,7 +282,7 @@ public final class ErosionChain {
      * Keeps this mod's own chains as the player's settings build them, for a record worn along one of them to be
      * placed by {@link #reseatIndex} once Faithful Mode has replaced it. Called by the edition's Faithful Mode before
      * it writes its own numbers into the live settings, which is the last moment the player's are there to build from
-     * (0.9.229 W5; Codex review R15). Kept once per settings read with Faithful Mode on, so they are the player's
+     * . Kept once per settings read with Faithful Mode on, so they are the player's
      * numbers as that read found them.
      */
     public static void keepOwn() {
@@ -529,7 +529,7 @@ public final class ErosionChain {
      * up and replaced with something else.
      *
      * <p>
-     * A block of the family may have a list of its own from a data file (W3 T9), so every family such a list has named
+     * A block of the family may have a list of its own from a data file, so every family such a list has named
      * this session counts too, whether or not the block's list still names it: ground worn on a block's own chain is
      * still that ground when a data read changes or takes away the list, as a family's is when its list is switched
      * off. A list taken away before this session began is not known here; the engine's reseat still keeps such a rut by
@@ -563,7 +563,7 @@ public final class ErosionChain {
      * Except across Faithful Mode's switch, which swaps one whole chain for another of a different shape rather than
      * reshaping one: there a record is placed by how far along its run it was. The original wears grass through to
      * level earth, this mod only by sinking, so by depth and layer alone grass worn to bare earth under Faithful Mode
-     * went back to turf when it was switched off (0.9.229 W5; Codex review R15). A record whose state is on the chain
+     * went back to turf when it was switched off. A record whose state is on the chain
      * the switch replaced - the original's while it is off, this mod's own while it is on - goes to the same fraction
      * of the new one.
      */
@@ -573,7 +573,7 @@ public final class ErosionChain {
 
     /**
      * @param byDepth whether a rut showing a surface no list known now names is still placed by its depth, at the
-     *                deepest this chain reaches if it reaches no deeper (W3 T9; Codex review of T9): a block's list
+     *                deepest this chain reaches if it reaches no deeper: a block's list
      *                taken away between two sessions leaves its ruts showing a surface nothing names any more, and a
      *                rut is only ever made by wearing that very square, so its depth is kept rather than the record
      *                read as another surface's. Ground with no depth is still asked whether it can be this ground's.
@@ -622,7 +622,7 @@ public final class ErosionChain {
     }
 
     /**
-     * Where a record placed on one set of chains goes on the chains now in force (Codex review R17): its index on the
+     * Where a record placed on one set of chains goes on the chains now in force: its index on the
      * chain it was placed on, as the same fraction of this base's chain now, rounded to the nearest step. Read from the
      * chunk's own word of which chains that was ({@code ChunkErosionData.placedOn}), so a state both chains hold -
      * grass layers 0 to 4, dirt layers 1 to 4 at no depth - is read on the chain it was earned on and keeps its
@@ -671,7 +671,7 @@ public final class ErosionChain {
     /**
      * Whether the ground a step is made of prices it rather than what it shows: as {@code wearPaceFollowsTheGround}
      * says, except on a chain of Faithful Mode's. The original draws every eroded block's threshold from its own
-     * vanilla block's range, so worn grass that has become bare earth wears at dirt's price (0.9.229 W5, spec 2.2:
+     * vanilla block's range, so worn grass that has become bare earth wears at dirt's price (0.9.229:
      * six draws from grass's range to bare earth, four from dirt's to the coarse end).
      */
     private static boolean followsTheGround(SurfaceFamily base) {
@@ -743,7 +743,7 @@ public final class ErosionChain {
     }
 
     /**
-     * One chain as a block follows it: its family's, or the block's own (trmtr-api, W3 T9;
+     * One chain as a block follows it: its family's, or the block's own (trmtr-api;
      * {@link ErosionChain#of(SurfaceFamily, SurfaceFamily[])}). Asked everything the family-keyed readers above are
      * asked, with the same answers on a family's chain, so a caller that knows the block asks the block's chain and
      * nothing else changes. The family stays the family: its settings price, cap and heal every step, as on the

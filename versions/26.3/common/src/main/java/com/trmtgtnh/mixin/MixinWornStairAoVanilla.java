@@ -22,8 +22,7 @@ import com.trmtgtnh.block.BlockGhostStair;
  * one alone, {@code !solidRender || getLightDampening() == 0}, both kept at no square, and the worn stair's ghost keeps
  * the whole cell as its shape and fifteen as the light it stops (BlockGhost's per-state answers), so every worn stair
  * shaded the faces beside it as a solid cube would: the through yard's worn stairs drew about two luma darker on 26.3
- * Fabric and NeoForge without Sodium than on 26.2, where the same real stairs draw alike (the stairlight part,
- * 2026-11-19). The asker holds no square to ask with, and none is needed: the worn stair's ghost is painted only over a
+ * Fabric and NeoForge without Sodium than on 26.2, where the same real stairs draw alike (the stairlight part). The asker holds no square to ask with, and none is needed: the worn stair's ghost is painted only over a
  * stair (BlockGhost.litState), and no stair is a solid cube at its square ({@link BlockGhostStair#solidRenderAt}), so
  * light passes it everywhere, as it passes the real stair. Every other state keeps the game's answer.
  *

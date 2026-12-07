@@ -21,12 +21,12 @@ import java.util.regex.Pattern;
 import com.trmtgtnh.util.UpdateCheck;
 
 /**
- * A world's wear backups (0.9.229; docs/goals/0.9.229-wear-backup-spec.md, "Backups"): what each is called, what its
+ * A world's wear backups: what each is called, what its
  * manifest says, which go when there are too many or they take too much room, and when the next is due. Portable, the
  * same file in every edition; the edition makes the files and asks this which to make and which to delete.
  *
  * <p>
- * Every choice here is Xep's (2026-11-15): one backup five minutes after the server or world starts when the last is
+ * Every choice here is one backup five minutes after the server or world starts when the last is
  * older than the interval, then one every interval of play, 6 hours and 5 kept by default ("Boot + every 6h"); one
  * before a mod update and one before a command that clears wear in bulk; a disk limit per world, 256 MB by default and
  * configurable, past which the oldest go - never the newest, and never the one taken before a mod update.
@@ -243,7 +243,7 @@ public final class WearBackupSet {
     /**
      * The backups that may not be deleted: the newest; the newest taken before a mod update, because it is the one copy
      * of the wear as the version before this one left it; and the newest taken before a restore, which its undo stands
-     * on, until another restore takes its place or seven days of play have gone by (Xep's choice, after phase 1).
+     * on, until another restore takes its place or seven days of play have gone by.
      *
      * @param played the world's play now, in ticks ({@link State#played})
      */

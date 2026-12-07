@@ -68,9 +68,9 @@ public final class WthitTooltip implements IWailaPlugin {
         registrar.body(new Ground(false), BlockGhost.class);
         registrar.body(new Ground(true), Block.class);
         registrar.body(new Golem(), EntityGolemOfWays.class);
-        // A worn square is named for the block it covers, as 1.7.10's Waila names it from the covered block's stack
-        // (spec GF14). WTHIT's core takes the icon from the pick-block stack already, but writes the name and the mod
-        // from the stand-in itself, at priority 900; these run after it and put the covered block's in their place.
+        // A worn square is named for the block it covers, as 1.7.10's Waila names it from the covered block's stack.
+        // WTHIT's core takes the icon from the pick-block stack already, but writes the name and the mod from the
+        // stand-in itself, at priority 900; these run after it and put the covered block's in their place.
         registrar.head(new Named(), BlockGhost.class);
         registrar.tail(new Named(), BlockGhost.class);
         registrar.addConfig(TOGGLE, true);
@@ -98,7 +98,7 @@ public final class WthitTooltip implements IWailaPlugin {
         }
     }
 
-    /** A worn square's name and mod lines, written as the block it stands in for's (spec GF14). */
+    /** A worn square's name and mod lines, written as the block it stands in for's. */
     private static final class Named implements IBlockComponentProvider {
 
         @Override

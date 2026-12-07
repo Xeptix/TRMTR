@@ -20,11 +20,13 @@ import com.trmtgtnh.surface.SurfaceRegistry;
  * the rest of their block ({@code ns:name[half=top]}; FORMAT.md, "Block selectors").
  *
  * <p>
- * Wear sets are filed by block and a place in that block's row of sixteen ({@link StateFiling}), the places metadata
- * fills on the older editions and nothing filled from 1.13 on. So a state set apart takes one of those places for each
- * different family and look among a block's states: place nought is the block's own, as it always was, and a drawing
- * square asks its covered state for its place here. Sixteen places is the same number of different pictures a block has
- * on 1.7.10 and 1.12.2; a block that asks for more says so once and its extra states draw the block's own.
+ * Wear sets are filed by block and a place in that block's row ({@link StateFiling#builder(int)}): on the older
+ * editions a row of sixteen that metadata fills, and here a row of {@link #PLACES} that nothing filled from 1.13 on. So
+ * a state set apart takes one of those places for each different family and look among a block's states: place nought
+ * is the block's own, as it always was, and a drawing square asks its covered state for its place here. Up to 1.0.1 the
+ * row was sixteen, the number of different pictures a block has on 1.7.10 and 1.12.2, and a block with more than sixteen
+ * different looks among its states, such as a stair given one per facing and shape, drew the rest as itself (1.0.2,
+ *). A block that asks for more than {@link #PLACES} says so once and its extra states draw the block's own.
  *
  * <p>
  * Surveyed once as a stitch begins, on the render thread, from each state's answer as {@link BlockLooks#of(BlockState)}
@@ -34,8 +36,8 @@ import com.trmtgtnh.surface.SurfaceRegistry;
  */
 public final class StateSets {
 
-    /** The places in a block's row. */
-    static final int PLACES = 16;
+    /** The places in a block's row: sixteen up to 1.0.1, the number metadata has. */
+    static final int PLACES = 256;
 
     /** One different family and look among a block's states, past its own. */
     static final class Variant {

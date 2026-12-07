@@ -153,7 +153,7 @@ public final class OreRecipes {
             Recipe<?> made = plain.apply(id);
             ShapelessRecipe loose = (ShapelessRecipe) made;
             // The group as given, not loose.getGroup(), which Fabric keeps on the client only - and this runs as
-            // the server builds its recipes. Found by tools/server_safe.py on 2026-10-07.
+            // the server builds its recipes. Found by tools/server_safe.py.
             return new RecipeDraught(id, band, loose.getResultItem(), loose.getIngredients(), brew);
         };
     }

@@ -2,7 +2,7 @@ package com.trmtgtnh.original;
 
 /**
  * How hard one step wears grass, dirt, sand and leaves under Faithful Mode, by the original mod's own rules
- * (docs/goals/0.9.229-w5-spec.md, 2.3; docs/goals/0.9.229-w5-original.md, section 5).
+ *
  *
  * <p>
  * The original wears only for two kinds of walker. A player adds {@code player} to the square stood on, times

@@ -85,7 +85,7 @@ public final class ErosionStore {
 
     /**
      * What places a loaded chunk's records on the chains in force when they were last placed on the others (Faithful
-     * Mode switched while the chunk was loaded, or while it was saved; Codex review R17). A seam for the same reason as
+     * Mode switched while the chunk was loaded, or while it was saved). A seam for the same reason as
      * {@link CatchUp}: the store does not reach for the engine.
      */
     public interface Placing {
@@ -241,8 +241,7 @@ public final class ErosionStore {
     }
 
     /**
-     * A chunk's data, its records first placed on the chains in force when they were last placed on the others (Codex
-     * review R17): Faithful Mode was switched while the chunk was loaded, or while it was saved. Every way to a loaded
+     * A chunk's data, its records first placed on the chains in force when they were last placed on the others : Faithful Mode was switched while the chunk was loaded, or while it was saved. Every way to a loaded
      * chunk's records passes here, so nothing reads one of its records before the whole chunk is placed, and a record
      * is never placed twice. One comparison when nothing has switched.
      */

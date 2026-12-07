@@ -62,6 +62,12 @@ public class GuiWearTable extends Screen {
     private int cursor; // which block in each family's cycle is showing
     private int cycleTicks;
     private int scroll; // pixels the body is scrolled down
+    private SurfaceFamily photographFamily;
+
+    public GuiWearTable focusForPhotograph(SurfaceFamily family) {
+        photographFamily = family;
+        return this;
+    }
 
     public GuiWearTable(Screen parent) {
         // A screen carries its own name at this version; the heading's key is handed over so the
@@ -154,6 +160,8 @@ public class GuiWearTable extends Screen {
 
     @Override
     public void tick() {
+        // A harness photograph is taken after the rows would have cycled: hold each on the road block it opens with.
+        if (photographFamily != null) return;
         if (++cycleTicks >= WearIcons.CYCLE_TICKS) {
             cycleTicks = 0;
             cursor++;
@@ -256,6 +264,7 @@ public class GuiWearTable extends Screen {
         for (int i = 0; i < rows.length; i++) {
             int rowY = vTop - scroll + i * ROW_H;
             if (rowY + ROW_H < vTop || rowY > vBottom) continue; // off-screen, skip
+            if (rows[i] == photographFamily) fill(pose, cl - 4, rowY, cl + QX[3] + 2, rowY + ROW_H - 1, 0x557E9933);
             drawRow(rows[i], cl, rowY, server, (i & 1) == 1);
         }
 
@@ -437,7 +446,7 @@ public class GuiWearTable extends Screen {
             case TAINT:
             case SCULK:
             case CLOUD:
-                // No vanilla block of this game is any of them (0.9.229, W4 T17; sculk and cloud, W4): a row with none
+                // No vanilla block of this game is any of them (0.9.229, sculk and cloud): a row with none
                 // of its own detected shows nothing rather than another family's block.
                 return null;
             default:

@@ -180,7 +180,7 @@ public class BlockIconArrayEntry extends GuiEditArrayEntries.StringEntry {
 
     /**
      * Whether a line's block threw when it was drawn, and so is never drawn again - asked by the mod's own screen's
-     * list page, which draws through {@link #drawIcon} as these rows do (spec CF60).
+     * list page, which draws through {@link #drawIcon} as these rows do.
      */
     static boolean broken(String key) {
         return BROKEN.contains(key);

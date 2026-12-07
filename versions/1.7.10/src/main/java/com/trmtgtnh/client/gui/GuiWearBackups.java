@@ -20,7 +20,7 @@ import com.trmtgtnh.server.WearBackups;
 import com.trmtgtnh.util.MainThread;
 
 /**
- * The restore screen (0.9.229; docs/goals/0.9.229-wear-backup-spec.md, "The restore screen"), opened from the settings
+ * The restore screen, opened from the settings
  * screen's header in single player: the world's wear backups newest first, each with its date, size and chunk count;
  * under them a line saying what restoring the chosen one would change; and Restore, Undo restore and Done. A restore
  * and an undo go to the world's own server, on its thread, which says what it did in chat.
@@ -82,7 +82,7 @@ public class GuiWearBackups extends GuiScreen {
     public void initGui() {
         canvas = new SettingsCanvas(mc, width, height);
         backups = new java.util.ArrayList<WearBackupSet.Backup>();
-        // The mirror first, where it holds the wear: the newest copy there is (Xep, after phase 1).
+        // The mirror first, where it holds the wear: the newest copy there is.
         if (WearBackups.get()
             .mirrorHolds()) {
             backups.add(new WearBackupSet.Backup(com.trmtgtnh.erosion.WearRestore.LATEST, 0L, "mirror", "", 0L, 0, 0L));

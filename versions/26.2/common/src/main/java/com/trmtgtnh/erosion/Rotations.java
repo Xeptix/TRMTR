@@ -11,7 +11,7 @@ package com.trmtgtnh.erosion;
  * than a repeating pattern.
  *
  * <p>
- * The pick changed in 0.9.229 (Xep, 2026-11-16: "Yes, replace it", docs/goals/0.9.229-rotation-spec.md). Until then
+ * The pick changed in 0.9.229 (0.9.229). Until then
  * it was upstream's hash, {@code (x * 1619) ^ (z * 31337)} folded by shifts and a mask, and because the shift and the
  * mask distribute over an exclusive or, its answer was x's part exclusive-or z's part: every row was another row with
  * its turns relabelled, so a path laid along a row repeated its neighbours' sequence, and one neighbour pair in four

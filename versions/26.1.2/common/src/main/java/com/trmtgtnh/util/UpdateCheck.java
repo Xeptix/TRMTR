@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
  * edition, so it is written once and held identical by the drift check.
  *
  * <p>
- * Asked for on 2026-10-07 and planned in {@code docs/UPDATE-NOTICE-PLAN.md}: a player who can update
+ * Asked for and planned in {@code docs/UPDATE-NOTICE-PLAN.md}: a player who can update
  * the mod is told, as they join, when a newer release exists for the edition they are running. The
  * newest version of each edition is one line in {@code latest.properties} at the root of the public
  * repository, which the release tools write; a server reads it once a launch, and again when an answer
@@ -35,7 +35,7 @@ import java.util.regex.Pattern;
  * anybody's chat.
  *
  * <p>
- * <strong>Each stage reads its own line</strong> (Xep, 2026-10-08). A project may publish builds at a stage
+ * <strong>Each stage reads its own line</strong>. A project may publish builds at a stage
  * before a release - {@code 1.0.0-alpha.2}, {@code 0.9.231-nightly.20261008}, {@code 1.0.0-beta.1} - or hold
  * one edition of a release at a stage, {@code 0.9.230-alpha} beside {@code 0.9.230}. A jar reads
  * {@code <edition>.<stage>} for the least stable stage in its own name, which the release tools keep at the
@@ -56,7 +56,7 @@ import java.util.regex.Pattern;
  * to supporters first as {@code 0.9.220-snapshot.2} (or {@code 1.0.0-alpha.2-snapshot.1}), and become public
  * days later. That jar counts as just below the build it previews: {@code 0.9.220} published is an update
  * for it, {@code 0.9.219} is not. Only the exact grammar gets this; anything else after the version is still
- * a development build. TRMT names its early builds snapshots from 2026-10-08; {@code -early.} is read too,
+ * a development build. TRMT names its early builds snapshots from; {@code -early.} is read too,
  * because it was the name before. The file itself never names an early build, so early testers are told at
  * the same moment as everybody else.
  *
@@ -83,7 +83,7 @@ public final class UpdateCheck {
 
     /**
      * Where a jar from 0.9.227 reads the file when {@link #ADDRESS} does not answer: the copy attached to the newest
-     * full release (Xep chose it, 2026-10-15), a different GitHub service from the raw one, so one outage no longer
+     * full release, a different GitHub service from the raw one, so one outage no longer
      * silences every jar. Read only after the first address fails, and only when no test address is set.
      *
      * <p>
@@ -129,8 +129,7 @@ public final class UpdateCheck {
 
     /**
      * How long an answer is trusted before an eligible join asks again, and how often a running server reads the file
-     * again and tells everyone online who can update: eight hours, three times a day (0.9.221; Xep, 2026-10-09: "make
-     * the text post on a 8h schedule, so 3 times a day if the server stays running that long"). A day until then.
+     * again and tells everyone online who can update: eight hours, three times a day (0.9.221). A day until then.
      */
     public static final long STALE_AFTER_MS = 8L * 60L * 60L * 1000L;
 
@@ -150,7 +149,7 @@ public final class UpdateCheck {
     static final String[] EARLY_WORDS = { "snapshot", "early" };
 
     /**
-     * Whether a pre-release player hears of newer builds at their stage (Xep, 2026-10-08: yes) - read from
+     * Whether a pre-release player hears of newer builds at their stage - read from
      * the stage's own line - or only of releases.
      */
     static final boolean BY_STAGE = true;
@@ -163,7 +162,7 @@ public final class UpdateCheck {
 
     /**
      * What a jar's line is followed by for the newest build that changed that jar: {@code 1.7.10-forge.relevant}
-     * (0.9.221; Xep, 2026-10-09). Every edition moves its number with every release, so {@code <edition>} alone
+     * (0.9.221). Every edition moves its number with every release, so {@code <edition>} alone
      * says a release is out, not that it changes anything in this jar. A file without the line yet - every one
      * before 0.9.221 - counts every newer build as relevant, as before.
      */
@@ -188,8 +187,7 @@ public final class UpdateCheck {
 
     /**
      * What a line giving a build's brief change sentence starts with: {@code says.0.9.222=Snow settles on worn paths
-     * again.}, or for one edition {@code says.0.9.222.1.12.2-forge=...} (0.9.221; Xep, 2026-10-09: "a very brief
-     * message explaining what the update does").
+     * again.}, or for one edition {@code says.0.9.222.1.12.2-forge=...} (0.9.221).
      *
      * <p>
      * <strong>The one place the file supplies words</strong>, which until 0.9.221 it never could, so they are held
@@ -259,7 +257,7 @@ public final class UpdateCheck {
         public final long at;
 
         /**
-         * Whether the build this jar is has been marked bad (Xep, 2026-10-08): then {@link #newer} is the build to
+         * Whether the build this jar is has been marked bad: then {@link #newer} is the build to
          * use instead - which may be older - and the notice says the running one has known issues.
          */
         public final boolean bad;
@@ -372,8 +370,8 @@ public final class UpdateCheck {
     }
 
     /**
-     * {@link #start(String, String, String, Map, Runnable)} with the edition keys in the order they are asked (0.9.228;
-     * Xep, 2026-10-20: the edition key from the running game): the running game's first, then the build's own, so a
+     * {@link #start(String, String, String, Map, Runnable)} with the edition keys in the order they are asked
+     * (0.9.228): the running game's first, then the build's own, so a
      * jar on a game version the file does not name yet - a hotfix out after the release - still reads its build's
      * line rather than falling silent. The first key whose line the file holds answers.
      */
@@ -496,7 +494,7 @@ public final class UpdateCheck {
             return new Answer(null, mine, "the line for " + line + " is not a version, so nothing is shown", now);
         }
         if (compare(newest, mine) <= 0) {
-            // Nothing newer - but this very build may have been marked bad since it went out (Xep, 2026-10-08):
+            // Nothing newer - but this very build may have been marked bad since it went out:
             // then the file names the build to use instead, `bad.<this build>=<that build>`, and the player is
             // told so. A newer build, the fix, is offered by the line above before this is ever asked.
             String better = early == null ? newestFor(body, BAD + mine) : null;
@@ -516,7 +514,7 @@ public final class UpdateCheck {
                 now);
         }
         // Newer - but does it change this jar? An early build is always told when the build it previews is out;
-        // otherwise the newest build that changed this jar must be newer than this one (Xep, 2026-10-09), or the
+        // otherwise the newest build that changed this jar must be newer than this one, or the
         // player hears of it only with general.updateNoticeReleases at all, and the server's log says so.
         String changed = newestFor(body, line + RELEVANT);
         boolean relevant = early != null || changed == null || !trusted(changed) || compare(changed, mine) > 0;
@@ -621,8 +619,7 @@ public final class UpdateCheck {
      * {@link #ADDRESS} and then beside {@link #FALLBACK}, and the whole file - as every jar before 0.9.228 reads it -
      * when neither answers or the one that does holds no line of this edition's. The release tools write each
      * edition's file from the whole one, so they always agree; an edition's own file is small and no other edition's
-     * lines can crowd it (Xep, 2026-10-20: "we should be able to mark everything as needed and not overflow older
-     * jars"). A test address is read alone, as before.
+     * lines can crowd it. A test address is read alone, as before.
      */
     static String fetchFor(String address, String edition) throws IOException {
         return fetchFor(address, edition, ADDRESS, FALLBACK);

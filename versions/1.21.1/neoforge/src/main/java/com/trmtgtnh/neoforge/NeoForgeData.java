@@ -14,12 +14,11 @@ import net.neoforged.neoforgespi.locating.IModFile;
 import com.trmtgtnh.dataload.DataFiles;
 
 /**
- * Where NeoForge's mods are, for the data read (W3 spec 2.10: "1.21.1: as 1.20.1, plus NeoForge's mod list"; task T4,
- * carried in T19): each file NeoForge loaded mods from, once, with the mod ids it holds and the one root its resources
+ * Where NeoForge's mods are, for the data read (as 1.20.1's, plus NeoForge's mod list): each file NeoForge loaded mods from, once, with the mod ids it holds and the one root its resources
  * are read from, {@code SecureJar.getRootPath} - the root of the union file system FML 4 reads every mod through, which
  * holds a jar's inside or a development run's class and resource folders together. securejarhandler 3.0.8's root;
  * {@code ForgesRootPathListsTest} holds that it lists a jar and two folders. Never the parent of a {@code findResource}
- * (W3's found entry for R1's Forge fix).
+ * (a fix made in 0.9.229).
  *
  * <p>
  * And which of the game's packs are NeoForge's own packs of its mods' files, so the packs read passes them over, each

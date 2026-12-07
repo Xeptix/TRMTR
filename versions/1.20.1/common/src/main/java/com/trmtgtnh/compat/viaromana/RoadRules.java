@@ -3,8 +3,7 @@ package com.trmtgtnh.compat.viaromana;
 import com.trmtgtnh.erosion.ErosionState;
 
 /**
- * The arithmetic of the Via Romana support, apart from the game and from Via Romana (0.9.228; Xep's decision of
- * 2026-10-20, docs/goals/0.9.228-decisions.md in the 1.7.10 tree, "Via Romana").
+ * The arithmetic of the Via Romana support, apart from the game and from Via Romana (0.9.228).
  *
  * <p>
  * Three answers, one per part of the decision, each a pure function of the numbers handed in so the suite asks them

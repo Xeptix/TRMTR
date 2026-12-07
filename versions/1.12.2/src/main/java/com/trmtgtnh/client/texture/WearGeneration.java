@@ -270,7 +270,7 @@ final class WearGeneration {
      * that thread's alone, and what a worker is handed is a sprite to call {@code compose} on and its source.
      */
     /**
-     * The pictures already made, for one pass (1.0.1, W3: {@link WearPictureCache}): the cache, what every key starts
+     * The pictures already made, for one pass (1.0.1,: {@link WearPictureCache}): the cache, what every key starts
      * from (the mod's version), and each source's own key, made once a source however many sprites share it. This
      * edition keeps the composed pixels, which its install takes as it takes a composed picture's.
      */
@@ -410,7 +410,7 @@ final class WearGeneration {
          * @param batch the most pictures composed at once, the one asked for included, and so the most that wait
          * @param pools makes the pool, at the first batch that wants one
          */
-        /** The pictures already made, asked before anything is composed; null composes everything (1.0.1, W3). */
+        /** The pictures already made, asked before anything is composed; null composes everything (1.0.1). */
         private final Cached cached;
 
         Ahead(List<WearSprite> order, int batch, Supplier<ExecutorService> pools) {

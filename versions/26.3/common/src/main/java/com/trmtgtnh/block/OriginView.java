@@ -9,7 +9,7 @@ import net.minecraft.world.level.material.FluidState;
 
 /**
  * The world with one square handed back to the block a ghost stands in for - the 1.7.10 edition's class of the same
- * name, carried in 0.9.222 for the questions a ghost now passes on (spec GF12, GF15).
+ * name, carried in 0.9.222 for the questions a ghost now passes on.
  *
  * <p>
  * A covered block asked about itself through the real world would find the ghost at its own square, and a block that

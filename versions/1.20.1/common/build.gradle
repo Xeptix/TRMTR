@@ -32,7 +32,7 @@ dependencies {
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     // The jar Forge 47 reads every mod through, for the one test that lists the path shape it gives
-    // (ForgesRootPathListsTest, W3 T18): a listing that finds nothing is silent, so it is tried on the real thing.
+    // (ForgesRootPathListsTest): a listing that finds nothing is silent, so it is tried on the real thing.
     testImplementation('cpw.mods:securejarhandler:2.1.10') { transitive = false }
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
@@ -59,14 +59,10 @@ test {
         .withPropertyName('theSourceTheseTestsRead')
         .withPathSensitivity(PathSensitivity.RELATIVE)
 
-    // The census goldens DetectionReplayTest puts through the rules (W4 spec 3.2, T10, as 1.16.5's T9). They live in the
-    // 1.7.10 tree's docs/census, which this tree has no copy of. tools/census.py --diff names the folder with
-    // -Dtrmt.census on Gradle's command line, and a -D there reaches Gradle and not the test worker, so it is handed on
-    // here. With none given, the trees this checkout's sibling.properties leads to are followed, a few at most, to the
-    // first that holds docs/census: this tree's sibling is 1.7.10 itself, so an ordinary suite run replays them too.
-    // Either way the goldens are inputs, or a changed golden would leave this task up to date and unread. With neither,
-    // the test says so and skips. Its replay is written to this tree's build/census-replay, where census.py reads it,
-    // not to this module's: the tests run in common/.
+    // Replay fixtures are task inputs so a fixture edit invalidates the cached test result.
+    // Forward an explicit fixture directory to the test worker. Otherwise look in sibling
+    // checkouts. The replay test skips when it cannot find fixtures and writes any results
+    // under the root build directory so they can be compared across editions.
     def census = System.getProperty('trmt.census') ?: (rootProject.findProperty('trmt.census') ?: null)
     def tree = rootProject.projectDir
     for (int hop = 0; hop < 3 && census == null && tree != null; hop++) {
@@ -116,5 +112,5 @@ if (sibling.exists()) {
     }
 }
 
-// The build stamp the wear picture cache keys a development build by (t14).
+// The build stamp the wear picture cache keys a development build by.
 apply from: rootProject.file("gradle/trmtr-build-stamp.gradle")

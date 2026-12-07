@@ -57,7 +57,7 @@ import com.trmtgtnh.item.ModItems;
  * The tree belongs to the pack, so a pack update that replaces {@code config/amazingtrophies} takes
  * this folder with it. That is self-healing rather than a problem: the fingerprint goes too, and the
  * next launch writes everything again.
- * 
+ *
  * <p>
  * <strong>The file shape here is the other edition's and is unverified on 1.12.2.</strong> Every
  * other part of this is: the folder is written the same way, the fingerprint still says what was

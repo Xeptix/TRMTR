@@ -16,7 +16,7 @@ import net.minecraft.world.level.Level;
 import com.trmtgtnh.server.ServerEvents;
 
 /**
- * Bone meal mends a worn patch (spec WD40 to WD43); see {@link ServerEvents#boneMealed}.
+ * Bone meal mends a worn patch (to); see {@link ServerEvents#boneMealed}.
  *
  * <p>
  * This loader has no bone meal event, so the hook sits where Forge fires its own: at the head of {@code growCrop}, which

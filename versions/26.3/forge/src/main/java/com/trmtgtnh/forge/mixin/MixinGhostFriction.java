@@ -13,7 +13,7 @@ import com.trmtgtnh.block.BlockGhost;
 
 /**
  * How slippery a worn square is, and its hitting and breaking dust, asked by the names Forge gives those questions
- * (0.9.227; spec GF17 and GF19).
+ * (0.9.227).
  *
  * <p>
  * <strong>Found carrying the mod to 26.1.2</strong>: the shared ghost answers the three questions under the names

@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
  *
  * <p>
  * The 1.7.10 screen does this with {@code BlockIconArrayEntry} and {@code MobIconArrayEntry}, rows in
- * Forge's array editor (spec CF60). This screen is Cloth's, decided on 2026-10-10 to stay Cloth's, and
+ * Forge's array editor. This screen is Cloth's and
  * Cloth's own string list makes its rows through a constructor argument nothing outside it can
  * reach. So this is Cloth's list with its own rows: the same text field Cloth draws, moved right by an
  * icon's width, and the icon in the gap. Everything else - adding, removing, resetting, the save -
@@ -51,6 +51,11 @@ public final class IconListEntry extends AbstractTextFieldListListEntry<String, 
     @Override
     public IconListEntry self() {
         return this;
+    }
+
+    /** The kind of picture each line draws. */
+    ConfigLayout.Icons kind() {
+        return kind;
     }
 
     /** One line: Cloth's text field, and the picture of what it names. */

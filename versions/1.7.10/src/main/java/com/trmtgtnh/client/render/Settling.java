@@ -99,9 +99,9 @@ public final class Settling {
      * under it and lowered again, so the shape a click finds comes down with the picture (0.9.223).
      *
      * <p>
-     * Xep, 2026-10-10, on the outline floating above settled snow: "lower it as long as the actual hitbox lowers with
-     * it, otherwise players may struggle to break it intentionally." Raising the ray rather than lowering the block's
-     * bounds leaves those bounds alone - one static object read by the integrated server's own thread - and answers for
+     * The outline and hit test must lower together so players can target settled snow. Raising the ray keeps the
+     * block's
+     * shared bounds stable for the integrated server thread and works for
      * a block of any shape, its own ray test included. The outline is lowered in {@link #outline} by the same test, so
      * the two cannot part: wherever this lowers a hit, that lowers the box drawn round it, and nowhere else.
      */

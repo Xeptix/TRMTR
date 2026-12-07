@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Wear travels with the block a piston moves (Xep, 2026-11-08: "Wear travels").
+ * Wear travels with the block a piston moves.
  *
  * <p>
  * A record is kept by position, so a block pushed or pulled off its square used to land with no record and leave its

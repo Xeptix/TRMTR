@@ -15,7 +15,7 @@ import com.trmtgtnh.Trmt;
 import com.trmtgtnh.item.ModAchievements;
 
 /**
- * The {@code trmtgtnh:settings} condition on NeoForge (0.9.228, BP30, BP33; Xep: "Match 1.7.10"): an advancement file
+ * The {@code trmtgtnh:settings} condition on NeoForge (0.9.228): an advancement file
  * loads only with every switch it names on, as 1.7.10 registers an achievement only for what the pack can reach.
  * NeoForge's {@code ServerAdvancementManager} reads a file's {@code neoforge:conditions} list and skips the file when one
  * fails ("Skipping loading advancement {} as its conditions were not met"); each is dispatched by its {@code type} to

@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.trmtgtnh.client.render.TranslucentOrder;
 
 /**
- * Where a buffer's faces were last sorted from (0.9.229, G17): see {@link TranslucentOrder}. The game's chunk builder
+ * Where a buffer's faces were last sorted from (0.9.229): see {@link TranslucentOrder}. The game's chunk builder
  * and its re-sort both end a chunk's blending pass in {@code sortVertexData}, handed the camera as it stood; that is
  * noted on the buffer, and forgotten when the buffer is begun again, so a buffer that was not sorted this time says
  * nothing rather than what the last chunk it held said.

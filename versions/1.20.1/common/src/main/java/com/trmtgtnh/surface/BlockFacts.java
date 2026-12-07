@@ -9,8 +9,8 @@ import net.minecraft.world.level.block.SandBlock;
 import net.minecraft.world.level.block.SlabBlock;
 
 /**
- * Every input {@link Detection} has, behind one interface (W4 spec 3.2), so the rules can be asked of a live block in a
- * game or of a line of a golden file with no game.
+ * Every input {@link Detection} has, behind one interface, so the rules can be asked of a live block in a game
+ * or of a line of a golden file with no game.
  *
  * <p>
  * <strong>{@link #of} asks a block only what the rules reach, when they reach it.</strong> {@link Detection#classify}
@@ -21,10 +21,9 @@ import net.minecraft.world.level.block.SlabBlock;
  * stop a game that starts today. So no question here is guarded that was not guarded before, and what used to stop the
  * game still does.
  *
- * <p>
- * {@link #dump} is the opposite and only the census calls it: everything, of every block, written down as {@link Dump}
- * for the golden file, each question guarded because nothing else is asking it. {@link #parse} reads that back with no
- * game, which is what {@code DetectionReplayTest} replays.
+ * <p> {@link #dump} is the opposite and only a block survey calls it: everything, of every block, written down
+ * as {@link Dump} for the golden file, each question guarded because nothing else is asking it. {@link #parse}
+ * reads that back with no game, which is what {@code DetectionReplayTest} replays.
  *
  * <p>
  * <strong>The material is {@link MaterialKind}.</strong> This game has no {@code Material}: the kind is what 1.16.5's
@@ -173,7 +172,7 @@ public interface BlockFacts {
 
         @Override
         public SurfaceShape shape() {
-            // By class alone: detection classifies before any data is published (W3 T6, as 1.12.2 and 1.7.10).
+            // By class alone: detection classifies before any data is published.
             return SurfaceShape.ofClass(block.defaultBlockState());
         }
 
@@ -220,10 +219,10 @@ public interface BlockFacts {
     }
 
     /**
-     * Everything about a block, asked at once. For the census alone, which asks every block of a pack by name in a run
-     * of its own: each question that reaches a block's own code is guarded, because here it is asked of blocks the
-     * rules would never have put it to. A throw gives the answer that keeps a block out. Whether it keeps state is a
-     * class's answer and cannot throw at this version, so it is not guarded.
+     * Everything about a block, asked at once. For a block survey alone, which asks every block of a pack by name
+     * in a run of its own: each question that reaches a block's own code is guarded, because here it is asked of
+     * blocks the rules would never have put it to. A throw gives the answer that keeps a block out. Whether it
+     * keeps state is a class's answer and cannot throw at this version, so it is not guarded.
      */
     static Dump dump(Block block, String name) {
         BlockFacts asked = of(block, name);
@@ -294,7 +293,7 @@ public interface BlockFacts {
         return new Dump(name, material, shape, slab, cube, opaque, keeps, vanillaClass, never);
     }
 
-    /** A block's facts as plain values: written by the census, read from a golden file, and game-free. */
+    /** A block's facts as plain values: written by a block survey, read from a golden file, and game-free. */
     final class Dump implements BlockFacts {
 
         private final String name;

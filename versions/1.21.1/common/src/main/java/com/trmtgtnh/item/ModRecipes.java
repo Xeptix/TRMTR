@@ -100,13 +100,11 @@ public final class ModRecipes {
     /**
      * The hand tamper, one recipe per material the pack can supply.
      *
-     * <p>
-     * Two grips, a shaft, a flat sole. The shape was picked by taking an occupancy census of
-     * every literal recipe in all 233 jars of the pack. This mask appears in five of them and in
-     * nothing vanilla or Forge registers, and all five want a non-stick item in the top corners
-     * and three different items along the bottom - so no grid can satisfy both, and nothing here
-     * can shadow or be shadowed. The mask is also its own mirror, so the mirrored orientation
-     * needs no separate argument.
+     * <p> Two grips, a shaft, a flat sole. The shape was picked by taking an occupancy a block survey of every
+     * literal recipe in all 233 jars of the pack. This mask appears in five of them and in nothing vanilla or
+     * Forge registers, and all five want a non-stick item in the top corners and three different items along the
+     * bottom - so no grid can satisfy both, and nothing here can shadow or be shadowed. The mask is also its own
+     * mirror, so the mirrored orientation needs no separate argument.
      */
     private static void registerTampers() {
         if (ModItems.gradedTamper() == null) return;
@@ -165,11 +163,10 @@ public final class ModRecipes {
     /**
      * The chunk tamper: a ring of the grade's own material around a tamper of that same material.
      *
-     * <p>
-     * Collision-proof by construction rather than by census. The centre slot holds an item only
-     * this mod registers, so no recipe anywhere in any pack can match this shape - which is a far
-     * better guarantee than checking two hundred jars and hoping. It also reads correctly: a
-     * chunk tamper is a tamper with a great deal more of the same metal behind it.
+     * <p> Collision-proof by construction rather than by a block survey. The centre slot holds an item only this
+     * mod registers, so no recipe anywhere in any pack can match this shape - which is a far better guarantee than
+     * checking two hundred jars and hoping. It also reads correctly: a chunk tamper is a tamper with a great deal
+     * more of the same metal behind it.
      *
      * <p>
      * The centre has to be the <em>matching</em> tamper, and enforcing that needs
@@ -657,11 +654,11 @@ public final class ModRecipes {
      */
     /**
      * The Golem guide's earth under the harder recipe: the compressed block, or plain dirt where the pack has none
-     * (0.9.228, BP20; Xep: "Dirt when missing"). The harder recipe only ever adds to the plain one, and the guide's
-     * earth is the one ingredient it swaps rather than adds - so with the enhancements on and no compressed block the
-     * guide lost its dirt altogether and came out cheaper than the plain one, which at this version, where
-     * {@link #compressed} always answers nothing, was every pack. The other harder ingredients only add, and are left
-     * to skip a missing block as they always have.
+     * (0.9.228). The harder recipe only ever adds to the plain one, and the guide's earth is the one ingredient it
+     * swaps rather than adds - so with the enhancements on and no compressed block the guide lost its dirt
+     * altogether and came out cheaper than the plain one, which at this version, where {@link #compressed} always
+     * answers nothing, was every pack. The other harder ingredients only add, and are left to skip a missing block
+     * as they always have.
      */
     static ItemStack orDirt(ItemStack compressed) {
         return compressed == null || compressed.isEmpty() ? new ItemStack(net.minecraft.world.level.block.Blocks.DIRT)

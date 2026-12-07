@@ -60,7 +60,7 @@ public final class ClientRules {
         // Whether snow and carpet settle is the server's now (0.9.223), and it decides the footing as well as the
         // picture: the set both read is made again from what was just held.
         com.trmtgtnh.erosion.PhysicalDecay.markSettlingBlocks();
-        // Faithful Mode is the server's for the visit (0.9.229 W5, spec 2.7): where its switch is not the one this
+        // Faithful Mode is the server's for the visit (0.9.229): where its switch is not the one this
         // client wears by, the settings are read again, which writes Faithful Mode's numbers in or gives the player's
         // back, and builds the server's chains. Leaving reads the file with the rules released, so its own switch.
         boolean faithfulMoved = ServerRules.faithfulMoved();
@@ -105,7 +105,7 @@ public final class ClientRules {
     }
 
     /**
-     * Takes a server's rules for this player's own settings (0.9.229; Xep, 2026-11-18), at join and whenever the
+     * Takes a server's rules for this player's own settings (0.9.229), at join and whenever the
      * server's list changes. Nothing is taken in a world of one's own: the host's settings are its own. Where anything
      * held moved, the settings are read again with the rules in and acted on as the settings screen's Done is, so a
      * setting that rebuilds the wear pictures asks for one rebuild, which a join's own rebuild shares; the file is not
@@ -212,7 +212,7 @@ public final class ClientRules {
         com.trmtgtnh.surface.ChainTable.Unwrapped sent;
         com.trmtgtnh.surface.StateTable.Unwrapped states;
         try {
-            // The states the server's files set apart, then the codec's table, with the blocks' own chains after it (W3 T9).
+            // The states the server's files set apart, then the codec's table, with the blocks' own chains after it.
             states = com.trmtgtnh.surface.StateTable.unwrap(bytes);
             bytes = states.table;
             sent = com.trmtgtnh.surface.ChainTable.unwrap(bytes);

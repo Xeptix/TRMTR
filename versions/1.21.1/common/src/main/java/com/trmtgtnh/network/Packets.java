@@ -28,18 +28,17 @@ import java.util.function.Supplier;
  * between editions of the same mod.
  *
  * <p>
- * <strong>Nothing is reserved any more.</strong> Seventeen belonged to {@code PacketAirSwing}, the
- * one message this port deferred, and it has arrived - so every id from nought to twenty is the
- * message the other editions give it, which is what the numbering was kept for. Twenty-one is the ports' own
- * (RL19, 0.9.229), the same number in each of them; 1.7.10 has no need of it. Twenty-two and twenty-three are the
- * client rules' ask and answer (0.9.229), 1.7.10's twenty-one and twenty-two moved up one past it.
+ * <strong>Nothing is reserved any more.</strong> Seventeen belonged to {@code PacketAirSwing}, the one message
+ * this port deferred, and it has arrived - so every id from nought to twenty is the message the other editions
+ * give it, which is what the numbering was kept for. Twenty-one is the ports' own, the same number in each of
+ * them; 1.7.10 has no need of it. Twenty-two and twenty-three are the client rules' ask and answer (0.9.229),
+ * 1.7.10's twenty-one and twenty-two moved up one past it.
  *
  * <p>
  * The golem's was the find worth recording: its send had already landed and its entry had not, so
  * every typed coordinate would have been refused by the channel as an unknown message. Nothing
  * noticed, because nothing had opened that screen yet - which is the whole argument for the screen
  * spike that did.
- *
  */
 public final class Packets {
 
@@ -259,8 +258,8 @@ public final class Packets {
                 PacketSurfaceTable::new,
                 new PacketSurfaceTable.Handler(),
                 To.CLIENT));
-        // The one message the ports carry that 1.7.10 has no need of (RL19, 0.9.229): its client sends one
-        // left-click a press, and these send one a tick held, so the client says where a press begins.
+        // The one message the ports carry that 1.7.10 has no need of: its client sends one left-click a press, and
+        // these send one a tick held, so the client says where a press begins.
         list.add(
             at(
                 21,
@@ -289,6 +288,9 @@ public final class Packets {
                 PacketClientSettingsCopy::new,
                 new PacketClientSettingsCopy.Handler(),
                 To.SERVER));
+        // A server's wear patterns, for every visitor that reads them. 1.7.10 numbers it 23, where it has no
+        // tamper_press; here it follows client_settings_copy, the same number in every port.
+        list.add(at(24, "patterns", PacketPatterns.class, PacketPatterns::new, new PacketPatterns.Handler(), To.CLIENT));
 
         return Collections.unmodifiableList(list);
     }

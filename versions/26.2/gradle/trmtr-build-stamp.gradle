@@ -1,6 +1,5 @@
-// The build's stamp, which the wear picture cache keeps a development build's pictures under (t14, Xep 2026-11-22:
-// "Fix that so it's based off version + snapshot when indev"). The same file in every edition, applied to the project
-// whose resources go into the jar.
+// The build's stamp, which the wear picture cache keeps a development build's pictures under. The same file in every
+// edition, applied to the project whose resources go into the jar.
 //
 // A build stamped with its name through VERSION - a snapshot's jars, a release's - writes an empty stamp: its version
 // already says which build it is, and its jar stays the same for the same source. Any other build is a development

@@ -288,7 +288,7 @@ public class ModelGolemOfWays extends net.minecraft.client.model.EntityModel<Ent
     @Override
     public void renderToBuffer(com.mojang.blaze3d.vertex.PoseStack pose,
         com.mojang.blaze3d.vertex.VertexConsumer into, int light, int overlay, int color) {
-        // The tint is passed on to every part, the mantle and the crown too (0.9.228; Xep: "Faint"). It is how an
+        // The tint is passed on to every part, the mantle and the crown too (0.9.228). It is how an
         // invisible golem a player may see - a spectator, or a player on its team - is drawn faint: from 1.21 the base
         // renderer hands one packed color, 654311423 (0x26FFFFFF, an alpha of 0.15), and picks the translucent render
         // type for it, as 1.7.10's RendererLivingEntity.renderModel draws such a mob at 0.15. Drawn through the

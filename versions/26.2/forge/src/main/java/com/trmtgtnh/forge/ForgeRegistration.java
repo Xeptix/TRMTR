@@ -70,7 +70,7 @@ public final class ForgeRegistration {
     }
 
     /**
-     * The condition each advancement file loads on, {@code trmtgtnh:settings} (0.9.228, spec BP30, BP33): see
+     * The condition each advancement file loads on, {@code trmtgtnh:settings} (0.9.228): see
      * {@link ForgeAdvancementSettings}. Its own registry's turn, as every other here.
      */
     @SubscribeEvent

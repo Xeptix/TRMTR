@@ -16,11 +16,10 @@ import com.trmtgtnh.config.TrmtConfig;
  * it is installed and {@code client.settingsScreen} asks for it (0.9.228).
  *
  * <p>
- * <strong>Cloth is optional from 0.9.228</strong> (Xep, 2026-10-20: "If the user has it, it uses those (i.e Cloth),
- * otherwise it falls back to our own in-house screen"). Until then this edition required it on both loaders, because
- * Forge's own config screen was gone at this version and Cloth was the one library on both. Every way to the settings
- * comes through here: each loader's mod list ({@code TrmtForge}'s config factory, {@code FabricModMenu}), {@code /trmt
- * config}, the key, and the Options-screen button.
+ * <strong>Cloth is optional from 0.9.228</strong>. Until then this edition required it on both loaders,
+ * because Forge's own config screen was gone at this version and Cloth was the one library on both. Every way
+ * to the settings comes through here: each loader's mod list ({@code TrmtForge}'s config factory, {@code
+ * FabricModMenu}), {@code /trmt config}, the key, and the Options-screen button.
  *
  * <p>
  * Cloth is asked for by its own class rather than by its mod id, because the id is spelled differently on each loader
@@ -29,13 +28,13 @@ import com.trmtgtnh.config.TrmtConfig;
  * loading it without them throws.
  *
  * <p>
- * <strong>There is no other screen without Cloth</strong> (spec 3.2, M14.5): Forge has no generic config screen at
- * 1.16.5 and Fabric has none. Then the toggle is not drawn on the own screen, and {@code client.settingsScreen}'s hover
+ * <strong>There is no other screen without Cloth</strong>: Forge has no generic config screen at 1.16.5 and
+ * Fabric has none. Then the toggle is not drawn on the own screen, and {@code client.settingsScreen}'s hover
  * says why ({@code toggle.none}).
  *
- * <p>
- * {@code -Dtrmt.config.ownScreen=true} opens the mod's own screen whatever the setting says, and
- * {@code -Dtrmt.config.otherScreen=true} Cloth's where it is installed - how the rig photographs both in one game.
+ * <p> {@code -Dtrmt.config.ownScreen=true} opens the mod's own screen whatever the setting says, and {@code
+ * -Dtrmt.config.otherScreen=true} Cloth's where it is installed - how the test installation photographs both
+ * in one game.
  */
 public final class ConfigScreens {
 
@@ -76,8 +75,21 @@ public final class ConfigScreens {
     }
 
     /**
-     * Whether there is another settings screen to switch to (spec M14.1, M14.5): Cloth's, where it is installed. With
-     * none, the own screen draws no toggle and the setting's hover says why.
+     * The words Cloth's screen names a setting by, or null where Cloth is not installed or the file has no such
+     * setting: how the harness finds a setting's row there, since a Cloth entry carries no key of its own.
+     */
+    public static String otherScreenWords(String category, String key) {
+        ConfigFile config = TrmtConfig.raw();
+        if (!clothInstalled() || config == null || !config.hasCategory(category)) return null;
+        ConfigFile.Setting setting = config.getCategory(category)
+            .get(key);
+        return setting == null ? null : ConfigScreen.named(setting)
+            .getString();
+    }
+
+    /**
+     * Whether there is another settings screen to switch to: Cloth's, where it is installed. With none, the own
+     * screen draws no toggle and the setting's hover says why.
      */
     public static boolean otherExists() {
         return clothInstalled();
@@ -89,9 +101,8 @@ public final class ConfigScreens {
     }
 
     /**
-     * The screen to switch to - the own one, or the other - over the same parent, the choice written into
-     * {@code client.settingsScreen} first (spec M14.2, M14.3; Xep: "We should be able to easily toggle between the old
-     * settings screen and our own"). Written at once and alone, not on the next Save: the next way in - the Options
+     * The screen to switch to - the own one, or the other - over the same parent, the choice written into {@code
+     * client.settingsScreen} first. Written at once and alone, not on the next Save: the next way in - the Options
      * button, the key, {@code /trmt config}, the mod list - reads it at its press, and a switch that waited for a
      * Save would be forgotten by everybody who switched and left. Without Cloth the other is the own screen again.
      */
@@ -182,12 +193,12 @@ public final class ConfigScreens {
         wayBackTo(screen, children, add);
     }
 
-    /** The way back's size: a 20 by 20 icon button, the game's own button height (spec M14.3, 3.2). */
+    /** The way back's size: a 20 by 20 icon button, the game's own button height. */
     static final int WAY_BACK = 20;
 
     /**
-     * The way back on Cloth's screen (spec M14.3, 3.2): a 20 by 20 icon button at its top right, in its title row - which
-     * Cloth leaves empty but for the title it draws in the middle, its tabs beginning 41 pixels down - placed where no
+     * The way back on Cloth's screen: a 20 by 20 icon button at its top right, in its title row - which Cloth
+     * leaves empty but for the title it draws in the middle, its tabs beginning 41 pixels down - placed where no
      * widget of Cloth's stands ({@link #wayBackSpot}). Only on the screen {@link ConfigScreen} built; a category's
      * folders are on the same screen there, so the way back is on every page of it.
      */

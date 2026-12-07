@@ -19,7 +19,7 @@ import com.trmtgtnh.surface.SurfaceFamily;
  * its family when it is made: its step sound and its slipperiness are set once, from {@code GhostLogic.stepSoundFor}
  * and {@code GhostLogic.slipperinessFor}. This edition has one ghost for every family, so the same answers are asked
  * per square instead, of the family the client's record there says the square is worn as - which is what the painter
- * of that edition chooses the stand-in by (0.9.222, spec GF10 and GF17).
+ * of that edition chooses the stand-in by (0.9.222).
  *
  * <p>
  * <strong>The two loaders reach it differently, and that is the whole of the difference.</strong> Forge asks a block
@@ -70,11 +70,11 @@ public final class GhostFamily {
             case ICE:
                 return SoundType.GLASS;
             case SCULK:
-                // Where nothing is recorded, its stand-in's sound (0.9.229, W4; the design's table 3.5): the
+                // Where nothing is recorded, its stand-in's sound (the design's table 3.5): the
                 // 1.7.10 edition gives gravel's, as Et Futurum's own sculk sound cannot be named without it.
                 return SoundType.SCULK;
             case CLOUD:
-                // Fluffy cloud's own, read from Twilight Forest's jar, and white wool's (0.9.229, W4).
+                // Fluffy cloud's own, read from Twilight Forest's jar, and white wool's (0.9.229).
                 return SoundType.WOOL;
             default:
                 return SoundType.GRAVEL;
@@ -87,7 +87,7 @@ public final class GhostFamily {
      *
      * <p>
      * The figure a square slides at past its covered block's family, or with nothing recorded under it; while it still
-     * wears as that block, {@link #slipperinessAt} asks the block itself (0.9.223, spec GF17).
+     * wears as that block, {@link #slipperinessAt} asks the block itself (0.9.223).
      */
     public static float slipperinessFor(SurfaceFamily family) {
         return family == SurfaceFamily.ICE ? 0.98F : 0.6F;
@@ -96,8 +96,7 @@ public final class GhostFamily {
     /**
      * How slippery a square is underfoot: the covered block's own figure while the square still wears as that block's
      * family - worn blue ice at blue ice's, a pack's scenery made of ice's material at its own - and the family's, the
-     * 1.7.10 edition's figure, past it or where nothing is recorded (0.9.223; Xep, 2026-10-10: worn blue ice slides at
-     * blue ice's own figure, "asked of the covered block"). The line is the tint's: a square worn into another
+     * 1.7.10 edition's figure, past it or where nothing is recorded (for example, worn blue ice uses blue ice's own friction). The line is the tint's: a square worn into another
      * family is that family's ground, and slides as it.
      */
     public static float slipperinessAt(Block ghost, BlockGetter world, BlockPos pos) {
@@ -183,6 +182,32 @@ public final class GhostFamily {
      * worn square, where the ghost's family's friction replaces whatever was read there. Everywhere else the value
      * passes through untouched.
      */
+    /**
+     * How much the ground slows an entity, with its feet's square and the square below given: vanilla's
+     * {@code Entity.getBlockSpeedFactor}, the block at the feet unless it is 1 and then the one below, asked of the
+     * covered block where a square is worn. Speed is a property of the block alone, asked with
+     * no square, and the one ghost answers 1 for every family, so a player crossed worn soul sand at full speed on their
+     * own machine, which works out their steps, while every mob on the real block stayed slow. Where neither square is
+     * worn the answer passes through untouched.
+     */
+    public static float speedFactorUnder(float asked, BlockGetter world, BlockPos feet, BlockPos below) {
+        Block atFeet = ghostAt(world, feet);
+        Block atBelow = ghostAt(world, below);
+        if (atFeet == null && atBelow == null) return asked;
+        BlockState here = coveredOr(atFeet, world, feet);
+        float own = here.getBlock()
+            .getSpeedFactor();
+        if (here.is(Blocks.WATER) || here.is(Blocks.BUBBLE_COLUMN) || own != 1.0F) return own;
+        return coveredOr(atBelow, world, below).getBlock()
+            .getSpeedFactor();
+    }
+
+    /** The block a square covers where it is worn, and the square's own block otherwise. */
+    private static BlockState coveredOr(Block ghost, BlockGetter world, BlockPos pos) {
+        BlockState covered = ghost == null ? null : GhostInherit.coveredAt(ghost, pos);
+        return covered != null ? covered : world.getBlockState(pos);
+    }
+
     public static float frictionOver(float asked, BlockGetter world, BlockPos pos) {
         Block ghost = ghostAt(world, pos);
         return ghost == null ? asked : frictionOf(ghost, world, pos);
@@ -191,7 +216,7 @@ public final class GhostFamily {
     /**
      * What a worn square looks like to anything that asks with the square in hand: the block it covers while it still
      * wears as that block's family, so worn grass is grass and a pack's own lawn is that lawn, and its family's stock
-     * block past that, so a track worn to earth is earth (W6 S1). The line is the slide's and the tint's: a square worn
+     * block past that, so a track worn to earth is earth. The line is the slide's and the tint's: a square worn
      * into another family is that family's ground.
      *
      * <p>
@@ -229,7 +254,7 @@ public final class GhostFamily {
      * A fallback that edition reaches by another road: its stand-in for a family is given that family's hardness,
      * material and harvest tool ({@code hardnessFor}, {@code materialFor}, {@code harvestToolFor}), and each of those is
      * this block's own - so a square whose covered block is not known breaks as its family's block, there and here
-     * (spec GF11, GF12). Snow is the snow block, as that edition's {@code Blocks.snow} is.
+     *. Snow is the snow block, as that edition's {@code Blocks.snow} is.
      */
     public static BlockState standIn(SurfaceFamily family) {
         switch (family) {
@@ -253,18 +278,18 @@ public final class GhostFamily {
                 return Blocks.ICE.defaultBlockState();
             case FLESH:
                 // No vanilla flesh: soul sand is the Nether floor it is all but a twin of, and its short box and
-                // drag (0.9.229, W4 T17; the 1.7.10 edition's vanillaCounterpart).
+                // drag (the 1.7.10 edition's vanillaCounterpart).
                 return Blocks.SOUL_SAND.defaultBlockState();
             case TAINT:
                 // No vanilla taint: mycelium, a living crust that spreads over the earth.
                 return Blocks.MYCELIUM.defaultBlockState();
             case SCULK:
-                // Vanilla's own from 1.19, the deep dark's skin (0.9.229, W4; the 1.7.10 edition's
+                // Vanilla's own from 1.19, the deep dark's skin (the 1.7.10 edition's
                 // vanillaCounterpart is obsidian, which only that edition and the two before 1.19 need).
                 return Blocks.SCULK.defaultBlockState();
             case CLOUD:
                 // No vanilla cloud: white wool is fluffy cloud's twin in all a ghost reports, as soft to dig, the
-                // same quiet sound, and as white (0.9.229, W4; the 1.7.10 edition's vanillaCounterpart).
+                // same quiet sound, and as white (the 1.7.10 edition's vanillaCounterpart).
                 return Blocks.WOOL.white().defaultBlockState();
             default:
                 return Blocks.DIRT.defaultBlockState();
@@ -273,7 +298,7 @@ public final class GhostFamily {
 
     /**
      * A family's own hardness where its stand-in's is not the real block's, or NaN: flesh 0.4 and crusted taint 1.75,
-     * read from Biomes O' Plenty's and Thaumcraft's jars, which no vanilla block shares (0.9.229, W4 T17; the 1.7.10
+     * read from Biomes O' Plenty's and Thaumcraft's jars, which no vanilla block shares (the 1.7.10
      * edition's GhostLogic.hardnessFor gives its ghosts those figures). Every other family's stand-in is its own
      * block, whose hardness is already the family's. Asked only where nothing is recorded under a square.
      */

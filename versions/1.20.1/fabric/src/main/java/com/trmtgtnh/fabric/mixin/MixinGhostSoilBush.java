@@ -12,8 +12,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import com.trmtgtnh.block.GhostInherit;
 
 /**
- * A sapling, a flower, grass, a crop - anything built on a bush - may stand on a worn square wherever it could stand on
- * the block the square covers (0.9.222, spec GF15).
+ * A sapling, a flower, grass, a crop - anything built on a bush - may stand on a worn square wherever it could
+ * stand on the block the square covers (0.9.222).
  *
  * <p>
  * A bush asks whether it may stand on the block below by identity - grass, dirt, farmland - and a ghost is none of

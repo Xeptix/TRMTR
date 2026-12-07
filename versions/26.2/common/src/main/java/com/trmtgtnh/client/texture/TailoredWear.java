@@ -5,7 +5,7 @@ package com.trmtgtnh.client.texture;
  * from a family it only resembles.
  *
  * <p>
- * Xep, 2026-11-12: "make 4 new wear patterns tailored to these families". Flesh, taint, sculk and cloud arrived wearing
+ * . Flesh, taint, sculk and cloud arrived wearing
  * smooth_dirt, crack_dirt, smooth_heavy and dirt_lite, each the nearest of the eleven looks then offered to what the
  * block does underfoot.
  * Nearest is not the same: a buffed rub reads as worn sand, not as something soft and wet that has been pressed, and a
@@ -169,12 +169,9 @@ public final class TailoredWear {
      * so the last of it is reached only at the very end of the run.
      *
      * <p>
-     * Xep, 2026-11-15, of the look as it first shipped: "the ending half is harder to tell apart, and it's like the
-     * wear tapers off too fast". Its blotches opened on a threshold that had reached nearly the whole face by two
-     * thirds of the way, so the blight stopped spreading and the last third barely moved. Shown a milder and a bolder
-     * remedy side by side, he chose the milder ("T aint A"): this, and the late features below. Above one, the
-     * spread is held back against taint's front-loaded curve; at 1.67 it would cancel that curve outright, which was
-     * the bolder one.
+     * Earlier blotches covered nearly the entire face by two thirds of the wear, leaving the last third nearly static.
+     * This exponent delays the spread against taint's front-loaded curve. An exponent of 1.67 would cancel that curve
+     * outright, so the pattern uses 1.35 and adds separate late features.
      */
     static final float TAINT_BLOT_LAG = 1.35f;
 
@@ -185,7 +182,7 @@ public final class TailoredWear {
      * Where the late features start, in eased wear: 0.77 is about 65% of the run on taint's curve (0.65 to the power
      * 0.6), the point at which the look as it first shipped had stopped changing. From here the main veins widen and
      * brighten and the deepest ground keeps sinking, so the contrast keeps climbing to the end instead of levelling
-     * off (Xep's milder choice of 2026-11-15, above).
+     * off.
      */
     static final float TAINT_LATE_START = 0.77f;
 
@@ -219,7 +216,7 @@ public final class TailoredWear {
      * because taint is not worn away but spoiled where it is trodden. The veins come first and the dark follows: early
      * on a few fibres cross an unchanged crust, and by the end they run across a crust gone nearly to its own shadow.
      * The blotches keep spreading to the very end, and over the last third the main veins widen and brighten while
-     * the deepest ground sinks further, so every step of the late run is its own picture (Xep, 2026-11-15).
+     * the deepest ground sinks further, so every step of the late run is its own picture.
      *
      * <p>
      * The fibres are a cell network of the kind the crack is built on ({@link WearCompositor#fractureField}), at its
@@ -380,9 +377,7 @@ public final class TailoredWear {
      * The share of the counted glints that never go out: about a fifth.
      *
      * <p>
-     * Xep, 2026-11-15: "I like how it wears but I want to add a glow effect like the new nether/end - it should keep a
-     * few of the sculk bits glowing that green-ish blue tint. So most of the 'stars' in the sculk texture go dim at
-     * full wear, but a few are still showing." Shown a tenth and a fifth side by side, he chose the fifth: eleven of
+     * Shown a tenth and a fifth side by side, he chose the fifth: eleven of
      * the fifty-three glints on vanilla's sixteen-pixel sculk. These survivors are also what a glow at night would
      * light ({@link #sculkSurvivors}), so a worn path keeps a few points of the deep dark's own color in the dark.
      */
@@ -419,7 +414,7 @@ public final class TailoredWear {
      * it is not is dull and grey.
      *
      * <p>
-     * A fifth of the glints never go out ({@link #SCULK_SURVIVE}; Xep, 2026-11-15). They dim only a little, and they
+     * A fifth of the glints never go out. They dim only a little, and they
      * are left out of the deadening altogether, so at the end of the run a few cyan points still stand on the grey.
      */
     public static int[] sculk(int[] source, int size, float progress, float strength, int seed) {
@@ -537,8 +532,8 @@ public final class TailoredWear {
     }
 
     /**
-     * The block and sky light, out of fifteen, sculk's glow is baked with: 7 is about 45% of full (Xep, 2026-11-15,
-     * "sculk B"), between the nether's ash and the end's cracks.
+     * The block and sky light, out of fifteen, sculk's glow is baked with: 7 is about 45% of full, between the nether's
+     * ash and the end's cracks.
      */
     public static final int SCULK_GLOW_LEVEL = 7;
 

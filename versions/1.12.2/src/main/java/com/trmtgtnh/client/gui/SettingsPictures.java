@@ -53,9 +53,9 @@ import com.trmtgtnh.item.ModLoot;
 import com.trmtgtnh.surface.SurfaceFamily;
 
 /**
- * This edition's answers about what the game has registered, for the settings screen's lists (spec Part 3.1, M3, M4,
- * Part 6): the shared {@link NameStatus.Lookup}, every list picture and how it is drawn, the names things go by, and
- * what each picker offers, gathered a slice a frame. The 1.7.10 edition's, asked of 1.12.2's game.
+ * This edition's answers about what the game has registered, for the settings screen's lists (Part 6): the shared
+ * {@link NameStatus.Lookup}, every list picture and how it is drawn, the names things go by, and what each picker
+ * offers, gathered a slice a frame. The 1.7.10 edition's, asked of 1.12.2's game.
  *
  * <p>
  * <b>Every answer is asked of the game the way the game's own reader asks it</b>, so the screen says what the game will
@@ -78,12 +78,12 @@ final class SettingsPictures {
 
     private SettingsPictures() {}
 
-    /** New block and item pictures a frame, and new mobs (spec Part 6, family A). */
+    /** New block and item pictures a frame, and new mobs (family A). */
     static final PictureBudget ITEMS = new PictureBudget(24);
 
     static final PictureBudget MOBS = new PictureBudget(2);
 
-    /** A frame's slice for gathering a picker's entries: 4 ms (Part 6, M4.5). */
+    /** A frame's slice for gathering a picker's entries: 4 ms (Part 6). */
     static final Slicer SLICE = new Slicer(4000000L, System::nanoTime);
 
     /** What each picker offers, gathered once a game session. */
@@ -221,7 +221,7 @@ final class SettingsPictures {
         }
     }
 
-    /** A mob, from a line of the mob list: itself turning, else its egg, else the generic egg (M3.4, C6). */
+    /** A mob, from a line of the mob list: itself turning, else its egg, else the generic egg (C6). */
     static final class Mob {
 
         final String line;
@@ -724,9 +724,9 @@ final class SettingsPictures {
     }
 
     /**
-     * A dimension's picture (0.9.228; Xep, from "Choose a dimension" in GT New Horizons: every row an empty frame): the
-     * vanilla three by their ground - grass, netherrack, end stone - and any other by the portal, so no dimension is
-     * drawn as an empty frame. The portal is the default for a mod's dimension, for Xep to change.
+     * A dimension's picture (0.9.228): the vanilla three by their ground - grass, netherrack, end stone - and any
+     * other by the portal, so no dimension is drawn as an empty frame. The portal is the default for a mod's
+     * dimension, and can be changed.
      */
     static Object dimensionPicture(Integer id) {
         int which = DimensionPictures.of(id);

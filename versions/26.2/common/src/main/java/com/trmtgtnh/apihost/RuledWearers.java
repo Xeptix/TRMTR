@@ -5,7 +5,7 @@ import java.util.Map;
 import com.trmtgtnh.util.MobWear;
 
 /**
- * Where a mod's {@code WearerRule} sits among the mob multiplier's rules (W3 spec 2.5; api/API.md, "WearerRule"):
+ * Where a mod's {@code WearerRule} sits among the mob multiplier's rules (api/API.md, "WearerRule"):
  * after TRMTR has worked out the mob's own multiplier from its group, and before the player's mob list is applied, so
  * the player's list still wins.
  *

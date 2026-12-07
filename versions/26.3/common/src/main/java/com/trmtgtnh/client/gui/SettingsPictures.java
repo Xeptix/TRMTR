@@ -45,8 +45,7 @@ import com.trmtgtnh.util.OldNames;
 import com.trmtgtnh.util.OreNames;
 
 /**
- * This edition's answers about what the game has registered, for the settings screen's lists (spec Part 3.2, M3, M4,
- * Part 6): the shared {@link NameStatus.Lookup}, every list picture and how it is drawn, the names things go by, and
+ * This edition's answers about what the game has registered, for the settings screen's lists: the shared {@link NameStatus.Lookup}, every list picture and how it is drawn, the names things go by, and
  * what each picker offers, gathered a slice a frame. The 1.7.10 edition's class of this name, asked of this game.
  *
  * <p>
@@ -75,7 +74,7 @@ public final class SettingsPictures {
 
     static final PictureBudget MOBS = new PictureBudget(4);
 
-    /** A frame's slice for gathering a picker's entries: 4 ms (Part 6, M4.5). */
+    /** A frame's slice for gathering a picker's entries: 4 ms (Part 6). */
     static final Slicer SLICE = new Slicer(4000000L, System::nanoTime);
 
     /**
@@ -130,7 +129,7 @@ public final class SettingsPictures {
         PickerList.Kind.class);
 
     /**
-     * A fluid's still texture, for the picture of a fluid with no bucket (spec 3.3): from 26.1 the game's own fluid
+     * A fluid's still texture, for the picture of a fluid with no bucket: from 26.1 the game's own fluid
      * models name it - {@code ModelManager.getFluidStateModelSet}, a fluid's model holding its still, flowing and
      * overlay materials - on every loader alike, so no loader hands anything over, where 1.20.1 and 1.21.1 asked each
      * loader's own fluid type or render handler (NeoForge's {@code IClientFluidTypeExtensions} names no texture from
@@ -198,7 +197,7 @@ public final class SettingsPictures {
         }
     }
 
-    /** A block with no item of its own, drawn by its particle texture (survey 2.3, spec 3.2). */
+    /** A block with no item of its own, drawn by its particle texture. */
     static final class Face {
 
         final Block block;
@@ -228,7 +227,7 @@ public final class SettingsPictures {
         }
     }
 
-    /** A mob, from a line of the mob list: itself turning, else its egg, else the generic egg (M3.4, C6). */
+    /** A mob, from a line of the mob list: itself turning, else its egg, else the generic egg (C6). */
     static final class Mob {
 
         final String line;
@@ -725,7 +724,7 @@ public final class SettingsPictures {
     /**
      * Every enchantment the game knows, as {registry name, the name HealingXp matches}: from 1.21 an enchantment is
      * data, held by the world's registries, so in a world they are the client's own (a pack's included); on the title
-     * screen, with no world, the game's built-in ones, by the keys {@code Enchantments} holds (spec 3.3: without a world
+     * screen, with no world, the game's built-in ones, by the keys {@code Enchantments} holds (without a world
      * the list is the built-in names only). The name matched is the translation key, {@code enchantment.minecraft.mending}
      * - what HealingXp reads off an enchantment's description, as the older editions' {@code getDescriptionId} answered.
      */
@@ -772,9 +771,9 @@ public final class SettingsPictures {
     }
 
     /**
-     * A dimension's picture (0.9.228; Xep, from "Choose a dimension" in GT New Horizons: every row an empty frame): the
+     * A dimension's picture (for rows that would otherwise show an empty frame): the
      * vanilla three by their ground - grass, netherrack, end stone - and any other by the portal, so no dimension is
-     * drawn as an empty frame. The portal is the default for a mod's dimension, for Xep to change.
+     * drawn as an empty frame. The portal is the default for a mod's dimension, until a more specific image is available.
      */
     static Object dimensionPicture(Integer id, String name) {
         int which = DimensionPictures.of(id != null ? id : NameStatus.vanillaDimensionId(name));

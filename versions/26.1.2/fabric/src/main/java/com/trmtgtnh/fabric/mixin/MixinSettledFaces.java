@@ -38,7 +38,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public abstract class MixinSettledFaces {
 
     // Optional, as the 1.7.10 edition's cosmetic hooks are: its loss costs a picture, where a required one that a
-    // pack's renderer had moved would stop the game from starting (0.9.222, spec SU21).
+    // pack's renderer had moved would stop the game from starting (0.9.222).
     @Inject(
         method = "shouldRenderFace(Lnet/minecraft/client/renderer/block/BlockAndTintGetter;"
             + "Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;Lnet/minecraft/core/BlockPos;)Z",

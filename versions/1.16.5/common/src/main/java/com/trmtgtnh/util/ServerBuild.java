@@ -1,8 +1,7 @@
 package com.trmtgtnh.util;
 
 /**
- * Whether the server a client has joined runs an older build of this mod than the client does (0.9.228; Xep: "Add it,
- * every edition"), from the server tail of its rules.
+ * Whether the server a client has joined runs an older build of this mod than the client does, from the server tail of its rules.
  *
  * <p>
  * The server has always told an older client to update, from the protocol in the client's hello; nothing told a newer

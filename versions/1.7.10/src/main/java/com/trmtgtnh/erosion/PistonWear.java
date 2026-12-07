@@ -14,7 +14,7 @@ import com.trmtgtnh.network.TrmtNetwork;
 import com.trmtgtnh.surface.SurfaceRegistry;
 
 /**
- * Carries a record with the block 1.7.10's piston moves (Xep, 2026-11-08: "Wear travels"; {@link WearTravels}).
+ * Carries a record with the block 1.7.10's piston moves.
  *
  * <p>
  * The piston sets every moving block down the same way, pushed or pulled: the square it lands on becomes a moving

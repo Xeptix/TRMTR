@@ -270,9 +270,9 @@ public final class ConfigWords {
 
     /**
      * Save was pressed on the own screen, so what it wrote is saved and reloaded through the same deferred reload
-     * Cloth's screen saves through (spec CF49): saved at once, then reloaded on the server's thread wherever a server
+     * Cloth's screen saves through: saved at once, then reloaded on the server's thread wherever a server
      * runs, and on somebody else's server the path that tells the player, once a visit, that the server's numbers
-     * stood over their edit (spec CF38).
+     * stood over their edit.
      */
     static void saved() {
         com.trmtgtnh.config.ConfigReload.fromGuiDeferred();

@@ -59,7 +59,7 @@ public final class Stacks {
     public static void saveInto(ItemStack stack, HolderLookup.Provider registries, CompoundTag into) {
         if (stack == null || stack.isEmpty() || into == null) return;
         // From 1.20.5 save(registries, tag) hands back a new compound - the given one's fields with the stack's - and
-        // leaves the given one as it was. Until the first 1.21.1 game (2026-10-14) its answer was dropped here, so every
+        // leaves the given one as it was. Until the first 1.21.1 game its answer was dropped here, so every
         // stack in a golem's storage was written as its slot number alone, and lost on the next load.
         Tag written = stack.save(registries, into);
         if (written instanceof CompoundTag compound && compound != into) into.merge(compound);

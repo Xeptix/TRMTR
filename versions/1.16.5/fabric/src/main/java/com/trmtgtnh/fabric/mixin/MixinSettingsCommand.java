@@ -10,8 +10,7 @@ import net.minecraft.client.player.LocalPlayer;
 import com.trmtgtnh.client.gui.SettingsAccess;
 
 /**
- * {@code /trmt config} on the client: the line is caught as the player sends it, answered here, and never sent
- * (0.9.228; Xep, 2026-10-20: "/trmt config").
+ * {@code /trmt config} on the client: the line is caught as the player sends it, answered here, and never sent.
  *
  * <p>
  * <strong>Not Fabric API's client commands, though 0.42 has them.</strong> A client command named {@code trmt} answers

@@ -17,8 +17,7 @@ import com.trmtgtnh.Trmt;
 import com.trmtgtnh.fabric.mixin.BucketItemAccessor;
 
 /**
- * What a container holds, under Fabric: whatever Fabric API's fluid transfer API says it holds (0.9.228, RL13; Xep:
- * "Read the fluid storage").
+ * What a container holds, under Fabric: whatever Fabric API's fluid transfer API says it holds (0.9.228).
  *
  * <p>
  * The 1.7.10 edition pays a {@code fluid:} entry of {@code reinforce.materials} with any container holding at least a

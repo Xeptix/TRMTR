@@ -19,9 +19,9 @@ import com.trmtgtnh.surface.SurfaceFamily;
 /**
  * Forge's settings screen, for this mod: since 0.9.228 the other of two, opened where {@code client.settingsScreen}
  * says {@code other} ({@link ConfigScreens}); the mod's own, {@link WornPathScreen}, opens by default. Its one
- * addition is the way back (spec M14.3): an icon button at its top right, "TRMT's screen", which writes the choice and
- * opens the own screen over the same parent. On this top screen only - a category's own page is Forge's plain screen,
- * and its way back is Done, then the button.
+ * addition is the way back: an icon button at its top right, "TRMT's screen", which writes the choice and opens the
+ * own screen over the same parent. On this top screen only - a category's own page is Forge's plain screen, and its
+ * way back is Done, then the button.
  *
  * <p>
  * The client category comes first because it is the only part a player on someone else's
@@ -37,18 +37,21 @@ public class TrmtConfigGui extends GuiConfig {
     }
 
     /**
-     * Drops the projection the screen was editing.
+     * Says the projection the screen was editing has left the view.
      *
      * <p>
      * On Done the read-back has already taken it, through the config-changed event, and this finds
      * nothing. On Escape there is no event and nothing has been read back - which is what Escape
-     * means - so this is where the copy goes. Only ever called for this screen: the nested category
-     * screens Forge opens are plain {@code GuiConfig} and do not inherit it.
+     * means - so the copy reads nothing after this. But the game closes this screen too when a heading's
+     * page opens over it, and the page's Done comes back here: dropping the copy then left the top's Done
+     * nothing to read back, so no change made on any page was saved. The copy is kept until this screen is
+     * set up again ({@link #initGui}). Only ever called for this screen: the nested category screens Forge
+     * opens are plain {@code GuiConfig} and do not inherit it.
      */
     @Override
     public void onGuiClosed() {
         super.onGuiClosed();
-        ConfigAdapter.discard();
+        ConfigAdapter.left();
     }
 
     /** High enough not to collide with the ids Forge's own screen hands out. */
@@ -56,8 +59,11 @@ public class TrmtConfigGui extends GuiConfig {
     private static final int ID_WEAR = 9022;
     private static final int ID_BACK = 9023;
 
-    /** The way back's button: 20 by 20 at the top right, clear of Forge's title (spec 3.1). */
+    /** The way back's button: 20 by 20 at the top right, clear of Forge's title. */
     private GuiIconButton back;
+
+    /** The list this screen last made two rows shorter, kept with the changes on its pages until Done. */
+    private GuiConfigEntries shortened;
 
     /**
      * Offers these settings to the server.
@@ -73,8 +79,10 @@ public class TrmtConfigGui extends GuiConfig {
     @Override
     public void initGui() {
         super.initGui();
-        // The way back to the mod's own screen (spec M14.3), whether or not a world is open.
-        // Where nothing of this screen's own stands (0.9.228): its buttons, and any text field a pack's mod gave it.
+        // Back from a heading's page, or first shown: the copy the pages edit is this screen's again.
+        ConfigAdapter.back();
+        // The way back to the mod's own screen, whether or not a world is open. Where nothing of this screen's own
+        // stands (0.9.228): its buttons, and any text field a pack's mod gave it.
         int[] spot = ConfigScreens.wayBackSpot(widgetsOn(this), width, height);
         if (spot != null) {
             back = new GuiIconButton(ID_BACK, spot[0], spot[1], "toggle");
@@ -90,10 +98,20 @@ public class TrmtConfigGui extends GuiConfig {
         // protected bounds. The list takes its extent from this screen's height when it is
         // constructed, so borrowing the height for one line is the whole trick, and it uses
         // nothing that is not public API.
-        int realHeight = height;
-        height = realHeight - PUSH_ROW;
-        entryList = new net.minecraftforge.fml.client.config.GuiConfigEntries(this, mc);
-        height = realHeight;
+        //
+        // Only a list Forge has just made, though: this runs again each time a heading's page goes back here, and a
+        // list made anew then made each page anew with it, so every change on a page was gone before the top's Done
+        // could save it. A list kept is the one Forge has just sized to the whole screen, and is cut short again.
+        if (entryList != shortened) {
+            int realHeight = height;
+            height = realHeight - PUSH_ROW;
+            entryList = new net.minecraftforge.fml.client.config.GuiConfigEntries(this, mc);
+            height = realHeight;
+            shortened = entryList;
+        } else {
+            entryList.height = height - PUSH_ROW;
+            entryList.bottom = height - PUSH_ROW - 32;
+        }
 
         buttonList.add(
             new net.minecraft.client.gui.GuiButton(
@@ -183,7 +201,7 @@ public class TrmtConfigGui extends GuiConfig {
         com.trmtgtnh.network.TrmtNetwork.pushConfig(ConfigWords.asLines());
     }
 
-    /** The way back's hover: its name, then what it does (spec M14.3). */
+    /** The way back's hover: its name, then what it does. */
     @Override
     public void drawScreen(int mouseX, int mouseY, float partial) {
         super.drawScreen(mouseX, mouseY, partial);
@@ -218,7 +236,7 @@ public class TrmtConfigGui extends GuiConfig {
             TrmtConfigEntries.hoverEverySetting(
                 config.getCategory(name)
                     .getOrderedValues());
-            // Each heading's button named as the own screen's tab is (0.9.228; Xep, 2026-10-25, "Use the tab names"):
+            // Each heading's button named as the own screen's tab is (0.9.228):
             // Forge labels a category by its language key and falls back to the file's own lower-case name.
             String key = ConfigLayout.headingKey(name);
             if (key != null) config.getCategory(name)
@@ -229,6 +247,11 @@ public class TrmtConfigGui extends GuiConfig {
         // somebody who wants one should not have to walk past nine families to find it.
         if (config.hasCategory(com.trmtgtnh.config.Presets.CATEGORY)) {
             elements.add(new ConfigElement(config.getCategory(com.trmtgtnh.config.Presets.CATEGORY)));
+        }
+        // Faithful Mode's numbers straight after its switch (1.0.2): the own screen folds them into the presets
+        // tab, so Forge's, which has no folds, gives them their own heading beside it, its surfaces as its folders.
+        if (config.hasCategory(com.trmtgtnh.config.FaithfulProfile.CATEGORY)) {
+            elements.add(new ConfigElement(config.getCategory(com.trmtgtnh.config.FaithfulProfile.CATEGORY)));
         }
         // Client first: it is the setting a player is most likely here to change.
         elements.add(new ConfigElement(config.getCategory(TrmtConfig.CATEGORY_CLIENT)));
@@ -252,8 +275,7 @@ public class TrmtConfigGui extends GuiConfig {
         if (config.hasCategory(TrmtConfig.CATEGORY_WEATHER)) {
             elements.add(new ConfigElement(config.getCategory(TrmtConfig.CATEGORY_WEATHER)));
         }
-        // The six the file alone held until 0.9.228, after the rest as on the own screen's tabs (Xep, answering the
-        // spec's open question 3: "If there are settings missing then yeah we should add all categories there too").
+        // The six the file alone held until 0.9.228, after the rest as on the own screen's tabs.
         if (config.hasCategory(TrmtConfig.CATEGORY_GOLEM)) {
             elements.add(new ConfigElement(config.getCategory(TrmtConfig.CATEGORY_GOLEM)));
         }
@@ -280,6 +302,15 @@ public class TrmtConfigGui extends GuiConfig {
             }
         }
         return elements;
+    }
+
+    /** The same Forge client rows for a focused, read-and-save proof screen. */
+    public static List<IConfigElement> clientElementsForPhotograph() {
+        Configuration config = ConfigAdapter.project();
+        if (config == null) return new ArrayList<IConfigElement>();
+        net.minecraftforge.common.config.ConfigCategory client = config.getCategory(TrmtConfig.CATEGORY_CLIENT);
+        TrmtConfigEntries.hoverEverySetting(client.getOrderedValues());
+        return new ConfigElement(client).getChildElements();
     }
 
     /**
@@ -340,6 +371,11 @@ public class TrmtConfigGui extends GuiConfig {
             iconify(category.get("resistantBlocks"));
             iconify(category.get("repairBlocks"));
         }
+        // The plants Faithful Mode tramples, drawn as blocks as the own screen draws them (ConfigLayout.listKind).
+        String plants = com.trmtgtnh.config.FaithfulProfile.CATEGORY + Configuration.CATEGORY_SPLITTER + "vegetation";
+        if (config.hasCategory(plants)) iconify(
+            config.getCategory(plants)
+                .get("blocks"));
     }
 
     private static void iconify(Property property) {

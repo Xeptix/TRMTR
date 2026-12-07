@@ -76,11 +76,9 @@ public class ItemMagicTamper extends ItemChunkTamper {
      * client opens the screen, the server writes the authoritative stack - because the entity
      * name is the same on both and the screen needs it the instant it opens.
      *
-     * <p>
-     * Named by the entity's registry name - {@code minecraft:skeleton} - which the engine asks for first. Until
+     * <p> Named by the entity's registry name - {@code minecraft:skeleton} - which the engine asks for first. Until
      * 0.9.223 this wrote the short name the 1.7.10 edition's lists are keyed by, and a short name 1.11 split -
-     * {@code Skeleton} - is read as every kind it became, so stopping a skeleton stopped wither skeletons too (spec
-     * WH4; Xep, 2026-10-10: "Go with your recommendation", the registry name, as 1.16.5 writes it).
+     * {@code Skeleton} - is read as every kind it became, so stopping a skeleton stopped wither skeletons too.
      */
     @Override
     public boolean itemInteractionForEntity(ItemStack stack, EntityPlayer player, EntityLivingBase entity,
@@ -133,7 +131,7 @@ public class ItemMagicTamper extends ItemChunkTamper {
                 + TextFormatting.WHITE
                 + stepsOf(stack));
         // The mode it is set to, said as the chunk tamper says it: this tool takes the three unlocks best of all and
-        // its screen offers every mode, and until 0.9.222 nothing on it said which one was on (spec TA72).
+        // its screen offers every mode, and until 0.9.222 nothing on it said which one was on.
         addModeLines(stack, tooltip);
         // The two gesture lines that stood here are added again inside the expanded block below,
         // so holding Shift printed each of them twice. Dropped rather than removed from the

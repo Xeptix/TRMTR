@@ -154,9 +154,9 @@ public final class OreRecipes {
         return id -> {
             Recipe<?> made = plain.apply(id);
             ShapelessRecipe loose = (ShapelessRecipe) made;
-            // The group as given, not loose.getGroup(), which Fabric keeps on the client only - and this runs as
-            // the server builds its recipes. Found by tools/server_safe.py on 2026-10-07.
-            // A shapeless recipe's result needs no registry to read; 1.20 asks for one of every recipe all the same.
+            // The group as given, not loose.getGroup(), which Fabric keeps on the client only - and this runs as the
+            // server builds its recipes. Found by tools/server_safe.py. A shapeless recipe's result needs no
+            // registry to read; 1.20 asks for one of every recipe all the same.
             return new RecipeDraught(id, band, loose.getResultItem(net.minecraft.core.RegistryAccess.EMPTY),
                 loose.getIngredients(), brew);
         };

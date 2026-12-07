@@ -92,8 +92,8 @@ public final class ModBlocks {
     /**
      * Grass that stood short of its cell and has not sunk: hollow, so it draws as short as the block it covers,
      * and still a lawn - tinted, with its fringe and its earth wall. Until 0.9.223 such ground took the untinted
-     * sunken stand-in, the only one shaped shorter than a cube, so a grass slab was earth from its first wear;
-     * Xep called that a fault (2026-10-10, spec GS5). One for vanilla's grass top, one for any other turf, and a
+     * sunken stand-in, so a grass slab became earth at its first wear. There is one stand-in for vanilla grass,
+     * one for other turf, and a
      * window twin of each, registered after every other ghost so no earlier name moves.
      */
     public static Block ghostGrassShort;
@@ -223,7 +223,7 @@ public final class ModBlocks {
 
     /**
      * The stand-in for grass that stood short of its cell and has not sunk: a lawn, hollow - see ghostGrassShort
-     * (0.9.223, spec GS5).
+     * (0.9.223).
      *
      * @param usesVanillaGrassTop whether the covered block draws vanilla's grass top, which decides its sides
      * @param window              whether it is drawn through its holes - see the window twins

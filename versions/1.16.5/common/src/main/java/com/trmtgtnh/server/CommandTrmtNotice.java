@@ -14,7 +14,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
  *
  * <p>
  * <strong>One argument, the rest of the line, read word by word as the 1.7.10 edition reads its arguments</strong>
- * (0.9.222, spec CM87 and CM89). Until then the command was a tree of {@code silence}, {@code off}, {@code on} and
+ * (0.9.222, and). Until then the command was a tree of {@code silence}, {@code off}, {@code on} and
  * {@code confirm}: it offered those words as each was typed, which 1.7.10's completes nothing, and anything off the tree
  * - another first word, {@code silence} with no build, a word after one the tree ends on - was refused in red by the
  * game's own parser instead of being answered with the usage line, which {@link UpdateNotice#answer} gives for exactly
@@ -50,7 +50,7 @@ public final class CommandTrmtNotice {
                 player,
                 args.length > 0 ? args[0] : "",
                 args.length > 1 ? args[1] : null,
-                // The count first, as 1.7.10's does since 0.9.222: typed alone there is no last word (spec CM88).
+                // The count first, as 1.7.10's does since 0.9.222: typed alone there is no last word.
                 args.length > 1 && "confirm".equals(args[args.length - 1])),
             net.minecraft.Util.NIL_UUID);
         return 1;

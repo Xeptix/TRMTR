@@ -183,7 +183,7 @@ public final class ReinforceCost {
     /**
      * What a container holds, as a payment reads it: Forge's fluid container registry, except a container whose empty
      * is
-     * a glass bottle (0.9.228; Xep: "1.7.10 refuses a bottle"). Forge 1.7.10 registers the potion of water with the
+     * a glass bottle (0.9.228). Forge 1.7.10 registers the potion of water with the
      * three-argument registerFluidContainer, which gives it a whole bucket (1000 mB, read in its bytecode), so a water
      * bottle paid a fluid: entry as a bucket does; no other edition pays a bottle anything.
      */

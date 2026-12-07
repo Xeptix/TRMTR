@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * One value of a parsed data file, with the line and column it starts at (W3, trmtr-api 1.0.0).
+ * One value of a parsed data file, with the line and column it starts at (trmtr-api 1.0.0).
  *
  * <p>
  * Every value keeps where it was written because every refusal names a line and a column: a modder told "resistance is

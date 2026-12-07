@@ -16,7 +16,7 @@ import com.trmtgtnh.client.settings.SettingsKeys;
 
 /**
  * A 20 by 20 button of the game's own, with one of the settings screen's icons on it (0.9.228): the way back from
- * Cloth Config's settings screen to the mod's own (spec M14.3), with the same {@code toggle} icon the own screen's
+ * Cloth Config's settings screen to the mod's own, with the same {@code toggle} icon the own screen's
  * header button carries the other way, so the two read as one switch. Its hover says what it is and what it does, as
  * the 1.7.10 edition's way back from Forge's screen does.
  */
@@ -41,7 +41,7 @@ final class GuiIconButton extends Button {
         if (isHovered()) hover(graphics, mouseX, mouseY);
     }
 
-    /** Its hover: its name in gold, then what it does (spec M14.3), wrapped as the own screen wraps a hover. */
+    /** Its hover: its name in gold, then what it does, wrapped as the own screen wraps a hover. */
     private static void hover(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         Minecraft mc = Minecraft.getInstance();
         if (mc == null || mc.gui.screen() == null) return;

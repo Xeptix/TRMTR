@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.util.Arrays;
 
 import javax.imageio.ImageIO;
+import javax.imageio.stream.MemoryCacheImageInputStream;
 
 import com.mojang.blaze3d.platform.NativeImage;
 
@@ -29,8 +30,7 @@ import com.trmtgtnh.client.settings.SettingsGeometry;
  * (0.9.228).
  *
  * <p>
- * Xep's brief for 26.x's screen without Cloth Config (0.9.227), carried here in 0.9.228: "a little more themed towards
- * my mod" - worn dirt and grass behind it, headers on a path strip, sliders that wear grass to dirt, the mod's icon in
+ * The built-in screen uses worn dirt and grass behind it, headers on a path strip, sliders that wear grass to dirt, the mod's icon in
  * the title. Every lawn picture is one this jar already carries for the worn ground itself, the same files 26.3
  * carries: {@code grass_top_<n>_r<k>} is grass at wear {@code n} of four (its pixels thin as {@code n} rises, so the
  * dirt beneath shows through) in four turns, and {@code dirt_all_0_r<k>} the earth under it. The grass is grey in the
@@ -38,7 +38,7 @@ import com.trmtgtnh.client.settings.SettingsGeometry;
  * carries none, and composes the same squares from the game's own grass; the look is the same.
  *
  * <p>
- * <strong>The screen's dark dirt is composed from the pack's own dirt</strong> (spec M12, 1.3), as in every edition:
+ * <strong>The screen's dark dirt is composed from the pack's own dirt</strong> (1.3), as in every edition:
  * the game's {@code textures/block/dirt.png} with each channel times {@code DIRT_BG} or {@code DIRT_PANEL}, made into
  * a texture of the screen's own the first time it is drawn and again after the resources reload, so it follows
  * whatever resource pack is loaded.
@@ -65,7 +65,7 @@ public final class WornPathArt {
     /** The game's own dirt, which the screen's dark dirt is composed from. */
     static final Identifier DIRT = Identifier.parse("textures/block/dirt.png");
 
-    /** The wordmark, regular and compact (spec 1.1), and the settings screen's icons (1.3), shipped in the jar. */
+    /** The wordmark, regular and compact, and the settings screen's icons (1.3), shipped in the jar. */
     static final Identifier WORDMARK = Identifier.fromNamespaceAndPath(Trmt.MODID, "textures/gui/wordmark.png");
 
     static final Identifier WORDMARK_SMALL = Identifier.fromNamespaceAndPath(Trmt.MODID, "textures/gui/wordmark_small.png");
@@ -124,7 +124,7 @@ public final class WornPathArt {
     }
 
     /**
-     * The settings screen's dark dirt (spec M12, 1.3): the pack's own dirt with each channel times {@code factor},
+     * The settings screen's dark dirt (1.3): the pack's own dirt with each channel times {@code factor},
      * opaque - {@code DIRT_BG} at 0.22 behind the panel, {@code DIRT_PANEL} at 0.16 inside it. Composed from the pack,
      * as the 1.7.10 edition's is, so it follows the resource pack.
      */
@@ -232,7 +232,9 @@ public final class WornPathArt {
 
     private static BufferedImage read(ResourceManager resources, Identifier location) {
         try (InputStream stream = resources.open(location)) {
-            return ImageIO.read(stream);
+            // Through memory, not ImageIO's own cache: read(InputStream) copies every picture into a temporary file
+            // first, and with the drive busy that copy held a stitch's readying for seconds (1.0.2).
+            return ImageIO.read(new MemoryCacheImageInputStream(stream));
         } catch (Exception unreadable) {
             Trmt.LOG.debug("The settings screen could not read {}; drawing it plain", location, unreadable);
             return null;
@@ -326,7 +328,7 @@ public final class WornPathArt {
     }
 
     /**
-     * The header's lawn band (spec 1.1): squares of lawn across the full width, a path worn along it, cut to the band.
+     * The header's lawn band: squares of lawn across the full width, a path worn along it, cut to the band.
      */
     static void lawnBand(GuiGraphicsExtractor graphics, int width, int height) {
         for (int top = 0, row = 0; top < height; top += LAWN_SQUARE, row++) {
@@ -354,8 +356,7 @@ public final class WornPathArt {
     }
 
     /**
-     * A slider's track, worn grass (0.9.228; Xep, 2026-10-26: "It should show the grass texture for that version,
-     * degrading to fully worn (top layer only) grass as you slide"): a row of cells, one a stage of the track
+     * A slider's track, worn grass (the grass top progresses from unworn to fully worn): a row of cells, one a stage of the track
      * ({@code Slider.stagesFor}), each this game's own grass top drawn as the ground draws a step of grass's wear
      * chain, from untouched grass to the last step before the ground sinks. Cells behind the handle fully worn, cells
      * ahead untouched, and the cell under it worn as far as the handle has come into it ({@code Slider.cellWear}). A
@@ -478,9 +479,7 @@ public final class WornPathArt {
     }
 
     /**
-     * The compact header's wordmark on one line, TRMT then REIMAGINED (0.9.228; Xep, 2026-10-25, asked whether the
-     * compact header should read the full name: "'TRMT: Reimagined'" - the full name where it fits, TRMT alone only on
-     * a narrow window). Both halves are cut from the two shipped wordmarks, so it is the V2 artwork's own lettering:
+     * The compact header's wordmark on one line, TRMT then REIMAGINED (use the full title where it fits and TRMT in narrow windows). Both halves are cut from the two shipped wordmarks, so it is the V2 artwork's own lettering:
      * the compact TRMT, and the REIMAGINED line from under the regular one, set on TRMT's baseline. The 1.7.10
      * edition's cut, pixel for pixel, the textures being the same bytes in every tree.
      */
@@ -540,7 +539,7 @@ public final class WornPathArt {
         blit(graphics, compact ? WORDMARK_SMALL : WORDMARK, x, y, w, h, 0F, 0F, w, h, w, h, WHITE);
     }
 
-    /** One of the settings screen's icons, by its cell in the atlas (spec 1.3). */
+    /** One of the settings screen's icons, by its cell in the atlas. */
     static void settingsIcon(GuiGraphicsExtractor graphics, int cell, int x, int y) {
         if (cell < 0) return;
         int cells = Canvas.ICON_ATLAS_WIDTH / Canvas.ICON_CELL;

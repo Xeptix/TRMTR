@@ -25,6 +25,14 @@ import cpw.mods.fml.common.FMLCommonHandler;
  */
 public class CommonProxy {
 
+    /**
+     * What stops the game at start where an older trmtr-api jar sits beside TRMTR: on a server, the crash it
+     * stops on, its message all the player is told. A client's proxy gives a screen of TRMTR's own instead.
+     */
+    public RuntimeException olderApi(com.trmtgtnh.apiload.ApiLoad.Stop stop) {
+        return new IllegalStateException(stop.whole());
+    }
+
     public void preInit() {
         ModBlocks.register();
         ModItems.register();
@@ -141,6 +149,16 @@ public class CommonProxy {
     }
 
     /**
+     * Whether this client may hold a record of wear anywhere in a chunk, asked before reading any square of it
+     * ({@link #erosionStateAt}) where that is asked of a great many squares: Distant Horizons' far terrain asks the
+     * color of every far square of a wearable block (DistantColors.colorAt). True where it cannot say, so a
+     * caller reads on.
+     */
+    public boolean wearRecordedIn(int chunkX, int chunkZ) {
+        return true;
+    }
+
+    /**
      * Opens a tamper's settings screen, where there is a screen to open.
      *
      * <p>
@@ -199,8 +217,7 @@ public class CommonProxy {
     public void considerServerBuild(boolean sent, int protocol, String build) {}
 
     /**
-     * Whether this is the client's own thread, the one its world is read on (trmtr-api's position queries, Codex review
-     * R16). A dedicated server has no client.
+     * Whether this is the client's own thread, the one its world is read on. A dedicated server has no client.
      */
     public boolean onClientThread() {
         return false;
@@ -222,6 +239,17 @@ public class CommonProxy {
 
     /** A server's surface table arrived. Only a client has anything to do with it. */
     public void installServerTable(long fingerprint, boolean holdsSwitch, byte[] bytes) {}
+
+    /**
+     * What a client knows of a position for trmtr-api's {@code Queries.inspect}, asking the server for the rest
+     * (trmtr-api 1.1). Only a client has a client's world to be asked about.
+     */
+    public com.trmtgtnh.api.Inspection apiInspect(net.minecraft.world.World world, int x, int y, int z) {
+        return null;
+    }
+
+    /** Client side: takes a server's wear patterns for the visit (trmtr-api 1.1.0). Nothing on a server. */
+    public void installServerPatterns(com.trmtgtnh.client.texture.PatternSet set) {}
 
     /** Receives the wear numbers for a position the player is looking at. */
     public void acceptInspection(int x, int y, int z, float wear, float threshold, int untouchedSeconds,

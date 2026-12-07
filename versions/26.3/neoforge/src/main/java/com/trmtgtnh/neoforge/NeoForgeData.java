@@ -13,8 +13,7 @@ import net.neoforged.neoforgespi.locating.IModFile;
 import com.trmtgtnh.dataload.DataFiles;
 
 /**
- * Where NeoForge's mods are, for the data read (W3 spec 2.10: "1.21.1: as 1.20.1, plus NeoForge's mod list"; task T4,
- * carried in T19 and T20): each file NeoForge loaded mods from, once, with the mod ids it holds and the file's own
+ * Where NeoForge's mods are, for the data read ("1.21.1: as 1.20.1, plus NeoForge's mod list"): each file NeoForge loaded mods from, once, with the mod ids it holds and the file's own
  * {@code JarContents}, which holds a jar or a development run's class and resource folders together.
  *
  * <p>

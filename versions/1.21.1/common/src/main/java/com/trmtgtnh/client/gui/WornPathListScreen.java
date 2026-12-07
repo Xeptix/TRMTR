@@ -21,15 +21,15 @@ import com.trmtgtnh.client.settings.SettingsGeometry.Rect;
 import com.trmtgtnh.client.settings.SettingsKeys;
 
 /**
- * A long list's own page (spec S1.2, M3, M18): the list's title and what it does above its rows, then its lines as
- * {@link ListRows} draws them - each with its picture, its own name or "Not in this game" in red, its status, the
- * picker for its kind, Copy and Paste - and Done and Cancel.
+ * A long list's own page: the list's title and what it does above its rows, then its lines as {@link ListRows}
+ * draws them - each with its picture, its own name or "Not in this game" in red, its status, the picker for
+ * its kind, Copy and Paste - and Done and Cancel.
  *
- * <p>
- * The page edits a copy of the list, kept in edits of its own, so Ctrl+Z steps back through the page's own changes and
- * Cancel or Escape leaves without any of them. Done hands the lines back to {@link WornPathScreen}, where they wait for
- * its own Save like every other edit, blank lines left out. A number that does not read - a mob's multiplier, a
- * grade's uses or reach - holds Done until it is fixed (M6.5); an unmatched name never does, being a warning only.
+ * <p> The page edits a copy of the list, kept in edits of its own, so Ctrl+Z steps back through the page's own
+ * changes and Cancel or Escape leaves without any of them. Done hands the lines back to {@link
+ * WornPathScreen}, where they wait for its own Save like every other edit, blank lines left out. A number that
+ * does not read - a mob's multiplier, a grade's uses or reach - holds Done until it is fixed; an unmatched
+ * name never does, being a warning only.
  */
 public final class WornPathListScreen extends Screen {
 
@@ -56,7 +56,7 @@ public final class WornPathListScreen extends Screen {
 
     private boolean draggingThumb;
 
-    /** A photograph's hover, on one line's name (spec Part 4, {@code withHoverOnLine}); -1 in a game. */
+    /** A photograph's hover, on one line's name ({@code withHoverOnLine}); -1 in a game. */
     private int hoverOnLine = -1;
 
     WornPathListScreen(WornPathScreen parent, SettingsModel.Setting setting) {
@@ -118,7 +118,7 @@ public final class WornPathListScreen extends Screen {
         scroll = Math.max(0, Math.min(scroll, rows.height() + 4 - inside().height()));
     }
 
-    /** Whether Done is held: by a number that does not read, never by a name the game lacks (M3.3). */
+    /** Whether Done is held: by a number that does not read, never by a name the game lacks. */
     private boolean held() {
         return rows != null && rows.refusals() > 0;
     }
@@ -243,7 +243,7 @@ public final class WornPathListScreen extends Screen {
         WornPathArt.plainState();
         canvas.background(0, 0, width, height);
 
-        // The header: the lawn band and its gold rule, the list's plain title and what it does (M18.1, M21).
+        // The header: the lawn band and its gold rule, the list's plain title and what it does.
         canvas.pushClip(0, 0, width, frame.header.y1);
         WornPathArt.lawnBand(graphics, width, frame.header.y1);
         canvas.popClip();

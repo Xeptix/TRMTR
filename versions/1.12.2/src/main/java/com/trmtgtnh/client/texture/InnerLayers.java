@@ -47,7 +47,7 @@ import com.trmtgtnh.surface.SurfaceRegistry;
  * {@code client.model.GhostWindows}, for the pass a worn square draws in, whether it hides the faces beside it, and
  * whether it shares a pane with its neighbour. The 1.7.10 edition asks it once, in its painter, to choose which
  * stand-in block to paint; this edition paints one ghost for everything and decides per square as it is meshed, so
- * the question moved to where the decision is made (2026-10-08). It is safe there because what it reads is published
+ * the question moved to where the decision is made. It is safe there because what it reads is published
  * whole through one volatile field and never written after - see {@code windows}.
  */
 public final class InnerLayers {
@@ -129,7 +129,7 @@ public final class InnerLayers {
             String any = table.get(key);
             if (any != null) return any;
         }
-        // Then a looks file's innerLayer (W3 T5): the player's own line above wins over any file.
+        // Then a looks file's innerLayer: the player's own line above wins over any file.
         return com.trmtgtnh.dataload.BlockLooks.of(name, meta, SurfaceRegistry.propertiesOf(origin, meta)).innerLayer;
     }
 
@@ -192,7 +192,7 @@ public final class InnerLayers {
      * waterstone carvings share one face, and every carving that overflows the atlas's ceiling is pointed at a
      * sibling's
      * set. GTNH's Chisel on 1.7.10 gives each of its seven waterstones a face of its own, so the other edition, which
-     * notes the same one state, never meets it (2026-10-08).
+     * notes the same one state, never meets it.
      *
      * @param sets each covered state with pictures of its own, to the set holding them, as this stitch filed them
      */
@@ -316,9 +316,8 @@ public final class InnerLayers {
     private static final MovingLayerLedger.UploadTally uploads = new MovingLayerLedger.UploadTally();
 
     /**
-     * The moving pictures on the ground near the player (0.9.221; Xep, 2026-10-08: worn Chisel moves "not more animated
-     * than normal Chisel, not less"): only these are redrawn as their layers move. See {@link
-     * com.trmtgtnh.util.SeenPictures}.
+     * The moving pictures on the ground near the player (0.9.221): only these are redrawn as their layers move. See
+     * {@link com.trmtgtnh.util.SeenPictures}.
      */
     private static final com.trmtgtnh.util.SeenPictures seen = new com.trmtgtnh.util.SeenPictures();
 

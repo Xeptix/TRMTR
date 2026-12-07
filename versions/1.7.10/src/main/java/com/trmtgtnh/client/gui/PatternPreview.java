@@ -125,17 +125,29 @@ final class PatternPreview {
      * everything, in the order their families arrived, so no older row moves, and the seven made for the older
      * families after those, in the order of the families they were made for.
      */
-    private static final String[] LOOKS = { FamilySettings.PATTERN_GRASS, FamilySettings.PATTERN_CRACK,
-        FamilySettings.PATTERN_CRACK_LITE, FamilySettings.PATTERN_SMOOTH, FamilySettings.PATTERN_SMOOTH_HEAVY,
-        FamilySettings.PATTERN_DIRT, FamilySettings.PATTERN_DIRT_LITE, FamilySettings.PATTERN_SMOOTH_CRACK,
-        FamilySettings.PATTERN_SMOOTH_DIRT, FamilySettings.PATTERN_CRACK_DIRT, FamilySettings.PATTERN_CRACK_DIRT_LITE,
-        FamilySettings.PATTERN_FLESH, FamilySettings.PATTERN_TAINT, FamilySettings.PATTERN_SCULK,
-        FamilySettings.PATTERN_CLOUD, FamilySettings.PATTERN_SAND_TRODDEN, FamilySettings.PATTERN_GRAVEL_PARTED,
-        FamilySettings.PATTERN_COBBLE_POLISHED, FamilySettings.PATTERN_SNOW_PACKED, FamilySettings.PATTERN_ICE_SCUFFED,
-        FamilySettings.PATTERN_NETHER_CHARRED, FamilySettings.PATTERN_END_BLEACHED };
+    private static final String[] LOOKS = { FamilySettings.PATTERN_DEFAULT, FamilySettings.PATTERN_GRASS,
+        FamilySettings.PATTERN_CRACK, FamilySettings.PATTERN_CRACK_LITE, FamilySettings.PATTERN_SMOOTH,
+        FamilySettings.PATTERN_SMOOTH_HEAVY, FamilySettings.PATTERN_DIRT, FamilySettings.PATTERN_DIRT_LITE,
+        FamilySettings.PATTERN_SMOOTH_CRACK, FamilySettings.PATTERN_SMOOTH_DIRT, FamilySettings.PATTERN_CRACK_DIRT,
+        FamilySettings.PATTERN_CRACK_DIRT_LITE, FamilySettings.PATTERN_FLESH, FamilySettings.PATTERN_TAINT,
+        FamilySettings.PATTERN_SCULK, FamilySettings.PATTERN_CLOUD, FamilySettings.PATTERN_SAND_TRODDEN,
+        FamilySettings.PATTERN_GRAVEL_PARTED, FamilySettings.PATTERN_COBBLE_POLISHED,
+        FamilySettings.PATTERN_SNOW_PACKED, FamilySettings.PATTERN_ICE_SCUFFED, FamilySettings.PATTERN_NETHER_CHARRED,
+        FamilySettings.PATTERN_END_BLEACHED };
 
     static String[] looks() {
         return LOOKS.clone();
+    }
+
+    /**
+     * The look a row draws: itself, and for default the look default draws for this family now, the look made
+     * for it or its classic look while a classic wear switch is on. Default first in the list, as the file offers
+     * it, being no choice at all.
+     */
+    static String drawn(SurfaceFamily family, String look) {
+        if (family == null || !FamilySettings.PATTERN_DEFAULT.equals(look)) return look;
+        FamilySettings own = TrmtConfig.family(family);
+        return FamilySettings.effectiveLook(family, look, TrmtConfig.classicWear, own != null && own.classicWear);
     }
 
     /** How many rows the picker has, which its geometry asks every frame. */
@@ -160,6 +172,7 @@ final class PatternPreview {
      * folded would highlight the wrong row AND make clicking its own row do nothing whatever.
      */
     static String canonical(String pattern) {
+        if (FamilySettings.PATTERN_DEFAULT.equals(pattern)) return pattern;
         for (String look : LOOKS) {
             if (look.equals(pattern)) return look;
         }
@@ -176,6 +189,7 @@ final class PatternPreview {
      * has to come back for them.
      */
     static String nameOf(String pattern) {
+        if (FamilySettings.PATTERN_DEFAULT.equals(pattern)) return "default";
         if (FamilySettings.PATTERN_GRASS.equals(pattern)) return "cover off";
         if (FamilySettings.PATTERN_CRACK.equals(pattern)) return "cracked";
         if (FamilySettings.PATTERN_CRACK_LITE.equals(pattern)) return "cracked lite";

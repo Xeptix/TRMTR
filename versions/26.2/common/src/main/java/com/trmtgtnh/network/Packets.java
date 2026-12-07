@@ -31,7 +31,7 @@ import java.util.function.Supplier;
  * <strong>Nothing is reserved any more.</strong> Seventeen belonged to {@code PacketAirSwing}, the
  * one message this port deferred, and it has arrived - so every id from nought to twenty is the
  * message the other editions give it, which is what the numbering was kept for. Twenty-one is the ports' own
- * (RL19, 0.9.229), the same number in each of them; 1.7.10 has no need of it.
+ * (0.9.229), the same number in each of them; 1.7.10 has no need of it.
  *
  * <p>
  * The golem's was the find worth recording: its send had already landed and its entry had not, so
@@ -258,7 +258,7 @@ public final class Packets {
                 PacketSurfaceTable::new,
                 new PacketSurfaceTable.Handler(),
                 To.CLIENT));
-        // The one message the ports carry that 1.7.10 has no need of (RL19, 0.9.229): its client sends one
+        // The one message the ports carry that 1.7.10 has no need of (0.9.229): its client sends one
         // left-click a press, and these send one a tick held, so the client says where a press begins.
         list.add(
             at(
@@ -286,6 +286,9 @@ public final class Packets {
                 PacketClientSettingsCopy::new,
                 new PacketClientSettingsCopy.Handler(),
                 To.SERVER));
+        // A server's wear patterns, for every visitor that reads them (trmtr-api 1.1.0). 1.7.10 numbers it 23,
+        // where it has no tamper_press; here it follows client_settings_copy, the same number in every port.
+        list.add(at(24, "patterns", PacketPatterns.class, PacketPatterns::new, new PacketPatterns.Handler(), To.CLIENT));
 
         return Collections.unmodifiableList(list);
     }

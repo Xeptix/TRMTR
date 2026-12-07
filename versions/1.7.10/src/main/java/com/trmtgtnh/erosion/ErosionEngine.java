@@ -66,8 +66,8 @@ public final class ErosionEngine {
     private final WeakHashMap<Entity, java.util.HashMap<Long, Integer>> recentlyWorn = new WeakHashMap<Entity, java.util.HashMap<Long, Integer>>();
 
     /**
-     * Players just put somewhere by the server, whose first square is not to be counted (0.9.228; Xep: "Skip that
-     * first square"), each with that square once it has been seen - {@link #NOT_YET} until then. Weak for the same
+     * Players just put somewhere by the server, whose first square is not to be counted (0.9.228), each with that
+     * square once it has been seen - {@link #NOT_YET} until then. Weak for the same
      * reason lastGround is. Filled by {@link #arrived} and emptied by {@link #steppedOnto}.
      */
     private final WeakHashMap<Entity, long[]> arriving = new WeakHashMap<Entity, long[]>();
@@ -76,7 +76,7 @@ public final class ErosionEngine {
     private static final long[] NOT_YET = new long[0];
 
     /**
-     * How long an arrival lasts once its first square is seen (0.9.228; Xep: "Add a time limit", "2 seconds"): long
+     * How long an arrival lasts once its first square is seen (0.9.228): long
      * past the client's answer to the teleport, a few ticks, and short enough that a jump on the spot after it counts.
      */
     static final long ARRIVAL_MILLIS = 2000L;
@@ -139,8 +139,7 @@ public final class ErosionEngine {
 
     /**
      * The server has just put this player somewhere - joining a world, respawning, changing dimension or teleported -
-     * so the first square they are seen standing on is recorded and not counted (0.9.228; Xep: "Skip that first
-     * square").
+     * so the first square they are seen standing on is recorded and not counted (0.9.228).
      *
      * <p>
      * Without it, the square a player appears on is a step: a joining player is a new entity with no last square, so
@@ -195,7 +194,7 @@ public final class ErosionEngine {
      *
      * <p>
      * <strong>And none of it until the client has answered</strong> (0.9.229; the reload part on 26.3 Fabric Sodium,
-     * 2026-11-01: 8,8 from wear 0.0 to 0.5 across a rejoin, with five other games loading the machine). The two
+     * : 8,8 from wear 0.0 to 0.5 across a rejoin, with five other games loading the machine). The two
      * seconds were counted from the first sampled tick on the ground, and on a rejoin that tick reads the saved flag
      * while the client is still on its loading screen - which on a busy machine, a large pack or a slow connection
      * outlasts two seconds. The settle then came after the arrival was over and counted as a step. So while
@@ -245,7 +244,7 @@ public final class ErosionEngine {
 
     /**
      * Whether the server has heard from this player's client since it last put the player somewhere (0.9.229; the
-     * 26.3 Fabric Sodium reload, 2026-11-01): asked of the player's connection, which MixinPlayerArrives makes a
+     * 26.3 Fabric Sodium reload): asked of the player's connection, which MixinPlayerArrives makes a
      * {@link ClientAnswered}. A mob, or a player whose connection is not the game's own (a loader's fake player), has
      * no client to wait for. See {@link #steppedOnto}.
      */
@@ -308,7 +307,7 @@ public final class ErosionEngine {
         // it. That is intended, and it is written down because the setting's name does not say it.
         float factor = com.trmtgtnh.item.ModPotions.wearFactor(walker, vehicle);
         amount *= factor;
-        // Faithful Mode's five families wear by the original's own rules (0.9.229 W5 T2): its multipliers, only
+        // Faithful Mode's five families wear by the original's own rules (0.9.229): its multipliers, only
         // players and leashed mobs, a leashed mob on its own square alone. The same as amount while it is off.
         FaithfulWear.Mover kind = FaithfulProfile.moverOf(walker);
         float faithful = FaithfulProfile.underfoot(kind, mounted, factor, amount);
@@ -325,7 +324,7 @@ public final class ErosionEngine {
             amount = 0f;
         }
 
-        // trmtr-api: every step below is a walk, or a ride, by the thing touching the ground (W3 T7).
+        // trmtr-api: every step below is a walk, or a ride, by the thing touching the ground.
         ApiHooks.enter(mounted ? WearContext.Cause.MOUNT : WearContext.Cause.STEP, mover);
         try {
             step(world, x, y, z, amount, faithful, true);
@@ -462,19 +461,41 @@ public final class ErosionEngine {
         int dx = facing == 3 ? 1 : facing == 1 ? -1 : 0;
         int dz = facing == 0 ? 1 : facing == 2 ? -1 : 0;
 
-        // Faithful Mode's shares are the original's, a fifth ahead and half aside, from a player only (W5 T2); the
+        // Faithful Mode's shares are the original's, a fifth ahead and half aside, from a player only; the
         // same as this mod's while it is off.
         float front = amount * TrmtConfig.bleedFront;
         float side = amount * TrmtConfig.bleedSide;
         float faithfulFront = FaithfulProfile.ahead(kind, faithful, front);
         float faithfulSide = FaithfulProfile.aside(kind, faithful, side);
-        if (front > 0f || faithfulFront > 0f) {
-            step(world, x + dx, y, z + dz, front, faithfulFront, true);
-        }
-        if (side > 0f || faithfulSide > 0f) {
-            // Perpendicular to travel, both ways.
-            step(world, x + dz, y, z - dx, side, faithfulSide, true);
-            step(world, x - dz, y, z + dx, side, faithfulSide, true);
+        // A spreads file's squares for this mover, by its entity and whether it carries a rider, where the
+        // server left bleedFront and bleedSide at their defaults; null keeps the shape below.
+        java.util.List<SpreadShape.Square> squares = SpreadShape.squaresOf(
+            com.trmtgtnh.dataload.DataLoad.table(),
+            spreadName(mover),
+            mover.riddenByEntity != null,
+            TrmtConfig.bleedFront,
+            TrmtConfig.bleedSide);
+        if (squares != null) {
+            for (SpreadShape.Square square : squares) {
+                int[] at = square.offset(dx, dz);
+                float share = amount * square.share;
+                // This mod's own families only: Faithful Mode's five keep the original's ahead and aside below.
+                if (share > 0f) step(world, x + at[0], y, z + at[1], share, 0f, true);
+            }
+            if (faithfulFront > 0f) step(world, x + dx, y, z + dz, 0f, faithfulFront, true);
+            if (faithfulSide > 0f) {
+                step(world, x + dz, y, z - dx, 0f, faithfulSide, true);
+                step(world, x - dz, y, z + dx, 0f, faithfulSide, true);
+            }
+        } else {
+            if (front > 0f || faithfulFront > 0f) {
+                step(world, x + dx, y, z + dz, front, faithfulFront, true);
+            }
+            if (side > 0f || faithfulSide > 0f) {
+                // Perpendicular to travel, both ways.
+                step(world, x + dz, y, z - dx, side, faithfulSide, true);
+                step(world, x - dz, y, z + dx, side, faithfulSide, true);
+            }
         }
         // The original's leaves take the spread as its ground does (original, section 7); this mod's never have.
         if (FaithfulProfile.owns(SurfaceFamily.LEAVES)) {
@@ -519,13 +540,16 @@ public final class ErosionEngine {
         if (world == null || world.isRemote || radius <= 0f) return;
         if (!TrmtConfig.explosionWear || TrmtConfig.explosionStrength <= 0f) return;
         // Wearing asks the dimension list, as walking and the tamper do: the setting's own words put the test before
-        // anything is worn, and a dimension it rules out was being scoured by blasts and landings (0.9.222, spec SD47).
+        // anything is worn, and a dimension it rules out was being scoured by blasts and landings (0.9.222).
         if (!TrmtConfig.dimensionAllowed(world.provider.dimensionId)) return;
 
         // The ground a charge scours is wider than the hole it digs, so the reach runs past the
         // blast's own radius, bounded by distance and by work (BlastWear.reach).
-        float reachF = com.trmtgtnh.util.BlastWear
-            .reach(radius, TrmtConfig.explosionReach, TrmtConfig.explosionMaxRadius, TrmtConfig.explosionMaxPositions);
+        float reachF = com.trmtgtnh.util.BlastWear.reach(
+            radius,
+            TrmtConfig.explosionReach * (blasting == null ? 1f : blasting.reach),
+            TrmtConfig.explosionMaxRadius,
+            TrmtConfig.explosionMaxPositions);
         if ((int) Math.ceil(reachF) <= 0) return;
 
         // Strength scales with the charge, quoted against vanilla TNT: a creeper scuffs less
@@ -555,6 +579,9 @@ public final class ErosionEngine {
 
         final float radius;
 
+        /** The spreads file's shape for the creature that set the blast off, or null. */
+        SpreadShape.Blast shape;
+
         HeldBlast(World world, double x, double y, double z, float radius) {
             this.world = world;
             this.x = x;
@@ -574,12 +601,26 @@ public final class ErosionEngine {
      * Forge fires the detonate event while every block the blast takes is still standing, and
      * until 0.9.228 the scouring ran there: it skipped the doomed positions, and every block under
      * them was still covered and sheltered by its step, so the crater's floor and walls came out
-     * unworn - a clean pit in scuffed ground (Xep, 2026-10-22: "the blocks underneath aren't worn;
-     * they should be"). By the end of the tick the explosion has taken its blocks, so the bared
+     * unworn - a clean pit in scuffed ground. By the end of the tick the explosion has taken its blocks, so the bared
      * ground is open and wears through the ordinary step like the ring around it, and nothing
      * needs to know which blocks went. Every other rule the step holds - pins, shelter, the
      * per-chunk cap, unloaded chunks, the dimension list, reinforcement - holds as it did.
      */
+    /**
+     * The same, with the creature that set the blast off: its spreads file's blast shape, read now, goes with the
+     * blast to the end of the tick.
+     */
+    public void blastLater(World world, double centreX, double centreY, double centreZ, float radius, Entity source) {
+        int before = heldBlasts.size();
+        blastLater(world, centreX, centreY, centreZ, radius);
+        if (source == null || heldBlasts.size() <= before) return;
+        heldBlasts.get(heldBlasts.size() - 1).shape = SpreadShape
+            .blastOf(com.trmtgtnh.dataload.DataLoad.table(), spreadName(source), TrmtConfig.explosionReach);
+    }
+
+    /** The shape of the blast being scoured, set by settleBlasts for the length of one blast; null otherwise. */
+    private SpreadShape.Blast blasting;
+
     public void blastLater(World world, double centreX, double centreY, double centreZ, float radius) {
         if (world == null || world.isRemote || radius <= 0f) return;
         heldBlasts.add(new HeldBlast(world, centreX, centreY, centreZ, radius));
@@ -591,7 +632,12 @@ public final class ErosionEngine {
         java.util.List<HeldBlast> due = new java.util.ArrayList<HeldBlast>(heldBlasts);
         heldBlasts.clear();
         for (HeldBlast held : due) {
-            blast(held.world, held.x, held.y, held.z, held.radius);
+            blasting = held.shape;
+            try {
+                blast(held.world, held.x, held.y, held.z, held.radius);
+            } finally {
+                blasting = null;
+            }
         }
     }
 
@@ -610,7 +656,7 @@ public final class ErosionEngine {
     public void impact(World world, double centreX, double centreY, double centreZ, float drop, float multiplier) {
         if (world == null || world.isRemote || multiplier <= 0f) return;
         if (!TrmtConfig.fallWear || TrmtConfig.fallStrength <= 0f) return;
-        // The same for a landing (spec SD47).
+        // The same for a landing.
         if (!TrmtConfig.dimensionAllowed(world.provider.dimensionId)) return;
         // Below this a landing is one somebody walked into rather than fell, and it is already
         // counted as a step. It is also where vanilla stops doing damage.
@@ -657,9 +703,15 @@ public final class ErosionEngine {
                     if (distance > reachF) continue;
                     // Linear rather than square-law, from the middle to nothing at the reach
                     // (BlastWear.share), and for a blast roughed by the world's own random.
-                    float amount = ragged
+                    // A blast's spreads shape: whether it is roughed, and how its share fades; a landing has
+                    // none.
+                    SpreadShape.Blast shape = ragged ? blasting : null;
+                    boolean rough = shape == null ? ragged : shape.ragged(ragged);
+                    float linear = com.trmtgtnh.util.BlastWear.share(distance, reachF);
+                    float amount = rough
                         ? com.trmtgtnh.util.BlastWear.amount(centre, distance, reachF, world.rand.nextFloat())
-                        : centre * com.trmtgtnh.util.BlastWear.share(distance, reachF);
+                        : centre * linear;
+                    if (shape != null && linear > 0f) amount *= shape.shaped(linear) / linear;
                     if (amount <= 0f) continue;
                     step(world, baseX + dx, baseY + dy, baseZ + dz, amount);
                 }
@@ -707,12 +759,12 @@ public final class ErosionEngine {
         if (world.getBlock(x, y + 1, z)
             .isOpaqueCube() || SnowCover.shelters(world, x, y + 1, z)) return;
 
-        // trmtr-api (W3 T7): the plugins' ground rules, then their listeners, once the ground here is known to wear and
+        // trmtr-api: the plugins' ground rules, then their listeners, once the ground here is known to wear and
         // to be open, and before anything is banked - the snow above included, so a refused square treads no snow.
         if (ApiHooks.asks()) {
             amount = ApiHooks.beforeWear(world, x, y, z, block, meta, amount);
             if (!(amount > 0f)) return;
-            // A hook may have changed the ground; this step was for the block it was asked about (Codex review R16).
+            // A hook may have changed the ground; this step was for the block it was asked about.
             // The record is read below, after the hook, so one it forgot or pinned is seen as it is now.
             if (world.getBlock(x, y, z) != block || world.getBlockMetadata(x, y, z) != meta) return;
         }
@@ -730,7 +782,7 @@ public final class ErosionEngine {
         int now = nowSeconds(world);
 
         float resistance = SurfaceRegistry.resistanceOf(block, meta);
-        // The chain this block's ground follows: its family's, or its own where a data file gives it one (W3 T9).
+        // The chain this block's ground follows: its family's, or its own where a data file gives it one.
         ErosionChain.Chain chain = SurfaceRegistry.chainOf(block, meta);
 
         ErosionEntry entry = data.get(key);
@@ -815,14 +867,14 @@ public final class ErosionEngine {
      *
      * @param carry whether wear past a threshold goes on toward the next step. It does everywhere but on a walker's
      *              step over one of Faithful Mode's families, where the original's counter starts again from nought
-     *              at every stage change, so its passes round up stage by stage (0.9.229 W5 T2;
+     *              at every stage change, so its passes round up stage by stage (0.9.229;
      *              {@link FaithfulProfile#carriesSurplus})
      */
     boolean settle(SurfaceFamily base, ErosionEntry entry, float resistance, boolean carry) {
         return settle(ErosionChain.of(base), entry, resistance, carry);
     }
 
-    /** As above, along the chain the block follows: its family's, or its own (W3 T9). */
+    /** As above, along the chain the block follows: its family's, or its own. */
     boolean settle(ErosionChain.Chain chain, ErosionEntry entry, float resistance, boolean carry) {
         boolean moved = false;
         int guard = chain.length() + 1;
@@ -840,7 +892,7 @@ public final class ErosionEngine {
     /**
      * Places every record of a chunk whose records sit on the other chains - Faithful Mode was switched while it was
      * loaded, or while it was saved - on the chains in force, each at the same fraction of its run as on the chain it
-     * was placed on ({@link ErosionChain#placeAcross}; Codex review R17), then records that the chunk is placed. A
+     * was placed on, then records that the chunk is placed. A
      * state
      * both chains hold is read on the chain it was earned on, so it keeps its fraction rather than its layer. A record
      * whose state was not on the chain it was placed on is left to {@link #reseat}, as before. Called by the store
@@ -880,7 +932,7 @@ public final class ErosionEngine {
             }
         }
         data.markDirty();
-        // The game's own chunk as well (Codex review R19): the store writes a chunk's records when the game saves the
+        // The game's own chunk as well: the store writes a chunk's records when the game saves the
         // chunk, and a chunk nothing else changed is skipped by an autosave and at shutdown, so a placement made only
         // by switching Faithful Mode was lost on a restart and the records came back on the chains they had left.
         if (moved) ErosionStore.get()
@@ -904,7 +956,7 @@ public final class ErosionEngine {
      * old numbers and the new threshold is the only thing that has changed about what it buys.
      *
      * <p>
-     * The chain is the block's own where a data file gives it one (W3 T9), so a record on a block whose list changed -
+     * The chain is the block's own where a data file gives it one, so a record on a block whose list changed -
      * given one, changed, or taken away - is placed on the chain it follows now by the same rules: at its own depth and
      * the nearest layer, showing what that chain shows there.
      *
@@ -1025,7 +1077,7 @@ public final class ErosionEngine {
         // away for months that is one packet instead of hundreds.
         // trmtr-api: this runs inside the chunk's load, so a change made here is held for the server's next tick, when
         // the chunk is whole, and no rule is asked (API.md, "Chunk loading"). Told here, a listener reading the block
-        // it was told about waited for ever on the thread that was to finish the chunk (0.9.229, W3).
+        // it was told about waited for ever on the thread that was to finish the chunk (0.9.229).
         ApiHooks.enterLoad();
         try {
             healChunk(world, chunkX, chunkZ, data, false);
@@ -1056,7 +1108,7 @@ public final class ErosionEngine {
      */
     public void healChunk(World world, int chunkX, int chunkZ, ChunkErosionData data, boolean notifyClients) {
         // The master switch as well: off, every record is kept as it stands, and a chunk arriving was being caught up
-        // while the loaded ones stood still (0.9.222, spec WH8). Its time is not lost - the records keep their clocks,
+        // while the loaded ones stood still (0.9.222). Its time is not lost - the records keep their clocks,
         // and the first sweep once the switch is on again heals what they are owed.
         if (!TrmtConfig.enabled || !TrmtConfig.healingEnabled || data.isEmpty()) return;
 
@@ -1072,7 +1124,7 @@ public final class ErosionEngine {
         // and a biome lookup, and a chunk can hold three thousand records.
         boolean maybeRaining = world.isRaining() && !world.provider.hasNoSky;
         // trmtr-api: the listeners are told once the sweep is done with the chunk's records, never in the middle of
-        // it, because a listener may forget, pin or wear any of them (Codex review R16).
+        // it, because a listener may forget, pin or wear any of them.
         ApiHooks.Changes changes = ApiHooks.listening() ? new ApiHooks.Changes() : null;
         int[] keys = data.keys();
         for (int key : keys) {
@@ -1095,7 +1147,7 @@ public final class ErosionEngine {
             if (block == Blocks.piston_extension) continue;
             int meta = chunk.getBlockMetadata(localX, y, localZ);
             SurfaceFamily base = SurfaceRegistry.familyOf(block, meta);
-            // Its own chain where a data file gives the block one (W3 T9): a record on a block whose list changed since
+            // Its own chain where a data file gives the block one: a record on a block whose list changed since
             // it was made is placed on the chain it follows now, here at the load and at every sweep.
             ErosionChain.Chain chain = SurfaceRegistry.chainOf(block, meta);
 
@@ -1115,7 +1167,9 @@ public final class ErosionEngine {
             // out ahead of the test below, which reads every family without gradations as a surface
             // that has gone: that test used to delete each tally at the first sweep after it was
             // counted, so nothing short of a stampede inside ten seconds ever broke anything.
-            if (isTally(entry, base)) {
+            // A plant Faithful Mode tramples by its list stands as a plant here, whatever family it otherwise has.
+            if (isTally(entry, base)
+                || base == null && isTally(entry, trampledAs(block, meta, SurfaceFamily.VEGETATION))) {
                 // Faded without marking the chunk for saving: the fade is a straight line from the last
                 // crossing, so one that is never written is worked out again, to the same figure, next
                 // time. Marking it would rewrite every chunk holding a tally on every autosave for as
@@ -1144,12 +1198,21 @@ public final class ErosionEngine {
                     entry.setAppearance(entry.getFamily(), -1, 0f);
                     entry.setSink(0);
                     entry.setWear(0f);
-                    if (stale) data.markDirty();
+                    if (stale) {
+                        data.markDirty();
+                        // And the game's chunk, or no save but the unload one writes it: leaving the world kept the
+                        // stripped wear on disk, and the reopened world had it back (1.0.2).
+                        chunk.setChunkModified();
+                    }
                     if (wasVisible && notifyClients) TrmtNetwork.sendDelta(world, x, y, z, ErosionState.NONE);
                     if (dropped != null) changes.add(x, y, z, dropped, null);
                     continue;
                 }
                 data.remove(key);
+                // The game's chunk marked for saving as well, or the drop lives only in memory: every save but the
+                // unload one asks the chunk's own flag, so leaving the world skipped the chunk and the record came
+                // back with it (1.0.1's; 1.0.2). The chunk in hand, as the load's sweep has no other.
+                chunk.setChunkModified();
                 if (wasVisible && notifyClients) TrmtNetwork.sendDelta(world, x, y, z, ErosionState.NONE);
                 if (notifyClients) dropLight(world, x, y, z, entry);
                 if (dropped != null) changes.add(x, y, z, dropped, null);
@@ -1183,7 +1246,7 @@ public final class ErosionEngine {
             HealWork work = new HealWork(
                 notifyClients && (base != SurfaceFamily.DIRT || plainDirt(block, meta)),
                 FaithfulProfile.healsFasterAlone(base) && isolated(world, x, y, z),
-                FaithfulProfile.healsWhenCovered(base) && occluded(chunk, localX, y, localZ),
+                FaithfulProfile.healsWhenCovered(base) && occluded(world, chunk, localX, y, localZ, x, z),
                 random,
                 block == Blocks.grass);
             if (!heal(entry, chain, elapsed, now, cap, wet, SurfaceRegistry.resistanceOf(block, meta), work)) continue;
@@ -1264,15 +1327,14 @@ public final class ErosionEngine {
 
     /**
      * Whether the block on this square occludes, which heals Faithful Mode's ground at once (the original's
-     * {@code canOcclude}). Asked of the block's material, which says the same on a server and a client: a solid that
-     * blocks movement and is not see-through, so glass, leaves, a carpet, a snow layer, a plant or water never cover.
-     * Read from the chunk, as the rest of the sweep reads it.
+     * {@code canOcclude}), asked as the original's game answers it ({@link OriginalCovering}, 1.0.2): a plant,
+     * water, glass, leaves, a door, a sign or a pressure plate never covers, and a slab, a fence, a snow layer or a
+     * carpet does. Read from the chunk, as the rest of the sweep reads it; the world only for a mod's block of a class
+     * of its own, whose collision here is asked.
      */
-    private static boolean occluded(Chunk chunk, int localX, int y, int localZ) {
+    private static boolean occluded(World world, Chunk chunk, int localX, int y, int localZ, int x, int z) {
         if (y >= 255) return false;
-        Block above = chunk.getBlock(localX, y + 1, localZ);
-        return above != null && above.getMaterial()
-            .isOpaque();
+        return OriginalCovering.covers(chunk.getBlock(localX, y + 1, localZ), world, x, y + 1, z);
     }
 
     /**
@@ -1315,14 +1377,14 @@ public final class ErosionEngine {
      */
     boolean heal(ErosionEntry entry, ErosionChain.Chain chain, int elapsedSeconds, int now, int stageCap, boolean wet,
         float resistance, HealWork work) {
-        // Back down the chain the block follows: its family's, or its own where a data file gives it one (W3 T9).
+        // Back down the chain the block follows: its family's, or its own where a data file gives it one.
         SurfaceFamily base = chain.base;
         // Faithful Mode's covered ground, back at once, ahead of the weather and the heal switches: the original turned
         // an eroded block into its vanilla block the moment anything that occludes stood on it (spec 2.4). The sweep
         // asks the world whether it is covered and whether the base heals so; heal only acts on the answer.
         if (work.covered && entry.isVisible()) {
             // Grass worn to earth goes back to the dirt it shows, as the original's covered eroded_dirt became dirt
-            // (the director's reading of W5 T3's departure 2): the record says dirt and the sweep makes the block
+            // (the director's reading of 's departure 2): the record says dirt and the sweep makes the block
             // dirt, so it is done by the sweep alone; at a chunk's catch-up it waits, as it was.
             boolean toDirt = work.grassBlock && FaithfulProfile
                 .coveredToDirt(base, chain.indexOf(entry.getFamily(), entry.getStage(), entry.getSink()));
@@ -1590,7 +1652,7 @@ public final class ErosionEngine {
 
         Block block = world.getBlock(x, y, z);
         int meta = world.getBlockMetadata(x, y, z);
-        if (SurfaceRegistry.familyOf(block, meta) != target) return;
+        if (trampledAs(block, meta, target) != target) return;
 
         // A farm. GroundCover's own test, asked the same way, because tilled soil is the one honest
         // signal that somebody planted this. Without it, tallies that last would bring down a village's
@@ -1741,6 +1803,21 @@ public final class ErosionEngine {
         if (above == null || above.isAir(world, x, y + 1, z)) return false;
         if (SnowCover.isSnowLayer(above)) return false;
         return SurfaceRegistry.familyOf(above, world.getBlockMetadata(x, y + 1, z)) != SurfaceFamily.VEGETATION;
+    }
+
+    /**
+     * The family a block is trampled as, looked for as {@code target}: its own, but for a plant while Faithful Mode
+     * runs
+     * plants, which is trampled as one when {@code faithful.vegetation.blocks} names it and not otherwise, as the
+     * original tramples its {@code erodableVegetation} and nothing else (1.0.2). So a plant of the list this mod
+     * would give no family is trampled, and one it calls vegetation that the list leaves out is not.
+     */
+    static SurfaceFamily trampledAs(Block block, int meta, SurfaceFamily target) {
+        if (target == SurfaceFamily.VEGETATION && FaithfulProfile.owns(SurfaceFamily.VEGETATION)) {
+            return FaithfulProfile.tramplesPlant(SurfaceRegistry.registryName(block), meta) ? SurfaceFamily.VEGETATION
+                : null;
+        }
+        return SurfaceRegistry.familyOf(block, meta);
     }
 
     /** Whether the trampling switch for this family is on. Only plants and leaves have one. */
@@ -1973,7 +2050,8 @@ public final class ErosionEngine {
     /**
      * As above, and with {@code healChain} the step is the one Faithful Mode's heal would take (spec 2.6: bone meal
      * walks the healing chain): worn plain dirt's first stage goes on into grass at grass's bare earth, the block made
-     * a grass block, exactly where the sweep's heal of the same square lands. With {@code dirtHealsToGrass} off, or
+     * a grass block, exactly where the sweep's heal of the same square lands. With {@code plainDirtHealsToGrass} off,
+     * or
      * Faithful Mode off, it is the plain step back.
      */
     public boolean restoreOneStage(World world, int x, int y, int z, boolean notifyClients, boolean healChain) {
@@ -2089,7 +2167,7 @@ public final class ErosionEngine {
         final ErosionEntry entry;
         final SurfaceFamily base;
 
-        /** The chain the block follows, its own where a data file gives it one (W3 T9). */
+        /** The chain the block follows, its own where a data file gives it one. */
         final ErosionChain.Chain chain;
 
         final int index;
@@ -2220,7 +2298,7 @@ public final class ErosionEngine {
         boolean notifyClients) {
         if (world == null || world.isRemote || base == null || chainIndex < 0) return false;
         // The index is on the chain the block there follows when it wears as this family - its own where a data file
-        // gives it one (W3 T9) - and on the family's chain where it does not.
+        // gives it one - and on the family's chain where it does not.
         ErosionChain.Chain chain = chainFor(world, x, y, z, base);
         int length = chain.length();
         if (length == 0) return false;
@@ -2230,9 +2308,9 @@ public final class ErosionEngine {
         int stage = chain.stageAt(chainIndex);
         if (appearance == null || stage < 0) return false;
 
-        // trmtr-api (W3 T7): a golem or a command working ground deeper asks the plugins' rules and listeners first. A
+        // trmtr-api: a golem or a command working ground deeper asks the plugins' rules and listeners first. A
         // hook may forget, pin or wear this very record, so nothing read before it is used after it: the record is
-        // marked before the call and read again after, and a record the hook moved is not forced over (Codex R16).
+        // marked before the call and read again after, and a record the hook moved is not forced over.
         if (ApiHooks.asks()) {
             ErosionEntry asked = ErosionStore.get()
                 .getEntry(world, x, y, z);
@@ -2273,7 +2351,7 @@ public final class ErosionEngine {
 
     /**
      * The chain a position's ground follows when it is asked to wear as this family: the block's own, where the block
-     * there wears as that family and a data file gives it a list (W3 T9), and the family's otherwise. What the callers
+     * there wears as that family and a data file gives it a list, and the family's otherwise. What the callers
      * that work a position by an index along its chain - a golem, the showcase, the API - read their index from.
      */
     public static ErosionChain.Chain chainFor(World world, int x, int y, int z, SurfaceFamily base) {
@@ -2393,7 +2471,7 @@ public final class ErosionEngine {
      * <p>
      * Players, and a mob on a lead, are weighed first, as they always were. The Golem of Ways never wears the ground by
      * walking: it wears and mends it on purpose, with a tamper, and a keeper that rutted its own road as it went would
-     * undo the work it walks there to do (Xep, 2026-10-20: "This mod's Golem of Ways never counts"). On a lead it is
+     * undo the work it walks there to do. On a lead it is
      * led like anything else. Every other mob is weighed by its group and its name (0.9.228; {@link MobWear#multiplier}
      * holds the rules): the three group switches, the curated list's number in place of its group's while fromCustom
      * is on, and a nought that always holds.
@@ -2403,24 +2481,24 @@ public final class ErosionEngine {
             return TrmtConfig.erodeFromPlayers ? 1.0f : 0f;
         }
         if (entity instanceof EntityPlayer) return 0f;
-        // This mod's own Golem of Ways never wears the ground, on a lead or loose (0.9.228; Xep: "This mod's Golem
-        // of Ways never counts"): it is a creature, so the passive group or a lead would otherwise count it, and it
+        // This mod's own Golem of Ways never wears the ground, on a lead or loose (0.9.228): it is a creature, so the
+        // passive group or a lead would otherwise count it, and it
         // works the roads it walks. Asked before the lead, which the first draft of 0.9.228 asked first.
         if (entity instanceof com.trmtgtnh.entity.EntityGolemOfWays) return 0f;
-        // A mob carrying a player does not wear by itself: the rider's mounted step is what counts (0.9.228; Xep:
-        // "Mount doesn't wear"), where a horse under its rider wore the ground twice.
+        // A mob carrying a player does not wear by itself: the rider's mounted step is what counts (0.9.228), where a
+        // horse under its rider wore the ground twice.
         if (entity.riddenByEntity instanceof EntityPlayer) return 0f;
         if (entity instanceof EntityLiving && TrmtConfig.erodeFromLeashedMobs && ((EntityLiving) entity).getLeashed()) {
             // Being led counts whatever the mob is: somebody is walking it somewhere. A mod's wearer rule is asked of
             // it too (trmtr-api); the player's list has never applied to a led mob, so the rule's answer stands.
             return ApiHooks.wearer(entity, TrmtConfig.multiplierLeashed);
         }
-        // What the wearers files say of this mob (W3 T5): its multiplier and its group, under the player's mob list,
+        // What the wearers files say of this mob: its multiplier and its group, under the player's mob list,
         // which still wins, and a nought there still holds (PlayerLayer.multiplier).
         String name = MobGroups.nameOf(entity);
         com.trmtgtnh.dataload.DataWearers.Wearer data = com.trmtgtnh.dataload.DataWearers.of(name);
         if (ApiHooks.rulesWearers()) {
-            // trmtr-api (W3 T7): a mod's wearer rule is asked after TRMTR's own figure from the mob's group (and the
+            // trmtr-api: a mod's wearer rule is asked after TRMTR's own figure from the mob's group (and the
             // files) and before the player's mob list, which still wins (RuledWearers).
             float ruled = ApiHooks.wearer(entity, data.own(MobGroups.groupOf(entity), TrmtConfig.mobSwitches));
             return RuledWearers.overList(ruled, name, TrmtConfig.mobSwitches, TrmtConfig.mobMultipliers);
@@ -2436,12 +2514,22 @@ public final class ErosionEngine {
     public static int capKindOf(EntityLivingBase entity) {
         if (entity instanceof EntityPlayer) return MobWear.PLAYERS;
         String name = MobGroups.nameOf(entity);
-        // Counted in the group a wearers file gives it, where one does (W3 T5).
+        // Counted in the group a wearers file gives it, where one does.
         return MobWear.kindOf(
             com.trmtgtnh.dataload.DataWearers.of(name)
                 .counted(MobGroups.groupOf(entity)),
             name,
             TrmtConfig.mobSwitches,
             TrmtConfig.mobMultipliers);
+    }
+
+    /**
+     * What a spreads file calls a mover: its entity id in this edition's spelling, and a player
+     * {@code minecraft:player} in every edition.
+     */
+    static String spreadName(Entity entity) {
+        if (entity == null) return null;
+        if (entity instanceof net.minecraft.entity.player.EntityPlayer) return SpreadShape.PLAYER;
+        return MobGroups.nameOf(entity);
     }
 }

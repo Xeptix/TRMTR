@@ -1,7 +1,7 @@
 {
   "format": 1,
   "_": [
-    "Voidscape, from All the Mods 9's census (W4 R7, judged 2026-11-11). Named one by one, only the blocks that census saw as ground and judged, all on a material no rule reads, because a word a rule could read would take other mods' blocks with it, and because a file reaches a config that already holds detection's line where a changed rule does not. Antirock, astralrock and the thunder wood were not judged and are left to the rules.",
+    "Voidscape. Natural blocks are named explicitly, all on a material no rule reads, because a name-based rule could include unrelated blocks, and because a data entry can override an existing detection result. Antirock, astralrock and the thunder wood uses automatic detection.",
     "Stone: null black, null white and thunderrock are the natural rock of the Void's ground. Nether: thunder nylium is a nylium over that rock, judged by its top as the Nether's nyliums are."
   ],
   "entries": [

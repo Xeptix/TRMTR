@@ -13,7 +13,7 @@ import java.util.Locale;
  * 1.7.10 and 1.12.2 have no such plant, and a list that names one says so rather than quietly losing it.
  *
  * <p>
- * Each row was read from that version's own game jar on 2026-10-30: 1.7.10 and 1.12.2 from the patched class folders
+ * Each row was read from that version's own game jar on: 1.7.10 and 1.12.2 from the patched class folders
  * ({@code BlockFlower}, {@code BlockDoublePlant} and {@code BlockTallGrass}, their metadata in the order their names
  * are declared), the rest from {@code Blocks} or {@code BlockItemIds}. A port carrying this file reads its row again
  * from its own jar with {@code tools/mcsource.py} rather than trusting the row.

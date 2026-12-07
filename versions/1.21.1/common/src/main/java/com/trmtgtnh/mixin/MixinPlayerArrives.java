@@ -17,7 +17,7 @@ import com.trmtgtnh.erosion.ErosionEngine;
 
 /**
  * Tells the engine the server has just put a player somewhere, so the first square they are seen on is not counted
- * (0.9.228; Xep: "Skip that first square"; see {@link ErosionEngine#arrived}).
+ * (0.9.228; see {@link ErosionEngine#arrived}).
  *
  * <p>
  * {@code ServerGamePacketListenerImpl.teleport(DDDFFLjava/util/Set;)V} is the server's own "the player is now here",

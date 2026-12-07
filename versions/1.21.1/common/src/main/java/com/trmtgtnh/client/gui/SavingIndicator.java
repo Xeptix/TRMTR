@@ -5,8 +5,7 @@ import net.minecraft.client.gui.screens.Screen;
 import com.trmtgtnh.client.settings.SettingsGeometry;
 
 /**
- * The game's "Saving world" is left out while a screen of this mod's that pauses the game is open (1.0.0; Xep,
- * 2026-11-20, choosing to hide it over moving the settings screen's Done button).
+ * The game's "Saving world" is left out while a screen of this mod's that pauses the game is open (1.0.0; hiding it was chosen over moving the settings screen's Done button).
  *
  * <p>
  * The game draws "Saving world" in the bottom right corner, 5 pixels in from the right and the bottom, for as long as

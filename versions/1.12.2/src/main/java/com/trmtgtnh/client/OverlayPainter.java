@@ -152,6 +152,15 @@ public final class OverlayPainter {
     /** Drains the queue against this tick's budget. Called from the client tick. */
     public void tick() {
         WorldClient world = Minecraft.getMinecraft().world;
+        // The records kept for the tick a ghost outlives them, let go a tick on: where the ghost still
+        // stands, its square is drawn again from what the cache holds now.
+        for (int[] at : ClientErosionCache.get()
+            .letGo()) {
+            if (world == null) continue;
+            BlockPos pos = new BlockPos(at[0], at[1], at[2]);
+            if (world.getBlockState(pos)
+                .getBlock() instanceof BlockGhost) world.markBlockRangeForRenderUpdate(pos, pos);
+        }
         if (world == null) {
             pending.clear();
             return;
@@ -168,7 +177,7 @@ public final class OverlayPainter {
             int chunkZ = (int) key;
             // What a chunk wrote is what it costs, as in the 1.7.10 edition: a chunk with nothing to write - out of
             // range, not loaded, already painted - costs nothing, so a queue of those never holds back the ones
-            // behind it. Until 0.9.222 each cost at least one (spec PT15). The queue only shrinks, so this ends.
+            // behind it. Until 0.9.222 each cost at least one. The queue only shrinks, so this ends.
             budget -= paintChunk(world, chunkX, chunkZ);
         }
         reportDeclined();
@@ -281,7 +290,7 @@ public final class OverlayPainter {
                 maxY,
                 (chunkZ << 4) + 15);
             // Distant Horizons read this chunk as it arrived, before it was painted: handed to it again now it holds
-            // the ghosts, where it is loaded, and nothing at all where it is not (0.9.229 W6 T17; see DistantColors).
+            // the ghosts, where it is loaded, and nothing at all where it is not (0.9.229; see DistantColors).
             if (DistantColors.pluginRegistered()) DistantColors.painted(world, world.getChunk(chunkX, chunkZ), chunkX, chunkZ);
         }
         return touched;
@@ -339,7 +348,7 @@ public final class OverlayPainter {
 
     /**
      * The block covered by the square the painter is writing this moment, or -1 for any other square: the origin a
-     * ghost asks for while it is being written, before the chunk's copy is published (0.9.222, spec GF8).
+     * ghost asks for while it is being written, before the chunk's copy is published (0.9.222).
      */
     public static int originBeingPainted(int x, int y, int z) {
         int origin = paintingOrigin;
@@ -363,7 +372,7 @@ public final class OverlayPainter {
             if (hidden && !flatten) return unpaint(world, pos, origins, index);
             // A ghost with no recorded origin cannot be tinted, put back or picked - every one of those keys off this
             // value. It should be unreachable, so rather than guess at what it covers, say so once and carry on
-            // drawing what is there, as the 1.7.10 edition does (0.9.222, spec PT10).
+            // drawing what is there, as the 1.7.10 edition does (0.9.222).
             if (origins[index] < 0) warnOrphan(x, y, z);
             // Already painted. Everything about how it looks is the model's to decide.
             return false;
@@ -406,7 +415,7 @@ public final class OverlayPainter {
         origins[index] = Block.getStateId(current);
         // Told to the light question for the length of the write: the origin above goes into a copy published
         // after the whole chunk, and the heightmap and the relight ask the ghost's opacity during this call - so a
-        // worn stair, which stops all light, answered as a sunk square and let it through (0.9.222, spec GF8).
+        // worn stair, which stops all light, answered as a sunk square and let it through (0.9.222).
         paintingX = x;
         paintingY = y;
         paintingZ = z;
@@ -560,19 +569,37 @@ public final class OverlayPainter {
         for (int i = 0; i < previous.size(); i++) {
             int key = previous.keyAt(i);
             if (kept.contains(Integer.valueOf(key))) continue;
-            restoreSingle(world, previous.chunkX, previous.chunkZ, key, previous.originAtIndex(i));
+            restoreSingle(
+                world,
+                previous.chunkX,
+                previous.chunkZ,
+                key,
+                previous.originAtIndex(i),
+                previous.stateAtIndex(i));
         }
     }
 
     /** Puts one position back, if a ghost of ours is still standing there. */
     public void restoreSingle(WorldClient world, int chunkX, int chunkZ, int key, int packedOrigin) {
-        if (world == null || packedOrigin < 0) return;
+        restoreSingle(world, chunkX, chunkZ, key, packedOrigin, com.trmtgtnh.erosion.ErosionState.NONE);
+    }
+
+    /**
+     * Puts one position back, if a ghost of ours is still standing there, and keeps the record it leaves for the
+     * tick the ghost outlives it: where it cannot be put back yet, having no block recorded under it, and for
+     * a mesher thread whose view of the world was taken while it stood. See ClientErosionCache.keep.
+     */
+    public void restoreSingle(WorldClient world, int chunkX, int chunkZ, int key, int packedOrigin, short leaving) {
+        if (world == null) return;
         BlockPos pos = new BlockPos(
             (chunkX << 4) + ErosionKey.localX(key),
             ErosionKey.y(key),
             (chunkZ << 4) + ErosionKey.localZ(key));
         if (!(world.getBlockState(pos)
             .getBlock() instanceof BlockGhost)) return;
+        ClientErosionCache.get()
+            .keep(pos.getX(), pos.getY(), pos.getZ(), leaving);
+        if (packedOrigin < 0) return;
         world.setBlockState(pos, Block.getStateById(packedOrigin), 0);
         world.markBlockRangeForRenderUpdate(pos, pos);
     }

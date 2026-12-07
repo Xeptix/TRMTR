@@ -4,9 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * What /trmt version says (0.9.227; Xep: "/trmt version", open to every player): this jar's build and edition, the
+ * What /trmt version says (0.9.227): this jar's build and edition, the
  * newest build for it as the server's last update check found it, and each required mod's version against what the
- * version file asks of it - so a player, or Xep in a support thread, can check without waiting for a join.
+ * version file asks of it, so anyone can check without waiting for a join.
  *
  * <p>
  * Built from what the server already holds - {@link UpdateCheck#last()} and {@link UpdateCheck#lastBody()} - so asking

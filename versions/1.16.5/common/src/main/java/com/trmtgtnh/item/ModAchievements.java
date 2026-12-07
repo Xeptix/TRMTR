@@ -31,8 +31,7 @@ import com.trmtgtnh.config.TrmtConfig;
  *
  * <p>
  * The other edition refuses to register an achievement for a feature the config has switched off, so
- * that nothing unreachable sits on the page. <strong>From 0.9.228 so does this one</strong> (BP30, BP33; Xep: "Match
- * 1.7.10"): each file names the switches it needs, and a file whose switches are not all on is not loaded - with
+ * that nothing unreachable sits on the page. <strong>From 0.9.228 so does this one</strong>: each file names the switches it needs, and a file whose switches are not all on is not loaded - with
  * {@code general.achievements} off there is no tab at all, and with it on nothing shows that the pack cannot reach.
  * On Forge that is a load condition, {@code trmtgtnh:settings}, in each file's {@code conditions}; on Fabric, whose API
  * has no load conditions at this version, a filter at the head of the advancement manager's own load
@@ -62,7 +61,7 @@ public final class ModAchievements {
     public static final String CONDITION = "settings";
 
     /**
-     * The switches each advancement needs, all on, to be loaded at all (0.9.228; Xep: "Match 1.7.10") - the 1.7.10
+     * The switches each advancement needs, all on, to be loaded at all - the 1.7.10
      * edition's {@code ModAchievements.register}: nothing with {@code achievements} off; each mode and its book only
      * with its switch on (the enchantments always exist at this version); the golem only with {@code golemEnabled}, All
      * Ways only with {@code golemUpgrades} too; the four books read and the shelf whatever the golem switches say, as
@@ -140,8 +139,8 @@ public final class ModAchievements {
 
     /**
      * The advancements that hang from nothing in 1.7.10 - Ground Underfoot, It Lives, the four books read and The Whole
-     * Shelf - where the award walk stops (0.9.227, spec BP34). The tab here hangs the golem and the books from the tamper
-     * and the book-read ones from Mk I, a picture decided for this version (BP32); walked through that picture, opening
+     * Shelf - where the award walk stops. The tab here hangs the golem and the books from the tamper
+     * and the book-read ones from Mk I, a picture decided for this version; walked through that picture, opening
      * any guide also granted Ground Underfoot and Well Read, building a golem granted Ground Underfoot, and The Whole
      * Shelf came after three books. 1.7.10's chain gives each of these alone.
      */
@@ -165,8 +164,7 @@ public final class ModAchievements {
      */
     private static void award(Player player, ResourceLocation which) {
         if (which == null || !(player instanceof ServerPlayer)) return;
-        // The switch the 1.7.10 edition asks before it registers anything: off, nothing is awarded (0.9.222, spec
-        // BP30). From 0.9.228 the files themselves are not loaded either (see loads); this stays for a pack's own data.
+        // The switch the 1.7.10 edition asks before it registers anything: off, nothing is awarded. From 0.9.228 the files themselves are not loaded either (see loads); this stays for a pack's own data.
         if (!com.trmtgtnh.config.TrmtConfig.achievements) return;
         ServerPlayer real = (ServerPlayer) player;
         if (real.server == null) return;
@@ -176,7 +174,7 @@ public final class ModAchievements {
         // Everything it hangs from first, root down, as the 1.7.10 edition hands its achievements over - there the game
         // dropped one whose parent was still locked, so the chain was walked, and crafting a Reinforcing book gave Set in
         // Stone, By the Cubic Yard and Ground Underfoot with it. An advancement here is granted alone, so until 0.9.222
-        // the book gave one and no other (spec BP34). Only this mod's own.
+        // the book gave one and no other. Only this mod's own.
         java.util.List<Advancement> chain = new java.util.ArrayList<Advancement>();
         for (Advancement at = advancement; at != null; at = at.getParent()) {
             if (!Trmt.MODID.equals(at.getId()

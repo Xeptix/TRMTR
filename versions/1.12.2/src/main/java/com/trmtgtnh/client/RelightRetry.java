@@ -7,8 +7,7 @@ import java.util.Set;
 /**
  * The squares whose re-light the game turned down, kept until it can be done.
  *
- * <p>
- * One ghost stands in for every stage here, and its answer to the light engine is read per position from the
+ * <p> One ghost stands in for every stage here, and its answer to the light engine is read per position from the
  * record ({@code BlockGhost.getLightOpacity}): all of it until the ground sinks, none once it has. So a square that
  * sinks is never a block that changes, and its cell is lit right only if a re-light runs after this client learns of
  * it ({@code ClientProxy.relightIfMoved}, and the paint's own block write). But this version's {@code
@@ -16,9 +15,9 @@ import java.util.Set;
  * empty - Forge's own {@code isAreaLoaded(pos, 16, false)}, read from the patched 1.12.2 jar - and nothing in the game
  * asks again. Under load, with the chunks round a road still arriving, the cell kept the darkness it had as a whole
  * block. This was written for the black sides beside the sunk squares of the second demonstrate yard's window row (dev
- * 1.12.2 and the Chisel target, 2026-11-02); the harness's light count then found every one of those faces fully lit,
- * and they were the blending pass drawn in another camera's order ({@code client.render.TranslucentOrder}). Refusals
- * do happen - a demo2 run keeps and re-lights thousands - so the retry stays.
+ * 1.12.2 and the Chisel target); the harness's light count then found every one of those faces fully lit, and they
+ * were the blending pass drawn in another camera's order ({@code client.render.TranslucentOrder}). Refusals do happen
+ * - a demo2 run keeps and re-lights thousands - so the retry stays.
  *
  * <p>
  * The 1.7.10 edition is not hit: sinking swaps its ghost for the separate sunken one, a real block write, and the
@@ -66,7 +65,7 @@ public final class RelightRetry {
     /**
      * How many re-lights were kept, and how many of those were done late, over the session: the harness says both
      * beside its light counts, so a dark square under a retry that never ran reads as that and not as a retry that
-     * failed (0.9.229, G17). Not reset with the world; a session's are what a run asks about.
+     * failed (0.9.229). Not reset with the world; a session's are what a run asks about.
      */
     private long kept;
 

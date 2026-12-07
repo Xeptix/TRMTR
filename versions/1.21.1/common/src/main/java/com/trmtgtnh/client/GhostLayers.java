@@ -62,11 +62,10 @@ public final class GhostLayers {
     /**
      * How the pass a block draws in is looked up: vanilla's chunk table unless a loader knows better.
      *
-     * <p>
-     * Fabric's mods fill that table, through BlockRenderLayerMap, so it answers for them. Forge's do not - its
-     * setRenderLayer keeps a predicate per block that the table never reads - so on Forge it answered solid for every
-     * modded block, and a worn modded block with holes or see-through parts was drawn solid there and right on
-     * Fabric: two loaders disagreeing about one pack (found 2026-10-08). The Forge module hands its own lookup in.
+     * <p> Fabric's mods fill that table, through BlockRenderLayerMap, so it answers for them. Forge's do not - its
+     * setRenderLayer keeps a predicate per block that the table never reads - so on Forge it answered solid for
+     * every modded block, and a worn modded block with holes or see-through parts was drawn solid there and right
+     * on Fabric: two loaders disagreeing about one pack. The Forge module hands its own lookup in.
      */
     private static volatile java.util.function.Function<BlockState, RenderType> lookup = ItemBlockRenderTypes::getChunkRenderType;
 

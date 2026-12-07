@@ -116,8 +116,7 @@ public final class ServerRules {
 
         /**
          * Whether snow and carpet settle onto worn ground on this server - 1 or 0, or -1 where it sent none. It decides
-         * the collision a player stands on as well as the picture, so it is the server's (0.9.223; Xep, 2026-10-10:
-         * "make it a server rule that the client is told").
+         * the collision a player stands on as well as the picture, so it is the server's (0.9.223).
          */
         public final int settle;
 
@@ -133,10 +132,10 @@ public final class ServerRules {
         }
 
         /**
-         * Whether this server runs Faithful Mode - 1 or 0, or -1 where it sent none (0.9.229 W5, spec 2.7). Unlike the
-         * other minus ones here, a server's silence is not left to the client: a server too old to send it has no
-         * Faithful Mode, so its ground wears along this mod's own chains and the client must too
-         * ({@link ServerRules#faithful(boolean)}).
+         * Whether this server runs Faithful Mode - 1 or 0, or -1 where it sent none (0.9.229). Unlike the other
+         * minus ones here, a server's silence is not left to the client: a server too old to send it has no
+         * Faithful Mode, so its ground wears along this mod's own chains and the client must too ({@link
+         * ServerRules#faithful(boolean)}).
          */
         public final int faithful;
 
@@ -289,12 +288,12 @@ public final class ServerRules {
 
     /**
      * The Faithful Mode switch this client wears by: {@code own}, its file's, unless a server's rules are held, and
-     * then the server's (0.9.229 W5, spec 2.7; Codex review R15, finding 2). Faithful Mode picks the chains grass, dirt
-     * and sand wear along, and a record on the wire says only which state a square shows, so a client on chains other
-     * than its server's places every record on the wrong run. Asked by {@code FaithfulProfile.apply} before it writes
-     * anything, so the read that follows the hold builds the server's chains and the visit's re-reads keep them; and
-     * after {@link #release} the file's switch is back. A server that sent none is older than Faithful Mode, so off.
-     * Nothing is held in a world of one's own, where the server's switch is this file's anyway.
+     * then the server's (0.9.229, finding 2). Faithful Mode picks the chains grass, dirt and sand wear along, and a
+     * record on the wire says only which state a square shows, so a client on chains other than its server's places
+     * every record on the wrong run. Asked by {@code FaithfulProfile.apply} before it writes anything, so the read
+     * that follows the hold builds the server's chains and the visit's re-reads keep them; and after {@link #release}
+     * the file's switch is back. A server that sent none is older than Faithful Mode, so off. Nothing is held in a
+     * world of one's own, where the server's switch is this file's anyway.
      */
     public static boolean faithful(boolean own) {
         return faithful(own, held && Trmt.runningServer() == null ? geometry : null);
@@ -319,10 +318,10 @@ public final class ServerRules {
 
     /**
      * The value a server's rules hold a setting at, as a string, or null where the server leaves it to this client
-     * (0.9.228, spec S4): the settings screen shows such a setting greyed with a lock, at the server's value, because
-     * an edit to it would be put straight back by {@link #reassert} for as long as the visit lasts. Answered from the
-     * same record {@link #apply} writes from, setting by setting, so the screen locks exactly what the visit
-     * overrides. Nothing in single player, where nothing is held, and never a client setting.
+     * (0.9.228): the settings screen shows such a setting greyed with a lock, at the server's value, because an edit
+     * to it would be put straight back by {@link #reassert} for as long as the visit lasts. Answered from the same
+     * record {@link #apply} writes from, setting by setting, so the screen locks exactly what the visit overrides.
+     * Nothing in single player, where nothing is held, and never a client setting.
      */
     public static String lockedValue(String category, String key) {
         if (!held || Trmt.runningServer() != null) return null;
@@ -331,7 +330,7 @@ public final class ServerRules {
 
     /**
      * Whether a server's rules can hold a setting: every one outside the client category, and of the client's one
-     * alone, {@code settleOnWornGround} (0.9.228; Xep, 2026-10-25, offered the screen locking it: "I approve this."),
+     * alone, {@code settleOnWornGround} (0.9.228),
      * which {@link #apply} takes from the server's record on a visit, so an edit to it would be put straight back. The
      * sink start the record also carries has no setting to lock: the file retired {@code sinkStartFraction}.
      */
@@ -464,7 +463,7 @@ public final class ServerRules {
         for (int i = 0; i < families.length; i++) {
             FamilySettings settings = TrmtConfig.family(families[i]);
             if (settings != null && settings.enabled) visited[i] |= WEARS_AT_ALL;
-            // The blocks' own chains as well (W3 T9), which a server's table brings with it.
+            // The blocks' own chains as well, which a server's table brings with it.
             for (SurfaceFamily seen : ErosionChain.appearancesOf(families[i])) {
                 visited[i] |= 1 << seen.ordinal();
             }

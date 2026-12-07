@@ -21,7 +21,7 @@ import java.util.TreeMap;
 import java.util.zip.CRC32;
 
 /**
- * The wear mirror (0.9.229; docs/goals/0.9.229-wear-backup-spec.md, "The mirror"): every chunk's wear blob, written a
+ * The wear mirror: every chunk's wear blob, written a
  * second time, as the chunk saves, into a small file per region under {@code <world>/trmtgtnh/wear/}, laid out as the
  * region files are ({@code region/r.<x>.<z>.wear}, {@code DIM-1/region/...}). The blob is the chunk's own, already in
  * hand at the save, so the cost is one more small write, and a chunk that is not loaded is still covered. The mirror is

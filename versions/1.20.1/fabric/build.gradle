@@ -36,9 +36,9 @@ dependencies {
         exclude group: "net.fabricmc", module: "fabric-loader"
     }
 
-    // Mod Menu, compile only, the way a Fabric player reaches the settings screen; Cloth Config, optional from 0.9.228
-    // (decided) and kept on the development run so the rig can photograph both screens. The tooltip plugins (WTHIT,
-    // Jade) are the common module's from 0.9.226.
+    // Mod Menu, compile only, the way a Fabric player reaches the settings screen; Cloth Config, optional from
+    // 0.9.228 (decided) and kept on the development run so the test installation can photograph both screens. The
+    // tooltip plugins (WTHIT, Jade) are the common module's from 0.9.226.
     modCompileOnly("com.terraformersmc:modmenu:${rootProject.modmenu_version}") {
         exclude group: "net.fabricmc"
         exclude group: "net.fabricmc.fabric-api"
@@ -48,9 +48,10 @@ dependencies {
         exclude group: "net.fabricmc.fabric-api"
     }
 
-    // Distant Horizons' API, compile only and never shipped (0.9.229 W6 T16): that mod is LGPL-3.0, and the plugin that
-    // names it (com.trmtgtnh.fabric.dh) is loaded only where a player has it installed. From Modrinth's Maven; 7.2.0 is
-    // the API inside DistantHorizons-3.3.3-1.20.1-fabric-forge.jar, the build the rig's Far copy runs (its ModInfo).
+    // Distant Horizons' API, compile only and never shipped (0.9.229): that mod is LGPL-3.0, and the plugin that
+    // names it (com.trmtgtnh.fabric.dh) is loaded only where a player has it installed. From Modrinth's Maven;
+    // 7.2.0 is the API inside DistantHorizons-3.3.3-1.20.1-fabric-forge.jar, the build the test installation’s Far
+    // copy runs (its ModInfo).
     compileOnly "maven.modrinth:distanthorizonsapi:${rootProject.distanthorizons_api_version}"
 
     common(project(path: ":common", configuration: "namedElements")) { transitive false }
@@ -86,12 +87,12 @@ remapJar {
 // The TRMTR API's example mod, on the development runs only
 // ---------------------------------------------------------------------------
 //
-// The example mod (0.9.229, W3 spec 2.8, carried in T18) lives in the 1.7.10 tree's api/example/: its portable plugin
-// and data in common/, and this loader's one registration class in 1.20.1/fabric/. That tree is found as the Forge
-// module finds it, through the untracked sibling.properties at the root: its apiHome line where one is given,
-// otherwise by following otherEdition to the tree each names in turn. Where neither leads to the folder, this tree and
-// its public repository build exactly as before. A source set of its own, so nothing a shipped jar takes can reach it,
-// and its jar written to build/example/, outside build/libs; guards in the 1.7.10 tree's tools hold both.
+// The example mod (0.9.229) lives in the 1.7.10 tree's api/example/: its portable plugin and data in common/, and
+// this loader's one registration class in 1.20.1/fabric/. That tree is found as the Forge module finds it, through
+// the untracked sibling.properties at the root: its apiHome line where one is given, otherwise by following
+// otherEdition to the tree each names in turn. Where neither leads to the folder, this tree and its public
+// repository build exactly as before. A source set of its own, so nothing a shipped jar takes can reach it, and its
+// jar written to build/example/, outside build/libs; guards in the 1.7.10 tree's tools hold both.
 //
 // Fabric Loader loads a second mod in development from the run's classpath: in a development launch its
 // ClasspathModCandidateFinder (fabric-loader 0.19.5's sources) takes every class path entry holding a fabric.mod.json
@@ -141,10 +142,10 @@ if (exampleHome != null) {
         destinationDirectory.set(layout.buildDirectory.dir('example'))
     }
 
-    // R3's client is a real game under this loader's own names, so the blocks-only copy it is given is made from the
-    // example remapped to them (tools/api_server.py; a development jar's names crash a real game, as 1.7.10's did in
-    // the example's preInit). Beside the development jar, under a name of its own, never in build/libs, and built by
-    // runServer, the task api_server.py runs.
+    // The test client is a real game under this loader's own names, so the blocks-only copy it is given is made from
+    // the example remapped to them (tools/api_server.py; a development jar's names crash a real game, as 1.7.10's
+    // did in the example's preInit). Beside the development jar, under a name of its own, never in build/libs, and
+    // built by runServer, the task api_server.py runs.
     def exampleRemap = tasks.register('remapExampleJar', net.fabricmc.loom.task.RemapJarTask) {
         description = 'The TRMTR API example mod under the names a real game runs with, for R3 only.'
         dependsOn exampleJar

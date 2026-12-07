@@ -16,8 +16,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * What a server says about its players' own settings (0.9.229; Xep, 2026-11-18: "could we add a server side option
- * which forces clients to use the settings they specify for some or all settings?").
+ * What a server says about its players' own settings (0.9.229).
  *
  * <p>
  * A server lists settings by their place in the file, {@code client.glowingWear}, each with a value and a strength.

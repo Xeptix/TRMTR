@@ -142,8 +142,8 @@ public final class ErosionStore {
     }
 
     /**
-     * A chunk's data, its records first placed on the chains in force when they were last placed on the others (Codex
-     * review R17): Faithful Mode was switched while the chunk was loaded, or while it was saved. Every way to a loaded
+     * A chunk's data, its records first placed on the chains in force when they were last placed on the others:
+     * Faithful Mode was switched while the chunk was loaded, or while it was saved. Every way to a loaded
      * chunk's records passes here, so nothing reads one of its records before the whole chunk is placed, and a record
      * is never placed twice. One comparison when nothing has switched.
      */
@@ -305,7 +305,7 @@ public final class ErosionStore {
         if (data.isDirty()) chunk.isModified = true;
 
         // Placed on the chains in force before anything else reads it: a chunk saved before Faithful Mode was switched
-        // comes back on the chains it was saved on (Codex review R17).
+        // comes back on the chains it was saved on.
         if (data.placedOn() != ErosionChain.placing()) {
             ErosionEngine.get()
                 .placeChunk(chunk.worldObj, chunk.xPosition, chunk.zPosition, data);

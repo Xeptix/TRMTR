@@ -159,7 +159,7 @@ public class PacketServerRules implements IMessage {
 
     /**
      * The server's settle switch, 1 or 0, and its chunk tamper limits - or -1 each where an older server sent no
-     * switches tail, whose clients keep their own (0.9.223; Xep, 2026-10-10). An older client stops reading before it.
+     * switches tail, whose clients keep their own (0.9.223). An older client stops reading before it.
      */
     private int settle = -1;
 
@@ -171,10 +171,10 @@ public class PacketServerRules implements IMessage {
     private static final int SERVER_FORMAT = 1;
 
     /**
-     * The server's own protocol and build, or -1 and null where an older server sent no server tail (0.9.228; Xep:
-     * "Add it, every edition"). Written after the switches, the last tail an older client reads, so a 0.9.227 client
-     * leaves it unread; and read by a newer client to tell its player, once a visit, that this server runs an older
-     * build (ServerBuild.older). The protocol is not moved for it: the wire's geometry did not change.
+     * The server's own protocol and build, or -1 and null where an older server sent no server tail (0.9.228).
+     * Written after the switches, the last tail an older client reads, so a 0.9.227 client leaves it unread; and
+     * read by a newer client to tell its player, once a visit, that this server runs an older build
+     * (ServerBuild.older). The protocol is not moved for it: the wire's geometry did not change.
      */
     private int serverProtocol = -1;
 
@@ -185,8 +185,8 @@ public class PacketServerRules implements IMessage {
 
     /**
      * The server's Via Romana road gradation (integration.viaRomanaRoadGradation), or -1 where the server sent none
-     * - an older server, or an edition with no such setting, which writes 255 (0.9.228; Xep: "Send the server's
-     * value"). Via Romana charts roads on the client, so without it the client's own setting decided on a server.
+     * - an older server, or an edition with no such setting, which writes 255 (0.9.228). Via Romana charts roads
+     * on the client, so without it the client's own setting decided on a server.
      */
     int roadGradation = -1;
 
@@ -194,10 +194,10 @@ public class PacketServerRules implements IMessage {
     private static final int FAITHFUL_FORMAT = 1;
 
     /**
-     * Whether the server runs Faithful Mode, 1 or 0, or -1 where an older server sent no Faithful tail (0.9.229 W5,
-     * spec 2.7). It decides which chains grass, dirt and sand wear along, so a client places the server's records on
-     * the server's chains (ServerRules.faithful): a server that sent none has no Faithful Mode, and its client wears
-     * with it off. Written last, so a 0.9.228 client stops reading before it; the protocol steps with it.
+     * Whether the server runs Faithful Mode, 1 or 0, or -1 where an older server sent no Faithful tail (0.9.229). It
+     * decides which chains grass, dirt and sand wear along, so a client places the server's records on the server's
+     * chains (ServerRules.faithful): a server that sent none has no Faithful Mode, and its client wears with it off.
+     * Written last, so a 0.9.228 client stops reading before it; the protocol steps with it.
      */
     int faithful = -1;
 
@@ -206,7 +206,7 @@ public class PacketServerRules implements IMessage {
 
     /**
      * The server's rules for its players' own settings, as ClientSettingRules encodes them, or null where an older
-     * server sent no such tail (0.9.229; Xep, 2026-11-18). Written last, so a client that does not know it stops
+     * server sent no such tail (0.9.229). Written last, so a client that does not know it stops
      * before it and keeps its own settings; a client that knows it and finds none sets nothing.
      */
     byte[] clientRules;
@@ -630,7 +630,7 @@ public class PacketServerRules implements IMessage {
                     // And after them, whether this server runs an older build, said once a visit (0.9.228).
                     Trmt.proxy
                         .considerServerBuild(message.serverBuild != null, message.serverProtocol, message.serverBuild);
-                    // And which messages it reads: one newer than its protocol is not sent to it (RL19, 0.9.229).
+                    // And which messages it reads: one newer than its protocol is not sent to it (0.9.229).
                     TrmtNetwork.heardServerProtocol(message.serverProtocol);
                     // Last, after the server's own rules are held, so its settings are applied on the ground they
                     // describe (0.9.229). An older server sent none, and nothing is set.

@@ -5,7 +5,6 @@ import java.util.List;
 
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraftforge.common.config.ConfigCategory;
-import net.minecraftforge.common.config.ConfigElement;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
 
@@ -45,6 +44,9 @@ public class TrmtConfigGui extends GuiConfig {
     /** The way back's button: 20 by 20 at the top right, clear of Forge's title (spec 3.1). */
     private GuiIconButton back;
 
+    /** The list this screen last made two rows shorter, kept with the changes on its pages until Done. */
+    private GuiConfigEntries shortened;
+
     /**
      * Offers these settings to the server.
      *
@@ -76,10 +78,20 @@ public class TrmtConfigGui extends GuiConfig {
         // protected bounds. The list takes its extent from this screen's height when it is
         // constructed, so borrowing the height for one line is the whole trick, and it uses
         // nothing that is not public API.
-        int realHeight = height;
-        height = realHeight - PUSH_ROW;
-        entryList = new cpw.mods.fml.client.config.GuiConfigEntries(this, mc);
-        height = realHeight;
+        //
+        // Only a list Forge has just made, though: this runs again each time a heading's page goes back here, and a
+        // list made anew then made each page anew with it, so every change on a page was gone before the top's Done
+        // could save it. A list kept is the one Forge has just sized to the whole screen, and is cut short again.
+        if (entryList != shortened) {
+            int realHeight = height;
+            height = realHeight - PUSH_ROW;
+            entryList = new cpw.mods.fml.client.config.GuiConfigEntries(this, mc);
+            height = realHeight;
+            shortened = entryList;
+        } else {
+            entryList.height = height - PUSH_ROW;
+            entryList.bottom = height - PUSH_ROW - 32;
+        }
 
         buttonList.add(
             new net.minecraft.client.gui.GuiButton(
@@ -199,7 +211,7 @@ public class TrmtConfigGui extends GuiConfig {
             TrmtConfigEntries.hoverEverySetting(
                 config.getCategory(name)
                     .getOrderedValues());
-            // Each heading's button named as the own screen's tab is (0.9.228; Xep, 2026-10-25, "Use the tab names"):
+            // Each heading's button named as the own screen's tab is (0.9.228):
             // Forge labels a category by its language key and falls back to the file's own lower-case name.
             String key = ConfigLayout.headingKey(name);
             if (key != null) config.getCategory(name)
@@ -209,55 +221,59 @@ public class TrmtConfigGui extends GuiConfig {
         // Presets above even the client settings: it is the shortest way to a whole opinion, and
         // somebody who wants one should not have to walk past nine families to find it.
         if (config.hasCategory(com.trmtgtnh.config.Presets.CATEGORY)) {
-            elements.add(new ConfigElement(config.getCategory(com.trmtgtnh.config.Presets.CATEGORY)));
+            elements.add(new HeldConfigElement(config.getCategory(com.trmtgtnh.config.Presets.CATEGORY)));
+        }
+        // Faithful Mode's numbers straight after its switch (1.0.2): the own screen folds them into the presets
+        // tab, so Forge's, which has no folds, gives them their own heading beside it, its surfaces as its folders.
+        if (config.hasCategory(com.trmtgtnh.config.FaithfulProfile.CATEGORY)) {
+            elements.add(new HeldConfigElement(config.getCategory(com.trmtgtnh.config.FaithfulProfile.CATEGORY)));
         }
         // Client first: it is the setting a player is most likely here to change.
-        elements.add(new ConfigElement(config.getCategory(TrmtConfig.CATEGORY_CLIENT)));
-        elements.add(new ConfigElement(config.getCategory(Configuration.CATEGORY_GENERAL)));
-        elements.add(new ConfigElement(config.getCategory(TrmtConfig.CATEGORY_HEALING)));
-        elements.add(new ConfigElement(config.getCategory(TrmtConfig.CATEGORY_MULTIPLIERS)));
-        elements.add(new ConfigElement(config.getCategory(TrmtConfig.CATEGORY_TRAMPLING)));
-        elements.add(new ConfigElement(config.getCategory(TrmtConfig.CATEGORY_EXPLOSIONS)));
-        elements.add(new ConfigElement(config.getCategory(TrmtConfig.CATEGORY_IMPACTS)));
-        elements.add(new ConfigElement(config.getCategory(TrmtConfig.CATEGORY_SURFACES)));
-        elements.add(new ConfigElement(config.getCategory(TrmtConfig.CATEGORY_PERFORMANCE)));
+        elements.add(new HeldConfigElement(config.getCategory(TrmtConfig.CATEGORY_CLIENT)));
+        elements.add(new HeldConfigElement(config.getCategory(Configuration.CATEGORY_GENERAL)));
+        elements.add(new HeldConfigElement(config.getCategory(TrmtConfig.CATEGORY_HEALING)));
+        elements.add(new HeldConfigElement(config.getCategory(TrmtConfig.CATEGORY_MULTIPLIERS)));
+        elements.add(new HeldConfigElement(config.getCategory(TrmtConfig.CATEGORY_TRAMPLING)));
+        elements.add(new HeldConfigElement(config.getCategory(TrmtConfig.CATEGORY_EXPLOSIONS)));
+        elements.add(new HeldConfigElement(config.getCategory(TrmtConfig.CATEGORY_IMPACTS)));
+        elements.add(new HeldConfigElement(config.getCategory(TrmtConfig.CATEGORY_SURFACES)));
+        elements.add(new HeldConfigElement(config.getCategory(TrmtConfig.CATEGORY_PERFORMANCE)));
         if (config.hasCategory(TrmtConfig.CATEGORY_REINFORCE)) {
-            elements.add(new ConfigElement(config.getCategory(TrmtConfig.CATEGORY_REINFORCE)));
+            elements.add(new HeldConfigElement(config.getCategory(TrmtConfig.CATEGORY_REINFORCE)));
         }
         // Named by hand, like everything above it, because this list is written out rather than
         // walked - which is why six categories that were in the file did not appear on this screen
         // until 0.9.228. A category left out of here is a category only a text editor can reach.
         if (config.hasCategory(TrmtConfig.CATEGORY_POTIONS)) {
-            elements.add(new ConfigElement(config.getCategory(TrmtConfig.CATEGORY_POTIONS)));
+            elements.add(new HeldConfigElement(config.getCategory(TrmtConfig.CATEGORY_POTIONS)));
         }
         if (config.hasCategory(TrmtConfig.CATEGORY_WEATHER)) {
-            elements.add(new ConfigElement(config.getCategory(TrmtConfig.CATEGORY_WEATHER)));
+            elements.add(new HeldConfigElement(config.getCategory(TrmtConfig.CATEGORY_WEATHER)));
         }
-        // The six the file alone held until 0.9.228, after the rest as on the own screen's tabs (Xep, answering the
-        // spec's open question 3: "If there are settings missing then yeah we should add all categories there too").
+        // The six the file alone held until 0.9.228, after the rest as on the own screen's tabs.
         if (config.hasCategory(TrmtConfig.CATEGORY_GOLEM)) {
-            elements.add(new ConfigElement(config.getCategory(TrmtConfig.CATEGORY_GOLEM)));
+            elements.add(new HeldConfigElement(config.getCategory(TrmtConfig.CATEGORY_GOLEM)));
         }
         if (config.hasCategory(TrmtConfig.CATEGORY_LOOT)) {
-            elements.add(new ConfigElement(config.getCategory(TrmtConfig.CATEGORY_LOOT)));
+            elements.add(new HeldConfigElement(config.getCategory(TrmtConfig.CATEGORY_LOOT)));
         }
         if (config.hasCategory(TrmtConfig.CATEGORY_WARD)) {
-            elements.add(new ConfigElement(config.getCategory(TrmtConfig.CATEGORY_WARD)));
+            elements.add(new HeldConfigElement(config.getCategory(TrmtConfig.CATEGORY_WARD)));
         }
         if (config.hasCategory(TrmtConfig.CATEGORY_LIGHT)) {
-            elements.add(new ConfigElement(config.getCategory(TrmtConfig.CATEGORY_LIGHT)));
+            elements.add(new HeldConfigElement(config.getCategory(TrmtConfig.CATEGORY_LIGHT)));
         }
         if (config.hasCategory(TrmtConfig.CATEGORY_INTEGRATION)) {
-            elements.add(new ConfigElement(config.getCategory(TrmtConfig.CATEGORY_INTEGRATION)));
+            elements.add(new HeldConfigElement(config.getCategory(TrmtConfig.CATEGORY_INTEGRATION)));
         }
         if (config.hasCategory(TrmtConfig.CATEGORY_SPAWN_ITEMS)) {
-            elements.add(new ConfigElement(config.getCategory(TrmtConfig.CATEGORY_SPAWN_ITEMS)));
+            elements.add(new HeldConfigElement(config.getCategory(TrmtConfig.CATEGORY_SPAWN_ITEMS)));
         }
 
         for (SurfaceFamily family : SurfaceFamily.values()) {
             String category = TrmtConfig.CATEGORY_FAMILIES + Configuration.CATEGORY_SPLITTER + family.key();
             if (config.hasCategory(category)) {
-                elements.add(new ConfigElement(config.getCategory(category)));
+                elements.add(new HeldConfigElement(config.getCategory(category)));
             }
         }
         return elements;
@@ -321,6 +337,11 @@ public class TrmtConfigGui extends GuiConfig {
             iconify(category.get("resistantBlocks"));
             iconify(category.get("repairBlocks"));
         }
+        // The plants Faithful Mode tramples, drawn as blocks as the own screen draws them (ConfigLayout.listKind).
+        String plants = com.trmtgtnh.config.FaithfulProfile.CATEGORY + Configuration.CATEGORY_SPLITTER + "vegetation";
+        if (config.hasCategory(plants)) iconify(
+            config.getCategory(plants)
+                .get("blocks"));
     }
 
     private static void iconify(Property property) {

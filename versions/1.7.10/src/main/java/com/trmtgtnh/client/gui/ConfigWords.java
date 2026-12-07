@@ -319,9 +319,9 @@ public final class ConfigWords {
 
     /**
      * Done was pressed on the own screen, so what it wrote is saved and reloaded through the same deferred reload
-     * Forge's screen reaches through its config-changed event (spec CF49): saved at once, then reloaded on the server's
+     * Forge's screen reaches through its config-changed event: saved at once, then reloaded on the server's
      * thread wherever a server runs, and on somebody else's server the path that tells the player, once a visit, that
-     * the server's numbers stood over their edit (spec CF38).
+     * the server's numbers stood over their edit.
      */
     static void saved() {
         com.trmtgtnh.config.ConfigReload.fromGuiDeferred();

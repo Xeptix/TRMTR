@@ -7,8 +7,7 @@ import java.util.function.Predicate;
 import com.trmtgtnh.ModsPresent;
 
 /**
- * The D60 guard's warn-once line for the original, The Roads More Travelled (docs/goals/0.9.229-w5-spec.md, 2.11,
- * question 13).
+ * The warning shown once for the original, The Roads More Travelled.
  *
  * <p>
  * With the original (mod id {@code trmt}) installed, this mod already stands aside: {@link
@@ -30,8 +29,7 @@ public final class OriginalInstalled {
     public static final String MOD_ID = "trmt";
 
     /**
-     * What is said, in the log and in chat: the overlap, plainly. In-game text, for Xep to read with the rest before it
-     * ships.
+     * What is said, in the log and in chat: the overlap, plainly. In-game text.
      */
     public static final String LINE = "The Roads More Travelled is installed too. This mod leaves its worn blocks to "
         + "it; both still wear plain grass, dirt and sand.";

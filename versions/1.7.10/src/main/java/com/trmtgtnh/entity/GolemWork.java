@@ -335,7 +335,7 @@ public final class GolemWork {
 
         int target = golem.targetForBlock(block, meta, family);
         if (target < 0) return -1;
-        // Along the chain the block follows, its own where a data file gives it one (W3 T9), as forceStage reads it.
+        // Along the chain the block follows, its own where a data file gives it one, as forceStage reads it.
         ErosionChain.Chain chain = ErosionEngine.chainFor(world, x, y, z, family);
         int length = chain.length();
         if (length <= 1) return -1;
@@ -464,9 +464,9 @@ public final class GolemWork {
         for (int step = 0; step < steps && current != wanted; step++) {
             if (current < wanted) {
                 // Wearing asks the dimension list and mending does not, as for the tamper: a golem in a dimension
-                // the list rules out still keeps its road, and wears nothing in (0.9.222, spec SD47).
+                // the list rules out still keeps its road, and wears nothing in (0.9.222).
                 if (!TrmtConfig.dimensionAllowed(world.provider.dimensionId)) break;
-                // trmtr-api: a golem wearing ground asks the plugins' rules and listeners first (W3 T7).
+                // trmtr-api: a golem wearing ground asks the plugins' rules and listeners first.
                 com.trmtgtnh.apiload.ApiHooks.enter(com.trmtgtnh.api.WearContext.Cause.GOLEM, golem);
                 boolean forced;
                 try {
@@ -730,7 +730,7 @@ public final class GolemWork {
     /**
      * Whether the ground no longer stands where the stroke just put it: a mod's listener (trmtr-api), told of the
      * change, forgot, pinned or wore it again. The stroke stops there rather than working on from a step the ground is
-     * not at (Codex review R16). Only asked of the store while a listener is registered, so a stroke costs what it did.
+     * not at. Only asked of the store while a listener is registered, so a stroke costs what it did.
      */
     private static boolean moved(World world, int x, int y, int z, SurfaceFamily family, int current) {
         if (!com.trmtgtnh.apiload.ApiHooks.listening()) return false;

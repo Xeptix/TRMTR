@@ -14,7 +14,7 @@ import com.trmtgtnh.dataload.DataFiles;
 import com.trmtgtnh.dataload.DataLoad;
 
 /**
- * The resource packs' data files, the client's half of the data read (W3 spec 2.2, task T4): the looks a resource pack
+ * The resource packs' data files, the client's half of the data read: the looks a resource pack
  * gives under {@code assets/<ns>/trmtr/looks/}, read from each enabled pack in the game's own order, the later pack
  * winning as its textures do.
  *
@@ -30,7 +30,7 @@ import com.trmtgtnh.dataload.DataLoad;
  * after it: a listener alone could hand a stitch the looks of the packs from before the change. And again by a
  * listener after every resource reload, the pattern of {@code WornPathArt.listen}, so a reload that stitched nothing
  * still leaves the data current. {@link DataLoad#packsRead} re-merges only when the packs' files differ, so a reload
- * that changed nothing about data says nothing. Carried from the 1.12.2 tree's class of the same name in W3 T18.
+ * that changed nothing about data says nothing. Carried from the 1.12.2 tree's class of the same name.
  */
 public final class PackData {
 
@@ -61,7 +61,7 @@ public final class PackData {
     }
 
     /**
-     * Reads the enabled packs again as a block-atlas stitch begins (W3 T5), so the wear textures are built from the
+     * Reads the enabled packs again as a block-atlas stitch begins, so the wear textures are built from the
      * packs' looks as they are now. Never throws.
      */
     public static void beforeStitch() {

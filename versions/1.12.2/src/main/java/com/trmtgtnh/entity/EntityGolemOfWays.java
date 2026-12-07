@@ -1484,7 +1484,7 @@ public class EntityGolemOfWays extends EntityCreature implements net.minecraft.i
             held.shrink(taken);
             remaining -= taken;
             // Null, the storage's one word for a free slot: every reader carried from 1.7.10 asks for null, and an
-            // EMPTY left here read as occupied - stock went to the floor beside free slots (0.9.222, spec GO32).
+            // EMPTY left here read as occupied - stock went to the floor beside free slots (0.9.222).
             if (held.isEmpty()) inventory[slot] = null;
         }
         return remaining;
@@ -2032,8 +2032,8 @@ public class EntityGolemOfWays extends EntityCreature implements net.minecraft.i
      */
     private void publish() {
         // An unarmed golem shows nothing, and nothing is ItemStack.EMPTY at this version: the hand is a NonNullList,
-        // which refuses null, and handing it the null an unarmed golem keeps threw inside its every tick (0.9.222,
-        // spec GO66). The 1.16.5 edition already said so.
+        // which refuses null, and handing it the null an unarmed golem keeps threw inside its every tick (0.9.222).
+        // The 1.16.5 edition already said so.
         ItemStack wanted = toolShown == null ? ItemStack.EMPTY : toolShown;
         if (getHeldItemMainhand() != wanted) setHeldItem(net.minecraft.util.EnumHand.MAIN_HAND, wanted);
 
@@ -2267,7 +2267,7 @@ public class EntityGolemOfWays extends EntityCreature implements net.minecraft.i
         }
         if (slot < 0 || slot >= inventory.length) return;
         // The game hands EMPTY for nothing at this version; the storage keeps null, which is what every reader asks
-        // for (0.9.222, spec GO28). getStackInSlot turns it back into EMPTY on the way out.
+        // for (0.9.222). getStackInSlot turns it back into EMPTY on the way out.
         inventory[slot] = stack == null || stack.isEmpty() ? null : stack;
         // Somebody has just reached in. Whatever it was carrying a moment ago is no longer a safe
         // answer, and the difference between armed and unarmed is the difference between a golem
@@ -2519,7 +2519,7 @@ public class EntityGolemOfWays extends EntityCreature implements net.minecraft.i
         // would come back on load as a tamper the golem does not have and never had.
         tag.removeTag("Equipment");
         // Written as HandItems at this version, and the picture came back on load until the next tick replaced it
-        // (0.9.222, spec GO11).
+        // (0.9.222).
         tag.removeTag("HandItems");
         tag.setInteger("radius", radius);
         tag.setBoolean("anchored", anchored);

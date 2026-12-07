@@ -6,11 +6,10 @@ import java.util.List;
 import com.trmtgtnh.client.settings.SettingsGeometry.Rect;
 
 /**
- * Hovers that fit (0.9.228; spec M19).
+ * Hovers that fit (0.9.228).
  *
  * <p>
- * Xep, playing it in GT New Horizons: "Some of the tooltips are too big to fit on my screen" - a setting's whole
- * comment, a paragraph, running off the top. So every hover here is wrapped to {@code min(260, W - 16)}, is never
+ * Long descriptions can run off the top of a small screen. Each hover is wrapped to {@code min(260, W - 16)}, is never
  * taller than the screen less 16, and is placed so it stays inside an 8-pixel margin whatever corner the pointer is
  * in. A text too long to fit - a whole description, shown while Shift is held - shows the lines that fit with a line
  * at its foot saying which they are, and the wheel pages it ({@link #page}, {@link #scroll}).

@@ -35,8 +35,10 @@
     "MixinStairNeighbours",
     "MixinStairNeighboursRedirected",
     "MixinStitcher",
+    "MixinTamperHoldsItsPress",
     "MixinStitcherSlot",
-    "MixinTextureMap"
+    "MixinTextureMap",
+    "MixinTextureMapLoadOrder"
   ],
   "server": []
 }

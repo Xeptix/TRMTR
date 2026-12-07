@@ -26,8 +26,7 @@ import com.trmtgtnh.util.OldNames;
 /**
  * The names this game answers to for its mobs (0.9.228), asked by the settings screen - to draw a name no mob answers
  * to in red, and to offer every mob in its picker - and at a server's start, to say once in the log which names in
- * {@code multipliers.mobs} answer to none (Xep, 2026-10-20: "nor does it seem to check if the name you put in is
- * correct or not"). At a server's start rather than when the settings are read, because mods register their mobs
+ * {@code multipliers.mobs} answer to none. At a server's start rather than when the settings are read, because mods register their mobs
  * after the settings are first read. The 1.7.10 edition's {@code MobNames}, with this game's names.
  *
  * <p>

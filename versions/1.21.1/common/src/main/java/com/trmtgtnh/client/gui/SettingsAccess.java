@@ -9,10 +9,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 
 /**
- * The two ways to the settings besides the mod list's Config button (0.9.228; Xep, 2026-10-20: "/trmt config", "A key
- * binding", and the Options-screen button, {@link OptionsButton}): a key, unbound until a player binds it, and a client
- * command. Each loader registers the key and the command in its own way and hands its client tick here; what they do is
- * this class's, the same on every loader. Carried from 26.3.
+ * The two ways to the settings besides the mod list's Config button (0.9.228; {@link OptionsButton}): a key,
+ * unbound until a player binds it, and a client command. Each loader registers the key and the command in its
+ * own way and hands its client tick here; what they do is this class's, the same on every loader. Carried from
+ * 26.3.
  *
  * <p>
  * <strong>The command is the client's own and never reaches a server</strong>, so it opens the screen on a server

@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "_": [
+    "Biomes O' Plenty's flesh and porous flesh, the floor of its visceral heap, wear as the flesh family, as they do in the 1.20.1 and 26.x editions, whose surveys judged them. No 1.21.1 survey pack holds Biomes O' Plenty, so the names are read from the mod's own source for this game (Glitchfiend/BiomesOPlenty, branch 1.21.1: BOPBlocks.FLESH and POROUS_FLESH, registered as flesh and porous_flesh, FleshBlock on no material a rule reads). Nothing else of the mod is named: its other blocks are left to the rules until a survey of this game judges them."
+  ],
+  "entries": [
+    { "blocks": ["biomesoplenty:flesh", "biomesoplenty:porous_flesh"], "family": "flesh" }
+  ]
+}

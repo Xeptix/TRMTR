@@ -42,11 +42,11 @@ public final class ForgeClientSetup {
 
     /** What client setup does, run by {@link #client} on the game's own thread. */
     private static void onTheGamesThread() {
-        // The enabled resource packs' data files after every resource reload from now on (W3 spec 2.2); each block-atlas
-        // stitch reads them itself as it begins, the first one included.
+        // The enabled resource packs' data files after every resource reload from now on; each block-atlas stitch
+        // reads them itself as it begins, the first one included.
         com.trmtgtnh.client.PackData.start();
-        // Distant Horizons' far terrain told what a worn square looks like (0.9.229 W6 T17, as TrmtFabricClient does),
-        // only where that mod is loaded: the plugin is the one class that names it, and a game without it never loads it.
+        // Distant Horizons' far terrain told what a worn square looks like (0.9.229), only where that mod is loaded:
+        // the plugin is the one class that names it, and a game without it never loads it.
         if (net.minecraftforge.fml.ModList.get()
             .isLoaded("distanthorizons")) {
             com.trmtgtnh.forge.dh.DhPlugin.register();
@@ -108,8 +108,8 @@ public final class ForgeClientSetup {
                 .getItemColors());
 
         Trmt.LOG.info("Registered the golem's renderer and screen, and the tampers' grade property, with Forge");
-        // A fluid's still texture, for the settings screen's picture of a fluid with no bucket (0.9.228, spec 3.3):
-        // Forge 47's client fluid type extensions name it, on the block atlas.
+        // A fluid's still texture, for the settings screen's picture of a fluid with no bucket (0.9.228): Forge 47's
+        // client fluid type extensions name it, on the block atlas.
         com.trmtgtnh.client.gui.SettingsPictures.useStillTextures(
             fluid -> net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions.of(fluid)
                 .getStillTexture());

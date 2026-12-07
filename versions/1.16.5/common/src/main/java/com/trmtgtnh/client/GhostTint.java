@@ -24,7 +24,7 @@ import com.trmtgtnh.client.model.GhostQuads;
  * The quads ask for one of three slots and this answers all of them. {@link GhostQuads#LIGHT_TINT} is white,
  * for a lawn's flanks, which go grass's way under a tinted fringe; {@link GhostQuads#GRASS_TINT} and
  * {@link GhostQuads#COVERED_TINT} are the square's one color - the 1.7.10 edition's colorFor, the covered block's
- * own color handler while it wears as its own family (0.9.223, spec GS11, GS12, GT14, GT17). Each then has the
+ * own color handler while it wears as its own family. Each then has the
  * path light multiplied into it, which is what makes a lit square lit without replacing what it is made of -
  * grass in a swamp still reads as swamp grass when somebody lights it green.
  *
@@ -58,9 +58,9 @@ public final class GhostTint implements BlockColor {
         }
         // Everything else is the square's one color with the glow in it - the 1.7.10 edition's colorFor: the covered
         // block's own color while it still wears as its own family, white past it or sunk as grass. Slot nought carries
-        // it on a square's top, fringe and non-lawn flanks (0.9.223, spec GS11, GS12, GT14, GT17), slot two on a worn
-        // stair's faces (0.9.222, spec GF7); breaking and hitting dust asks slot nought with the real world in hand and
-        // gets the same answer (spec GF19).
+        // it on a square's top, fringe and non-lawn flanks, slot two on a worn
+        // stair's faces; breaking and hitting dust asks slot nought with the real world in hand and
+        // gets the same answer.
         return GhostLight.tinted(coveredTint(world, pos, net.minecraft.client.Minecraft.getInstance()
             .getBlockColors()), glow);
     }
@@ -71,15 +71,15 @@ public final class GhostTint implements BlockColor {
      * OriginView(...))} - or white where the square no longer wears as the covered block's own family, as that
      * edition's has worn past its tint, and white for grass sunk as grass, which that edition draws with its untinted
      * hollow stand-in ({@code ghost.isUntinted()}). It is the color of every face that edition multiplies its color
-     * onto: a worn stair's (0.9.222, spec GF7), and since 0.9.223 every square's top, its fringe, and the flanks of
-     * anything but a lawn (spec GS11, GS12, GT14, GT17).
+     * onto: a worn stair's, and since 0.9.223 every square's top, its fringe, and the flanks of
+     * anything but a lawn.
      *
      * <p>
      * That edition gives a block one color for all its faces; this version asks a color per tint slot, so the block's
      * one color is the one it gives its own top: asked at the slot its own model tints its top with ({@link #topSlot}).
      * Slot nought for vanilla's grass, leaves and vines, and for a block whose top takes no tint, which answers white
      * there. Not slot nought for every block: TerraFirmaCraft colors its grass at slot one and answers nothing at
-     * nought, so asking nought alone drew its worn grass top in the grey of the picture as stored (0.9.229 W6 R9).
+     * nought, so asking nought alone drew its worn grass top in the grey of the picture as stored.
      */
     public static int coveredTint(BlockAndTintGetter world, BlockPos pos, BlockColors colors) {
         if (world == null || pos == null || colors == null) return 0xFFFFFF;
@@ -99,7 +99,7 @@ public final class GhostTint implements BlockColor {
             own = null;
         }
         if (!takesCoveredTint(own, com.trmtgtnh.erosion.ErosionState.familyOf(record))) return 0xFFFFFF;
-        // Sunk only where the block's shape sinks (W3 T6 follow-up): a "sinks": false lawn is drawn as unsunk turf.
+        // Sunk only where the block's shape sinks (follow-up): a "sinks": false lawn is drawn as unsunk turf.
         if (untintedHollow(own,
             com.trmtgtnh.surface.SurfaceShape.sinks(covered) ? com.trmtgtnh.erosion.ErosionState.sinkOf(record) : 0,
             com.trmtgtnh.surface.SurfaceShape.of(covered) == com.trmtgtnh.surface.SurfaceShape.STAIR)) {
@@ -127,7 +127,7 @@ public final class GhostTint implements BlockColor {
 
     /**
      * The slot a block tints its own top at: its first tinted top quad's, and nought where none is tinted, the slot
-     * every block was asked at before (0.9.229 W6 R9). TerraFirmaCraft's grass draws its top from a part whose one face
+     * every block was asked at before. TerraFirmaCraft's grass draws its top from a part whose one face
      * is {@code tintindex} 1, and its color handler answers only there: read from TerraFirmaCraft-Forge-1.20.1-3.2.28
      * ({@code ClientEventHandler}, the grass handler {@code snowy || tintIndex != 1 ? -1 : grassColor}) and the same in
      * TerraFirmaCraft-NeoForge-1.21.1-4.2.13.
@@ -193,7 +193,7 @@ public final class GhostTint implements BlockColor {
     /**
      * Whether a square takes its covered block's own tint: only while it still wears as that block's own family - the
      * 1.7.10 edition's {@code originFamily != ghost.appearance()} exit, past which the ground is mostly bare earth and
-     * tinting it would turn a path olive (0.9.222, spec GF7).
+     * tinting it would turn a path olive.
      */
     static boolean takesCoveredTint(com.trmtgtnh.surface.SurfaceFamily own, com.trmtgtnh.surface.SurfaceFamily wears) {
         return own != null && own == wears;
@@ -202,7 +202,7 @@ public final class GhostTint implements BlockColor {
     /**
      * Whether a square is drawn as the 1.7.10 edition's untinted hollow grass: grass sunk as grass. That edition paints
      * its sunken grass stand-in, built untinted, for every grass square with a sink, and its colorFor returns the light
-     * alone for it; a stair is never sunk there, whatever its record says (spec GT17, SC22, GF7).
+     * alone for it; a stair is never sunk there, whatever its record says.
      */
     static boolean untintedHollow(com.trmtgtnh.surface.SurfaceFamily own, int sink, boolean stair) {
         return own == com.trmtgtnh.surface.SurfaceFamily.GRASS && sink > 0 && !stair;

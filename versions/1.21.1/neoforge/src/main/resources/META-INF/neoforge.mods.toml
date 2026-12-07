@@ -42,8 +42,7 @@ config = "trmtgtnh-neoforge.mixins.json"
     side = "BOTH"
 
 # Cloth Config, whose screen is the other of this mod's two settings screens. Required until 0.9.227,
-# when the Cloth screen was the only one; optional from 0.9.228 (Xep: "If the user has it, it uses
-# those (i.e Cloth), otherwise it falls back to our own in-house screen"): a game without it starts,
+# when the Cloth screen was the only one; optional from 0.9.228: a game without it starts,
 # and the Config button asks ConfigScreens, which builds Cloth's screen only where Cloth is loaded.
 # Declared optional rather than left out, so a Cloth too old for this game is refused by the loader,
 # by name, rather than met at the button.

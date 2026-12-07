@@ -46,6 +46,10 @@ public final class TrmtFabric implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        // Refuse an installed older API before data or plugins are read.
+        com.trmtgtnh.apiload.ApiLoad.Stop olderApi = com.trmtgtnh.apiload.ApiLoad.olderApi(
+            FabricLoader.getInstance().getGameDir().resolve("mods"));
+        if (olderApi != null) throw new IllegalStateException(olderApi.whole());
         ModsPresent.use(
             modId -> FabricLoader.getInstance()
                 .isModLoaded(modId));
@@ -109,7 +113,7 @@ public final class TrmtFabric implements ModInitializer {
         // Once the server has stopped, after its last save - Forge's FMLServerStoppedEvent and 1.7.10's moment. Until
         // 0.9.222 this was SERVER_STOPPING, which Fabric fires at the head of the shutdown, before the server saves its
         // worlds: the wear store was emptied first, every loaded chunk was then saved without its wear, and each world
-        // lost what had been worn since its last autosave every time it closed (spec PN28).
+        // lost what had been worn since its last autosave every time it closed.
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             running = null;
             com.trmtgtnh.server.ServerEvents.serverStopped();
@@ -170,7 +174,7 @@ public final class TrmtFabric implements ModInitializer {
                     .toFile(),
                 Trmt.MODID + ".cfg"));
 
-        // The data files and trmtr-api (W3 spec 2.2 and 2.5, carried in T17): where Fabric's mods are, which packs are
+        // The data files and trmtr-api (and 2.5): where Fabric's mods are, which packs are
         // Fabric API's own packs of their files, the data-pack listener; then the first read, after the settings,
         // whose folder holds config/trmtr, and the plugins - here, from the main entry point, which every mod's
         // pre-launch entry point has run before, so an example mod has set what its plugin needs.

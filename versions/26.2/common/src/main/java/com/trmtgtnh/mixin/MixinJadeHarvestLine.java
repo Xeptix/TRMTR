@@ -15,7 +15,7 @@ import snownee.jade.api.BlockAccessor;
 
 /**
  * Jade's harvest line reads the block a worn square covers, so it names the tool and the level that block needs
- * (0.9.223; Xep, 2026-10-10, the tooltip's harvest line "from the covered block").
+ * (the tooltip describes the covered block).
  *
  * <p>
  * Jade asks the block state alone what tool it wants, at what level, and whether it needs one at all - and a ghost is

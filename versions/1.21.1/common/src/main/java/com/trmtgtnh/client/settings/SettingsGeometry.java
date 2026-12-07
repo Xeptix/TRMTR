@@ -1,8 +1,7 @@
 package com.trmtgtnh.client.settings;
 
 /**
- * Where every part of the settings screen goes, in GUI pixels (0.9.228; docs/goals/0.9.228-settings-spec.md, 1.1 and
- * 1.2).
+ * Where every part of the settings screen goes, in GUI pixels (0.9.228).
  *
  * <p>
  * One arithmetic for all eight editions, so the screens line up when photographed side by side and a test can hold
@@ -282,9 +281,8 @@ public final class SettingsGeometry {
             searchTop = compact ? 42 : 60;
             searchBottom = compact ? 56 : 76;
         }
-        // The search row starts at the content column's left edge, the panel's, at every width (0.9.228; Xep, playing
-        // at 1440p: it sat at the screen's left edge while the tabs, the family icons and the panel were a centred
-        // column), and Changed only ends inside the column.
+        // The search row starts at the content column's left edge, the panel's, at every width (0.9.228), and Changed
+        // only ends inside the column.
         int searchRight = Math.min(panelLeft + SEARCH_WIDTH, panelLeft + panelWidth - CHANGED_ONLY_WIDTH - 4);
         frame.search = new Rect(panelLeft, searchTop, searchRight, searchBottom);
         frame.changedOnly = new Rect(searchRight + 4, searchTop, searchRight + 4 + CHANGED_ONLY_WIDTH, searchBottom);

@@ -241,8 +241,8 @@ final class SettingsCanvas implements Canvas {
     }
 
     /**
-     * What is drawn after this lies over every picture drawn before it (0.9.229; Xep, from GT New Horizons: the
-     * Surfaces sub-tabs' blocks stood on a family's hover). From 0.9.228 an item is drawn as the game draws a
+     * What is drawn after this lies over every picture drawn before it (0.9.229). From 0.9.228 an item is drawn as the
+     * game draws a
      * slot's, 100 deep with the depth test on ({@code BlockIconArrayEntry.SLOT_Z}), so a block is not hollow; the
      * screen's flat fills and its text are at nought, so a hover or a dropdown drawn over a picture after it came out
      * under it. Clearing the depth gives the order the screen paints in, nearest last, as 1.12.2's canvas does.

@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.util.Arrays;
 
 import javax.imageio.ImageIO;
+import javax.imageio.stream.MemoryCacheImageInputStream;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -28,20 +29,19 @@ import com.trmtgtnh.client.settings.SettingsGeometry;
  * strip of path, a bar that wears from grass to dirt, the screen's dark dirt, the wordmark and the screen's icons
  * (0.9.228).
  *
- * <p>
- * Xep's brief for 26.x's screen without Cloth Config (0.9.227), carried here in 0.9.228: "a little more themed towards
- * my mod" - worn dirt and grass behind it, headers on a path strip, sliders that wear grass to dirt, the mod's icon in
- * the title. Every lawn picture is one this jar already carries for the worn ground itself, the same files 26.3
- * carries: {@code grass_top_<n>_r<k>} is grass at wear {@code n} of four (its pixels thin as {@code n} rises, so the
- * dirt beneath shows through) in four turns, and {@code dirt_all_0_r<k>} the earth under it. The grass is grey in the
- * file, as the game's own is, and is drawn tinted with the game's default grass color. The 1.7.10 edition's jar
- * carries none, and composes the same squares from the game's own grass; the look is the same.
+ * <p> The screen uses the same path textures as worn ground: dirt and grass behind it, headers on a path strip,
+ * sliders that wear grass to dirt, the mod's icon in the title. Every lawn picture is one this jar already
+ * carries for the worn ground itself, the same files 26.3 carries: {@code grass_top_<n>_r<k>} is grass at wear
+ * {@code n} of four (its pixels thin as {@code n} rises, so the dirt beneath shows through) in four turns, and
+ * {@code dirt_all_0_r<k>} the earth under it. The grass is grey in the file, as the game's own is, and is drawn
+ * tinted with the game's default grass color. The 1.7.10 edition's jar carries none, and composes the same
+ * squares from the game's own grass; the look is the same.
  *
  * <p>
- * <strong>The screen's dark dirt is composed from the pack's own dirt</strong> (spec M12, 1.3), as in every edition:
- * the game's {@code textures/block/dirt.png} with each channel times {@code DIRT_BG} or {@code DIRT_PANEL}, made into
- * a texture of the screen's own the first time it is drawn and again after the resources reload, so it follows
- * whatever resource pack is loaded.
+ * <strong>The screen's dark dirt is composed from the pack's own dirt</strong>, as in every edition: the
+ * game's {@code textures/block/dirt.png} with each channel times {@code DIRT_BG} or {@code DIRT_PANEL}, made
+ * into a texture of the screen's own the first time it is drawn and again after the resources reload, so it
+ * follows whatever resource pack is loaded.
  *
  * <p>
  * Drawn with 1.20.1's {@code GuiGraphics}: each picture blitted by its location, the grass over the earth with blending
@@ -65,7 +65,7 @@ public final class WornPathArt {
     /** The game's own dirt, which the screen's dark dirt is composed from. */
     static final ResourceLocation DIRT = ResourceLocation.parse("textures/block/dirt.png");
 
-    /** The wordmark, regular and compact (spec 1.1), and the settings screen's icons (1.3), shipped in the jar. */
+    /** The wordmark, regular and compact, and the settings screen's icons, shipped in the jar. */
     static final ResourceLocation WORDMARK = ResourceLocation.fromNamespaceAndPath(Trmt.MODID, "textures/gui/wordmark.png");
 
     static final ResourceLocation WORDMARK_SMALL = ResourceLocation.fromNamespaceAndPath(Trmt.MODID, "textures/gui/wordmark_small.png");
@@ -124,9 +124,9 @@ public final class WornPathArt {
     }
 
     /**
-     * The settings screen's dark dirt (spec M12, 1.3): the pack's own dirt with each channel times {@code factor},
-     * opaque - {@code DIRT_BG} at 0.22 behind the panel, {@code DIRT_PANEL} at 0.16 inside it. Composed from the pack,
-     * as the 1.7.10 edition's is, so it follows the resource pack.
+     * The settings screen's dark dirt: the pack's own dirt with each channel times {@code factor}, opaque - {@code
+     * DIRT_BG} at 0.22 behind the panel, {@code DIRT_PANEL} at 0.16 inside it. Composed from the pack, as the
+     * 1.7.10 edition's is, so it follows the resource pack.
      */
     static int[] darkened(int[] dirt, float factor) {
         int[] out = new int[dirt.length];
@@ -224,7 +224,9 @@ public final class WornPathArt {
 
     private static BufferedImage read(ResourceManager resources, ResourceLocation location) {
         try (InputStream stream = resources.open(location)) {
-            return ImageIO.read(stream);
+            // Through memory, not ImageIO's own cache: read(InputStream) copies every picture into a temporary file
+            // first, and with the drive busy that copy held a stitch's readying for seconds (1.0.2).
+            return ImageIO.read(new MemoryCacheImageInputStream(stream));
         } catch (Exception unreadable) {
             Trmt.LOG.debug("The settings screen could not read {}; drawing it plain", location, unreadable);
             return null;
@@ -315,7 +317,7 @@ public final class WornPathArt {
     }
 
     /**
-     * The header's lawn band (spec 1.1): squares of lawn across the full width, a path worn along it, cut to the band.
+     * The header's lawn band: squares of lawn across the full width, a path worn along it, cut to the band.
      */
     static void lawnBand(GuiGraphics graphics, int width, int height) {
         for (int top = 0, row = 0; top < height; top += LAWN_SQUARE, row++) {
@@ -343,12 +345,11 @@ public final class WornPathArt {
     }
 
     /**
-     * A slider's track, worn grass (0.9.228; Xep, 2026-10-26: "It should show the grass texture for that version,
-     * degrading to fully worn (top layer only) grass as you slide"): a row of cells, one a stage of the track
-     * ({@code Slider.stagesFor}), each this game's own grass top drawn as the ground draws a step of grass's wear
-     * chain, from untouched grass to the last step before the ground sinks. Cells behind the handle fully worn, cells
-     * ahead untouched, and the cell under it worn as far as the handle has come into it ({@code Slider.cellWear}). A
-     * cell wider than the bar is high is laid square by square. 1.7.10's.
+     * A slider's track, worn grass (0.9.228): a row of cells, one a stage of the track ({@code Slider.stagesFor}),
+     * each this game's own grass top drawn as the ground draws a step of grass's wear chain, from untouched grass
+     * to the last step before the ground sinks. Cells behind the handle fully worn, cells ahead untouched, and the
+     * cell under it worn as far as the handle has come into it ({@code Slider.cellWear}). A cell wider than the
+     * bar is high is laid square by square. 1.7.10's.
      */
     static void wornBar(GuiGraphics graphics, int x, int y, int width, int height, double fraction, int stages) {
         int[] edges = cellEdges(width, stages);
@@ -439,11 +440,9 @@ public final class WornPathArt {
 
     /** The wordmark, at one texture pixel to one GUI pixel. */
     /**
-     * The compact header's wordmark on one line, TRMT then REIMAGINED (0.9.228; Xep, 2026-10-25, asked whether the
-     * compact header should read the full name: "'TRMT: Reimagined'" - the full name where it fits, TRMT alone only on
-     * a narrow window). Both halves are cut from the two shipped wordmarks, so it is the V2 artwork's own lettering:
-     * the compact TRMT, and the REIMAGINED line from under the regular one, set on TRMT's baseline. No colon between
-     * them: Xep, shown one, "I kind of like it better without the cologn in the settings menu".
+     * The compact header's wordmark on one line, TRMT then REIMAGINED (0.9.228). Both halves are cut from the two
+     * shipped wordmarks, so it is the V2 artwork's own lettering: the compact TRMT, and the REIMAGINED line from
+     * under the regular one, set on TRMT's baseline. There is no colon between them.
      */
     static final int LINE_TRMT_U = 8;
 
@@ -516,7 +515,7 @@ public final class WornPathArt {
         graphics.blit(compact ? WORDMARK_SMALL : WORDMARK, x, y, 0F, 0F, w, h, w, h);
     }
 
-    /** One of the settings screen's icons, by its cell in the atlas (spec 1.3). */
+    /** One of the settings screen's icons, by its cell in the atlas. */
     static void settingsIcon(GuiGraphics graphics, int cell, int x, int y) {
         if (cell < 0) return;
         int cells = Canvas.ICON_ATLAS_WIDTH / Canvas.ICON_CELL;

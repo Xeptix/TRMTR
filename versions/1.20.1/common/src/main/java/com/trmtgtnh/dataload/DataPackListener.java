@@ -7,9 +7,8 @@ import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 
 /**
- * The server's data packs' data files, read on every data reload (W3 spec 2.2: "1.16.5 on, the server's data on every
- * data-pack reload ({@code /reload} included) before {@code resolve}"; task T4, carried in T18): families,
- * shapes and wearers from {@code data/<ns>/trmtr/}.
+ * Reads families, shapes and wearers from {@code data/<ns>/trmtr/} at every data reload, including {@code
+ * /reload}. This happens before the server resolves the surface table.
  *
  * <p>
  * Registered by each loader as a server-data reload listener: Forge through {@code AddReloadListenerEvent}, Fabric

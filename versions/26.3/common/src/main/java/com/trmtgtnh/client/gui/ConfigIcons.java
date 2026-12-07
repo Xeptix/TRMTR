@@ -13,7 +13,7 @@ import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.Block;
 
 /**
- * What a line of a block or mob list draws beside it on the settings screen (spec CF60): the block it names, or that
+ * What a line of a block or mob list draws beside it on the settings screen: the block it names, or that
  * mob's spawn egg.
  *
  * <p>

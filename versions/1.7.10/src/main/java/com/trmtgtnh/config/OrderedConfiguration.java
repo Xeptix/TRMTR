@@ -14,8 +14,7 @@ import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
 
 /**
- * Forge's settings file, keeping each heading's settings in the order the code declares them (0.9.228; Xep: "Declared
- * order everywhere").
+ * Forge's settings file, keeping each heading's settings in the order the code declares them (0.9.228).
  *
  * <p>
  * Forge 1.7.10 keeps a heading's settings in a sorted map unless it is given an order, so every page of this edition's

@@ -12,8 +12,7 @@ import net.minecraft.world.entity.Entity;
 import com.trmtgtnh.client.model.GhostWindows;
 
 /**
- * The light an entity is drawn with where the point it is lit from stands in a worn stair's cell - GhostWindows.entityLight
- * (0.9.222, spec GF8).
+ * The light an entity is drawn with where the point it is lit from stands in a worn stair's cell - GhostWindows.entityLight.
  *
  * <p>
  * A worn stair stops all light, as the 1.7.10 edition's does, and its cell holds none; every renderer reads a cell's light

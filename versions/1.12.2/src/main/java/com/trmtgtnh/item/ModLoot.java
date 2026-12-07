@@ -228,7 +228,7 @@ public final class ModLoot {
         List<ResourceLocation> where = wayfarerTables;
         if (wayfarer == null || where == null) return;
         // One entry, weighted by how often this table is named: a pool holds one entry of a name, so the 1.7.10
-        // edition's second filing is the same entry at twice the weight (spec WD15).
+        // edition's second filing is the same entry at twice the weight.
         int named = java.util.Collections.frequency(where, name);
         if (named <= 0) return;
         add(pool, name, new ItemStack(wayfarer), TrmtConfig.lootWeightWayfarer * named, name);
@@ -361,7 +361,7 @@ public final class ModLoot {
      * <p>
      * The tag is what tells apart the three unlock books, which are all one item, and a tamper's grades. Until 0.9.222
      * every tagged stack of an item shared one name, the pool kept the first and refused the rest, and with every
-     * switch on only the reinforcing book was ever found (spec RL7) - where the 1.7.10 edition's chest lists, which
+     * switch on only the reinforcing book was ever found - where the 1.7.10 edition's chest lists, which
      * name nothing, carry all three.
      */
     static String entryName(String path, String tag) {
@@ -390,7 +390,7 @@ public final class ModLoot {
      */
     private static void settleWayfarer() {
         // A Wayfarer filed nowhere asks nothing: a pack that leaves it out with a weight of nought is not warned about
-        // names nobody will use, as the 1.7.10 edition's check is skipped (0.9.222, spec WD19). Asked before the
+        // names nobody will use, as the 1.7.10 edition's check is skipped (0.9.222). Asked before the
         // once-a-session settling, not inside it, so a weight raised later - by /trmt reload or the screen - settles
         // at the next table load rather than leaving the Wayfarer filed nowhere until a restart.
         if (TrmtConfig.lootWeightWayfarer <= 0) return;
@@ -402,7 +402,7 @@ public final class ModLoot {
         List<String> unused = new ArrayList<String>();
         // Every name as often as it is written: a name written twice is filed twice in the 1.7.10 edition, which
         // doubles
-        // the odds there and is the one way a pack can weight one place above another (0.9.222, spec WD15). Warned
+        // the odds there and is the one way a pack can weight one place above another (0.9.222). Warned
         // about once each.
         for (String name : configured) {
             ResourceLocation table = table(name);

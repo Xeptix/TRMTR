@@ -17,7 +17,7 @@ import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import com.trmtgtnh.item.ModEnchantments;
 
 /**
- * An enchanting table offers a switched-off unlock on nothing (spec RL2).
+ * An enchanting table offers a switched-off unlock on nothing.
  *
  * <p>
  * See {@link ModEnchantments#withdrawSwitchedOff}. The table offers the three on a chunk tamper and a magic tamper and

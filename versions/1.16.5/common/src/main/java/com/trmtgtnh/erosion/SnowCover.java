@@ -150,7 +150,7 @@ public final class SnowCover {
      * arbitrary neighbour code must never be run from inside a wear tick.
      *
      * <p>
-     * <strong>So the flags are 2 and 16, not 2 alone</strong> (0.9.228, spec SC8). The 1.7.10 edition's flag 2 tells
+     * <strong>So the flags are 2 and 16, not 2 alone</strong>. The 1.7.10 edition's flag 2 tells
      * the clients and no neighbour, and that is all it means there. Here flag 2 still runs every neighbour's shape
      * update - {@code Level.markAndNotifyBlock} calls {@code updateNeighbourShapes} and {@code
      * updateIndirectNeighbourShapes} unless {@code (flags & 16) != 0}, read in this version's bytecode - and a snow

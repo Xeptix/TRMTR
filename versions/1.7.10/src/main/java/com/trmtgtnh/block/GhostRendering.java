@@ -66,8 +66,8 @@ public final class GhostRendering {
     public static final ThreadLocal<Boolean> HOOK_DRAWING = new ThreadLocal<Boolean>();
 
     /**
-     * The uvRotateTop a worn top drawing this icon at this position is drawn with (0.9.229, docs/goals/
-     * 0.9.229-rotation-spec.md): the position's rotation, from the same pick and depth the icon was chosen by, where
+     * The uvRotateTop a worn top drawing this icon at this position is drawn with (0.9.229): the position's rotation,
+     * from the same pick and depth the icon was chosen by, where
      * the icon's set turns (WearTextures.quarterTurns); none for anything else. Asked by MixinGhostTopTurn as a ghost's
      * top face is drawn, on whichever thread meshes it, so it reads only what the icon pick reads.
      */
@@ -108,7 +108,7 @@ public final class GhostRendering {
      *
      * @param towardRgb the map color of what this ground is becoming, or of its own family where it
      *                  becomes nothing - which still moves a square drawn in its covered block's own
-     *                  color toward its family's (spec CO20)
+     *                  color toward its family's
      */
     public static int mapColorFor(float worn, int baseRgb, int towardRgb) {
         if (!TrmtConfig.mapTracksWear) return baseRgb;
@@ -116,8 +116,16 @@ public final class GhostRendering {
         // pulled toward a color that is not a material at all. Each reading is laid over
         // the last rather than replacing it, so turning the third off leaves the first two
         // exactly as they were.
-        int shaded = GhostLogic.darkenBy(GhostLogic.blendToward(baseRgb, towardRgb, worn), worn);
-        return GhostLogic.highlightBy(shaded, worn);
+        return GhostLogic.highlightBy(materialColorFor(worn, baseRgb, towardRgb), worn);
+    }
+
+    /**
+     * The first two readings alone, the material and how used it is: what Distant Horizons' far terrain draws a worn
+     * square in (1.0.2; JourneyMapColors.farColor), and what JourneyMap's color lays the desire-path pull over.
+     */
+    public static int materialColorFor(float worn, int baseRgb, int towardRgb) {
+        if (!TrmtConfig.mapTracksWear) return baseRgb;
+        return GhostLogic.darkenBy(GhostLogic.blendToward(baseRgb, towardRgb, worn), worn);
     }
 
     public static int mapColorFor(float worn, int baseRgb) {
@@ -142,9 +150,9 @@ public final class GhostRendering {
     /**
      * Whether the ground at this square has sunk: its record's own sink, which is what the thinned fringe and the
      * earth wall are kept from, as the ports ask it. {@code isSunken} says only which stand-in this is, and the short
-     * lawn's is hollow to draw a short block without having sunk at all (0.9.223, spec GS5). A block a data file keeps
+     * lawn's is hollow to draw a short block without having sunk at all (0.9.223). A block a data file keeps
      * flat ({@code "sinks": false}) has not sunk whatever its record's step says, as its drawn top and its collision
-     * say (W3 T6 follow-up, 2026-11-04).
+     * say.
      */
     static boolean sunkHere(GhostBlock ghost, int x, int y, int z) {
         return ghost.isSunken() && ErosionState.sinkOf(Trmt.proxy.erosionStateAt(x, y, z)) > 0
@@ -162,7 +170,7 @@ public final class GhostRendering {
 
     /**
      * The thinned fringe a worn grass side takes: as the ground's own wear thins it, or, for a wall a render hook's cut
-     * opened ({@code cut}), as the box's stage would (W3 T8, Codex review R21). First of its name in the file, because
+     * opened ({@code cut}), as the box's stage would. First of its name in the file, because
      * the source guards read the first body of that name.
      */
     private static IIcon grassSideOverlay(GhostBlock ghost, int x, int y, int z, IIcon vanilla, int stage,
@@ -219,8 +227,7 @@ public final class GhostRendering {
         // server still believes the ground is full height - snow on a worn slab stays up. On anything
         // else heightAt answers footing from the drawn depth as well, so in visual mode snow and carpet
         // on a worn whole block come down into the drawn rut while the player still stands at full
-        // height. This comment said, until 2026-10-08, that they stay up there too; the code never did,
-        // and Xep chose the code that day - the ports were changed to it, and this was corrected.
+        // height.
         // One number either way, so the footing and the picture of what rests on it cannot part company.
         double drop = GhostLogic.originTop(ghost, x, y, z) - GhostLogic.collidedHeightAt(ghost, world, x, y, z);
         return drop > 0.0D ? drop : 0.0D;
@@ -228,7 +235,7 @@ public final class GhostRendering {
 
     /**
      * The boxes worn ground over a data file's boxes is drawn as, in block units, or null where the covered block has
-     * none (W3 T6): {@code GhostLogic.boxesAt} at the drawn depth, for the renderer outside this package.
+     * none: {@code GhostLogic.boxesAt} at the drawn depth, for the renderer outside this package.
      */
     public static double[][] drawnBoxes(GhostBlock ghost, IBlockAccess world, int x, int y, int z) {
         return GhostLogic.boxesAt(ghost, world, x, y, z, false);
@@ -275,9 +282,9 @@ public final class GhostRendering {
 
     /**
      * The picture a face of this ghost takes at {@code stage}: the stage it stands at, or, for a face a render hook's
-     * cut opened ({@code cut}), the stage its box names (W3 T8, api/API.md "Drawing a hooked block"). For a cut the
+     * cut opened ({@code cut}), the stage its box names (api/API.md "Drawing a hooked block"). For a cut the
      * record's own depth and the position's rotation still apply; only the gradation is the one given, on the floor
-     * and on the walls alike (Codex review R21: the walls used to keep the record's own). First of its name in the
+     * and on the walls alike. First of its name in the
      * file, because the source guards read the first body of that name.
      */
     private static IIcon iconFor(GhostBlock ghost, IBlockAccess world, int x, int y, int z, int side, int stage,
@@ -406,18 +413,18 @@ public final class GhostRendering {
             IIcon mended = WearTextures.mendedSide(origin, originMeta, side);
             if (mended != null) return asGrassSide(mended);
             // Nothing mended for this block, so vanilla's own side rather than a hole - mended itself where a pack
-            // leaves that one with holes too (1.0.1 W2, D27).
+            // leaves that one with holes too (1.0.1).
             IIcon vanilla = WearTextures.mendedSide(Blocks.grass, 0, side);
             return vanilla != null ? asGrassSide(vanilla) : Blocks.grass.getIcon(2, 0);
         }
 
         // A lawn whose own side has any pixel less than opaque, on a block that draws in the ordinary pass, is mended
-        // too, and the mend filled solid from its own dirt (1.0.1 W2, D27, "Always a solid wall"). R1: a pack whose
+        // too, and the mend filled solid from its own dirt (1.0.1, "Always a solid wall").: a pack whose
         // grass side is clear below its green edge left the wall beside a sunk worn lawn drawn as nothing under the
         // fringe. WearTextures.wantsMendedSide asks the picture for the hole, as each port does, so a block whose
         // side is opaque has no mend and is drawn as before. Under grass's name only where its own side is grass's,
         // so the fringe is drawn over it exactly where it was before and nowhere new.
-        // Each flank asks for its own (1.0.1 W2b): a flank drawing a picture other than face 2's takes the mend made
+        // Each flank asks for its own (1.0.1): a flank drawing a picture other than face 2's takes the mend made
         // from that picture, or none, never face 2's (WearTextures.mendedSide, FaceMends).
         if (side >= 2 && ghost.appearance() == SurfaceFamily.GRASS && !revealsEarth && origin != null) {
             IIcon mended = WearTextures.mendedSide(origin, originMeta, side);
@@ -462,7 +469,7 @@ public final class GhostRendering {
         return iconFor(ghost, world, x, y, z, side, world.getBlockMetadata(x, y, z), false);
     }
 
-    /** The picture a face a render hook's cut opened takes at the stage its box names (W3 T8, Codex review R21). */
+    /** The picture a face a render hook's cut opened takes at the stage its box names. */
     public static IIcon iconFor(GhostBlock ghost, IBlockAccess world, int x, int y, int z, int side, int stage) {
         return iconFor(ghost, world, x, y, z, side, stage, true);
     }
@@ -616,7 +623,7 @@ public final class GhostRendering {
         if (!fromOutsideTheRenderer(world)) return 0xFFFFFF;
         if (chain.base == null) return 0xFFFFFF;
 
-        // Along the chain the origin block follows: its own, where a data file gives it one (W3 T9).
+        // Along the chain the origin block follows: its own, where a data file gives it one.
         int length = chain.length();
         if (length <= 1) return 0xFFFFFF;
 
@@ -778,7 +785,7 @@ public final class GhostRendering {
      * <b>OptiFine does not compare the name.</b> Its smooth-lighting method, and the overlay test in
      * the flat-lit one, compare the side against its own cached copy of vanilla's sprite with
      * {@code ==}, so a wrapper answering to the name was refused and every worn grass wall under
-     * OptiFine was drawn bare, with no fringe at all. Found on 2026-10-07 by reading OptiFine's own
+     * OptiFine was drawn bare, with no fringe at all. Found by reading OptiFine's own
      * RenderBlocks out of its patches. {@code MixinOptiFineGrassSide} hands that comparison this
      * stand-in instead - which is why there is only ever one of each, see {@link #asGrassSide}.
      *
@@ -935,7 +942,7 @@ public final class GhostRendering {
      * replaces held one picture unbroken for eleven
      * consecutive steps near the bottom of a rut.
      */
-    private static final float SHALLOW_SHARE = 0.40f;
+    public static final float SHALLOW_SHARE = 0.40f;
 
     /**
      * A record's layer, placed in the space the whole chain is counted in.
@@ -996,8 +1003,8 @@ public final class GhostRendering {
      * The picture a step of a surface's wear chain has its top drawn with, as {@link #topLayer} places it on the
      * ground:
      * the step's own appearance, gradation and depth, read from the chain rather than from a world. A settings screen
-     * slider's track wears grass through these, up to the chain's last step before the ground sinks (0.9.228; Xep:
-     * "degrading to fully worn (top layer only) grass as you slide"). -1 for a step the chain does not have.
+     * slider's track wears grass through these, up to the chain's last step before the ground sinks (0.9.228). -1 for a
+     * step the chain does not have.
      */
     public static int chainPicture(SurfaceFamily base, int index) {
         SurfaceFamily appearance = ErosionChain.familyAt(base, index);
@@ -1012,11 +1019,11 @@ public final class GhostRendering {
 
     /**
      * The picture a grass or sand surface layer shows under Faithful Mode, or -1 where Faithful Mode does not decide
-     * it (0.9.229 W5 T4; docs/goals/0.9.229-w5-spec.md, 2.2 "Which picture", question 7).
+     * it.
      *
      * <p>
      * The original drew five pictures for each and its first is already worn. This mod's first picture of a run is a
-     * worn one as well, not clean ground (R2, 2026-11-03: grass's first shows a twentieth of its earth against the
+     * worn one as well, not clean ground (: grass's first shows a twentieth of its earth against the
      * original's tenth, and sand's first is the original's own {@code eroded_sand_0}), so layer k of five goes at k/4
      * of the run: the first stage on the first picture, the last on the last. At (k+1)/5, as the spec first proposed
      * for a clean first picture, sand's five stages would land on the original's pictures 1, 2, 2, 3 and 4.
@@ -1024,7 +1031,7 @@ public final class GhostRendering {
      * <p>
      * Placed by the layer alone, not by the depth the step is drawn at or the player's depth, gradation and blending
      * settings: sand's stages sink 0, 2, 2, 4 and 6 pixels, and placed by depth as this mod's own sand is, stages 1 and
-     * 2 shared a picture and the first sunken stage jumped half the run (R2: pictures 0, 41, 42, 67, 76); grass keeps
+     * 2 shared a picture and the first sunken stage jumped half the run (pictures 0, 41, 42, 67, 76); grass keeps
      * the player's depth under Faithful Mode, and any depth on grass squeezed its turf into the first two fifths of
      * its pictures. Dirt is not decided here: its stages are drawn as they always were, the original's bare earth at
      * the start of the dirt run.
@@ -1169,7 +1176,7 @@ public final class GhostRendering {
 
     /**
      * Whether a covered block's own picture on this face is vanilla grass's side, which is what the renderer draws the
-     * tinted fringe over (1.0.1 W2): its mend is handed back under that name so the fringe is drawn where it was.
+     * tinted fringe over (1.0.1): its mend is handed back under that name so the fringe is drawn where it was.
      */
     private static boolean drawsGrassSide(Block origin, int originMeta, int side) {
         try {
@@ -1200,7 +1207,7 @@ public final class GhostRendering {
     }
 
     /**
-     * The record as a render hook's cut at {@code stage} shows it (W3 T8, Codex review R21): its own depth, with the
+     * The record as a render hook's cut at {@code stage} shows it: its own depth, with the
      * stage as its layer, held to the layers a record can carry.
      */
     public static short atStage(SurfaceFamily appearance, short state, int stage) {

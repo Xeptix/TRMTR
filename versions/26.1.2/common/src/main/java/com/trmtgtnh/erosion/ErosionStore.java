@@ -84,8 +84,7 @@ public final class ErosionStore {
     private static volatile CatchUp engine;
 
     /**
-     * What places a loaded chunk's records on the chains in force when they were last placed on the others (Faithful
-     * Mode switched while the chunk was loaded, or while it was saved; Codex review R17). A seam for the same reason as
+     * What places a loaded chunk's records on the chains in force when they were last placed on the others (Faithful Mode switched while the chunk was loaded, or while it was saved). A seam for the same reason as
      * {@link CatchUp}: the store does not reach for the engine.
      */
     public interface Placing {
@@ -110,7 +109,7 @@ public final class ErosionStore {
 
     /**
      * The original mod's worn squares, converted from its blocks as a chunk was read and not yet placed as records
-     * (0.9.229 W5, spec 2.9). Concurrent for the same reason as {@link #pending}.
+     * (0.9.229). Concurrent for the same reason as {@link #pending}.
      */
     private final Map<Long, List<com.trmtgtnh.original.OriginalWorld.Square>> converted =
         new ConcurrentHashMap<Long, List<com.trmtgtnh.original.OriginalWorld.Square>>();
@@ -251,8 +250,7 @@ public final class ErosionStore {
     }
 
     /**
-     * A chunk's data, its records first placed on the chains in force when they were last placed on the others (Codex
-     * review R17): Faithful Mode was switched while the chunk was loaded, or while it was saved. Every way to a loaded
+     * A chunk's data, its records first placed on the chains in force when they were last placed on the others: Faithful Mode was switched while the chunk was loaded, or while it was saved. Every way to a loaded
      * chunk's records passes here, so nothing reads one of its records before the whole chunk is placed, and a record
      * is never placed twice. One comparison when nothing has switched.
      */
@@ -410,7 +408,7 @@ public final class ErosionStore {
 
     /**
      * The same, with the squares the original mod had worn in this chunk, converted from its blocks as the chunk was
-     * read (0.9.229 W5, spec 2.9). Parked beside the wear, never resolved here: this runs off the main thread, and the
+     * read (0.9.229). Parked beside the wear, never resolved here: this runs off the main thread, and the
      * chain a square is placed on is the one in force when the chunk arrives.
      */
     public void chunkDataLoaded(Identifier levelName, int chunkX, int chunkZ, CompoundTag tag,
@@ -497,7 +495,7 @@ public final class ErosionStore {
         }
 
         // The original mod's worn squares, converted as this chunk was read, placed after the catch-up so they owe
-        // nothing for the time before today (0.9.229 W5, spec 2.9).
+        // nothing for the time before today (0.9.229).
         List<com.trmtgtnh.original.OriginalWorld.Square> squares = converted.remove(Long.valueOf(key));
         if (squares == null) return;
         if (data == null) {

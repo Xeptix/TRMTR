@@ -16,7 +16,7 @@ import com.trmtgtnh.erosion.ErosionStore;
 import com.trmtgtnh.surface.SurfaceRegistry;
 
 /**
- * Where the 26.3 engine reaches the plugins' hooks (W3 spec 2.5, "Where the hooks sit"; task T7, carried in T19).
+ * Where the 26.3 engine reaches the plugins' hooks ("Where the hooks sit").
  *
  * <p>
  * <strong>The points.</strong> {@code ErosionEngine.step}, the one place every kind of wear arrives, asks the ground
@@ -133,6 +133,14 @@ public final class ApiHooks {
         return host.beforeWear(new WearHere(world, x, y, z, id, entity, cause), chainIndex - from) > 0f;
     }
 
+    /**
+     * The record at a position of a client's world as {@code Queries.wearAt} hands it, for the client's half of
+     * {@code inspect} (trmtr-api 1.1). The client thread only, as the query itself is.
+     */
+    public static Wear clientWearAt(Level world, int x, int y, int z) {
+        return ApiBridge.INSTANCE.wearAt(world, x, y, z);
+    }
+
     /** The record at a position on the server as the API hands it, or null where there is none drawn. Never throws. */
     public static Wear wearAt(Level world, int x, int y, int z) {
         try {
@@ -161,7 +169,7 @@ public final class ApiHooks {
 
     /**
      * A server record as the API hands it, with the chain its block follows known: its step and steps counted on the
-     * block's own chain where a data file gives it one (W3 T9). Never throws.
+     * block's own chain where a data file gives it one. Never throws.
      */
     public static Wear wearOf(ErosionEntry entry, ErosionChain.Chain chain) {
         if (entry == null || !entry.isVisible()) return null;
@@ -182,7 +190,7 @@ public final class ApiHooks {
      * This thread enters a chunk load: until {@link #leaveLoad}, a change is held for the server's next tick and no
      * rule is asked. A chunk's load event comes while the chunk is still being finished, and a listener's read of it
      * from there waits on the very thread it is running on: the dev 1.16.5 Fabric server parked for ever in the
-     * example's afterChange (0.9.229, W3).
+     * example's afterChange (0.9.229).
      */
     public static void enterLoad() {
         host().enterLoading();
@@ -204,8 +212,7 @@ public final class ApiHooks {
     }
 
     /**
-     * Everything about a record a hook could change, as one value to compare across a call into a plugin (Codex review
-     * R16): whether it is there, its packed state (family, stage, depth, pin and reinforcement, as a client is sent
+     * Everything about a record a hook could change, as one value to compare across a call into a plugin: whether it is there, its packed state (family, stage, depth, pin and reinforcement, as a client is sent
      * it), its ward and its banked wear. A record that reads the same before and after the call was left alone; one
      * that does not was forgotten, pinned or worn by the hook, and what the caller read before the call no longer
      * describes it.
@@ -217,7 +224,7 @@ public final class ApiHooks {
 
     /**
      * Changes kept to be told once a sweep has finished with its records, so no listener is called while the sweep
-     * still holds one (Codex review R16): a listener may forget, pin or wear any record, and the sweep reads each one
+     * still holds one: a listener may forget, pin or wear any record, and the sweep reads each one
      * afresh only at the top of its loop.
      */
     public static final class Changes {

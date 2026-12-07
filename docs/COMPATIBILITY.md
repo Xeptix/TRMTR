@@ -1,7 +1,7 @@
 # Where the editions differ
 
 TRMT: Reimagined is one mod with one version number. Every edition does the same thing by the same
-numbers and reads the same settings file, and a hundred and twenty-three classes are shared between them byte for
+numbers and reads the same settings file, and a hundred and thirty classes are shared between them byte for
 byte, with a test in each edition's development tree that fails if the copies drift.
 
 This page is everything that is *not* the same, in one place. The manual says each of these in the
@@ -77,6 +77,11 @@ and no worn square exists there - this mod paints them into each client's copy o
 writes nothing into the save. Minimaps that read the client's world show the path. `/trmt mapcolor`
 reports both answers for the square you are standing on.
 
+**Distant Horizons draws worn ground in its far terrain in every edition**, each square in the same color this mod
+hands JourneyMap for it, so a far path fades and darkens as it wears on 1.12.2 and later too. On 1.7.10 that takes
+Distant Horizons Retro 1.5.0 or GT New Horizons' own upstream-preview8 build; GT New Horizons' alpha20 build gives
+another mod no way to color a block, and its far terrain keeps its own colors.
+
 ### Progression
 
 | | 1.7.10 | 1.12.2 | 1.16.5 | 1.20.1 | 1.21.1 |
@@ -93,16 +98,22 @@ to is read at the moment of granting instead.
 
 | | 1.7.10 | 1.12.2 | 1.16.5 | 1.20.1 | 1.21.1 |
 |---|---|---|---|---|---|
-| Cosmetic blocks registered | **66** | **1** | **2** | **2** | **2** |
+| Cosmetic blocks registered | **66** | **1** | **2**, and **4** on Forge | **2** | **2** |
 
 Not sixty-six pictures - one block class per shape and per rendering path, because on 1.7.10 a
 block's appearance is a metadata value and an icon per side. Later versions make appearance a
 blockstate and a model handed the position, so one class carries every shape and every gradation -
-and on 1.16.5, 1.20.1 and 1.21.1 a second carries worn stairs, whose shape is the stair's own.
+and on 1.16.5, 1.20.1 and 1.21.1 a second carries worn stairs, whose shape is the stair's own. 1.16.5 Forge adds a
+flat-lit twin of each, which Embeddium draws a mod's own worn blocks with.
 
 This matters in one visible way: deleting the jar makes Forge show its *"found ID mismatches"*
-screen once, with sixty-six names to report on 1.7.10 and one or two on the others. Your world is intact
-either way - none of those blocks is ever placed in the saved world.
+screen once, with sixty-six names to report on 1.7.10 and one to four on the others. Your world is intact
+either way - none of those blocks is ever placed in the saved world, and Distant Horizons and Voxy are handed the
+block each worn square covers, so their saved far terrain holds none of them either.
+
+And in one more: a Forge server turns away a client that lacks a block it registered, so **on 1.16.5 Forge every
+client updates with the server**. A newer client still joins an older server there, and on every other edition and
+loader a client and a server of different releases meet and are told so in the chat.
 
 ### Materials
 
@@ -163,7 +174,8 @@ claims that landed; OptiFine HD U J1 on Forge was run under Complementary Reimag
 claim reached OptiFine's stack.
 
 On 26.1.2 and 26.2 NeoForge and on 26.1.2, 26.2 and 26.3 Fabric, Sodium with Iris draws worn ground, sunk ground lit
-by its height, and the yards' light.
+by its height, and the yards' light. With ScalableLux, which replaces the game's light engines, sunk worn ground and
+worn stairs there are as bright as the air above them.
 
 **On 1.21.1, Embeddium on NeoForge draws worn ground without a shader loader beside it**, photographed beside the
 1.7.10 edition. OptiFine HD U J1 runs on Forge 52.0.16, the Forge it names - on Forge 52.1 it stops a server the
@@ -192,9 +204,16 @@ neither, so both cost exactly nothing when absent, and a file written is offered
 
 ### Mixins
 
-| | 1.7.10 | 1.12.2 | 1.16.5 | 1.20.1 | 1.21.1 |
-|---|---|---|---|---|---|
-| Count | 3 common, 10 client | 1 common, 7 client | 4 shared, 33 more on Forge, 59 on Fabric | 5 shared, 32 more on Forge, 61 on Fabric | 9 shared, 37 more on NeoForge, 34 on Forge, 59 on Fabric |
+| Edition | Count |
+|---|---|
+| 1.7.10 | 5 common, 21 client |
+| 1.12.2 | 5 common, 25 client |
+| 1.16.5 | 4 shared, 51 more on Forge, 76 on Fabric (3 more with Canvas) |
+| 1.20.1 | 8 shared, 48 more on Forge, 73 on Fabric (4 more with Canvas) |
+| 1.21.1 | 18 shared, 48 more on NeoForge, 45 on Forge, 67 on Fabric (3 more with Canvas) |
+| 26.1.2 | 24 shared, 42 more on NeoForge, 40 on Forge, 61 on Fabric (3 more with Canvas, 1 with Voxy) |
+| 26.2 | 24 shared, 46 more on NeoForge, 44 on Forge, 65 on Fabric (3 more with Canvas, 1 with Voxy) |
+| 26.3 | 26 shared, 45 more on NeoForge, 42 on Forge, 63 on Fabric (3 more with Canvas, 1 with Voxy) |
 
 A mixin that cannot bind - because something else in the pack has moved what it attaches to - costs
 the behaviour it carries and not the launch, in every edition. Nothing any of them hooks can damage
@@ -232,7 +251,8 @@ atlas gives up patterns before wear stages, and a picture the same as another is
 
 Every edition opens a settings screen of this mod's own, so no edition requires Cloth Config. A button on it
 opens the other screen - Forge's own on 1.7.10 and 1.12.2, Cloth Config's where Cloth is installed - and back, and the
-choice is remembered; both list every category. Cloth Config has no Forge build for 26.1.2, 26.2 and 26.3.
+choice is remembered; both list every category, and Cloth Config's choosers name each value in this mod's own words.
+Cloth Config has no Forge build for 26.1.2, 26.2 and 26.3.
 
 A server's `clientrules.rules` (see the manual's Servers section) works the same in every edition: the same lines,
 the same `/trmt clientrules` words, the same lock in the settings menu and the same line at join. Every edition has

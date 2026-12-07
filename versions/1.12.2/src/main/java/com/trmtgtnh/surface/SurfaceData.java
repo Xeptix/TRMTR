@@ -16,14 +16,14 @@ import com.trmtgtnh.data.PlayerLayer;
 import com.trmtgtnh.data.Selector;
 
 /**
- * The data files' families, cover, resistance and repair, laid between detection and the player's own lists (W3 spec
- * 2.2, task T5): "data beats detection; the player beats data", and data never written into the player's lists.
+ * The data files' families, cover, resistance and repair, laid between detection and the player's own lists: "data
+ * beats detection; the player beats data", and data never written into the player's lists.
  *
  * <p>
  * Game-free, so the suite can hold every rule here: {@link SurfaceRegistry#resolve} hands over the block states as the
  * packed id-and-metadata keys it already uses, and a {@link Names} that answers a block name with its id and a state
  * with its properties. The rules themselves are {@link PlayerLayer}'s, which every edition shares; this is the 1.12.2
- * wiring of them (carried from the 1.7.10 tree's class of the same name in W3 T16), where a selector may name a
+ * wiring of them (carried from the 1.7.10 tree's class of the same name in), where a selector may name a
  * state's properties as well as its metadata.
  *
  * <p>
@@ -46,7 +46,7 @@ public final class SurfaceData {
 
         /**
          * Whether one value of a block found here keeps a tile entity, and so may not wear: asked of each value, as
-         * detection asks it (Xep, 2026-11-09, "Fix it, per-value rule"). None, where a caller has no blocks to ask.
+         * detection asks it. None, where a caller has no blocks to ask.
          */
         default boolean keepsStateAt(String blockName, int meta) {
             return false;
@@ -59,6 +59,33 @@ public final class SurfaceData {
         default Map<String, String> properties(int blockId, int meta) {
             return null;
         }
+
+        /**
+         * A family's own resistance setting, {@code families.<key>.resistance}, which a file's {@code resistanceOf}
+         * names (trmtr-api 1.1). NaN where the family has none, or a caller has no settings to ask.
+         */
+        default float familyResistance(String familyKey) {
+            return Float.NaN;
+        }
+    }
+
+    /**
+     * The resistance an entry gives: the setting its {@code resistanceOf} names, where it names one the settings
+     * know, and otherwise its {@code resistance}; null where it gives neither. The setting is read each time the table
+     * is resolved, so a file naming {@code dirt} follows {@code families.dirt.resistance} as the player or a server
+     * changes it, and a file that also gives a number for an older TRMTR to read is read by its name here.
+     */
+    static Float resistanceGiven(Names names, Object named, Object number) {
+        if (named instanceof String) {
+            float setting;
+            try {
+                setting = names.familyResistance((String) named);
+            } catch (RuntimeException | LinkageError awkward) {
+                setting = Float.NaN;
+            }
+            if (!Float.isNaN(setting)) return Float.valueOf(setting);
+        }
+        return number instanceof Number ? Float.valueOf(((Number) number).floatValue()) : null;
     }
 
     /** Whether a file reaches this value of a block {@link Names#idOf} found: not where it keeps a tile entity. */
@@ -89,7 +116,7 @@ public final class SurfaceData {
 
         /**
          * A state's own {@code wearsThroughTo} as written, family keys in order; empty for {@code "none"}, a block that
-         * sinks as itself (W3 T9).
+         * sinks as itself.
          */
         public final Map<Integer, String[]> through;
 
@@ -147,8 +174,8 @@ public final class SurfaceData {
                 Object named = facts.value("family");
                 if (named instanceof String) family.put(at, (String) named);
                 if (named instanceof String && shippedHere(facts.get("family"))) shipped.put(at, (String) named);
-                Object resisted = facts.value("resistance");
-                if (resisted instanceof Number) resistance.put(at, Float.valueOf(((Number) resisted).floatValue()));
+                Float resisted = resistanceGiven(names, facts.value("resistanceOf"), facts.value("resistance"));
+                if (resisted != null) resistance.put(at, resisted);
                 Object covered = facts.value("cover");
                 if (covered instanceof String) cover.put(at, (String) covered);
                 Object paid = facts.value("repairWith");
@@ -178,7 +205,7 @@ public final class SurfaceData {
      * Whether a fact was set by this mod's own files: a mod's file under this mod's namespace. By the namespace and not
      * by the mod id of the jar it came in, because a Fabric development run serves the common module's resources as a
      * generated mod of their own ({@code generated_...}), and there the quick demos still left out every vanilla block
-     * the shipped files place (rig, 2026-11-19).
+     * the shipped files place (rig).
      */
     static boolean shippedHere(DataTable.Fact fact) {
         if (fact == null || fact.from == null || fact.from.source == null) return false;
@@ -186,7 +213,7 @@ public final class SurfaceData {
     }
 
     /**
-     * The blocks' own chains (W3 T9): each state a file gives a {@code wearsThroughTo}, as the families it names in
+     * The blocks' own chains: each state a file gives a {@code wearsThroughTo}, as the families it names in
      * order, where the state wears as the family that list was written for - the file's own {@code family} for it, or
      * detection's where the files give none. A state the player's lists moved to another family, or that does not wear,
      * follows its family's chain: the player beats data, and a list written for one family's ground says nothing about
@@ -217,9 +244,9 @@ public final class SurfaceData {
     }
 
     /**
-     * The shapes the files give, state by state, for the blocks this game has (W3 spec 2.4, task T6): each named block
-     * at its sixteen metadata values, each entry's own {@code meta} heard, merged key by key as the table merges them.
-     * A state whose merged facts make no shape is left to its class. Never throws.
+     * The shapes the files give, state by state, for the blocks this game has: each named block at its sixteen
+     * metadata values, each entry's own {@code meta} heard, merged key by key as the table merges them. A state whose
+     * merged facts make no shape is left to its class. Never throws.
      */
     public static Map<Integer, DataShape> shapes(DataTable table, Names names) {
         Map<Integer, DataShape> out = new HashMap<Integer, DataShape>();
@@ -298,9 +325,9 @@ public final class SurfaceData {
      * The states a data file or a plugin brought into the family table: each state a file gives a family that wears
      * there, where the block is not the game's own, or where the table without the files would not wear it as that
      * family. A file that only says again what detection and the player's lists already decide for a vanilla block
-     * brings nothing. The quick demos lay none of these (2026-11-04: dev 1.7.10 carries the example mod and its data,
-     * and its loam, step and runestone took rows of their own, so dev and pack photographs stopped matching); the
-     * {@code api} part is where they are played.
+     * brings nothing. The quick demos lay none of these (dev 1.7.10 carries the example mod and its data, and its
+     * loam, step and runestone took rows of their own, so dev and pack photographs stopped matching); the {@code api}
+     * part is where they are played.
      *
      * @param built   the family table as published (detection, the files, the player's lists)
      * @param own     the same table without the files ({@link #families} given no data)
@@ -319,7 +346,7 @@ public final class SurfaceData {
     }
 
     /**
-     * What the files brought, the mod's own shipped files counted as the mod's own (rig, 2026-11-19): measured against
+     * What the files brought, the mod's own shipped files counted as the mod's own (rig): measured against
      * the table with only those files, and only over the states another source decides. The shipped minecraft.json
      * moves stone_stairs off detection's stone to cobble, and measured against detection alone that counted it brought,
      * so the quick demos laid no stairs and the through yard had none to photograph; every vanilla block that file
@@ -336,6 +363,30 @@ public final class SurfaceData {
         others.keySet()
             .removeAll(data.shipped.keySet());
         return brought(built, families(found, listed, data.shipped), others, vanilla);
+    }
+
+    /**
+     * The states the survey ruled: each of another mod's states that this mod's own shipped files give a family which
+     * the table in force keeps (1.0.2: "Add surfaces"). Those files are the survey's rulings, every entry
+     * named from what a survey game saw as natural ground, so the face ceiling's order offers them their places beside
+     * vanilla's own, ahead of every decorative variant. Vanilla's are left out: they are offered first by their
+     * namespace already. The 1.7.10 edition's, rule for rule.
+     *
+     * @param built   the family table as published (detection, the files, the player's lists)
+     * @param shipped what this mod's own jar decides ({@link Read#shipped})
+     * @param vanilla which block ids are the game's own
+     */
+    public static Set<Integer> censusRuled(Map<Integer, SurfaceFamily> built, Map<Integer, String> shipped,
+        Vanilla vanilla) {
+        Set<Integer> out = new HashSet<Integer>();
+        for (Map.Entry<Integer, String> each : shipped.entrySet()) {
+            SurfaceFamily family = built.get(each.getKey());
+            if (family == null || family != SurfaceFamily.byKey(each.getValue())) continue;
+            if (vanilla.isVanilla(each.getKey()
+                .intValue() >> 4)) continue;
+            out.add(each.getKey());
+        }
+        return out;
     }
 
     /** The ground cover: detection's and the player's list's, and every state a file gives a {@code cover}. */
@@ -404,8 +455,8 @@ public final class SurfaceData {
 
     /**
      * The table's fingerprint with the server's data folded in, so a client whose mods or packs give it other data
-     * uses the server's table for the visit (W3 spec 2.2). No data leaves the table's own fingerprint as it was, so
-     * a side with no data still agrees with one from before trmtr-api.
+     * uses the server's table for the visit. No data leaves the table's own fingerprint as it was, so a side with
+     * no data still agrees with one from before trmtr-api.
      */
     public static long withData(long table, long data) {
         if (data == 0L) return table;

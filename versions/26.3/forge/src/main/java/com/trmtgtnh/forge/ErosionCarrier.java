@@ -14,7 +14,7 @@ public interface ErosionCarrier {
     void trmt$erosion(byte[] erosion);
 
     /**
-     * The original mod's worn squares converted from the tag as it was parsed (0.9.229 W5, spec 2.9): null when the
+     * The original mod's worn squares converted from the tag as it was parsed (0.9.229): null when the
      * parse converted nothing, and a list, empty when no square carries a record, when it converted something. The
      * same in all three loaders' modules.
      */

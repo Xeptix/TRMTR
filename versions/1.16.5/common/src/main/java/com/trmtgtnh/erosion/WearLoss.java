@@ -1,7 +1,7 @@
 package com.trmtgtnh.erosion;
 
 /**
- * Noticing that a chunk has lost its wear (0.9.229; docs/goals/0.9.229-wear-backup-spec.md, "Noticing a problem"), on
+ * Noticing that a chunk has lost its wear, on
  * chunk load: a chunk that loads without wear the mirror holds for that same save, or with damaged records, and what
  * is to be done about it. Portable, the same file in every edition.
  *
@@ -77,8 +77,7 @@ public final class WearLoss {
     }
 
     /**
-     * The most chunks a session puts back quietly (Xep, after phase 1: "restore it quietly... and only prompt for
-     * bigger losses: many chunks, or the whole world's wear gone"). Past it, what the mirror holds from the same save
+     * The most chunks a session puts back quietly. Past it, what the mirror holds from the same save
      * is a bigger loss like any other: single player is asked, a dedicated server puts it back and tells its
      * operators.
      */

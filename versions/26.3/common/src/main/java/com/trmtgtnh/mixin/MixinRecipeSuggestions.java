@@ -17,7 +17,7 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.resources.ResourceKey;
 
 /**
- * Offers this mod's recipes to {@code /recipe}'s tab completion again (0.9.228; Xep: "Add a small hook").
+ * Offers this mod's recipes to {@code /recipe}'s tab completion again.
  *
  * <p>
  * 26.3 completes a recipe argument from the recipe registry: {@code ResourceKeyArgument.listSuggestions} goes through

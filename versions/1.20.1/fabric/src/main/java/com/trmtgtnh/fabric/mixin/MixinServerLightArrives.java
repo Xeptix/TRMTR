@@ -14,17 +14,15 @@ import net.minecraft.world.level.chunk.LevelChunk;
  * painted there are lit again - see {@code ClientOverlay.serverLightArrived}, which says why the server's
  * light is wrong for them and why it cannot simply be left to the next frame.
  *
- * <p>
- * <strong>Where the light lands, not where its packet arrives (0.9.225).</strong> 1.16.5 laid a light
- * packet's sections in its handler, and this hook sat at that handler's tail. From 1.18 both packets that
- * carry light - the light update and the chunk that brings its own - hand it to
- * {@code ClientLevel.queueLightUpdate}, and the queue runs later, on a tick of its own. At the handler's tail
- * the squares were re-lit against the light about to be replaced, and then the server's light, which lights
- * the whole block of earth it sees there, landed over every sunk cell: the 1.20.1 yard census found all 327
- * sunk squares of the second yard, and all 243 worn stairs, a level darker than the air above them. So the
- * hook is in the two steps the queued work runs, read from the game jar: {@code applyLightData}, which both
- * run, and {@code enableChunkLight}, which a chunk's own runs after it and before which its sections are not
- * yet lit at all.
+ * <p> <strong>Where the light lands, not where its packet arrives (0.9.225).</strong> 1.16.5 laid a light
+ * packet's sections in its handler, and this hook sat at that handler's tail. From 1.18 both packets that carry
+ * light - the light update and the chunk that brings its own - hand it to {@code ClientLevel.queueLightUpdate},
+ * and the queue runs later, on a tick of its own. At the handler's tail the squares were re-lit against the light
+ * about to be replaced, and then the server's light, which lights the whole block of earth it sees there, landed
+ * over every sunk cell: a 1.20.1 lighting check found all 327 sunk squares of the second yard, and all 243 worn
+ * stairs, a level darker than the air above them. So the hook is in the two steps the queued work runs, read from
+ * the game jar: {@code applyLightData}, which both run, and {@code enableChunkLight}, which a chunk's own runs
+ * after it and before which its sections are not yet lit at all.
  *
  * <p>
  * The body only calls out, for the reason {@link com.trmtgtnh.mixin.MixinPackRepository} gives.

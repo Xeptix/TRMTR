@@ -3,8 +3,7 @@ package com.trmtgtnh.original;
 import java.util.Locale;
 
 /**
- * The blocks this mod stands aside from: every block of another wear mod that owns its own worn blocks (D60;
- * docs/goals/0.9.229-w5-spec.md, 2.11).
+ * The blocks this mod stands aside from: every block of another wear mod that owns its own worn blocks.
  *
  * <p>
  * The original TRMT replaces a square it has worn four to eight times with a block of its own, in the {@code trmt}
@@ -16,7 +15,7 @@ import java.util.Locale;
  *
  * <p>
  * The whole namespace, not a list of its block names, so a block a later release of that mod adds is refused too.
- * Worn Path is not here: it writes vanilla blocks and owns none (spec 2.11), so it has nothing to stand aside on.
+ * Worn Path is not here: it writes vanilla blocks and owns none, so it has nothing to stand aside on.
  *
  * <p>
  * Pure, over the registry name as text, so it is the same file in all eight editions.

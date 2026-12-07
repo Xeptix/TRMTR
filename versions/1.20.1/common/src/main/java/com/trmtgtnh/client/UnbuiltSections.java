@@ -12,15 +12,15 @@ import net.minecraft.core.SectionPos;
  * The sections a redraw asked for while Sodium had not yet built them, asked for again once it has (0.9.229).
  *
  * <p>
- * <strong>Why.</strong> Sodium 0.5 and later drop a rebuild asked of a section they have not built yet:
- * {@code RenderSectionManager.scheduleRebuild} marks a section only when it is there and {@code isBuilt()} (read
- * from Sodium 0.5.13, 0.6.13 and 0.9.2). A section's first build takes its copy of the world when
- * the build is handed out and is not marked built until its result comes back, so a square painted between the two
- * is left out of it and the mark that said so is thrown away. Vanilla keeps a dirty flag whatever state the section
- * is in, and Embeddium and the 1.16.5 family mark an unbuilt section too. The turf rows met it on 26.3 Fabric
- * Sodium (W1 T11, after the redraw had been widened; carried here from 26.3): the chunk east of the dried kelp
- * lawn was having its first build as the lawn was laid and painted, kept the grass beside the deepest square with
- * its face toward a whole block, and the sky showed through the rut's end.
+ * <strong>Why.</strong> Sodium 0.5 and later drop a rebuild asked of a section they have not built yet: {@code
+ * RenderSectionManager.scheduleRebuild} marks a section only when it is there and {@code isBuilt()} (read from
+ * Sodium 0.5.13, 0.6.13 and 0.9.2). A section's first build takes its copy of the world when the build is
+ * handed out and is not marked built until its result comes back, so a square painted between the two is left
+ * out of it and the mark that said so is thrown away. Vanilla keeps a dirty flag whatever state the section is
+ * in, and Embeddium and the 1.16.5 family mark an unbuilt section too. The turf rows met it on 26.3 Fabric
+ * Sodium: the chunk east of the dried kelp lawn was having its first build as the lawn was laid and painted,
+ * kept the grass beside the deepest square with its face toward a whole block, and the sky showed through the
+ * rut's end.
  *
  * <p>
  * So each section of a redraw's box that Sodium says is not ready is remembered, and marked again on the first

@@ -33,6 +33,8 @@ import com.trmtgtnh.surface.Plants;
 public final class TrmtForge {
 
     public TrmtForge() {
+        // Refuse an installed older API before any of this mod is set up.
+        OlderApiStop.atConstruct();
         ModsPresent.use(
             modId -> ModList.get()
                 .isLoaded(modId));
@@ -77,18 +79,15 @@ public final class TrmtForge {
         // Forge's own convention namespace for shared material tags.
         com.trmtgtnh.util.OreNames.namespace("forge");
         // Forge's own word for a machine's player, which the shared module cannot name; the connection alone missed
-        // one given a connection anyway (0.9.222, spec WD59).
+        // one given a connection anyway.
         com.trmtgtnh.util.Machines.use(player -> player instanceof net.minecraftforge.common.util.FakePlayer);
-        // A block keeps a tile entity on Forge when any of its states says so through IForgeBlockState - how a mod
-        // at this version declares one without being an EntityBlock - and detection must never stand a ghost in
-        // for it (spec SD6). It is the gate Forge's own LevelChunk asks, whose answer for a state no mod overrode is
-        // EntityBlock, so it stands in for vanilla's: an EntityBlock whose every state says no holds nothing and
-        // wears (Xep, 2026-11-09, "Fix it, per-value rule"). Fabric's is vanilla's, which the shared module holds.
-        com.trmtgtnh.surface.SurfaceRegistry.useEntityTest(
-            block -> block.getStateDefinition()
-                .getPossibleStates()
-                .stream()
-                .anyMatch(state -> state.hasTileEntity()));
+        // A state keeps a tile entity on Forge when it says so through IForgeBlockState - how a mod at this version
+        // declares one without being an EntityBlock - and wear must never stand a ghost in for it. It is
+        // the gate Forge's own LevelChunk asks, whose answer for a state no mod overrode is EntityBlock, so it stands
+        // in for vanilla's: an EntityBlock whose every state says no holds nothing and wears. Asked of each state, so a block only some of whose states keep one wears in the rest,
+        // as 1.7.10 leaves out only the metadata value that keeps one. Fabric's is vanilla's, which the shared
+        // module holds.
+        com.trmtgtnh.surface.SurfaceRegistry.useEntityTest(state -> state.hasTileEntity());
 
         // Forge's own word for "this grows out of whatever is underneath it", which is exactly the
         // question Plants asks and the reason that seam exists: Fabric has no equivalent and
@@ -136,7 +135,7 @@ public final class TrmtForge {
                 (net.minecraftforge.fml.event.lifecycle.FMLModIdMappingEvent moved) -> com.trmtgtnh.server.ServerEvents
                     .idsMoved());
 
-        // The data files and trmtr-api (W3 spec 2.2 and 2.5, carried in T17): where Forge's mods are and which packs
+        // The data files and trmtr-api (and 2.5): where Forge's mods are and which packs
         // are its own packs of their files, then the first read and the plugins, at common setup - once every mod has
         // been constructed and registered its blocks, so an example mod has set what its plugin needs, and never in
         // this constructor, which Forge may run beside another mod's. On the main thread (enqueueWork), one at a time.

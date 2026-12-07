@@ -18,7 +18,7 @@ import com.trmtgtnh.client.model.BakedLight;
  *
  * <p>
  * The first version wrapped the call inside the game's two render methods, named by their arguments, and a night
- * photograph under OptiFine found the glow unlit: OptiFine's copies were never reached (2026-11-16).
+ * photograph under OptiFine found the glow unlit: OptiFine's copies were never reached.
  */
 @Mixin(BufferBuilder.class)
 public abstract class MixinBakedLightKept {

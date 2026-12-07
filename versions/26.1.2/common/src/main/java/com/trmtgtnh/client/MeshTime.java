@@ -16,10 +16,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.Component;
 
 /**
- * GF1's measure, the meshtime part's clock (0.9.229; docs/goals/0.9.228-step6-spec.md section 13; Xep, 2026-11-08, on
- * an unsunk worn square hiding its neighbours' faces: "This update"). The hide is kept only if it measures cheaper,
- * and "before any code, the harness gains a measure": the time to rebuild every section of the second yard, N times,
- * and the faces the renderer emitted where it can say, logged per renderer with the hide off and on, on the same scene.
+ * Covered face culling's timing measurement, the meshtime part's clock. The timing compares the same scene with culling enabled and disabled. It rebuilds every section of the second yard N times and records the face count where the renderer reports one.
  * This is that measure and nothing of the hide: {@link #HIDE} is the hide's switch, read here for the line alone.
  *
  * <p>
@@ -40,8 +37,7 @@ import net.minecraft.network.chat.Component;
 public final class MeshTime {
 
     /**
-     * The switch the hide is read from: on unless {@code -Dtrmt.gf1.hide=false} (Xep, 2026-11-09: "Keep, vanilla
-     * only"). The hide itself ({@code client.render.GhostHide.ON}) reads the same property, and this part's line says
+     * The switch the hide is read from: on unless {@code -Dtrmt.gf1.hide=false}. The hide itself ({@code client.render.GhostHide.ON}) reads the same property, and this part's line says
      * whether the hide answers in this game - the switch on and vanilla's mesher drawing - so the two runs are told
      * apart by it, and a seat the hide never reaches says off.
      */
@@ -80,14 +76,13 @@ public final class MeshTime {
     /**
      * How long after its mark the first round waits before it is judged: two seconds. That round finds which sections
      * the renderer rebuilds from this camera, so it must see every rebuild the mark set off land; judged on the queue
-     * alone it was judged before the renderer had taken any up (dev 1.21.1 Fabric, 2026-11-09: every section left out,
-     * and 67 of 89 kept on the next run where NeoForge kept 89). A round takes 0.07 to 0.23 seconds here.
+     * alone it was judged before the renderer had taken any up (dev 1.21.1 Fabric, every section left out, and 67 of 89 kept on the next run where NeoForge kept 89). A round takes 0.07 to 0.23 seconds here.
      */
     static final long SETTLE_NANOS = 2_000_000_000L;
 
     /**
      * How much of the yard the first round must keep, in tenths: nine. The first round chooses the sections every timed
-     * round waits on; under load on dev 1.21.1 Fabric (2026-11-09) it kept 4 of 89 and timed those 4, a PASS that
+     * round waits on; under load on dev 1.21.1 Fabric it kept 4 of 89 and timed those 4, a PASS that
      * measured a twentieth of the yard. Fewer than nine tenths kept is a FAIL, and the sweep plays the seat again.
      */
     static final int KEPT_TENTHS = 9;
@@ -175,7 +170,7 @@ public final class MeshTime {
 
     /**
      * Which renderer this game draws its terrain with, as the line names it: vanilla, or the mods that take it over.
-     * GF1's hide answers only where this says vanilla ({@code client.render.GhostHide.forSeat}).
+     * covered face culling answers only where this says vanilla ({@code client.render.GhostHide.forSeat}).
      */
     public static String seat() {
         StringBuilder said = new StringBuilder();
@@ -432,7 +427,7 @@ public final class MeshTime {
      * forty blocks or more apart in open sky, so the following stops at this yard's edge. Null while a chunk on the way
      * is not yet in this client's world: asked of the chunk source, whose {@code hasChunk} is {@code getChunk(x, z,
      * FULL, false) != null}, which the client's chunk cache answers with null for a chunk it has not got (javap). Never
-     * of the level, whose {@code hasChunk} answers true for every chunk (0.9.229 W6 T17; ClientHoldsTheChunkTest).
+     * of the level, whose {@code hasChunk} answers true for every chunk (ClientHoldsTheChunkTest).
      */
     static long[] yardSections(ClientLevel level, double x, double feet, double z) {
         int fromX = net.minecraft.util.Mth.floor(x) >> 4;

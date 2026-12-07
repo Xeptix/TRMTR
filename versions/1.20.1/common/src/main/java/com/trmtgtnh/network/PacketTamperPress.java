@@ -8,8 +8,7 @@ import com.trmtgtnh.util.MainThread;
 import io.netty.buffer.ByteBuf;
 
 /**
- * Client to server: a new press of the attack key began on this block, with a chunk tamper in reinforce mode (RL19,
- * 0.9.229).
+ * Client to server: a new press of the attack key began on this block, with a chunk tamper in reinforce mode.
  *
  * <p>
  * 1.7.10's client sends one left-click a press, so its server takes each click it hears as a press. This edition's

@@ -40,7 +40,7 @@ public final class TrmtFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        // The enabled resource packs' data files after every resource reload from now on (W3 spec 2.2); each block-atlas
+        // The enabled resource packs' data files after every resource reload from now on; each block-atlas
         // stitch reads them itself as it begins, the first one included.
         com.trmtgtnh.client.PackData.start();
         // A tamper's left-click, refused as a dig on this side, still sent to the server, which is where it acts: Fabric
@@ -76,7 +76,7 @@ public final class TrmtFabricClient implements ClientModInitializer {
         // asked about every variant the game loads - see GhostModelProvider for what it answers.
         ModelLoadingRegistry.INSTANCE.registerVariantProvider(manager -> new GhostModelProvider());
 
-        // Distant Horizons' far terrain told what a worn square looks like (0.9.229 W6 T17, as 1.20.1's), only where that
+        // Distant Horizons' far terrain told what a worn square looks like (0.9.229, as 1.20.1's), only where that
         // mod is loaded: the plugin is the one class that names it, and a game without it never loads that class. See
         // DhPlugin.
         if (net.fabricmc.loader.api.FabricLoader.getInstance()
@@ -112,7 +112,7 @@ public final class TrmtFabricClient implements ClientModInitializer {
         // the field with a line of access widener. See ItemTints.
         com.trmtgtnh.client.gui.ItemTints.use(net.minecraft.client.Minecraft.getInstance().itemColors);
 
-        // A fluid's still texture, for the settings screen's picture of a fluid with no bucket (0.9.228, spec 3.2):
+        // A fluid's still texture, for the settings screen's picture of a fluid with no bucket:
         // Fabric API's fluid render handler names its sprites, the still one first. Asked with no world and no square,
         // which a handler that reads them answers by throwing, and the screen then draws nothing for that fluid.
         com.trmtgtnh.client.gui.SettingsPictures.useStillTextures(fluid -> {
@@ -149,15 +149,15 @@ public final class TrmtFabricClient implements ClientModInitializer {
         }
 
         // A chunk arriving in the client's world with a record already held is queued, as the 1.7.10 edition's
-        // chunk load does (spec PT18).
+        // chunk load does.
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents.CHUNK_LOAD
             .register((level, chunk) -> ClientSide.chunkLoaded(chunk.getPos().x, chunk.getPos().z));
 
         // The client logged in to a server, as the game handles its login (Fabric's JOIN, at the end of handleLogin) - a
         // proxy moving it to another server included, which reaches no tick without a world: the last server's protocol
-        // is forgotten before this one's rules name its own (review R30, 0.9.229, TrmtNetwork.joinedServer).
+        // is forgotten before this one's rules name its own (review, 0.9.229, TrmtNetwork.joinedServer).
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN
-            .register((handler, sender, client) -> com.trmtgtnh.network.TrmtNetwork.joinedServer());
+            .register((handler, sender, client) -> com.trmtgtnh.client.ClientSide.joinedServer());
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.level == null || client.player == null) {

@@ -15,12 +15,11 @@ import net.minecraft.util.Mth;
  * A slider for a counted setting on the mod's own settings screen, drawn as a strip of lawn that the handle wears to
  * dirt as it moves: path behind it, grass ahead.
  *
- * <p>
- * Carried from 26.3 in 0.9.228. Which settings slide is {@link ConfigLayout#slides}, as on Cloth's screen (spec
- * CF59) - the two counted settings, {@code wearGradations} and {@code wearRotations}. It moves in whole steps between
- * the setting's own bounds and says the number it stands at, as Cloth's integer slider does. Only the picture is the
- * mod's own: the handle is the game's - at 1.20.1 a nine-sliced piece of {@code textures/gui/slider.png}, as the game's
- * own slider draws it, where the newer games have a sprite of its own.
+ * <p> Carried from 26.3 in 0.9.228. Which settings slide is {@link ConfigLayout#slides}, as on Cloth's screen
+ * - the two counted settings, {@code wearGradations} and {@code wearRotations}. It moves in whole steps
+ * between the setting's own bounds and says the number it stands at, as Cloth's integer slider does. Only the
+ * picture is the mod's own: the handle is the game's - at 1.20.1 a nine-sliced piece of {@code
+ * textures/gui/slider.png}, as the game's own slider draws it, where the newer games have a sprite of its own.
  */
 final class WearSlider extends AbstractSliderButton {
 

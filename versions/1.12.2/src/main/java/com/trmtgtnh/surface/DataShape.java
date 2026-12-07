@@ -4,7 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * A shape a data file gives a block (W3 spec 2.4, task T6): which of the four it is, whether wear sinks into it, how
+ * A shape a data file gives a block: which of the four it is, whether wear sinks into it, how
  * deep it may, and for {@code boxes} the boxes themselves.
  *
  * <p>

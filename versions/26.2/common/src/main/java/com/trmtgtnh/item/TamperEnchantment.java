@@ -36,7 +36,7 @@ import com.trmtgtnh.config.TrmtConfig;
  * {@code #trmtgtnh:enchantable/unlocks}, which names exactly those two.</li>
  * <li>{@code isDiscoverable} and {@code isTradeable} - the three are in {@code #minecraft:in_enchanting_table} and
  * {@code #minecraft:tradeable}, and not in {@code #minecraft:on_random_loot}: vanilla's chests draw their books from
- * that tag, so 1.7.10's rule (spec BP29: no chest book is an unlock, but this mod's own entry) holds for vanilla's
+ * that tag, so 1.7.10's rule (no chest book is an unlock, but this mod's own entry) holds for vanilla's
  * tables with nothing done at all.</li>
  * <li>{@code getDescriptionId} - the key is the older editions' own, {@code enchantment.trmtReinforce}, written in
  * each file's {@code description}, so one language file still serves every edition.</li>

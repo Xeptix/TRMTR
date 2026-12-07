@@ -19,9 +19,7 @@ import com.trmtgtnh.util.Translate;
 import com.trmtgtnh.util.UpdateCheck;
 
 /**
- * The snapshot message, as the 1.7.10 edition's SnapshotNotice tells it (0.9.223; Xep, 2026-10-10: "a message to
- * players that its a snapshot build and to report issues on the discord, and that I greatly appreciate them
- * supporting me and becoming an early access member"), on both loaders.
+ * The snapshot message, as the 1.7.10 edition's SnapshotNotice tells it, on both loaders.
  *
  * <p>
  * Told by the client, about the client's own jar, once a session on the first world joined, and nothing at all for a

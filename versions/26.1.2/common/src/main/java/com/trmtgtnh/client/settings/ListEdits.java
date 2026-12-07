@@ -16,7 +16,7 @@ import java.util.Set;
  */
 public final class ListEdits {
 
-    /** The longest list edited in place on its tab; a longer one opens its own page (S1, Xep: "up to eight lines"). */
+    /** The longest list edited in place on its tab; a longer one opens its own page. */
     public static final int FOLD_MOST = 8;
 
     /** The most lines a paste leaves a list holding (C4). */

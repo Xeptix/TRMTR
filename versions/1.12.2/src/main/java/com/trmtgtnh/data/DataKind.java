@@ -1,7 +1,7 @@
 package com.trmtgtnh.data;
 
 /**
- * The five kinds of data file, each by the folder (or name) it is found under (W3 spec 2.1).
+ * The kinds of data file, each by the folder (or name) it is found under.
  *
  * <p>
  * Families, shapes and wearers are the server's facts and looks the client's; a plugin is code, so it comes from a mod
@@ -16,7 +16,18 @@ public enum DataKind {
     LOOKS("looks", false),
     SHAPES("shapes", true),
     WEARERS("wearers", true),
-    PLUGIN("plugin", false);
+    PLUGIN("plugin", false),
+    /**
+     * The wear looks files define of their own (trmtr-api 1.1.0). Read on both sides, from every source that
+     * gives looks or server data, and sent by a server to every visiting client at join with its other rules, so
+     * not part of the surface table's fingerprint: {@link #server} is false, and the definitions travel on their own.
+     */
+    PATTERNS("patterns", false),
+    /**
+     * Where a step, a mount or a blast spreads wear, by the mover. The server's alone: only the server wears
+     * ground, so it is no part of the surface table's fingerprint either, and nothing of it is sent.
+     */
+    SPREADS("spreads", true);
 
     /** The folder under {@code trmtr/} ({@code plugin} is the file {@code trmtr/plugin.json}). */
     public final String folder;

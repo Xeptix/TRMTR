@@ -23,6 +23,7 @@ import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 
 import com.trmtgtnh.Trmt;
+import com.trmtgtnh.client.model.WearSteps;
 import com.trmtgtnh.config.FamilySettings;
 import com.trmtgtnh.config.TrmtConfig;
 import com.trmtgtnh.dataload.BlockLooks;
@@ -177,11 +178,11 @@ public class WearSprite extends TextureAtlasSprite {
 
     /**
      * The flank a mended side is made from: 2 for a state's own mend, and 3 to 5 for a flank drawing a picture of its
-     * own (1.0.1 W2b, FaceMends). Every other sprite reads face 2 for its wall, as it always did.
+     * own (1.0.1, FaceMends). Every other sprite reads face 2 for its wall, as it always did.
      */
     private int mendFace = 2;
 
-    /** This mended side, made from the picture its flank {@code face} draws (1.0.1 W2b); any other sprite is unchanged. */
+    /** This mended side, made from the picture its flank {@code face} draws (1.0.1); any other sprite is unchanged. */
     WearSprite madeFromFace(int face) {
         if (mendSide) mendFace = face;
         return this;
@@ -467,14 +468,26 @@ public class WearSprite extends TextureAtlasSprite {
 
         /**
          * The original mod's five sand pictures as ratios, one set per rotation, for the look Faithful Mode gives sand
-         * ({@code FamilySettings.ORIGINAL_SAND_LOOK}, 0.9.229 W5 T4); null for every other look, or where the
+         * ({@code FamilySettings.ORIGINAL_SAND_LOOK}, 0.9.229); null for every other look, or where the
          * pictures will not read, and then the face wears as an unrecognised look does. Read on the render thread as
          * the source is built, and final like every field a worker is handed.
          */
         final float[][][] originalSand;
 
         /**
-         * A looks file's authored stage pictures (W3 T5), each at the source's edge, which replace the generated ones
+         * The pattern a looks file names for the block's own surface (trmtr-api 1.1.0), drawn over {@link #pattern},
+         * which is then that pattern's base; null for every other face, for a pattern this TRMTR cannot read (whose
+         * fallback is {@link #pattern}), and for one whose mask will not read (the base is drawn whole). Read on the
+         * render thread as the source is built, and final like every field a worker is handed: the pattern holds
+         * only strings, numbers and its blocks' selectors, none of them ever written.
+         */
+        final CustomPattern custom;
+
+        /** That pattern's mask picture at the source's edge, or null for a pattern drawn from its parameters. */
+        final int[] customMask;
+
+        /**
+         * A looks file's authored stage pictures, each at the source's edge, which replace the generated ones
          * on the block's own surface; null where there are none. Read on the render thread as the source is built, and
          * final like every field a worker is handed.
          */
@@ -510,6 +523,36 @@ public class WearSprite extends TextureAtlasSprite {
             float curve, boolean improvised, boolean revealsEarth, int[] innerLayer, int[][] layerFrames,
             AnimationMetadataSection layerAnimation, boolean seeThrough, boolean scaled, float earthHead,
             String earthPattern, float earthStrength, float[][][] originalSand, int[][] authored) {
+            this(
+                edge,
+                top,
+                bottom,
+                mendUnder,
+                grassOrder,
+                pattern,
+                strength,
+                curve,
+                improvised,
+                revealsEarth,
+                innerLayer,
+                layerFrames,
+                layerAnimation,
+                seeThrough,
+                scaled,
+                earthHead,
+                earthPattern,
+                earthStrength,
+                originalSand,
+                authored,
+                null,
+                null);
+        }
+
+        Source(int edge, int[] top, int[] bottom, int[] mendUnder, float[][] grassOrder, String pattern, float strength,
+            float curve, boolean improvised, boolean revealsEarth, int[] innerLayer, int[][] layerFrames,
+            AnimationMetadataSection layerAnimation, boolean seeThrough, boolean scaled, float earthHead,
+            String earthPattern, float earthStrength, float[][][] originalSand, int[][] authored,
+            CustomPattern custom, int[] customMask) {
             this.edge = edge;
             this.top = top;
             this.bottom = bottom;
@@ -530,6 +573,8 @@ public class WearSprite extends TextureAtlasSprite {
             this.earthStrength = earthStrength;
             this.originalSand = originalSand;
             this.authored = authored;
+            this.custom = custom;
+            this.customMask = customMask;
         }
 
         boolean isUnreadable() {
@@ -563,7 +608,7 @@ public class WearSprite extends TextureAtlasSprite {
             if (side == null) return Source.unreadable();
             boolean scaled = edgeOf(side) != size;
             side = rescale(side, size);
-            // What any see-through pixel of the wall is filled from, top to bottom (1.0.1 W2, D27): the block's own
+            // What any see-through pixel of the wall is filled from, top to bottom (1.0.1): the block's own
             // dirt, its underside, and plain dirt where it has none. Carried as the source's bottom, which neither of
             // these pictures read for anything else, and read without counting it as improvised: the side is the
             // picture, and the log's word on it is the side's.
@@ -620,7 +665,7 @@ public class WearSprite extends TextureAtlasSprite {
         // unless somebody asks it to - and only while the sprite is still drawing its own surface,
         // because once it has worn through into a successor the cover is already gone.
         FamilySettings look = TrmtConfig.family(appearance);
-        // A looks file's look for this very block (W3 T5), on its own surface only: worn through into a successor,
+        // A looks file's look for this very block, on its own surface only: worn through into a successor,
         // the successor's look draws. Asked as the plan asked it, so the set and its sprites agree about the cover.
         BlockLooks.Look own = appearance == originFamily ? FaceSource.lookOf(origin, originMeta) : BlockLooks.Look.NONE;
         boolean cover = FaceRules.drawsCover(originFamily, appearance, FaceSource.coverLook(look, origin, originMeta));
@@ -638,7 +683,7 @@ public class WearSprite extends TextureAtlasSprite {
         // A lawn whose underside is drawn in its top's own colors, and is no grey mask, has no earth of its own to show
         // through its first run: that run shows its own earth worn to FaceRules.EARTH_HEAD instead, and the run under
         // the
-        // ground carries on from there (0.9.223, Xep: "wearing as their own block ... it's just the top layer").
+        // ground carries on from there (0.9.223).
         boolean lawn = FaceRules.lawnCover(originFamily, appearance, cover) || revealsEarth;
         float earthHead = lawn
             ? FaceRules.earthHead(FaceRules.isColorless(bottomAt), FaceRules.inTheTopsColors(topAt, bottomAt))
@@ -729,8 +774,12 @@ public class WearSprite extends TextureAtlasSprite {
             }
         }
 
-        String pattern = own.patternOr(look == null ? "" : look.wearPattern);
-        return new Source(
+        // A pattern the block's own look names (trmtr-api 1.1.0) draws with its base, as the plan asked.
+        CustomPattern custom = FaceSource.customOf(own);
+        // Drawn as a pattern only where it can be: readable, no cover to take off, and its mask, if any, readable.
+        CustomPattern drawn = custom != null && custom.readable && !cover && maskReads(manager, custom) ? custom : null;
+        String pattern = FaceSource.drawnPattern(own, look == null ? "" : look.wearPattern);
+        Source made = new Source(
             size,
             top,
             bottom,
@@ -750,14 +799,44 @@ public class WearSprite extends TextureAtlasSprite {
             earthLook == null ? "" : earthLook.wearPattern,
             earthLook == null ? 1f : earthLook.wearStrength,
             FamilySettings.ORIGINAL_SAND_LOOK.equals(pattern) ? originalSand(manager) : null,
-            authoredStages(manager, own, size));
+            authoredStages(manager, own, size),
+            drawn,
+            drawn == null ? null : maskOf(manager, drawn, size));
+        return made;
+    }
+
+    /** Mask pictures named but not readable, said once each a session. Render thread. */
+    private static final java.util.Set<String> UNREAD_MASKS = new java.util.HashSet<String>();
+
+    /**
+     * Whether a pattern's mask reads (trmtr-api 1.1.0): a mask that will not read leaves the pattern off, so the base
+     * look is drawn over the whole face, and the picture is named once at WARN as the file's to mend.
+     */
+    private static boolean maskReads(IResourceManager manager, CustomPattern custom) {
+        if (custom.mask == null) return true;
+        if (WearPatterns.readIcon(manager, custom.mask) != null) return true;
+        if (UNREAD_MASKS.add(custom.mask)) {
+            Trmt.LOG.warn(
+                "TRMTR data: the mask picture {} the pattern {} names could not be read, so the blocks it is drawn on wear its base look {} over the whole face - report this to the mod or pack that names it",
+                custom.mask,
+                custom.id,
+                custom.base);
+        }
+        return false;
+    }
+
+    /** A pattern's mask at the source's edge, or null for a pattern drawn from its parameters. Render thread. */
+    private static int[] maskOf(IResourceManager manager, CustomPattern custom, int size) {
+        if (custom.mask == null) return null;
+        java.awt.image.BufferedImage mask = WearPatterns.readIcon(manager, custom.mask);
+        return mask == null ? null : WearPatterns.toPixels(mask, size);
     }
 
     /** Stage pictures named but not readable, said once each a session rather than once a sprite. Render thread. */
     private static final java.util.Set<String> UNREAD_STAGES = new java.util.HashSet<String>();
 
     /**
-     * A looks file's authored stage pictures (W3 T5), read at the sprite's edge, or null where there are none or any
+     * A looks file's authored stage pictures, read at the sprite's edge, or null where there are none or any
      * one of them will not read - then the generated wear is drawn, and the picture is named once at WARN as the
      * file's to mend, never as TRMTR's.
      */
@@ -828,12 +907,12 @@ public class WearSprite extends TextureAtlasSprite {
         int size = source.edge;
         if (size <= 0) return null;
         if (glow) return composeGlow(source, size);
-        // A lawn's wall is never see-through (1.0.1 W2, D27, "Always a solid wall"): the earth wall's de-greening fills
+        // A lawn's wall is never see-through (1.0.1): the earth wall's de-greening fills
         // only its top quarter, and a mend's pass underneath may be as clear as the side, so whatever either leaves
         // less than opaque is filled from the block's own dirt, top to bottom. solidWall returns a new picture, so
         // nothing here hands back the Source's own array, which one Source feeds to every gradation and rotation.
         if (wallDegreen) {
-            // Filled, its lip put back, then de-greened (t13 and t13b, Xep 2026-11-22): see WearCompositor.earthWall.
+            // Filled, its lip put back, then de-greened: see WearCompositor.earthWall.
             return WearCompositor.earthWall(source.top, source.bottom, size);
         }
         if (source.mendUnder != null) {
@@ -842,7 +921,7 @@ public class WearSprite extends TextureAtlasSprite {
             return WearCompositor.solidWall(mended, source.bottom, size);
         }
         if (source.authored != null) {
-            // A looks file's own pictures (W3 T5) in place of the generated ones, the gradations spread across them
+            // A looks file's own pictures in place of the generated ones, the gradations spread across them
             // in order; the layer behind still goes under them, as under a generated shell. Copied, since one source
             // feeds every gradation and rotation, and the copy is uniquely this sprite's shell.
             int[] drawn = source.authored[BlockLooks.stagePicture(stage, stageCount, source.authored.length)].clone();
@@ -869,10 +948,20 @@ public class WearSprite extends TextureAtlasSprite {
         int[] pixels = source.revealsEarth ? source.bottom : source.top;
         if (pixels == null) return null;
         float progress = runProgress(source);
-        // Faithful Mode's sand draws the original's own pictures, the gradation choosing which (0.9.229 W5 T4).
+        // Faithful Mode's sand draws the original's own pictures, the gradation choosing which (0.9.229).
         int[] worn = source.originalSand != null ? WearPatterns
             .originalSand(pixels, size, source.originalSand[rotation % source.originalSand.length], stage, stageCount)
             : wearPass(pixels, size, source.pattern, progress, source.strength, rotation, source.curve);
+        // A looks file's pattern (trmtr-api 1.1.0) fills its reach over the flat surface pictures, then holds it
+        // while the ground sinks. The base look still follows the whole run.
+        if (source.custom != null && source.originalSand == null) {
+            worn = source.custom.apply(
+                pixels,
+                worn,
+                size,
+                source.custom.order(size, rotation, source.customMask),
+                patternProgress(stage, stageCount));
+        }
         // Only this branch, and only because it is the only one whose source is a single face of the
         // block being worn. The three above compose two faces into one or lay a mended side over
         // vanilla's, and what shows through those is earth or turf rather than the world.
@@ -901,6 +990,14 @@ public class WearSprite extends TextureAtlasSprite {
         return progress;
     }
 
+    /** A pattern reaches its full extent at the last flat picture, before the ground starts to sink. */
+    static float patternProgress(int stage, int stageCount) {
+        if (stageCount <= 1) return 1f;
+        int lastFlat = Math.max(1, Math.round((stageCount - 1) * WearSteps.SHALLOW_SHARE));
+        if (stage <= 0) return 0f;
+        return Math.min(1f, stage / (float) lastFlat);
+    }
+
     /**
      * The glow overlay's pixels, or null where there are none to draw: the look has no glow, the surface is not a plain
      * single face (a mended side, a grass cover, a looks file's own pictures, a face with a moving layer behind it), or
@@ -912,7 +1009,8 @@ public class WearSprite extends TextureAtlasSprite {
         // file's pictures are authored whole with no pixel named a crack or an ash fleck, and Faithful sand draws the
         // original's own pictures. A face with a layer behind it is not among them: see below.
         if (wallDegreen || mendSide || source.mendUnder != null || source.authored != null || source.grassOrder != null
-            || source.originalSand != null) return null;
+            || source.originalSand != null
+            || source.custom != null) return null;
         int[] pixels = source.revealsEarth ? source.bottom : source.top;
         if (pixels == null) return null;
         float progress = runProgress(source);
@@ -944,7 +1042,7 @@ public class WearSprite extends TextureAtlasSprite {
     }
 
     /**
-     * Whether a picture of this sprite from this source may come out of the cache of pictures already made (1.0.1, W3:
+     * Whether a picture of this sprite from this source may come out of the cache of pictures already made (1.0.1,:
      * {@link WearPictureCache}): every one but a picture with a moving layer behind it, whose compose leaves the shell
      * for install to keep, which a stored picture does not carry.
      */
@@ -954,7 +1052,7 @@ public class WearSprite extends TextureAtlasSprite {
 
     /**
      * Everything of this sprite's own that {@link #compose} reads, into a picture's key: the kind of picture, the
-     * flank a mended side is made from (1.0.1 W2b), the gradation and how many there are, the rotation and the edge.
+     * flank a mended side is made from (1.0.1), the gradation and how many there are, the rotation and the edge.
      * Which block it is for is not among them: two sprites composed from the same source at the same of these are the
      * same picture.
      */
@@ -1248,7 +1346,7 @@ public class WearSprite extends TextureAtlasSprite {
                 + (originFamily == null ? "-" : originFamily.key())
                 + "/"
                 + (appearance == null ? "-" : appearance.key())
-                // A flank's own mend reads its own face, so it never shares face 2's source (1.0.1 W2b).
+                // A flank's own mend reads its own face, so it never shares face 2's source (1.0.1).
                 + (mendSide ? (mendFace == 2 ? "/m" : "/m" + mendFace) : "")
                 + (wallDegreen ? "/w" : "")
                 + "@"
@@ -1905,15 +2003,14 @@ public class WearSprite extends TextureAtlasSprite {
         if (FamilySettings.PATTERN_CRACK_DIRT_LITE.equals(pattern)) return CURVE_EVEN;
         if (FamilySettings.PATTERN_DIRT_LITE.equals(pattern)) return CURVE_RUB;
         // The tailored four, each on its own measured best of the numbers above, taken on its own family's face at
-        // eighty gradations and all four rotations (0.9.229-found.md, "Four tailored wear patterns"). Flesh and cloud
+        // eighty gradations and all four rotations (0.9.229-). Flesh and cloud
         // grow a ranked patch as the rub does and peak where it does; taint's blotches open in the same late-heavy way;
         // sculk's lights go out at an even count and want the straight line.
         if (FamilySettings.PATTERN_FLESH.equals(pattern)) return CURVE_RUB;
         if (FamilySettings.PATTERN_TAINT.equals(pattern)) return CURVE_RUB;
         if (FamilySettings.PATTERN_SCULK.equals(pattern)) return CURVE_EVEN;
         if (FamilySettings.PATTERN_CLOUD.equals(pattern)) return CURVE_RUB;
-        // The seven made for the older families, measured the same way (0.9.229-found.md, "A second set of tailored
-        // wear patterns").
+        // The seven made for the older families, measured the same way (0.9.229-).
         if (FamilySettings.PATTERN_SAND_TRODDEN.equals(pattern)) return CURVE_RUB;
         if (FamilySettings.PATTERN_GRAVEL_PARTED.equals(pattern)) return CURVE_RUB;
         if (FamilySettings.PATTERN_COBBLE_POLISHED.equals(pattern)) return CURVE_RUB;

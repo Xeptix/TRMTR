@@ -62,7 +62,7 @@ public final class ForgeEvents {
     }
 
     // ------------------------------------------------------------------
-    // Data packs (W3 spec 2.2; T18)
+    // Data packs
     // ------------------------------------------------------------------
 
     /**
@@ -79,8 +79,7 @@ public final class ForgeEvents {
      * tag a file names. Forge 64 to 66 (26.1.2, 26.2, 26.3) never post {@code TagsUpdatedEvent} with the cause
      * SERVER_DATA_LOAD, which 1.20.1 and 1.21.1 posted from {@code ReloadableServerResources}: the only place the
      * game's code posts that event now is {@code ClientPacketListener}, for tags a client receives, so a handler on it
-     * never ran for a server's reload and a data pack's families were read and never resolved (found 2026-11-07 in
-     * the spike walk's api part: clay and an oak slab left out of the data pack's dirt).
+     * never ran for a server's reload and a data pack's families were read and never resolved (found in the spike walk's api part: clay and an oak slab left out of the data pack's dirt).
      * {@code PlayerList.reloadResources} posts {@code OnDatapackSyncEvent} with no player once the reload's tags are
      * bound ({@code MinecraftServer.reloadResources} binds them first), on the server thread; a player joining posts
      * it with that player, which is not a reload and is left alone. At a world's first load neither is posted and
@@ -188,7 +187,7 @@ public final class ForgeEvents {
     // ------------------------------------------------------------------
 
     /**
-     * Bone meal mends a worn patch (spec WD40 to WD43); see {@link ServerEvents#boneMealed}. Allowed only when it
+     * Bone meal mends a worn patch (to); see {@link ServerEvents#boneMealed}. Allowed only when it
      * mended something, which is Forge's way of saying the handful was spent and grows nothing; otherwise the game
      * grows whatever it always grew. A dispenser comes here too, with Forge's fake player.
      *
@@ -300,7 +299,8 @@ public final class ForgeEvents {
             centre.y,
             centre.z,
             com.trmtgtnh.util.ExplosionSize.of(explosion),
-            event.getAffectedBlocks());
+            event.getAffectedBlocks(),
+            explosion.getIndirectSourceEntity());
     }
 
     // ------------------------------------------------------------------

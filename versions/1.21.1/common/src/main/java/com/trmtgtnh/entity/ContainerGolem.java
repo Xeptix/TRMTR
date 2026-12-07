@@ -561,20 +561,19 @@ public class ContainerGolem extends AbstractContainerMenu {
             // storage, where the golem could neither fit it nor mend with it.
             if (!moveItemStackTo(held, storage.length, storage.length + 1, false)) return ItemStack.EMPTY;
         } else {
-            // In from the player. Two limits, and both have to be here: the merge is a straight
-            // scan that never asks a slot whether it would have accepted the stack, so neither
-            // what may go in nor how far in reaches it any other way. Without the first, a
-            // shift-click put a sword or a stack of rotten flesh into a golem that refuses both
-            // from an ordinary click - and the rule that only tampers and mending stock go in was
-            // only ever true of the slower way of doing it.
-            // EMPTY, never null: the game's quick move asks what came back whether it is empty (0.9.222, spec GO45).
+            // In from the player. Two limits, and both have to be here: the merge is a straight scan that never asks
+            // a slot whether it would have accepted the stack, so neither what may go in nor how far in reaches it
+            // any other way. Without the first, a shift-click put a sword or a stack of rotten flesh into a golem
+            // that refuses both from an ordinary click - and the rule that only tampers and mending stock go in was
+            // only ever true of the slower way of doing it. EMPTY, never null: the game's quick move asks what came
+            // back whether it is empty (0.9.222).
             if (!EntityGolemOfWays.acceptsIntoStorage(held)) return ItemStack.EMPTY;
             if (!moveItemStackTo(held, 0, Math.min(golem.slotCount(), storage.length), false)) return ItemStack.EMPTY;
         }
 
         if (held.isEmpty()) {
-            // EMPTY, never null: a whole stack moved in leaves the player's own slot empty, and the player's inventory
-            // refuses null at this version (0.9.222, spec GO45).
+            // EMPTY, never null: a whole stack moved in leaves the player's own slot empty, and the player's
+            // inventory refuses null at this version (0.9.222).
             slot.set(ItemStack.EMPTY);
         } else {
             slot.setChanged();

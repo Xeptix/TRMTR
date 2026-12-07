@@ -5,10 +5,10 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * What a list line names in this game, judged (spec M3.2, M18.3, C1, C2, C3).
+ * What a list line names in this game, judged.
  *
  * <p>
- * <b>Red is a warning, never a refusal</b> (Xep, 2026-10-21): the shipped lists name mods a pack may not have -
+ * <b>Red is a warning, never a refusal</b>: the shipped lists name mods a pack may not have -
  * Chisel in {@code innerLayerTextures}, Extra Utilities in the golem lists, Iron Chest in {@code demoContainer} - and
  * their comments say an absent name is inert. So no status here holds Save ({@link Status#holdsSave()} is always
  * false); the only list value that holds Save is a number that does not read, which {@code NumberWords} refuses in the
@@ -195,7 +195,7 @@ public final class NameStatus {
             return state.red();
         }
 
-        /** Never: an unmatched name is a warning and Done is never held for it (Xep, 2026-10-21; M3.3). */
+        /** Never: an unmatched name is a warning and Done is never held for it. */
         public boolean holdsSave() {
             return false;
         }

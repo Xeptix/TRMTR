@@ -22,20 +22,20 @@ import com.trmtgtnh.erosion.ErosionKey;
 import com.trmtgtnh.surface.SurfaceFamily;
 
 /**
- * The original mod's chunks, converted as they are read: this edition's adapter between a saved chunk's
- * {@code CompoundTag} and the portable {@link OriginalWorld} (docs/goals/0.9.229-w5-spec.md, 2.9; spike S1, 2.10).
+ * The original mod's chunks, converted as they are read: this edition's adapter between a saved chunk's {@code
+ * CompoundTag} and the portable {@link OriginalWorld}.
+ *
+ * <p> <strong>Where it is called.</strong> One line at the head of each loader's existing {@code
+ * ChunkSerializer.read} hook, before the wear is parked: the palette is seen there with the original's {@code
+ * stage} property still in it, which no registry remap or alias keeps. The rewrite reads only the tag, so it
+ * needs no level. That hook runs off the server thread, so this does no more than rewrite the tag and list the
+ * worn squares; they become records on the server thread when the chunk is promoted ({@link #place}, called by
+ * the store).
  *
  * <p>
- * <strong>Where it is called.</strong> One line at the head of each loader's existing {@code ChunkSerializer.read}
- * hook, before the wear is parked: the palette is seen there with the original's {@code stage} property still in it,
- * which no registry remap or alias keeps (0.9.229-found.md, W5 finding 5). The rewrite reads only the tag, so it needs
- * no level. That hook runs off the server thread, so this does no more than rewrite the tag and list the worn squares;
- * they become records on the server thread when the chunk is promoted ({@link #place}, called by the store).
- *
- * <p>
- * <strong>The spike's lines.</strong> On the spike branch every converted palette entry is logged with its properties
- * as read, so S1 can see the {@code stage} arrive intact (point 2), and each converted chunk with its cost, and the fast
- * path's cost every {@link #FAST_REPORT} chunks (point 8).
+ * <strong>The spike's lines.</strong> On the spike branch every converted palette entry is logged with its
+ * properties as read, so can see the {@code stage} arrive intact (point 2), and each converted chunk with its
+ * cost, and the fast path's cost every {@link #FAST_REPORT} chunks (point 8).
  */
 public final class OriginalChunk {
 
@@ -121,13 +121,13 @@ public final class OriginalChunk {
         if (!result.changed) return Collections.emptyList();
 
         // The light the chunk was saved with is the original's: its sunk sand was no whole block and let the sky in,
-        // and the sand that replaces it is opaque, so a converted chunk kept that light inside whole blocks (R1, point
-        // 7). The chunk is handed to the game as one whose light was never worked out: marked unlit, and with no light
-        // stored in any section. The mark alone is not enough (R1 again, 2026-11-02, 46 squares still lit inside): the
-        // game's chunk reader queues every section's stored BlockLight and SkyLight whatever the mark says, and the
-        // light step of an unlit chunk only propagates from the light's sources, which raises light and never lowers
-        // what is stored inside a block that has turned opaque. With nothing stored the light step works the chunk out
-        // from its sources alone, as it does for a chunk generated or upgraded with no light.
+        // and the sand that replaces it is opaque, so a converted chunk kept that light inside whole blocks. The
+        // chunk is handed to the game as one whose light was never worked out: marked unlit, and with no light
+        // stored in any section. The mark alone is not enough: the game's chunk reader queues every section's stored
+        // BlockLight and SkyLight whatever the mark says, and the light step of an unlit chunk only propagates from
+        // the light's sources, which raises light and never lowers what is stored inside a block that has turned
+        // opaque. With nothing stored the light step works the chunk out from its sources alone, as it does for a
+        // chunk generated or upgraded with no light.
         tag.putBoolean(LIGHT_ON, false);
         forgetLight(tag);
         changedHere.set(Boolean.TRUE);
@@ -136,15 +136,15 @@ public final class OriginalChunk {
         unrecordedSquares.addAndGet(result.squares.size());
         long chunks = convertedChunks.incrementAndGet();
         long squares = convertedSquares.addAndGet(result.squares.size());
-        // The [S1] lines are debug from 1.0.1 (D21): one for every chunk and palette entry converted is the
-        // harness's to read (its original part raises this logger first), not a line in a player's log.
+        // The [] lines are debug from 1.0.1: one for every chunk and palette entry converted is the harness's to
+        // read (its original part raises this logger first), not a line in a player's log.
         Trmt.LOG.debug("[S1] Converted chunk {},{}: {} worn squares, {} us; {} chunks and {} squares so far.", chunkX, chunkZ,
             result.squares.size(), micros, chunks, squares);
         return result.squares;
     }
 
     /**
-     * How many chunks this game has converted so far, for the S1 harness part (point 5): a world opened again after
+     * How many chunks this game has converted so far, for the harness part (point 5): a world opened again after
      * its converted chunks were saved must convert none.
      */
     public static long chunksConverted() {
@@ -152,7 +152,7 @@ public final class OriginalChunk {
     }
 
     /**
-     * The fast path's count and mean cost so far, said by the S1 harness part at its end (point 8): FAST_REPORT is
+     * The fast path's count and mean cost so far, said by the harness part at its end (point 8): FAST_REPORT is
      * more chunks than one run of it loads, so the periodic line alone would say nothing.
      */
     public static String fastPathSoFar() {
@@ -278,9 +278,9 @@ public final class OriginalChunk {
     }
 
     /**
-     * Turns converted squares into records in a chunk's wear, on the server thread, against the chains in force now
-     * (spec 2.9, "The record"). A record already at a square keeps whichever of the two is further worn. Returns how
-     * many records were written.
+     * Turns converted squares into records in a chunk's wear, on the server thread, against the chains in force
+     * now. A record already at a square keeps whichever of the two is further worn. Returns how many records were
+     * written.
      */
     public static int place(ChunkErosionData data, List<OriginalWorld.Square> squares, boolean faithful, int nowSeconds,
         Thresholds thresholds) {

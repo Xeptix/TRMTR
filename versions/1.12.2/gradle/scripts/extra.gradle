@@ -83,15 +83,14 @@ if (sibling.exists()) {
 // ---------------------------------------------------------------------------
 // The TRMTR API's example mod, on the development runs only
 // ---------------------------------------------------------------------------
-//
-// The example mod (0.9.229, W3 spec 2.8, task T12) lives in the 1.7.10 tree's api/example/: its portable plugin and
-// data in common/, and this edition's one registration class in 1.12.2/forge/. That tree is found through the same
-// untracked sibling.properties the drift check reads, so this tree and its public repository build exactly as before
-// where the file or the folder is absent. It is a source set of its own so that nothing a shipped jar takes - `jar`,
-// `reobfJar`, `sourcesJar`, all of them the main source set's - can reach it, and its jar is written to build/example/,
-// outside build/libs, where staging and the jar checks look. It compiles against the game and TRMTR's classes because
-// the dev run needs both on one classpath; that it uses nothing of TRMTR's but trmtr-api, and that no shipped jar holds
-// it, are checked by guards in the 1.7.10 tree's tools.
+//The example mod (0.9.229) lives in the 1.7.10 tree's api/example/: its portable plugin and data in common/, and this
+// edition's one registration class in 1.12.2/forge/. That tree is found through the same untracked sibling.properties
+// the drift check reads, so this tree and its public repository build exactly as before where the file or the folder is
+// absent. It is a source set of its own so that nothing a shipped jar takes - `jar`, `reobfJar`, `sourcesJar`, all of
+// them the main source set's - can reach it, and its jar is written to build/example/, outside build/libs, where
+// staging and the jar checks look. It compiles against the game and TRMTR's classes because the dev run needs both on
+// one classpath; that it uses nothing of TRMTR's but trmtr-api, and that no shipped jar holds it, are checked by guards
+// in the 1.7.10 tree's tools.
 //
 // FML 1.12.2 finds a mod in any jar on a development run's classpath (ModDiscoverer.findClasspathMods examines every
 // file of the class loader's parent sources that is not a known library), so the example is loaded as the separate mod
@@ -119,6 +118,19 @@ if (exampleHome != null) {
         from(sourceSets.example.output)
         archiveFileName.set('example-1.12.2-forge.jar')
         destinationDirectory.set(layout.buildDirectory.dir('example'))
+    }
+
+    // The same example reobfuscated, for a real game (1.0.2): exampleJar is compiled against the development run's
+    // names, which a released 1.12.2 does not have, as 1.7.10's crashed in its preInit. The 1.7.10 tree's
+    // tools/api_play.py puts this one into the test setup's 1.12.2 copy beside TRMTR, so its api part is played proper
+    // there and not only in a development run. RetroFuturaGradle's own rule makes reobf<JarTask> from a Jar task with
+    // the mappings reobfJar uses, as the 1.7.10 tree's addon.gradle has it; written beside the development jar under its
+    // own name, never in build/libs, and the development runs keep the deobfuscated one.
+    tasks.named('reobfExampleJar') {
+        description = 'The TRMTR API example mod reobfuscated, for the rig\'s real games only.'
+        archiveFileName.set('example-1.12.2-forge-reobf.jar')
+        destinationDirectory.set(layout.buildDirectory.dir('example'))
+        referenceClasspath.from(sourceSets.main.output)
     }
 
     ['runClient', 'runServer'].each { taskName ->

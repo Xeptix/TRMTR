@@ -21,13 +21,12 @@ import com.trmtgtnh.client.settings.HoverText;
 import com.trmtgtnh.client.settings.Slider;
 
 /**
- * This edition's {@link Canvas}: how the shared settings widgets reach a 26.x screen (spec Part 3.4).
+ * This edition's {@link Canvas}: how the shared settings widgets reach a 26.x screen.
  *
  * <p>
  * A fill is {@code GuiGraphicsExtractor.fill}; a gradient a row of {@code fillGradient} columns a GUI pixel wide, each
  * running from its column's top color to its bottom one - 26.x's GUI is a list of elements the game draws later, and
- * the one gradient it offers is vertical, with no public way to lay a quad of four colors (spec 3.4, read first:
- * {@code GuiGraphicsExtractor} has {@code fillGradient} and no per-vertex quad), so the picker's square is as many
+ * the one gradient it offers is vertical, with no public way to lay a quad of four colors ({@code GuiGraphicsExtractor} has {@code fillGradient} and no per-vertex quad), so the picker's square is as many
  * columns as it is wide, each exact at its own pixel; text the game's own font with its shadow, scaled through the
  * frame's pose, a JOML {@code Matrix3x2fStack}; a clip {@code enableScissor}, whose own stack intersects as it grows,
  * kept in step with a stack here; the icons and the wordmark from the atlases this jar ships; and a picture an item
@@ -255,14 +254,14 @@ final class SettingsCanvas implements Canvas {
             return;
         }
         if (ref instanceof com.trmtgtnh.surface.SurfaceFamily) {
-            // A family, as its sub-tab (spec M1.2), its Advanced fold row (M16.2) and its chip draw it: its own
+            // A family, as its sub-tab, its Advanced fold row and its chip draw it: its own
             // block, the pack's first block of it, or its stand-in, never nothing (0.9.229, WearIcons.familyPicture).
             Object shown = WearIcons.familyPicture((com.trmtgtnh.surface.SurfaceFamily) ref);
             if (shown != null) picture(shown, x, y);
             return;
         }
         if (ref instanceof ChooserPictures.Picture) {
-            // A chooser value's picture (spec M23.2): a wear look, a cost curve, a preset's depth or steps.
+            // A chooser value's picture: a wear look, a cost curve, a preset's depth or steps.
             ((ChooserPictures.Picture) ref).draw(graphics, x, y);
             afterPicture();
             return;
@@ -272,7 +271,7 @@ final class SettingsCanvas implements Canvas {
             return;
         }
         if (SettingsPictures.draws(ref)) {
-            // A list's picture: a block, its texture, an item, a fluid, a sprite, a mob (spec M3), within the frame's
+            // A list's picture: a block, its texture, an item, a fluid, a sprite, a mob, within the frame's
             // budget of first tries (Part 6).
             SettingsPictures.draw(graphics, ref, x, y);
             afterPicture();

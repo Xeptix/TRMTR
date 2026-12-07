@@ -7,19 +7,17 @@ import java.util.List;
 import com.trmtgtnh.client.settings.SettingsGeometry.Rect;
 
 /**
- * A chooser opened as a list of its values, each saying what it does (0.9.228; spec M23).
+ * A chooser opened as a list of its values, each saying what it does (0.9.228).
  *
  * <p>
- * Xep, shown "Cost curve" cycling through its values a click at a time: "How about drop down menus in some places
- * also? For better UX than clicking through things? Perhaps images where applicable to help you understand, or
- * separate prompts when hovering over each dropdown option to explain things in more detail?" So every chooser opens
- * this: 240 wide, a row of 24 per value with its picture where the chooser has pictures, its title and its one line,
+ * Each chooser opens a panel 240 pixels wide, with a row of 24 per value with its picture where the chooser has
+ * pictures, its title and its one line,
  * at most eight rows at once and the rest scrolled; and beside it, the detail of the option under the pointer or the
  * keyboard. It opens under its control, or above it where under would leave the panel, and the detail goes to its
  * right, or its left where the right has no room.
  *
  * <p>
- * The keys (spec 1.6): Up, Down, Home and End move the highlight, Enter takes it, Escape closes with the choice as it
+ * The keys: Up, Down, Home and End move the highlight, Enter takes it, Escape closes with the choice as it
  * was. Left and Right step a closed chooser without opening it ({@link #step}).
  */
 public final class Dropdown {
@@ -210,8 +208,8 @@ public final class Dropdown {
     }
 
     /**
-     * The scroll bar's column at the list's right edge, where it scrolls (0.9.228; Xep, from a picker in GT New
-     * Horizons: a press on a list's scroll bar chose the row beside it). A press there moves the list and chooses
+     * The scroll bar's column at the list's right edge, where it scrolls (0.9.228). A press there moves the list and
+     * chooses
      * nothing.
      */
     public static final int BAR_HIT = 5;

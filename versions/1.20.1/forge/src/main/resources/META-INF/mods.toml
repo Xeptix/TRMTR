@@ -32,18 +32,14 @@ outright without a square of terrain having changed.
     ordering = "NONE"
     side = "BOTH"
 
-# Cloth Config, whose screen is the other of this mod's two settings screens. Required until 0.9.227,
-# when the Cloth screen was the only one; optional from 0.9.228 (Xep: "If the user has it, it uses
-# those (i.e Cloth), otherwise it falls back to our own in-house screen"): a game without it starts,
-# and the Config button asks ConfigScreens, which builds Cloth's screen only where Cloth is loaded.
-# Declared, not mandatory, rather than left out, so a Cloth too old for this game is refused by the
-# loader, by name, rather than met at the button.
-#
-# CLIENT rather than BOTH, because nothing outside the screen names it. cloth_config, with an
-# underscore: from Forge 1.17 a mod id may hold no hyphen, and Cloth's Forge jar renamed itself. The
-# floor is set as every jar's is, by trying older ones in a game (docs/DEPENDENCY-FLOORS.md in the
-# 1.7.10 tree): Cloth 11.0.99, the oldest build for 1.20.1, ran the whole harness clean on 2026-10-13,
-# so the range admits all of Cloth 11.
+# Cloth Config, whose screen is the other of this mod's two settings screens. Required until 0.9.227, when the
+# Cloth screen was the only one; optional from 0.9.228: a game without it starts, and the Config button asks
+# ConfigScreens, which builds Cloth's screen only where Cloth is loaded. Declared, not mandatory, rather than
+# left out, so a Cloth too old for this game is refused by the loader, by name, rather than met at the button.
+# CLIENT rather than BOTH, because nothing outside the screen names it. cloth_config, with an underscore: from
+# Forge 1.17 a mod id may hold no hyphen, and Cloth's Forge jar renamed itself. The floor is set as every jar's
+# is, by trying older ones in a game (docs/DEPENDENCY-FLOORS.md in the 1.7.10 tree): Cloth 11.0.99, the oldest
+# build for 1.20.1, ran the whole harness clean, so the range admits all of Cloth 11.
 [[dependencies.trmtgtnh]]
     modId = "cloth_config"
     mandatory = false

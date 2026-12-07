@@ -15,11 +15,13 @@ import net.minecraft.world.level.block.state.properties.Property;
 
 import com.trmtgtnh.Trmt;
 import com.trmtgtnh.api.Actions;
+import com.trmtgtnh.api.Inspection;
 import com.trmtgtnh.api.Queries;
 import com.trmtgtnh.api.Trmtr;
 import com.trmtgtnh.api.TrmtrApi;
 import com.trmtgtnh.api.Wear;
 import com.trmtgtnh.api.WearContext;
+import com.trmtgtnh.apihost.InspectionRecord;
 import com.trmtgtnh.apihost.PluginHost;
 import com.trmtgtnh.apihost.WearRecord;
 import com.trmtgtnh.block.ModBlocks;
@@ -41,17 +43,17 @@ import com.trmtgtnh.surface.SurfaceRegistry;
 import com.trmtgtnh.surface.SurfaceShape;
 
 /**
- * TRMTR as the 26.2 edition hands it to a mod: {@link Trmtr}, its {@link Queries} and its {@link Actions} (W3 spec
- * 2.5; api/API.md; carried from the 1.16.5 tree's class of the same name in T18). Installed into {@code TrmtrApi}
+ * TRMTR as the 26.2 edition hands it to a mod: {@link Trmtr}, its {@link Queries} and its {@link Actions} (api/API.md;
+ * carried from the 1.16.5 tree's class of the same name). Installed into {@code TrmtrApi}
  * once, by {@link ApiLoad#start}, before any plugin is called.
  *
  * <p>
  * <strong>Queries</strong> by key ({@code familyOf}, {@code chainLength}) answer on any thread from what is published:
  * the surface table (published whole by {@code SurfaceRegistry.resolve}) and the chains. A question about a position
  * ({@code familyAt}, {@code chainLengthAt}, {@code wearAt}) reads the live world and the server's store or the
- * client's cache, so it is answered only on that world's own thread and answers as unworn elsewhere, said once (Codex
- * review R16); a position that is not loaded answers as unworn too, and a chunk still being finished counts as not
- * loaded, because a read of it from its own load waits for ever (0.9.229, W3). {@code familyOf(Object)} takes a
+ * client's cache, so it is answered only on that world's own thread and answers as unworn elsewhere, said once;
+ * a position that is not loaded answers as unworn too, and a chunk still being finished counts as not
+ * loaded, because a read of it from its own load waits for ever (0.9.229). {@code familyOf(Object)} takes a
  * {@code BlockState} here (API.md's table). A selector by name ({@code ns:name}, or with properties
  * {@code ns:name[type=bottom]}) answers where every state of the block it takes is in one family, and where they differ
  * is null, the forms to use said once in the log; a tag names no one block, and answers null.
@@ -196,7 +198,7 @@ public final class ApiBridge implements Trmtr, Queries, Actions {
     public int chainLengthAt(Object level, int x, int y, int z) {
         if (!ownThread(level, "chainLengthAt")) return 0;
         try {
-            // The block's own chain where a data file gives it one (W3 T9), as Queries promises.
+            // The block's own chain where a data file gives it one, as Queries promises.
             return chainThere(level, x, y, z).length();
         } catch (RuntimeException unread) {
             return 0;
@@ -211,7 +213,7 @@ public final class ApiBridge implements Trmtr, Queries, Actions {
             if (!world.isClientSide()) return whole(world, x, z) ? ApiHooks.wearAt(world, x, y, z) : null;
             short state = ClientErosionCache.get()
                 .stateAt(x, y, z);
-            if (state == ErosionState.NONE) return null;
+            if (state == ErosionState.NONE) return keptWear(world, x, y, z);
             BlockState there = groundThere(world, x, y, z);
             return there == null ? clientWear(state, ErosionChain.of(null)) : clientWearOn(state, there);
         } catch (RuntimeException unread) {
@@ -220,8 +222,81 @@ public final class ApiBridge implements Trmtr, Queries, Actions {
     }
 
     /**
+     * A worn square this client still draws while it holds no record for it: the tick a ghost outlives its record,
+     * whose record the client keeps for that tick. Answered as the 1.7.10 edition
+     * answers its ghost then: the family it is drawn as and its stage, unsunk, unpinned and unreinforced, its ground
+     * taken to be what it is drawn as. Null where nothing is kept or no ghost stands.
+     */
+    static Wear keptWear(Level world, int x, int y, int z) {
+        short kept = ClientErosionCache.get()
+            .keptAnswer(x, y, z);
+        if (kept == ErosionState.NONE || !ModBlocks.isGhost(world.getBlockState(new net.minecraft.core.BlockPos(x, y, z))
+            .getBlock())) return null;
+        return keptWear(kept);
+    }
+
+    /** A kept record, cut to family and stage ({@code ClientErosionCache.answered}), as the API hands it. */
+    static Wear keptWear(short kept) {
+        return kept == ErosionState.NONE ? null
+            : clientWear(kept, ErosionChain.of(ErosionState.familyOf(kept)));
+    }
+
+    @Override
+    public Inspection inspect(Object level, int x, int y, int z) {
+        if (!ownThread(level, "inspect")) return null;
+        Level world = (Level) level;
+        try {
+            if (!whole(world, x, z) || !com.trmtgtnh.util.Worlds.loaded(world, x, y, z)) return null;
+            if (world.isClientSide()) return com.trmtgtnh.Client.apiInspect(world, x, y, z);
+            ErosionEntry entry = ErosionStore.get()
+                .getEntry(world, x, y, z);
+            return serverInspection(
+                entry,
+                entry == null ? null : com.trmtgtnh.network.PacketInspect.readout(world, x, y, z),
+                ApiHooks.wearOf(world, x, y, z, entry));
+        } catch (RuntimeException unread) {
+            return null;
+        }
+    }
+
+    /**
+     * What the server knows about a position, as {@code inspect} hands it (trmtr-api 1.1): the figures its
+     * inspection reply would carry, read by the same {@code PacketInspect.readout} a client's tooltip is answered
+     * from, and the reinforcement, ward and path light its record keeps, worn or not. Each feature switched off reads
+     * as none, as the tooltips say nothing of it. A position with no record is answered as plain ground, told. The
+     * 1.7.10 edition's, line for line.
+     */
+    static Inspection serverInspection(ErosionEntry entry, RecordReadout readout, Wear wear) {
+        if (entry == null) {
+            return new InspectionRecord(
+                true,
+                InspectionRecord.UNTOLD,
+                InspectionRecord.UNTOLD,
+                InspectionRecord.UNTOLD,
+                0,
+                0,
+                0,
+                0,
+                false,
+                null);
+        }
+        boolean lit = TrmtConfig.lightEnabled;
+        return new InspectionRecord(
+            true,
+            readout == null ? InspectionRecord.UNTOLD : InspectionRecord.towardNext(readout.wear, readout.threshold),
+            readout == null ? InspectionRecord.UNTOLD : readout.recoverySeconds,
+            readout == null ? InspectionRecord.UNTOLD : readout.untouchedSeconds,
+            TrmtConfig.reinforceEnabled ? entry.getReinforce() : 0,
+            TrmtConfig.wardEnabled ? entry.getWard() : 0,
+            lit ? entry.getLightLevel() : 0,
+            lit ? entry.getLightColor() : 0,
+            entry.isVisible(),
+            wear);
+    }
+
+    /**
      * Whether a question about a position may be answered here: it reads the live world and store, so only on that
-     * world's own thread, the server's for a server's world and the client's for a client's (Codex review R16).
+     * world's own thread, the server's for a server's world and the client's for a client's.
      * Anywhere else, or given no world, it is said once for that query and the caller answers its no-answer.
      */
     private static boolean ownThread(Object level, String query) {
@@ -242,7 +317,7 @@ public final class ApiBridge implements Trmtr, Queries, Actions {
     }
 
     /**
-     * The chain the block at a position follows as it stands - its own where a data file gives it one (W3 T9); on a
+     * The chain the block at a position follows as it stands - its own where a data file gives it one; on a
      * client, the block a worn ghost stands in for. One with no family and no steps where it does not wear, or the
      * position is not loaded.
      */
@@ -269,7 +344,7 @@ public final class ApiBridge implements Trmtr, Queries, Actions {
     }
 
     /**
-     * A server record as the API hands it, its step and steps counted on the chain its block follows (W3 T9); on the
+     * A server record as the API hands it, its step and steps counted on the chain its block follows; on the
      * family's chain of what it shows where the block does not wear.
      */
     /**
@@ -399,7 +474,7 @@ public final class ApiBridge implements Trmtr, Queries, Actions {
         Level world = serverWorld(level, "wear");
         if (world == null || !whole(world, x, z)) return false;
         if (!(amount > 0f) || Float.isInfinite(amount)) return false;
-        // Held as a listener's answer is, so the wear banked stays finite (Codex review R16).
+        // Held as a listener's answer is, so the wear banked stays finite.
         amount = Math.min(amount, PluginHost.MOST_AMOUNT);
         if (!TrmtConfig.enabled || !Dimensions.allowed(world)) return false;
         long before = mark(world, x, y, z);
@@ -465,8 +540,7 @@ public final class ApiBridge implements Trmtr, Queries, Actions {
      * Whether the chunk of a position is loaded and whole, asked without loading it or waiting for it. A chunk's load
      * event comes while the chunk is being finished: the level already calls it loaded, the record is already in the
      * store, and any read of its blocks through the level waits for a step that is waiting for the caller. A mod asking
-     * from its own load handler is answered as if the ground were not there yet, never left waiting for ever (0.9.229,
-     * W3; API.md, "Chunk loading").
+     * from its own load handler is answered as if the ground were not there yet, never left waiting for ever (0.9.229, API.md, "Chunk loading").
      */
     private static boolean whole(Level world, int x, int z) {
         return com.trmtgtnh.util.Worlds.chunkLoaded(world, x >> 4, z >> 4);

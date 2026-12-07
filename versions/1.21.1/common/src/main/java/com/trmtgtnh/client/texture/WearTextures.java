@@ -163,7 +163,7 @@ public final class WearTextures {
         /** Mended side textures, for the covered blocks that draw themselves in more than one pass. */
         final StateFiling<Block, TextureAtlasSprite> mended;
 
-        /** The mends of the flanks that draw a picture other than face 2's (1.0.1 W2b). */
+        /** The mends of the flanks that draw a picture other than face 2's (1.0.1). */
         final FaceMends<Block, TextureAtlasSprite> faceMends;
 
         /** De-greened grass side walls, one per grass block state. */
@@ -218,13 +218,13 @@ public final class WearTextures {
     private static volatile Lookup lookup = Lookup.EMPTY;
 
     /**
-     * The covered blocks that wanted a mended side at the last stitch - a side texture with holes in it - whether or
-     * not the atlas could fit one. Read by {@link #mendWanted}, which is how a flank that wanted a mend and has none
-     * knows to draw vanilla's grass side rather than the side with its holes (0.9.223, spec GS15).
+     * The covered blocks that wanted a mended side at the last stitch - a side texture with holes in it - whether
+     * or not the atlas could fit one. Read by {@link #mendWanted}, which is how a flank that wanted a mend and has
+     * none knows to draw vanilla's grass side rather than the side with its holes (0.9.223).
      */
     private static volatile StateFiling<Block, Boolean> wantedMends = StateFiling.<Block, Boolean>empty();
 
-    /** The flanks drawing a picture of their own that wanted a mend of their own (1.0.1 W2b, FaceMends). */
+    /** The flanks drawing a picture of their own that wanted a mend of their own (1.0.1, FaceMends). */
     private static volatile FaceMends<Block, Boolean> wantedFaceMends = FaceMends.<Block, Boolean>none();
 
     /**
@@ -442,12 +442,12 @@ public final class WearTextures {
      *
      * <p>
      * <strong>Not serial, and not on the render thread</strong>, which is what this said until 0.9.220. Vanilla's
-     * atlas reads every texture's size from its background executor, six {@code Worker-Main} threads at once here, and
-     * a stack trace taken inside the old per-load compose on 2026-10-08 showed exactly that in the Forge and the Fabric
-     * dev runs alike. Each of those loads used to harvest and count on its own with nothing between them. Everything on
-     * this object is therefore read and written only under its own monitor - {@link #pictureOf} takes it - and the one
-     * thread holding it is the only one that harvests, installs, counts or touches {@link #finished}; the pool sees the
-     * arrays and numbers {@link WearGeneration} hands it and nothing on here.
+     * atlas reads every texture's size from its background executor, six {@code Worker-Main} threads at once here,
+     * and a stack trace taken inside the old per-load compose showed exactly that in the Forge and the Fabric dev
+     * runs alike. Each of those loads used to harvest and count on its own with nothing between them. Everything
+     * on this object is therefore read and written only under its own monitor - {@link #pictureOf} takes it - and
+     * the one thread holding it is the only one that harvests, installs, counts or touches {@link #finished}; the
+     * pool sees the arrays and numbers {@link WearGeneration} hands it and nothing on here.
      */
     private static final class Pass {
 
@@ -481,8 +481,8 @@ public final class WearTextures {
 
         /**
          * Each composed sprite's source, and each source's faces as they were read, kept to the end of the model bake
-         * for the check against the finished atlas (WP30, 0.9.224). A map entry a sprite and the arrays the sources
-         * already hold; let go with the pass.
+         * for the check against the finished atlas. A map entry a sprite and the arrays the sources already hold; let
+         * go with the pass.
          */
         final Map<WearSprite, WearSprite.Source> sourceOf = new IdentityHashMap<WearSprite, WearSprite.Source>();
 
@@ -497,8 +497,12 @@ public final class WearTextures {
         /** The pictures already made, and what every picture's key starts from; null with the cache off. */
         final WearGeneration.Cached cached;
 
+        /** Where this stitch's time went, phase by phase, said beside the compose line. */
+        final PassTimes times;
+
         Pass(ResourceManager manager, int mipmapLevels,
-            Map<Block, Map<String, MovingLayerLedger.Pictures>> layerPictures) {
+            Map<Block, Map<String, MovingLayerLedger.Pictures>> layerPictures, PassTimes times) {
+            this.times = times;
             this.manager = manager;
             this.mipmapLevels = mipmapLevels;
             this.faces = new FaceSource(manager);
@@ -535,21 +539,20 @@ public final class WearTextures {
     }
 
     /**
-     * What every picture's key starts from (D26): the mod's version, with a development build's stamp (t14,
-     * {@link WearPictureCache#keyedVersion}). The format is in every key already
-     * ({@link WearPictureCache.Key}).
+     * What every picture's key starts from: the mod's version, with a development build's stamp ({@link
+     * WearPictureCache#keyedVersion}). The format is in every key already ({@link WearPictureCache.Key}).
      *
      * <p>
-     * <strong>No setting is here, and every setting that shapes a picture is still in its key.</strong> A picture is
-     * composed from its sprite and its source and nothing else: every setting that shapes one - the family's look, its
-     * strength and curve, the earth under grass, see-through layers, the gradations, rotations and turns the plan
-     * chose, the edge - is read into one or the other before anything is composed, and the key holds both whole
-     * ({@code WearGeneration.Cached.keyOf}). {@code WearPictureCacheTest} holds compose to that: every public setting
-     * changed after the source is read leaves every picture as it was. Keyed on the whole settings instead, as this
-     * was first written, every picture missed after joining a world, because the server's rules replace the families'
-     * settings and four more with equal values in other objects (a dev run, 2026-11-21: 0 of 44,318 found at the first
-     * pack switch in a world, against all 44,318 at the restart before it). The version covers the code: a build that
-     * composes otherwise is another version.
+     * <strong>No setting is here, and every setting that shapes a picture is still in its key.</strong> A picture
+     * is composed from its sprite and its source and nothing else: every setting that shapes one - the family's
+     * look, its strength and curve, the earth under grass, see-through layers, the gradations, rotations and turns
+     * the plan chose, the edge - is read into one or the other before anything is composed, and the key holds both
+     * whole ({@code WearGeneration.Cached.keyOf}). {@code WearPictureCacheTest} holds compose to that: every
+     * public setting changed after the source is read leaves every picture as it was. Keyed on the whole settings
+     * instead, as this was first written, every picture missed after joining a world, because the server's rules
+     * replace the families' settings and four more with equal values in other objects (a dev run, 0 of 44,318
+     * found at the first pack switch in a world, against all 44,318 at the restart before it). The version covers
+     * the code: a build that composes otherwise is another version.
      */
     static byte[] contextKey() {
         return new WearPictureCache.Key().add("Context")
@@ -570,15 +573,22 @@ public final class WearTextures {
      * Everything a picture could otherwise fill on its first read is filled here instead - the pattern orders, the
      * fracture fields, the inner-layer table - so the first load and the ten-thousandth read the same values.
      */
-    private static void beginPass(ResourceManager manager, int mipmapLevels) {
+    private static void beginPass(ResourceManager manager, int mipmapLevels, PassTimes times) {
         // A stitch whose bake never came - its reload stopped part way - still says what it did, before this one.
         if (pass != null) finishPass();
+        times.lap(PassTimes.LAST_STITCH);
         WearPatterns.primeOrders(manager, rotations);
         WearCompositor.primeFractures(rotations);
         InnerLayers.prime();
         // Counted before anything is harvested, because the budget prices a surface whole and only this walk can say
         // how many pictures will share its layer.
-        pass = new Pass(manager, mipmapLevels, countLayerPictures());
+        pass = new Pass(manager, mipmapLevels, countLayerPictures(), times);
+        times.lap(PassTimes.READYING);
+    }
+
+    /** As {@link #beginPass(ResourceManager, int, PassTimes)}, its phases counted from now. */
+    private static void beginPass(ResourceManager manager, int mipmapLevels) {
+        beginPass(manager, mipmapLevels, new PassTimes());
     }
 
     /**
@@ -714,15 +724,19 @@ public final class WearTextures {
                 ingredients.add(source);
                 current.sourceOf.put(sprite, source);
                 if (pending.size() >= COMPOSE_BATCH) {
-                    WearGeneration.composeAndInstall(pool, pending, ingredients, tally, current.finished, current.cached);
+                    WearGeneration.composeAndInstall(pool, pending, ingredients, tally, current.finished, current.cached,
+                        current.times);
                 }
             }
-            WearGeneration.composeAndInstall(pool, pending, ingredients, tally, current.finished, current.cached);
+            WearGeneration.composeAndInstall(pool, pending, ingredients, tally, current.finished, current.cached,
+                current.times);
         } finally {
             WearGeneration.shutDown(pool);
         }
         // What was made new goes to the folder behind the stitch, on a thread of its own.
         if (current.cached != null) CACHE_WRITER.execute(current.cached.cache::flush);
+        // What the batches did not take is the surfaces' reading and the walk itself.
+        current.times.lap(PassTimes.READING);
     }
 
     /**
@@ -770,6 +784,8 @@ public final class WearTextures {
                 new Object[] { Integer.valueOf(tally.built),
                     Long.valueOf((System.nanoTime() - current.began) / 1000000L), Integer.valueOf(tally.surfaces),
                     Integer.valueOf(tally.guessed), Integer.valueOf(tally.unreadable), Integer.valueOf(tally.failed) });
+            // Where that time went, and the stitch's measure and plan before it.
+            Trmt.LOG.info(LINE_PHASES, current.times.line());
             if (current.cached != null) {
                 int[] counted = current.cached.cache.counted();
                 Trmt.LOG.info(LINE_CACHED,
@@ -1113,10 +1129,10 @@ public final class WearTextures {
     }
 
     /**
-     * After the check against the finished atlas (WP30): a picture that shares another's place, where either one's
-     * block the atlas draws otherwise, still shares it only if the two still compose alike from what is drawn. Where
-     * they do not, both blocks are kept apart from then on, and the caller has the pictures built again. A picture of
-     * no block's, a family's fallback, is never parted: it takes a block's place only where it was that block's
+     * After the check against the finished atlas: a picture that shares another's place, where either one's block
+     * the atlas draws otherwise, still shares it only if the two still compose alike from what is drawn. Where
+     * they do not, both blocks are kept apart from then on, and the caller has the pictures built again. A picture
+     * of no block's, a family's fallback, is never parted: it takes a block's place only where it was that block's
      * picture, and follows it ({@link #placed}).
      *
      * @return how many pictures were parted
@@ -1260,7 +1276,7 @@ public final class WearTextures {
     }
 
     /** One filing of producers, as a filing of the atlas's own sprites. */
-    /** The same for the flanks' own mends (1.0.1 W2b, FaceMends). */
+    /** The same for the flanks' own mends (1.0.1, FaceMends). */
     private static FaceMends<Block, TextureAtlasSprite> resolvedFaces(FaceMends<Block, WearSprite> named,
         TextureAtlas atlas) {
         List<StateFiling<Block, TextureAtlasSprite>> faces = new ArrayList<StateFiling<Block, TextureAtlasSprite>>();
@@ -1270,7 +1286,7 @@ public final class WearTextures {
 
     private static StateFiling<Block, TextureAtlasSprite> resolved(StateFiling<Block, WearSprite> named,
         final TextureAtlas atlas) {
-        final StateFiling.Builder<Block, TextureAtlasSprite> out = StateFiling.<Block, TextureAtlasSprite>builder();
+        final StateFiling.Builder<Block, TextureAtlasSprite> out = StateFiling.<Block, TextureAtlasSprite>builder(StateSets.PLACES);
         named.forEach(new StateFiling.Visitor<Block, WearSprite>() {
 
             @Override
@@ -1284,10 +1300,10 @@ public final class WearTextures {
     }
 
     /**
-     * For the walk harness alone (its atlas part, 0.9.224): run on the finished block atlas just before its faces are
-     * checked, to rewrite one sprite as a mod that makes a texture after loading would - no rig instance carries such a
-     * mod. Null in every game the harness is not driving, and nothing in this mod sets it. Named on the export's
-     * PRIVATE list beside the harness that sets it.
+     * For the walk harness alone (its atlas part, 0.9.224): run on the finished block atlas just before its faces
+     * are checked, to rewrite one sprite as a mod that makes a texture after loading would - no a test
+     * installation carries such a mod. Null in every game the harness is not driving, and nothing in this mod sets
+     * it. Named on the export's PRIVATE list beside the harness that sets it.
      */
     public static volatile java.util.function.Consumer<TextureAtlas> atlasCheckHook;
 
@@ -1299,25 +1315,26 @@ public final class WearTextures {
     }
 
     /**
-     * The end of the model bake (MixinModelManagerBaked in each loader's module): every wear picture's faces asked of the sprites
-     * the blocks actually draw, and every picture whose face the atlas draws differently composed again from it and
-     * written into its own sprite (WP30, 0.9.224; Xep: "Do it in 0.9.224").
+     * The end of the model bake (MixinModelManagerBaked in each loader's module): every wear picture's faces asked
+     * of the sprites the blocks actually draw, and every picture whose face the atlas draws differently composed
+     * again from it and written into its own sprite.
      *
-     * <p>
-     * This edition reads faces from their files, because its pictures are a pack and a pack is read while the atlas is
-     * being built, before any sprite has pixels. Both older editions read the atlas, which holds what the game will
-     * actually put on screen - a texture with no file behind it, a texture another mod rewrites once it is loaded, a
-     * connected tile cut after stitching - and fall back to the file only where it holds nothing. So here the file
-     * comes first and the atlas corrects it: a face the atlas confirms counts as taken from it, and the improvised
-     * tally then means what it means on 1.7.10 (Xep: "improvised as 1.7.10 means it"). Only on a stitch that
-     * finished; the pass is let go afterwards whatever the check did.
+     * <p> This edition reads faces from their files, because its pictures are a pack and a pack is read while the
+     * atlas is being built, before any sprite has pixels. Both older editions read the atlas, which holds what the
+     * game will actually put on screen - a texture with no file behind it, a texture another mod rewrites once it
+     * is loaded, a connected tile cut after stitching - and fall back to the file only where it holds nothing. So
+     * here the file comes first and the atlas corrects it: a face the atlas confirms counts as taken from it, and
+     * the improvised tally then means what it means on 1.7.10. Only on a stitch that finished; the pass is let go
+     * afterwards whatever the check did.
      */
     public static void afterBake(net.minecraft.client.resources.model.ModelManager models) {
         Pass current = pass;
         if (current == null || !current.stitched || models == null) return;
+        current.times.lap(PassTimes.APPLYING);
         try {
             synchronized (current) {
                 checkAgainstAtlas(current, models);
+                current.times.lap(PassTimes.AFTER_STITCH);
             }
         } catch (RuntimeException couldNotCheck) {
             Trmt.error("The wear pictures could not be checked against the finished atlas; they stand as composed", couldNotCheck);
@@ -1364,10 +1381,9 @@ public final class WearTextures {
             }
         }
 
-        // Composed again from the atlas, every picture of a block whose face it draws otherwise, and written into the
-        // sprite that already holds the picture: no second stitch, no second atlas. Harvested here and composed on the
-        // pool (1.0.1, W3: until then one at a time on the render thread), then written into the atlas here, the one
-        // thread that may.
+        // Composed again from the atlas, every picture of a block whose face it draws otherwise, and written into
+        // the sprite that already holds the picture: no second stitch, no second atlas. Harvested here and composed
+        // on the pool (1.0.1), then written into the atlas here, the one thread that may.
         int recomposed = 0;
         Map<WearSprite.Source, WearSprite.Source> redone = new IdentityHashMap<WearSprite.Source, WearSprite.Source>();
         int mipLevels = current.mipmapLevels;
@@ -1410,8 +1426,8 @@ public final class WearTextures {
             if (sheet != null && intoAtlas(atlas, sprite, sheet)) recomposed++;
             current.sourceOf.put(sprite, ingredients.get(i));
         }
-        // A block the finished atlas draws otherwise than its file keeps its pictures apart from every other's for the
-        // rest of the session (1.0.1, W3), so a stitch whose check before it is skipped - a pack switch, D25 - never
+        // A block the finished atlas draws otherwise than its file keeps its pictures apart from every other's for
+        // the rest of the session (1.0.1), so a stitch whose check before it is skipped - a pack switch, - never
         // shares a place between pictures this atlas would then part, which cost a second build.
         KEPT_APART.addAll(moved);
         // A picture sharing another's place whose block is drawn otherwise may no longer be the same picture; where it
@@ -1470,7 +1486,7 @@ public final class WearTextures {
     }
 
     /**
-     * Whether the atlas in force was built from the packs a stitch reads, so it draws what the new atlas will (D25): the
+     * Whether the atlas in force was built from the packs a stitch reads, so it draws what the new atlas will: the
      * same packs in the same order. Never before the session's first stitch, when no block has a model yet.
      */
     static boolean samePacks(List<String> atLastStitch, List<String> now) {
@@ -1493,15 +1509,15 @@ public final class WearTextures {
      * atlas and the models still in force from the last build, and where they draw it otherwise, every picture of its
      * block is composed again from what is drawn and filed in place of the first.
      *
-     * <p>
-     * The 1.7.10 edition composes from what its atlas draws, so two pictures share a place only where they are drawn
-     * alike. Here the faces come from files and the check after the stitch corrects them, but a picture that shared
-     * another's place by its file and was then drawn otherwise could only be parted by building every picture again. A
-     * join whose server set wearTurns to turn did that on 26.3 NeoForge (2026-11-18): the worn wall of example:mossy_loam
-     * shared grass's, the atlas drew both blocks otherwise, and the join cost two rebuilds. The atlas in force draws what
-     * the new one will unless the packs changed, so the pictures are compared as they will be drawn, and the check after
-     * the stitch still corrects whatever the new atlas draws otherwise. Nothing is taken at a session's first build,
-     * when no block has a model yet, and a face drawn wider than its file is left to the check, which prices it.
+     * <p> The 1.7.10 edition composes from what its atlas draws, so two pictures share a place only where they are
+     * drawn alike. Here the faces come from files and the check after the stitch corrects them, but a picture that
+     * shared another's place by its file and was then drawn otherwise could only be parted by building every
+     * picture again. A join whose server set wearTurns to turn did that on 26.3 NeoForge: the worn wall of
+     * example:mossy_loam shared grass's, the atlas drew both blocks otherwise, and the join cost two rebuilds. The
+     * atlas in force draws what the new one will unless the packs changed, so the pictures are compared as they
+     * will be drawn, and the check after the stitch still corrects whatever the new atlas draws otherwise. Nothing
+     * is taken at a session's first build, when no block has a model yet, and a face drawn wider than its file is
+     * left to the check, which prices it.
      */
     static void takeFacesDrawnOtherwise() {
         Pass current = pass;
@@ -1532,7 +1548,7 @@ public final class WearTextures {
                 // Kept apart from here on, as the check after the stitch keeps the blocks it finds (checkAgainstAtlas).
                 KEPT_APART.addAll(moved);
                 Map<WearSprite.Source, WearSprite.Source> redone = new IdentityHashMap<WearSprite.Source, WearSprite.Source>();
-                // Harvested here, under the pass's lock, and composed on the pool (1.0.1, W3): until then each picture
+                // Harvested here, under the pass's lock, and composed on the pool (1.0.1): until then each picture
                 // was composed and encoded on this thread, one at a time.
                 List<WearSprite> pending = new ArrayList<WearSprite>();
                 List<WearSprite.Source> ingredients = new ArrayList<WearSprite.Source>();
@@ -1703,10 +1719,11 @@ public final class WearTextures {
         resolve(atlas);
         // Whatever the pack still holds for this stitch is let go now; see GeneratedPack.answers.
         GeneratedPack.forgetAll();
-        // Not finished here any more (WP30, 0.9.224): the pass is kept to the end of the model bake, where its faces are
-        // asked of the finished atlas - afterBake, which finishes it.
+        // Not finished here any more: the pass is kept to the end of the model bake, where its faces are asked of
+        // the finished atlas - afterBake, which finishes it.
         Pass current = pass;
-        // The packs the atlas now in force was built from, for the next stitch's check before it (D25).
+        if (current != null) current.times.lap(PassTimes.STITCHING);
+        // The packs the atlas now in force was built from, for the next stitch's check before it.
         if (current != null) packsAtLastStitch = current.packs;
         if (current != null) current.stitched = true;
         // Says what did not run, and clears every figure this stitch measured, the plan with them - so a later
@@ -1801,7 +1818,13 @@ public final class WearTextures {
     // to the branch that wrote it.
     static final String LINE_CACHED = "Took {} wear pictures from those already made and kept {} newly made; {} kept ones could not be read and were made again; the trmtr-cache folder holds {} MB";
 
-    private static final String LINE_BUILT = "Composed {} wear textures once each in {} ms, from {} surfaces read once apiece, each picture at the size the stitcher reserved for it; {} had to be guessed at, {} had nothing readable to be made from and {} could not be composed or installed. Of those last two, a block's own wear falls through to its family's fallback, a side wall to the fallback wall and a mended side to vanilla grass's side; a family's fallback and the fallback wall have nothing below them, and a family's fallback missing at its first gradation is named in a warning below.";
+    /**
+     * The stitch's phases, beside the compose line (1.0.2): this mod's own work and the game's between it, from
+     * the atlas's measure to the check against the finished atlas, each in milliseconds ({@link PassTimes}).
+     */
+    private static final String LINE_PHASES = "Wear pass by phase: {}";
+
+    private static final String LINE_BUILT ="Composed {} wear textures once each in {} ms, from {} surfaces read once apiece, each picture at the size the stitcher reserved for it; {} had to be guessed at, {} had nothing readable to be made from and {} could not be composed or installed. Of those last two, a block's own wear falls through to its family's fallback, a side wall to the fallback wall and a mended side to vanilla grass's side; a family's fallback and the fallback wall have nothing below them, and a family's fallback missing at its first gradation is named in a warning below.";
 
     // One count rather than four, and the wording follows. Both older editions read a face out of the atlas where
     // they can and from its file otherwise, say how the split came out, and say how many of the atlas's carried the
@@ -1959,18 +1982,20 @@ public final class WearTextures {
     private static final int MOST_TEXTURED_SURFACES = 4096;
 
     /**
-     * Which texturable surfaces are natural ground, offered the textured-surface places first: vanilla's own, by the
-     * namespace of the registry name. Vanilla's texturable faces are its generated ground and few, 36 on 1.7.10 to 62
-     * on 26.2 in the rig's plain games (2026-11-08), so they never take more than a few dozen of the places. A mod's
-     * natural ground has no mark at the stitch that every edition can read alike: biomes name their top and filler
-     * blocks to 1.16.5, and from 1.18 the surface rules that replaced them arrive with a world, after this stitch. It
-     * keeps its place by the ceiling's default, which holds the largest pack measured whole.
+     * Which texturable surfaces are natural ground, offered the textured-surface places first: vanilla's own, by
+     * the namespace of the registry name, and every other mod's ground a block survey ruled, by this mod's own
+     * shipped files. Vanilla's texturable faces are its generated ground and few, 36 on 1.7.10 to 62 on 26.2 in
+     * the test installation’s plain games. A mod's natural ground has no mark at the stitch that every edition
+     * can read alike - biomes name their top and filler blocks to 1.16.5, and from 1.18 the surface rules that
+     * replaced them arrive with a world, after this stitch - but a block survey's rulings are shipped with the
+     * mod, read before the stitch in every edition, and name only ground a block survey game saw as natural.
      */
     private static final AtlasPlan.Ground<SurfaceRegistry.SurfaceState> NATURAL_GROUND = new AtlasPlan.Ground<SurfaceRegistry.SurfaceState>() {
 
         @Override
         public boolean natural(SurfaceRegistry.SurfaceState state) {
-            return AtlasPlan.vanilla(SurfaceRegistry.registryName(state.block));
+            return AtlasPlan.vanilla(SurfaceRegistry.registryName(state.block))
+                || SurfaceRegistry.censusRuled(state.block);
         }
     };
 
@@ -2073,8 +2098,24 @@ public final class WearTextures {
      */
     public static void beginBlockStitch(ResourceManager manager,
         List<net.minecraft.client.renderer.texture.atlas.SpriteSource> sources) {
+        PassTimes times = new PassTimes();
         measureAtlas(atlasNames(manager, sources));
+        times.lap(PassTimes.MEASURING);
+        stitchTimes = times;
         beginStitch(name -> {});
+    }
+
+    /**
+     * The phases of the stitch now being planned, from its measure on, handed to its pass as the pass begins; null
+     * between a pass's start and the next stitch's measure.
+     */
+    private static volatile PassTimes stitchTimes;
+
+    /** This stitch's phases, begun at its measure, or begun now where nothing measured it. Taken once. */
+    private static PassTimes takeStitchTimes() {
+        PassTimes times = stitchTimes;
+        stitchTimes = null;
+        return times != null ? times : new PassTimes();
     }
 
     /**
@@ -2097,13 +2138,13 @@ public final class WearTextures {
     }
 
     /**
-     * The atlas's own executor, with the plan run on it first (1.0.1, W3: the freeze; D25): every wear sprite measured,
-     * planned and composed on the background thread that then lists the atlas's sources, rather than on the render
-     * thread at the head of {@code loadAndStitch}, where it held the window still - a frozen picture, not a loading
-     * screen - for as long as it took. The listing is the first task the atlas hands its executor and it needs the plan
-     * done, so the plan runs just before it, on the same thread; every later task goes straight through. Whatever the
-     * plan throws is said and the listing still runs, because a task that never ran would leave the reload waiting for
-     * ever.
+     * The atlas's own executor, with the plan run on it first (1.0.1): every wear sprite measured, planned and
+     * composed on the background thread that then lists the atlas's sources, rather than on the render thread at
+     * the head of {@code loadAndStitch}, where it held the window still - a frozen picture, not a loading screen -
+     * for as long as it took. The listing is the first task the atlas hands its executor and it needs the plan
+     * done, so the plan runs just before it, on the same thread; every later task goes straight through. Whatever
+     * the plan throws is said and the listing still runs, because a task that never ran would leave the reload
+     * waiting for ever.
      */
     public static java.util.concurrent.Executor planningFirst(final java.util.concurrent.Executor executor,
         final Runnable plan) {
@@ -2181,6 +2222,8 @@ public final class WearTextures {
      */
     public static void noteStitched(Collection<net.minecraft.client.renderer.texture.SpriteContents> infos, int mipmapLevels) {
         stitchCounted = true;
+        Pass timed = pass;
+        if (timed != null) timed.times.lap(PassTimes.ATLAS_LOADING);
         AtlasPlan plan = lastPlan;
         if (plan == null) return;
         AtlasPlan.Stitched stitched = new AtlasPlan.Stitched(mipmapLevels);
@@ -2354,6 +2397,9 @@ public final class WearTextures {
         Minecraft client = Minecraft.getInstance();
         if (client.getOverlay() != null || (client.level == null && client.screen == null)) return;
         initialResolvePending = false;
+        if (client.getConnection() != null && client.getSingleplayerServer() == null) {
+            com.trmtgtnh.client.ClientSide.trackRemoteConnection(client.getConnection().getConnection());
+        }
         SurfaceRegistry.resolve();
         com.trmtgtnh.client.WearRestitch.get()
             .requestRestitch("The first atlas was built before surface detection was safe.");
@@ -2361,6 +2407,8 @@ public final class WearTextures {
 
     /** Called from {@code TextureStitchEvent.Pre} for the block atlas. */
     public static void registerAll(final Registrar into) {
+        // This stitch's phases: begun at the measure where one was taken, and the plan counted from its end.
+        PassTimes times = takeStitchTimes();
         // First, before a single wear sprite of this stitch is registered or loaded, so none of them has yet been
         // handed a placeholder. The placeholder chains and the scratch pictures a moving layer redraws into are held
         // one per edge in static maps, and nothing needs one once its stitch is over: every sprite the last stitch
@@ -2391,13 +2439,12 @@ public final class WearTextures {
         // which case whatever they hold is an earlier stitch's.
         WearPatterns.clearCaches();
         if (!roomHookRan) WearPatterns.clearHeaderWidths();
-        // This stitch's layers behind blocks, before the sets are planned: a set is keyed on the layer as well
-        // as the face and the family. See planSurfaceSets.
-        // The enabled packs' looks files, read again before anything is planned (W3 T5): the game stitches this atlas
-        // in the model manager's own preparation, beside and not after a mod's reload listener, so the pack reader's own
-        // listener could hand this stitch the looks of the packs before the change. A reload that changed no pack's
-        // data re-merges nothing. Read at the head of the stitch, on the render thread, before the plan went to the
-        // atlas's background stage (beforeBlockStitch, 1.0.1).
+        // This stitch's layers behind blocks, before the sets are planned: a set is keyed on the layer as well as
+        // the face and the family. See planSurfaceSets. The enabled packs' looks files, read again before anything
+        // is planned: the game stitches this atlas in the model manager's own preparation, beside and not after a
+        // mod's reload listener, so the pack reader's own listener could hand this stitch the looks of the packs
+        // before the change. A reload that changed no pack's data re-merges nothing. Read at the head of the stitch,
+        // on the render thread, before the plan went to the atlas's background stage (beforeBlockStitch, 1.0.1).
         InnerLayers.readTable();
 
         ResourceManager manager = Minecraft.getInstance()
@@ -2421,10 +2468,10 @@ public final class WearTextures {
         AtlasPlan.Measure measure = measureThisStitch();
         int edge = wearEdge(manager);
         FacePricing pricing = new FacePricing(manager, edge);
-        // Read once, and every walk below takes this one list. The surface table is rebuilt whenever
-        // the ids move, on whichever thread moved them, and walks that each read it afresh could hand
-        // the census one table and the gate another. Natural ground first (AtlasPlan.naturalFirst), so
-        // a limit that cuts faces cuts decorative variants before the ground a path is worn across.
+        // Read once, and every walk below takes this one list. The surface table is rebuilt whenever the ids move,
+        // on whichever thread moved them, and walks that each read it afresh could hand a block survey one table and
+        // the gate another. Natural ground first (AtlasPlan.naturalFirst), so a limit that cuts faces cuts
+        // decorative variants before the ground a path is worn across.
         List<SurfaceRegistry.SurfaceState> surfaces = AtlasPlan
             .naturalFirst(SurfaceRegistry.texturableStates(), NATURAL_GROUND);
         FaceMends.Wanted<Block> faceMendsWanted = mendedSidesWanted(manager, surfaces);
@@ -2434,7 +2481,7 @@ public final class WearTextures {
         // to the stitcher is what the plan priced rather than a second reading of the same files.
         int[][] fallbackEdges = pricing.fallbackEdges();
         StateFiling.Builder<Block, Integer> mendEdges = pricing.sideEdges(mendsWanted);
-        // The flanks with a picture of their own, each at the edge of that picture (1.0.1 W2b, FaceMends).
+        // The flanks with a picture of their own, each at the edge of that picture (1.0.1, FaceMends).
         List<StateFiling.Builder<Block, Integer>> faceMendEdges = new ArrayList<StateFiling.Builder<Block, Integer>>();
         for (int face = FaceMends.FIRST_OWN; face <= FaceMends.LAST; face++) {
             faceMendEdges.add(pricing.sideEdges(faceMendsWanted.face(face), face));
@@ -2455,7 +2502,7 @@ public final class WearTextures {
         // and the second walk below is held by its gate to what this one recorded.
         AtlasPlan.Census census = new AtlasPlan.Census();
         if (TrmtConfig.perSurfaceTextures) {
-            planSurfaceSets(surfaces, StateFiling.<Block, Integer>builder(), null, FIRST_SURFACE_SET, census, pricing);
+            planSurfaceSets(surfaces, StateFiling.<Block, Integer>builder(StateSets.PLACES), null, FIRST_SURFACE_SET, census, pricing);
         }
 
         // Before a single sprite is planned, because when there is not room it is the fineness of
@@ -2502,12 +2549,12 @@ public final class WearTextures {
         rotations = plan.wish.rotations;
         if (!plan.measure.taken) warnUnmeasured(plan);
 
-        StateFiling.Builder<Block, Integer> states = StateFiling.<Block, Integer>builder();
+        StateFiling.Builder<Block, Integer> states = StateFiling.<Block, Integer>builder(StateSets.PLACES);
         REGISTERED.clear();
-        final StateFiling.Builder<Block, WearSprite> mended = StateFiling.<Block, WearSprite>builder();
+        final StateFiling.Builder<Block, WearSprite> mended = StateFiling.<Block, WearSprite>builder(StateSets.PLACES);
         final List<StateFiling.Builder<Block, WearSprite>> faceMended = new ArrayList<StateFiling.Builder<Block, WearSprite>>();
         for (int face = FaceMends.FIRST_OWN; face <= FaceMends.LAST; face++) {
-            faceMended.add(StateFiling.<Block, WearSprite>builder());
+            faceMended.add(StateFiling.<Block, WearSprite>builder(StateSets.PLACES));
         }
         List<SpritePlan> plans = new ArrayList<SpritePlan>();
 
@@ -2542,7 +2589,7 @@ public final class WearTextures {
         icons = new WearSprite[setCount * FAMILIES * spriteLayers * rotations];
         glowIcons = new WearSprite[icons.length];
         overlaySprites = new FringeSprite[spriteLayers * rotations];
-        final StateFiling.Builder<Block, WearSprite> walls = StateFiling.<Block, WearSprite>builder();
+        final StateFiling.Builder<Block, WearSprite> walls = StateFiling.<Block, WearSprite>builder(StateSets.PLACES);
 
         for (SpritePlan planned : plans) {
             register(into, planned);
@@ -2559,7 +2606,7 @@ public final class WearTextures {
                 registerMendedSide(into, mended, block, meta, SurfaceFamily.GRASS, sideEdge.intValue(), 2);
             }
         });
-        // And a flank drawing a picture of its own, a mend made from that picture (1.0.1 W2b, FaceMends).
+        // And a flank drawing a picture of its own, a mend made from that picture (1.0.1, FaceMends).
         for (int face = FaceMends.FIRST_OWN; face <= FaceMends.LAST; face++) {
             final int side = face;
             final StateFiling.Builder<Block, WearSprite> held = faceMended.get(face - FaceMends.FIRST_OWN);
@@ -2630,17 +2677,19 @@ public final class WearTextures {
         registeredThisStitch = REGISTERED.size() + fringesRegistered;
         lastPlan = plan;
         reportPlan(plan, plans.size(), setCount, registeredThisStitch, TrmtConfig.perSurfaceTextures);
-        beginPass(manager, 0);
+        times.lap(PassTimes.PLANNING);
+        beginPass(manager, 0, times);
         List<String> packsNow = packIds(manager);
         if (pass != null) pass.packs = packsNow;
         // The pass now, rather than at the atlas's first read, so only a picture no other has the pixels of is
         // offered to it (0.9.229, public issue #3).
         composeNow();
-        // The atlas in force is asked only where it was built from these same packs (1.0.1, W3; D25). After a pack
-        // switch it draws the packs before it: on the rig's Prominence copy the check took four hundred faces from
-        // it, composed fourteen thousand pictures again from them, and the check after the stitch then found those
-        // faces drawn otherwise, parted the pictures and asked for the whole build again - two compose passes and two
-        // loading screens for every switch. The check after the stitch still corrects whatever the new atlas draws.
+        // The atlas in force is asked only where it was built from these same packs (1.0.1). After a pack switch
+        // it draws the packs before it: on the test installation’s Prominence copy the check took four hundred
+        // faces from it, composed fourteen thousand pictures again from them, and the check after the stitch then
+        // found those faces drawn otherwise, parted the pictures and asked for the whole build again - two compose
+        // passes and two loading screens for every switch. The check after the stitch still corrects whatever the
+        // new atlas draws.
         if (samePacks(packsAtLastStitch, packsNow)) {
             takeFacesDrawnOtherwise();
         } else if (packsAtLastStitch != null) {
@@ -2648,6 +2697,7 @@ public final class WearTextures {
                 "Left the atlas in force unasked before the stitch: it was built from other resource packs than this stitch reads");
         }
         registeredThisStitch = offerDistinct(into, manager);
+        times.lap(PassTimes.BEFORE_STITCH);
     }
 
     /**
@@ -2660,7 +2710,7 @@ public final class WearTextures {
      * <p>
      * No bound on the atlas's sprites is passed ({@code Measure.spriteRoom}, 1.0.0, canvas-sprites): that bound is for
      * Canvas for 1.16.5, which keeps a texture with a row for every sprite of the atlas and cannot upload one taller
-     * than the card addresses. The rig has no Canvas target for this version, and the Sodium family and OptiFine keep
+     * than the card addresses. The test setup has no Canvas target for this version, and the Sodium family and OptiFine keep
      * nothing of the kind.
      */
     private static AtlasPlan.Measure measureThisStitch() {
@@ -2820,7 +2870,7 @@ public final class WearTextures {
 
     /**
      * Line F: the fallbacks alone are past the room, and what, if anything, brings them back inside it. With
-     * client.perSurfaceTextures off the census never ran, so no count of textured faces is given.
+     * client.perSurfaceTextures off a block survey never ran, so no count of textured faces is given.
      */
     private static void warnFallbacksPastRoom(AtlasPlan plan, boolean perSurface) {
         boolean filtered = plan.measure.anisotropic;
@@ -2862,8 +2912,8 @@ public final class WearTextures {
                 text.append("set client.wearRotations to one, which fits them in the room at {} gradations");
                 args.add(Integer.valueOf(atOne.gradations));
                 if (perSurface) {
-                    // Off, the census never ran, and a nought of nought faces would read as detection
-                    // finding none.
+                    // Off, a block survey never ran, and a nought of nought faces would read as detection finding
+                    // none.
                     text.append(" and gives {} of the {} textured faces their own pixels");
                     args.add(Integer.valueOf(atOne.surfaceSetsKept));
                     args.add(Integer.valueOf(plan.wish.surfaceSetCount()));
@@ -3130,7 +3180,7 @@ public final class WearTextures {
         StringBuilder gaps = new StringBuilder();
         for (SurfaceFamily base : SurfaceFamily.values()) {
             if (!base.staged) continue;
-            // Every chain of the family's ground, the blocks' own as well (W3 T9).
+            // Every chain of the family's ground, the blocks' own as well.
             for (SurfaceFamily appearance : ErosionChain.appearancesOf(base)) {
                 int at = slot(base.ordinal(), appearance, 0, 0);
                 if (at >= 0 && at < table.length && table[at] != null && table[at].isUsable()) continue;
@@ -3168,7 +3218,7 @@ public final class WearTextures {
      */
     private static StateFiling<Block, Boolean> everyStateFiled(StateFiling<Block, Integer> sets,
         StateFiling<Block, WearSprite> mended, StateFiling<Block, WearSprite> walls) {
-        final StateFiling.Builder<Block, Boolean> out = StateFiling.<Block, Boolean>builder();
+        final StateFiling.Builder<Block, Boolean> out = StateFiling.<Block, Boolean>builder(StateSets.PLACES);
         sets.forEach(new StateFiling.Visitor<Block, Integer>() {
 
             @Override
@@ -3275,9 +3325,9 @@ public final class WearTextures {
     }
 
     /**
-     * Allocates one set per distinct face and family, for as long as the gate grants them, each priced
-     * at the size of the face it is built from; with no plans list it only walks, for the census. Walks
-     * the one list of surfaces the stitch read, and files each state under its block object.
+     * Allocates one set per distinct face and family, for as long as the gate grants them, each priced at the size
+     * of the face it is built from; with no plans list it only walks, for a block survey. Walks the one list of
+     * surfaces the stitch read, and files each state under its block object.
      */
     private static int planSurfaceSets(List<SurfaceRegistry.SurfaceState> surfaces,
         StateFiling.Builder<Block, Integer> states, List<SpritePlan> plans, int nextSet, AtlasPlan.SetGate gate,
@@ -3294,12 +3344,11 @@ public final class WearTextures {
         // Keyed on the family as well as the face, because the family decides which appearances a
         // set holds. Two blocks that look alike and erode differently must not share.
         //
-        // And on the layer innerLayerTextures names behind the block, because that is painted into
-        // every picture of the set: the same face with lava behind it and with water behind it are two
-        // different sets of pictures. Chisel for 1.12.2 cuts its lavastone and waterstone from one set
-        // of carvings, and keyed on the face alone every waterstone there shared its lavastone's set -
-        // lava in its holes, and no window filed. Found on 1.12.2 on 2026-10-08 and carried to every
-        // edition to keep the rule one rule.
+        // And on the layer innerLayerTextures names behind the block, because that is painted into every picture of
+        // the set: the same face with lava behind it and with water behind it are two different sets of pictures.
+        // Chisel for 1.12.2 cuts its lavastone and waterstone from one set of carvings, and keyed on the face alone
+        // every waterstone there shared its lavastone's set - lava in its holes, and no window filed. Found on
+        // 1.12.2 and carried to every edition to keep the rule one rule.
         Map<String, Integer> byFace = new HashMap<String, Integer>();
 
         for (SurfaceRegistry.SurfaceState state : surfaces) {
@@ -3330,9 +3379,12 @@ public final class WearTextures {
             boolean full = false;
             int[] declared = metasOf(state.block, plans != null);
             for (int pass = 0; pass < 1 && !full; pass++) {
-                int count = pass == 0 ? declared.length : 16;
+                // One pass, and only the values the block declares: from 1.13 that is place nought alone
+                // (metasOf), the claimed values the metadata editions walk in a second pass do not exist, and the
+                // places past nought are a data file's, planned below from StateSets.
+                int count = declared.length;
                 for (int index = 0; index < count; index++) {
-                    int meta = (pass == 0 ? declared[index] : index) & 0xF;
+                    int meta = declared[index];
                     SurfaceFamily family = SurfaceRegistry.familyOf(state.block);
                     if (family == null || !family.staged) continue;
 
@@ -3344,16 +3396,16 @@ public final class WearTextures {
                     // on an undeclared metadata - a common enough shape - and the sprite would
                     // then fail the same call at build time and draw the family stand-in anyway.
                     String raw = FaceSource.iconName(state.block, 1);
-                    // Unless a looks file supplies the face, or its own pictures (Codex review R18): then the file's
-                    // face is what the set is filed and drawn by, and the block's silence does not matter.
+                    // Unless a looks file supplies the face, or its own pictures: then the file's face is what the
+                    // set is filed and drawn by, and the block's silence does not matter.
                     if (raw == null) raw = FaceSource.lookOf(state.block)
                         .planFace();
                     if (raw == null) continue;
 
                     String behind = InnerLayers.textureFor(state.block, meta);
-                    // And by the underside where the pictures are made of it (FaceRules.setKey, 0.9.223): keyed on the
-                    // top alone, vanilla grass shared Biomes O' Plenty's loamy grass's set and wore into its loamy
-                    // dirt. And by the block's own look where a looks file gives one (W3 T5): its look, strength, face
+                    // And by the underside where the pictures are made of it (FaceRules.setKey, 0.9.223): keyed on
+                    // the top alone, vanilla grass shared Biomes O' Plenty's loamy grass's set and wore into its
+                    // loamy dirt. And by the block's own look where a looks file gives one: its look, strength, face
                     // and authored pictures are painted into every picture of the set, so only blocks with the same
                     // look share. Empty for a block no file names, which keys every set as before.
                     String face = FaceRules.setKey(
@@ -3540,14 +3592,13 @@ public final class WearTextures {
     }
 
     /**
-     * The appearances a set for this origin holds: every family on the chain for a fallback set,
-     * and for a particular block only its own family, with the earth under a lawn. Asked by
-     * planChain, which plans them, and by the census and the fallback count, which price them, so
-     * the plan and the price cannot come apart.
+     * The appearances a set for this origin holds: every family on the chain for a fallback set, and for a
+     * particular block only its own family, with the earth under a lawn. Asked by planChain, which plans them, and
+     * by a block survey and the fallback count, which price them, so the plan and the price cannot come apart.
      */
     private static Set<SurfaceFamily> appearancesFor(Block origin, SurfaceFamily originFamily) {
-        // Every chain of the family's ground, its blocks' own as well (W3 T9): a block a data file gives a list of its
-        // own may wear through to a surface the family's chain never reaches, and its fallback is planned here.
+        // Every chain of the family's ground, its blocks' own as well: a block a data file gives a list of its own
+        // may wear through to a surface the family's chain never reaches, and its fallback is planned here.
         Set<SurfaceFamily> onChain = new HashSet<SurfaceFamily>(ErosionChain.appearancesOf(originFamily));
 
         // A surface set is built from one block's own pixels, and a successor is a different
@@ -3577,13 +3628,12 @@ public final class WearTextures {
     /**
      * The edge every sprite this stitch registers is drawn at, and what that costs in slots.
      *
-     * <p>
-     * One per stitch, serving the census and the real walk alike, and both read the same table of widths, so the two
-     * walks work out the same edge for the same set; the gate holds a walk that answers differently to fewer slots.
-     * The edge given here is the size the atlas stitches the sprite at and the size the pass composes it at, so the
-     * price is not an estimate of the sprite but the sprite itself. Every rule it applies is FaceRules', and every
-     * name and width FaceSource's. Anisotropic filtering grows none of them: the game widens the pack's own textures,
-     * and a wear sprite is made from the face with that border taken off.
+     * <p> One per stitch, serving a block survey and the real walk alike, and both read the same table of widths,
+     * so the two walks work out the same edge for the same set; the gate holds a walk that answers differently to
+     * fewer slots. The edge given here is the size the atlas stitches the sprite at and the size the pass composes
+     * it at, so the price is not an estimate of the sprite but the sprite itself. Every rule it applies is
+     * FaceRules', and every name and width FaceSource's. Anisotropic filtering grows none of them: the game widens
+     * the pack's own textures, and a wear sprite is made from the face with that border taken off.
      */
     private static final class FacePricing {
 
@@ -3635,10 +3685,14 @@ public final class WearTextures {
             } catch (RuntimeException unregistrable) {
                 registry = null;
             }
-            if (Boolean.FALSE.equals(look.turns) || look.turns == null && FaceDirection.hinted(registry, face))
-                vetoed.add(registry + ":" + (meta & 0xF));
+            // A pattern whose wear runs along or across the face keeps the face its way up (trmtr-api 1.1.0), as a
+            // looks file's turns false does, so a track does not run the other way on every other block.
+            CustomPattern custom = FaceSource.customOf(look);
+            Boolean told = custom != null && !custom.turns() && look.turns == null ? Boolean.FALSE : look.turns;
+            if (Boolean.FALSE.equals(told) || told == null && FaceDirection.hinted(registry, face))
+                vetoed.add(registry + ":" + meta);
             return FaceDirection.turns(
-                look.turns,
+                told,
                 reading(face),
                 com.trmtgtnh.config.FamilySettings.turnsByDefault(family),
                 registry,
@@ -3695,9 +3749,9 @@ public final class WearTextures {
             return sideEdges(wanted, 2);
         }
 
-        /** The same, for the picture each state draws on {@code face}: a flank's mend of its own (1.0.1 W2b). */
+        /** The same, for the picture each state draws on {@code face}: a flank's mend of its own (1.0.1). */
         StateFiling.Builder<Block, Integer> sideEdges(StateFiling.Builder<Block, Boolean> wanted, final int face) {
-            final StateFiling.Builder<Block, Integer> edges = StateFiling.<Block, Integer>builder();
+            final StateFiling.Builder<Block, Integer> edges = StateFiling.<Block, Integer>builder(StateSets.PLACES);
             wanted.forEach(new StateFiling.Visitor<Block, Boolean>() {
 
                 @Override
@@ -3755,7 +3809,7 @@ public final class WearTextures {
         }
 
         /** The slots a filing of side sprites takes, once each. */
-        /** The cells of every flank's own mends (1.0.1 W2b). */
+        /** The cells of every flank's own mends (1.0.1). */
         static long cellsOf(List<StateFiling.Builder<Block, Integer>> faces) {
             long cells = 0L;
             for (StateFiling.Builder<Block, Integer> each : faces) cells += cellsOf(each);
@@ -3779,7 +3833,7 @@ public final class WearTextures {
             return FaceRules.drawsCover(family, appearance, FaceSource.coverLook(TrmtConfig.family(appearance)));
         }
 
-        /** The same, for one block, whose own look a looks file may give (W3 T5), as its sprite will ask it. */
+        /** The same, for one block, whose own look a looks file may give, as its sprite will ask it. */
         private static boolean cover(SurfaceFamily family, SurfaceFamily appearance, Block block, int meta) {
             return FaceRules
                 .drawsCover(family, appearance, FaceSource.coverLook(TrmtConfig.family(appearance), block, meta));
@@ -3812,9 +3866,9 @@ public final class WearTextures {
         // proxy for all along. Vanilla's grass side is opaque in every pixel on both versions, so it
         // excludes itself and needs no special case.
         //
-        // Every flank is asked, not face 2 alone (1.0.1 W2b; Codex's review of W2): a flank whose picture is face
-        // 2's takes the state's own mend, and one drawing a picture of its own wants a mend of its own
-        // (FaceMends). Each picture is read and scanned once a stitch, by its name (SideHoles).
+        // Every flank is asked, not face 2 alone (1.0.1): a flank whose picture is face 2's takes the state's own
+        // mend, and one drawing a picture of its own wants a mend of its own (FaceMends). Each picture is read and
+        // scanned once a stitch, by its name (SideHoles).
         String[] names = new String[FaceMends.LAST - 1];
         for (int face = 2; face <= FaceMends.LAST; face++) names[face - 2] = ModelFaces.faceName(block, face);
         out.want(block, meta, names, false, holes);
@@ -3833,9 +3887,9 @@ public final class WearTextures {
      */
     private static FaceMends.Wanted<Block> mendedSidesWanted(final ResourceManager manager,
         List<SurfaceRegistry.SurfaceState> surfaces) {
-        FaceMends.Wanted<Block> out = new FaceMends.Wanted<Block>();
+        FaceMends.Wanted<Block> out = new FaceMends.Wanted<Block>(StateSets.PLACES);
         if (manager == null) return out;
-        // One for this walk, so each picture is read and scanned once a stitch (1.0.1 W2b).
+        // One for this walk, so each picture is read and scanned once a stitch (1.0.1).
         SideHoles holes = new SideHoles(new SideHoles.Reader() {
 
             @Override
@@ -3860,7 +3914,7 @@ public final class WearTextures {
      * world never holds, each of them priced in the plan at the size of that block's own side.
      */
     private static StateFiling.Builder<Block, Boolean> grassWallsWanted(List<SurfaceRegistry.SurfaceState> surfaces) {
-        StateFiling.Builder<Block, Boolean> out = StateFiling.<Block, Boolean>builder();
+        StateFiling.Builder<Block, Boolean> out = StateFiling.<Block, Boolean>builder(StateSets.PLACES);
         for (SurfaceRegistry.SurfaceState state : surfaces) {
             for (int meta : metasOf(state.block)) {
                 if (SurfaceRegistry.familyOf(state.block) != SurfaceFamily.GRASS) continue;
@@ -3870,7 +3924,7 @@ public final class WearTextures {
         return out;
     }
 
-    /** Plans one state's mended side, made from the picture its flank {@code face} draws (1.0.1 W2b). */
+    /** Plans one state's mended side, made from the picture its flank {@code face} draws (1.0.1). */
     private static void registerMendedSide(Registrar into, StateFiling.Builder<Block, WearSprite> out, Block block,
         int meta, SurfaceFamily family, int edge, int face) {
         if (out.has(block, meta)) return;
@@ -4003,9 +4057,9 @@ public final class WearTextures {
     }
 
     /**
-     * The mended side a flank draws: the state's own, made from face 2, on every flank drawing face 2's picture, and on a
-     * flank drawing a picture of its own the mend made from that, or null where that picture wants none (1.0.1 W2b,
-     * FaceMends).
+     * The mended side a flank draws: the state's own, made from face 2, on every flank drawing face 2's picture,
+     * and on a flank drawing a picture of its own the mend made from that, or null where that picture wants none
+     * (1.0.1, FaceMends).
      */
     public static TextureAtlasSprite mendedSide(Block origin, int originMeta, int side) {
         if (origin == null) return null;
@@ -4015,15 +4069,15 @@ public final class WearTextures {
     }
 
     /**
-     * Whether the covered block wanted a mended side at the last stitch - its side texture has holes in it - whether
-     * or not the atlas could fit one. A flank that wanted a mend and has none draws vanilla's grass side, as the 1.7.10
-     * edition does: the picture the block shows through its holes anyway (0.9.223, spec GS15).
+     * Whether the covered block wanted a mended side at the last stitch - its side texture has holes in it -
+     * whether or not the atlas could fit one. A flank that wanted a mend and has none draws vanilla's grass side,
+     * as the 1.7.10 edition does: the picture the block shows through its holes anyway (0.9.223).
      */
     public static boolean mendWanted(Block origin, int originMeta) {
         return origin != null && Boolean.TRUE.equals(wantedMends.get(origin, originMeta));
     }
 
-    /** The same for one flank: a flank drawing a picture of its own asks whether that one wanted a mend (1.0.1 W2b). */
+    /** The same for one flank: a flank drawing a picture of its own asks whether that one wanted a mend (1.0.1). */
     public static boolean mendWanted(Block origin, int originMeta, int side) {
         return origin != null
             && Boolean.TRUE.equals(wantedFaceMends.pick(origin, originMeta, side, wantedMends.get(origin, originMeta)));
@@ -4098,9 +4152,9 @@ public final class WearTextures {
     }
 
     /**
-     * The same, for the look given. Only where that look has a glow: under client.classicWear the end and the nether
-     * draw classic looks with none, and GT New Horizons 2.9.0 registered 26,544 overlays that all came out empty and
-     * still counted against client.maxWearSprites, which cost it a gradation (2026-11-17).
+     * The same, for the look given. Only where that look has a glow: under client.classicWear the end and the
+     * nether draw classic looks with none, and GT New Horizons 2.9.0 registered 26,544 overlays that all came out
+     * empty and still counted against client.maxWearSprites, which cost it a gradation.
      */
     static boolean glows(SurfaceFamily appearance, String look) {
         // Glowing wear off (client.glowingWear): no overlay is registered, priced or drawn.
@@ -4208,9 +4262,9 @@ public final class WearTextures {
     }
 
     /**
-     * {@link #metasOf(Block)}, saying nothing of a block that refuses when {@code report} is false.
-     * The census walk asks every block this just before the planner's own walk asks it again, and
-     * one refusal is worth one line in the log rather than two.
+     * {@link #metasOf(Block)}, saying nothing of a block that refuses when {@code report} is false. The a block
+     * survey walk asks every block this just before the planner's own walk asks it again, and one refusal is worth
+     * one line in the log rather than two.
      */
     private static int[] metasOf(Block block, boolean report) {
         // Asked of the block's own states rather than of its creative listing, which is what the other
@@ -4281,11 +4335,11 @@ public final class WearTextures {
     }
 
     /**
-     * How many quarter turns clockwise, seen from above with north up, a worn top drawn at a position of this rotation
-     * is turned by (0.9.229, docs/goals/0.9.229-rotation-spec.md): the position's own rotation where the set
-     * {@link #icon} draws from for the same arguments turns and client.wearTurns turns anything, and none otherwise -
-     * a face with a direction, no picture, or reseed. Asked by the quads with what they asked the icon with, so the turn
-     * is the drawn set's whichever set the lookup fell through to; 1.7.10 asks the drawn sprite itself.
+     * How many quarter turns clockwise, seen from above with north up, a worn top drawn at a position of this
+     * rotation is turned by (0.9.229): the position's own rotation where the set {@link #icon} draws from for the
+     * same arguments turns and client.wearTurns turns anything, and none otherwise - a face with a direction, no
+     * picture, or reseed. Asked by the quads with what they asked the icon with, so the turn is the drawn set's
+     * whichever set the lookup fell through to; 1.7.10 asks the drawn sprite itself.
      */
     public static int quarterTurns(Block origin, int originMeta, SurfaceFamily originFamily, SurfaceFamily appearance,
         int stage, int rotation, int depth, int gameTurn) {

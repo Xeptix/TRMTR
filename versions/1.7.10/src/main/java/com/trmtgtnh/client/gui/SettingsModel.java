@@ -119,14 +119,14 @@ public final class SettingsModel {
         /** The fold's rows, opened. */
         REMEMBERED,
         /**
-         * Faithful Mode's fold, under its row (0.9.229 W5, spec 2.7): opened, what it runs in place of the player's own
+         * Faithful Mode's fold, under its row (0.9.229): opened, what it runs in place of the player's own
          * numbers, then the {@code faithful} heading's settings, editable there - it has no tab of its own.
          */
         FAITHFUL,
         /** One line of Faithful Mode's detail, opened under its fold. */
         DETAIL,
         /**
-         * "Use your TRMT settings" (0.9.229 W5 T9, spec 2.8): shown only where the original mod's {@code trmt.json} was
+         * "Use your TRMT settings" (0.9.229): shown only where the original mod's {@code trmt.json} was
          * found, and chosen as a preset's rung is, from a dropdown whose detail panel lists what choosing it changes
          * and what could not be matched ({@link #originalChanges}).
          */
@@ -415,7 +415,7 @@ public final class SettingsModel {
             addSettings(out, name);
             if (out.size() == before + 1) out.remove(before);
         }
-        // The page's Advanced folder, last (0.9.229; Xep, 2026-11-18): settings most players never need, kept where
+        // The page's Advanced folder, last (0.9.229): settings most players never need, kept where
         // the file has them, so a setting moved here keeps its key.
         int before = out.size();
         out.add(new Row(RowType.FOLDER, null, words.words(SettingsKeys.FOLDER_ADVANCED), null, null));
@@ -636,8 +636,8 @@ public final class SettingsModel {
     }
 
     /**
-     * The value a server holds a setting at, or null (spec S4). A client setting is locked where the server forces
-     * it (0.9.229; Xep, 2026-11-18: "lock + one chat line"), and the one a server's own rules carry
+     * The value a server holds a setting at, or null. A client setting is locked where the server forces
+     * it (0.9.229), and the one a server's own rules carry
      * ({@link ServerRules#serverCarries}).
      */
     public String locked(Setting setting) {
@@ -939,7 +939,7 @@ public final class SettingsModel {
     }
 
     // ------------------------------------------------------------------
-    // Faithful Mode (0.9.229 W5, spec 2.1, 2.3 and 2.7)
+    // Faithful Mode (0.9.229)
     // ------------------------------------------------------------------
 
     /** The switch, by its id. */
@@ -1176,7 +1176,7 @@ public final class SettingsModel {
     }
 
     // ------------------------------------------------------------------
-    // "Use your TRMT settings" (0.9.229 W5 T9, spec 2.8)
+    // "Use your TRMT settings" (0.9.229)
     // ------------------------------------------------------------------
 
     /** The original mod's settings file, as {@link OriginalFile} looks for it in this mod's own config folder. */
@@ -1203,6 +1203,8 @@ public final class SettingsModel {
 
     static final String ORIGINAL_RANGE = SettingsKeys.OWN + "original.range";
 
+    static final String ORIGINAL_NO_SETTING = SettingsKeys.OWN + "original.nosetting";
+
     static final String ORIGINAL_ABSENT = SettingsKeys.OWN + "original.absent";
 
     static final String ORIGINAL_ABSENT_LIST = SettingsKeys.OWN + "original.absent.list";
@@ -1223,6 +1225,7 @@ public final class SettingsModel {
             ORIGINAL_UNREAD,
             ORIGINAL_PLANT,
             ORIGINAL_RANGE,
+            ORIGINAL_NO_SETTING,
             ORIGINAL_ABSENT,
             ORIGINAL_ABSENT_LIST,
             ORIGINAL_BROKEN));
@@ -1415,6 +1418,8 @@ public final class SettingsModel {
                 return words.words(ORIGINAL_UNREAD, problem.key);
             case NO_SUCH_PLANT:
                 return words.words(ORIGINAL_PLANT, problem.key);
+            case NO_SUCH_SETTING:
+                return words.words(ORIGINAL_NO_SETTING, problem.key);
             case OUT_OF_RANGE:
                 return words.words(
                     ORIGINAL_RANGE,

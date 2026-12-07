@@ -60,6 +60,10 @@ public final class TrmtConfig {
 
     private static ConfigFile config;
 
+    private static boolean readingVisitCopy;
+
+    private static boolean heldSaveTraced;
+
     private static volatile Map<SurfaceFamily, FamilySettings> families = Collections.emptyMap();
 
     /**
@@ -85,7 +89,7 @@ public final class TrmtConfig {
 
     /**
      * The dimensions the list above names by name, lower case - this edition's way to list a modded dimension, whose
-     * number was given it at runtime and cannot be recovered here (0.9.223, Xep: "Keep + names"). See Dimensions.
+     * number was given it at runtime and cannot be recovered here. See Dimensions.
      */
     public static String[] dimensionNames = new String[0];
 
@@ -174,14 +178,14 @@ public final class TrmtConfig {
     public static final String RELEASES_ALL = "all";
 
     /**
-     * Which newer releases {@link #updateNotice} tells of (0.9.221; Xep, 2026-10-09): <b>relevant</b>, the default,
+     * Which newer releases {@link #updateNotice} tells of (0.9.221): <b>relevant</b>, the default,
      * only one that changes this jar - every edition moves its number with every release - and <b>all</b>, every
      * one. A release that changes nothing here is one line in the server's log either way.
      */
     public static String updateNoticeReleases = RELEASES_RELEVANT;
 
     /**
-     * Whether the world's wear is backed up (0.9.229; docs/goals/0.9.229-wear-backup-spec.md, on by default, Xep's
+     * Whether the world's wear is backed up (0.9.229, on by default, 's
      * choice): the mirror written as chunks save, a backup on a schedule, before a mod update and before a bulk clear,
      * and lost wear noticed and put back. Off, none of it runs and nothing already written is touched.
      */
@@ -193,7 +197,7 @@ public final class TrmtConfig {
     /** How many wear backups a world keeps (5). */
     public static int wearBackupsKept = com.trmtgtnh.erosion.WearBackupSet.DEFAULT_KEEP;
 
-    /** The most room a world's wear backups may take, in MB (256; configurable, Xep's choice over a fixed limit). */
+    /** The most room a world's wear backups may take, in MB (256; configurable, 's choice over a fixed limit). */
     public static int wearBackupDiskMb = com.trmtgtnh.erosion.WearBackupSet.DEFAULT_DISK_MB;
 
     /**
@@ -234,12 +238,10 @@ public final class TrmtConfig {
      * Blocks that must never erode, whatever detection concludes.
      *
      * <p>
-     * Mycelium and soul sand stood here from the first commit with no reason written, and came off on Xep's word
-     * (2026-11-06, W4 Q5: "Let them wear"). Mycelium is grass by detection; soul sand is sand by this mod's own data file,
+     * Mycelium and soul sand stood here from the first commit with no reason written, and came off on 's word. Mycelium is grass by detection; soul sand is sand by this mod's own data file,
      * {@code assets/trmtgtnh/trmtr/families/minecraft.json}, as the rules refuse every "soul" block. A config written
      * before then holds the old list, and what a file on disk says stands, so there they stay excluded, and out of the
-     * data file's reach, until the player takes the two lines out: nothing here may change a config on disk (W4 spec
-     * section 9).
+     * data file's reach, until the player takes the two lines out: nothing here may change a config on disk.
      */
     public static String[] surfaceExclude = { "minecraft:farmland", "etfuturum:farmland", "minecraft:tilled_field",
         "Natura:GrassSlabDouble", "GalacticraftAmunRa:tile.baseGrass" };
@@ -294,10 +296,9 @@ public final class TrmtConfig {
      * Pixels of Angelica's gutter round each of this mod's wear sprites, where Angelica reserves one round every block
      * sprite (0.9.229, public issue #3). Angelica's own is sixteen at four mip levels, which made a 16-pixel wear
      * sprite take 48 by 48 and GT New Horizons 2.9.0's block atlas 32768. "auto" by default: the largest gutter at
-     * which every face, rotation and gradation asked for fits (Xep, 2026-11-15: "is there any way we could make it
-     * reliably automatically adjust appropriately? So it's higher where it can be, and lower as it needs to be?");
+     * which every face, rotation and gradation asked for fits;
      * or a number, which forces that gutter, never more than Angelica's own. See SmallGutter. Carried to every
-     * edition 1:1 (Xep, 2026-11-18, "Drop-down + minimum (Recommended)"); nothing reads it in this one, which has no
+     * edition 1:1 ("Drop-down + minimum (Recommended)"); nothing reads it in this one, which has no
      * Angelica, as its summary says.
      */
     public static String angelicaWearGutter = "auto";
@@ -335,7 +336,7 @@ public final class TrmtConfig {
 
     /**
      * Whether the end's purple cracks and the nether's ash glow in the dark: drawn a second time as a cutout overlay
-     * lit at a baked light (0.9.228, real glow; Xep, 2026-11-15: "I'd prefer a true glow"). Off, no overlay is stitched
+     * lit at a baked light. Off, no overlay is stitched
      * or drawn and the cracks and the ash are the colors the picture draws them in, lit as the ground around them is.
      */
     public static boolean glowingWear = true;
@@ -351,7 +352,7 @@ public final class TrmtConfig {
     public static int wearRotations = 4;
 
     /**
-     * How a worn block's rotation is shown (0.9.229; Xep, 2026-11-16, docs/goals/0.9.229-rotation-spec.md): "both",
+     * How a worn block's rotation is shown: "both",
      * the default, draws each position's seeded pattern turned by its own quarter turn; "turn" draws one pattern per
      * gradation turned four ways, a quarter of the atlas room for the faces that turn; "reseed" draws the seeded
      * patterns unturned, as before. Only faces with no direction turn (FaceDirection). See WearTurns.
@@ -359,8 +360,7 @@ public final class TrmtConfig {
     public static String wearTurns = com.trmtgtnh.client.texture.WearTurns.BOTH;
 
     /**
-     * When a worn block starts turning (0.9.229; Xep, 2026-11-16, docs/goals/0.9.229-rotation-spec.md, "When the turn
-     * starts"): "game", the default, keeps before the first pixel of sinking exactly the turn the game gives the unworn
+     * When a worn block starts turning: "game", the default, keeps before the first pixel of sinking exactly the turn the game gives the unworn
      * block - the game's own random turn where the block's model has one, as dirt, sand and grass tops do, and none
      * otherwise - and from then on each depth's own; "sink" leaves every stage before the first sink unturned; "first"
      * turns from the first stage of wear, as before. See WearTurns and GhostQuads.rotationAt.
@@ -388,8 +388,7 @@ public final class TrmtConfig {
     public static float wearCurve = 1.0f;
 
     /**
-     * Whether every family with a look made for it is drawn in its classic look, the one it shipped with before
-     * (0.9.229; Xep, 2026-11-12: "a global + per family toggle for bringing back the old wear styles"). Off as it
+     * Whether every family with a look made for it is drawn in its classic look, the one it shipped with before. Off as it
      * ships; a family's own {@code classicWear} does the same for that family, and a look chosen by hand beats both
      * ({@link FamilySettings#effectiveLook}).
      */
@@ -449,8 +448,7 @@ public final class TrmtConfig {
     public static float snowCoverFadeDays = 1.0f;
 
     /**
-     * Whether snow eight layers deep shelters the ground under it as a solid block would (0.9.228; Xep: "Match, with a
-     * setting"). Off, the default, a full drift is snow like any other, as it is in the 1.7.10 edition, where a snow
+     * Whether snow eight layers deep shelters the ground under it as a solid block would. Off, the default, a full drift is snow like any other, as it is in the 1.7.10 edition, where a snow
      * layer is never an opaque cube at any depth. On, it is what this edition did before 0.9.228. Read on the server
      * only; see {@code Worlds.isOpaque}.
      */
@@ -660,7 +658,7 @@ public final class TrmtConfig {
      * buckets that are plain items, an iron one and a single-use clay one, and those are named
      * outright. Then this edition's own (0.9.223): every item a mod tags {@code forge:concrete}, and the
      * game's sixteen concretes by name, which no vanilla tag gathers - and from 0.9.224 every item tagged
-     * {@code c:concrete}, the namespace Fabric mods tag in (Xep, 2026-10-11). Forge carries no c: tags, so on
+     * {@code c:concrete}, the namespace Fabric mods tag in. Forge carries no c: tags, so on
      * Forge that entry finds nothing and is skipped, and one list serves both loaders. 1.7.10's names stay first
      * so a settings file moves between editions unchanged. Obsidian is last and is what plain Minecraft pays
      * with. Nothing here has to exist - an entry naming an item no mod in the pack provides is skipped.
@@ -1056,7 +1054,7 @@ public final class TrmtConfig {
      * The curated list, {@code multipliers.mobs}: each mob it names by entity name, at its own number.
      *
      * <p>
-     * Empty in a new config from 0.9.228 (Xep, 2026-10-20), where the three groups below wear the ground instead; until
+     * Empty in a new config from 0.9.228, where the three groups below wear the ground instead; until
      * then it was villagers alone, and an upgraded config keeps exactly the list it wore with (see
      * {@link #carryMobsAcross}). How a line, a nought and a '*' are weighed against the groups is
      * {@link com.trmtgtnh.util.MobWear#multiplier}'s alone.
@@ -1220,7 +1218,7 @@ public final class TrmtConfig {
     public static boolean showErosion = true;
 
     /**
-     * Client only: whether The One Probe shows this mod's lines (0.9.224; Xep: "Add a TRMT probe switch"). The probe has
+     * Client only: whether The One Probe shows this mod's lines. The probe has
      * no switch per provider on these versions, where Hwyla and Jade carry {@code trmtgtnh.wear}, so this is that switch.
      * The probe's lines are written on the server, so the client says this in its hello and the server asks it for that
      * player (TrmtNetwork.probeLinesFor).
@@ -1234,7 +1232,7 @@ public final class TrmtConfig {
     public static final String SCREEN_OTHER = "other";
 
     /**
-     * Client only: which settings screen opens (0.9.228; Xep: "Our own" by default, and the other screen a setting
+     * Client only: which settings screen opens (0.9.228; by default, and the other screen a setting
      * away, shown on both). Read by ConfigScreens.open.
      */
     public static String settingsScreen = SCREEN_OWN;
@@ -1284,7 +1282,7 @@ public final class TrmtConfig {
 
     /**
      * Whether the wear pictures already made are kept, in memory and in {@code trmtr-cache} in the game folder, so an
-     * unchanged one is not made again (1.0.1, W3; D26, D37).
+     * unchanged one is not made again.
      */
     public static boolean wearPictureCache = true;
 
@@ -1346,7 +1344,7 @@ public final class TrmtConfig {
      * setting says whether a bald patch appears, and says it alone.
      *
      * <p>
-     * Sculk answers to its own list alone (0.9.229, W4; Xep, 2026-11-11, "Yes, by default"). Its rut showing the
+     * Sculk answers to its own list alone. Its rut showing the
      * deep dark's rock under the dulled skin is the look the family was designed for, and held to a switch that ships
      * off it would be hidden from almost every player; emptying {@code families.sculk.wearsThroughTo} makes it sink as
      * itself. Unlike grass it has a depth of its own, so a block a data file stands aside with its own empty list still
@@ -1429,7 +1427,7 @@ public final class TrmtConfig {
         loadedFrom = file;
         config = new ConfigFile(file);
         // At start a file Forge would refuse is set aside as .errored and every default used, as the 1.7.10 edition's
-        // Forge constructor does (0.9.223, spec CF5).
+        // Forge constructor does.
         String setAside = config.open();
         if (setAside != null) Trmt.error("{}", setAside);
         read();
@@ -1458,7 +1456,7 @@ public final class TrmtConfig {
      *
      * <p>
      * What needs no setting at all: a worn square reports the material it has worn into, as the 1.7.10
-     * edition's does, so a path travels from green to earth as it wears through (spec CO25).
+     * edition's does, so a path travels from green to earth as it wears through.
      *
      * <p>
      * Said once per load, at info, naming each setting - and said rather than fixed, because the
@@ -1503,7 +1501,7 @@ public final class TrmtConfig {
         // A key that existed a moment ago and does not now is what that looks like from here.
         Set<String> before = keysOnRecord();
 
-        // Read into a copy first, and into the live settings only once that copy is accepted (0.9.227, spec CF7). This
+        // Read into a copy first, and into the live settings only once that copy is accepted. This
         // parser empties what it holds before it reads, where Forge's merges over it, so a refused file had already
         // replaced the settings in memory: the second /trmt reload of a truncated file then compared against the
         // truncated set, passed, and wrote every missing setting back at its default.
@@ -1596,13 +1594,30 @@ public final class TrmtConfig {
             return;
         }
         // A server's rules for this player's own settings, put in for the read and the settings put back as they were
-        // before anything can save them (0.9.229; Xep, 2026-11-18): the file never holds a server's value. Closed in
+        // before anything can save them (0.9.229): the file never holds a server's value. Closed in
         // a finally, because a read that threw with the server's values still in would have them saved by the next.
-        ClientSettingsHeld.Window held = ClientSettingsHeld.open(config);
+        withVisitConfig(() -> {
+            ClientSettingsHeld.Window held = ClientSettingsHeld.open(config);
+            try {
+                readHeld();
+            } finally {
+                ClientSettingsHeld.close(held);
+            }
+            return null;
+        });
+    }
+
+    /** Keep a visit's derived settings and detection writes away from the player's config model. */
+    public static <T> T withVisitConfig(java.util.function.Supplier<T> work) {
+        if (!ClientSettingsHeld.held() || readingVisitCopy || config == null) return work.get();
+        ConfigFile own = config;
+        config = own.copyForVisit();
+        readingVisitCopy = true;
         try {
-            readHeld();
+            return work.get();
         } finally {
-            ClientSettingsHeld.close(held);
+            config = own;
+            readingVisitCopy = false;
         }
     }
 
@@ -1631,10 +1646,9 @@ public final class TrmtConfig {
         // the last word over any rung a visitor has chosen for themselves.
         Presets.applyAll(config);
         // Faithful Mode over the presets, for the five families it owns, and under the server's rules below, which have
-        // the last word over both (0.9.229 W5, spec 2.1). Into the live settings only: the file keeps the player's own.
+        // the last word over both. Into the live settings only: the file keeps the player's own.
         FaithfulProfile.apply(config);
-        // Every heading in the order its settings are declared, as 1.7.10 holds it (0.9.228; Xep: "Declared order
-        // everywhere"), after the last declaration and before anything is shown or saved: a file read keeps its own
+        // Every heading in the order its settings are declared, as 1.7.10 holds it, after the last declaration and before anything is shown or saved: a file read keeps its own
         // order, which put a setting new to an older file after all it held, Faithful Mode's switch among them
         // (0.9.229). The multipliers page keeps the order it sets itself.
         // The server's list for its players' settings, after every setting it may name has been declared, so each line
@@ -1943,7 +1957,7 @@ public final class TrmtConfig {
             "classicWear",
             CATEGORY_CLIENT,
             false,
-            "Whether every family that has a look made for it is drawn in its classic look instead, the one it shipped with before: sand, gravel, cobble, snow, ice, nether and end in their 0.9.228 looks (smooth_dirt, dirt, crack_dirt, crack_dirt_lite, crack_dirt, smooth_crack and smooth_crack), and flesh, taint, sculk and cloud in the looks they arrived with (smooth_dirt, crack_dirt, smooth_heavy and dirt_lite). Only for a family whose wearPattern names its shipped default: a look written there by hand wins over this. Each of those families has a classicWear of its own for bringing back just that one. Read by your own client and by nobody else. Takes effect on the next resource reload.");
+            "Whether every family that has a look made for it is drawn in its classic look instead, the one it shipped with before: sand, gravel, cobble, snow, ice, nether and end in their 0.9.228 looks (smooth_dirt, dirt, crack_dirt, crack_dirt_lite, crack_dirt, smooth_crack and smooth_crack), and flesh, taint, sculk and cloud in the looks they arrived with (smooth_dirt, crack_dirt, smooth_heavy and dirt_lite). Only for a family whose wearPattern is default, as every family's is out of the box: a look named there, the look made for the family or its classic look among them, wins over this. Each of those families has a classicWear of its own for bringing back just that one. Read by your own client and by nobody else. Takes effect on the next resource reload.");
         wearRotations = config.getInt(
             "wearRotations",
             CATEGORY_CLIENT,
@@ -2031,7 +2045,7 @@ public final class TrmtConfig {
      *
      * <p>
      * Forge keeps whatever is in the file and only ever writes a default into one that has none, so the raised
-     * default (Xep, 2026-11-08: "Both") would reach nobody who has run the mod before, and a pack of their size would
+     * default would reach nobody who has run the mod before, and a pack of their size would
      * go on cutting 489 faces of 1513. Rewritten only when the file holds the old default exactly and was written by a
      * build whose default it was ({@link #writtenAtOldCeiling}). Anything else somebody chose is left alone: the low
      * rung's 256, the old high rung's 2048, and 1024 chosen again after this build has saved the file.
@@ -3141,8 +3155,7 @@ public final class TrmtConfig {
     static final String DESIRE_PATH_COLOR_WAS = "desirePathColour";
 
     /**
-     * Gives a reinforcement list the mod wrote, and nobody has edited since, the list as it ships now (0.9.224; Xep,
-     * 2026-10-11, "Migrate untouched lists"). A file keeps whatever it holds, so the concrete 0.9.223 added to the
+     * Gives a reinforcement list the mod wrote, and nobody has edited since, the list as it ships now. A file keeps whatever it holds, so the concrete 0.9.223 added to the
      * shipped list reached only new files, and every player upgrading still paid with 1.7.10's three names and obsidian;
      * and #c:concrete, added in 0.9.224, would reach nobody who ran 0.9.223. The mod replaces only what the mod wrote,
      * as 1.12.2's does: a list that is exactly {@link #REINFORCE_MATERIALS_WAS} or {@link #REINFORCE_MATERIALS_0923},
@@ -3224,13 +3237,12 @@ public final class TrmtConfig {
     static final List<String> OTHER_VILLAGERS = Collections.singletonList("minecraft:wandering_trader");
 
     /**
-     * Gives a config from before 0.9.228 the four switches and the list that wear exactly as it did (Xep, 2026-10-20:
-     * "Villagers moved over", and a '*' line "Groups on at its number"), before any of the new settings is declared,
+     * Gives a config from before 0.9.228 the four switches and the list that wear exactly as it did (a note records the villager migration and the default group multiplier), before any of the new settings is declared,
      * since declaring one writes its default - the shape of {@link #carryDesirePathColor}.
      *
      * <p>
      * Such a file is one that holds settings and whose {@code multipliers} lacks {@code fromCustom}; a missing file, and
-     * one set aside as {@code .errored}, reach here holding nothing and are new configs, with every switch on and the
+     * one set aside as {@code.errored}, reach here holding nothing and are new configs, with every switch on and the
      * list empty. The new settings are put in at the values {@link MobWear#upgrade} reads from the old list - their
      * defaults, declared after, stay a new config's, so the screen's reset gives the fresh values - and the upgraded list
      * is written back into {@code mobs}. A file holding no {@code mobs} line wore the old default, and is read as it. A
@@ -3669,7 +3681,7 @@ public final class TrmtConfig {
 
     /**
      * The file's own float reader, {@code ConfigFile.getFloat} - which already writes the default and records the bounds
-     * as the float's own decimal - with the setting named a float (spec M20.3) and a long figure tidied (M20.4).
+     * as the float's own decimal - with the setting named a float and a long figure tidied.
      */
     static float forgeFloat(ConfigFile in, String name, String category, float def, float min, float max,
         String comment) {
@@ -3686,8 +3698,7 @@ public final class TrmtConfig {
     }
 
     /**
-     * A float the file holds as a long figure, written back as its own decimal (0.9.228, spec M20.4; Xep, answering the
-     * spec's open question 4: yes). A file written before 0.9.228 holds a float widened to a double -
+     * A float the file holds as a long figure, written back as its own decimal. A file written before 0.9.228 holds a float widened to a double -
      * {@code 0.10000000149011612} - and every screen and every reader of the file showed that noise. Where the text
      * names the same float as the number read, but is not that float's own decimal, the setting is set to the decimal,
      * so the next save writes {@code 0.1}. The number the game uses is identical, the round trip being exact; a text
@@ -3713,14 +3724,14 @@ public final class TrmtConfig {
     }
 
     /**
-     * Every setting declared as a float, as {@code category.key}, filled as they are declared (spec M20.3): through
+     * Every setting declared as a float, as {@code category.key}, filled as they are declared: through
      * {@link #readFloat}, {@link #declareFloat} - which {@code FamilySettings}' float reads go through - and
      * {@link #forgeFloat}. The file holds every float as a double, so this list, not the file, says which are floats;
      * the settings screen asks {@link #isFloat} to show the float's own decimal.
      */
     public static final Set<String> FLOATS = java.util.Collections.synchronizedSet(new java.util.TreeSet<String>());
 
-    /** Whether a setting is a float, so its field shows the float's own decimal (spec M20.2). */
+    /** Whether a setting is a float, so its field shows the float's own decimal. */
     public static boolean isFloat(String category, String key) {
         return FLOATS.contains(category + "." + key);
     }
@@ -3731,6 +3742,12 @@ public final class TrmtConfig {
     }
 
     public static void save() {
+        if (ClientSettingsHeld.held() && !heldSaveTraced) {
+            heldSaveTraced = true;
+            Exception trace = new Exception("Held config save trace");
+            Trmt.LOG.warn("TrmtConfig.save reached during a server rules visit", trace);
+        }
+        if (readingVisitCopy) return;
         if (poisoned) return; // never write a file assembled from a bad read
         if (config != null && config.hasChanged()) config.save();
     }
@@ -3780,7 +3797,7 @@ public final class TrmtConfig {
             int before = merged.size();
             // Never a block another family's list already names: that list was written by hand, or by the magic
             // tamper's "wear as", and is applied first when it is the earlier family - so a block recorded here as
-            // well took the later family back at the next rebuild, undoing the move (0.9.222, spec CF66).
+            // well took the later family back at the next rebuild, undoing the move.
             Set<String> elsewhere = listedElsewhere(entry.getKey());
             for (String found : entry.getValue()) {
                 if (found != null && !elsewhere.contains(found.trim())) merged.add(found.trim());
@@ -3882,7 +3899,7 @@ public final class TrmtConfig {
     /**
      * Writes one switch back to the file, keeping its help text. Asked of its heading rather than through the short
      * get, which sets the comment to nothing: until 0.9.222 /trmt enable and disable left general.enabled with no
-     * help in the file until the next read declared it again (spec CF15).
+     * help in the file until the next read declared it again.
      */
     private static void writeSwitch(String heading, String key, boolean value) {
         ConfigFile.Category settings = config.getCategory(heading);
@@ -3946,8 +3963,7 @@ public final class TrmtConfig {
      * for here - {@code Villager} as {@code minecraft:villager}, {@code Skeleton} as the skeleton and the wither
      * skeleton both - unless a line names that registry name itself, which then wins whatever the order; between two
      * such lines the later wins, as it does between two lines of one name. The mob is asked for by its registry name
-     * at this version, so without this the shipped {@code Villager} matched nothing and no loose mob wore the ground
-     * (0.9.222, spec WH4).
+     * at this version, so without this the shipped {@code Villager} matched nothing and no loose mob wore the ground.
      */
     static Map<String, Float> named(String[] entries, Map<String, Float> table) {
         if (table.isEmpty()) return table;

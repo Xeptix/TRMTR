@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Putting wear back (0.9.229; docs/goals/0.9.229-wear-backup-spec.md, "Restore" and "Undo"). A restore fills only the
+ * Putting wear back. A restore fills only the
  * chunks whose wear is missing or damaged, and in them only the records that are not there, so it never writes over
  * newer wear; and it keeps every record's own clock, so the catch-up a chunk is given as it loads applies the healing
  * that has elapsed since the backup. An undo takes back exactly what its restore put in. Portable, the same file in

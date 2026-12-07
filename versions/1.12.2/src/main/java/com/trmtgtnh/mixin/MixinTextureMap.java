@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.Stitcher;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureMap;
-import net.minecraft.client.resources.IResourceManager;
 import net.minecraftforge.fml.common.ProgressManager;
 
 import org.spongepowered.asm.mixin.Final;
@@ -37,8 +36,9 @@ import com.trmtgtnh.client.texture.WearTextures;
  * {@link WearTextures#reportStitchHooks()} says so at the end of every stitch that planned anything.
  *
  * <p>
- * And tells the sprite pass the order the atlas is about to load its sprites in, which the other edition has no need
- * of: there every picture is composed in one place after loading, here each is asked for by its own sprite's load.
+ * The order the atlas loads its sprites in is told by {@link MixinTextureMapLoadOrder}, a mixin of its own above the
+ * overwrites (1.0.2): StellarCore's parallel texture load overwrites the method it reads, and this one stays at the
+ * default so the count is not ordered after VintageFix's redirect of the same {@code doStitch} call.
  *
  * <p>
  * The block atlas only; on 1.12.2 it is the one atlas for blocks and items, and a mod's own texture map is not this
@@ -64,28 +64,5 @@ public class MixinTextureMap {
         if ((Object) this != Minecraft.getMinecraft()
             .getTextureMapBlocks()) return;
         WearTextures.noteStitched(mapRegisteredSprites, mipmapLevels);
-    }
-
-    /**
-     * Tells the sprite pass the order the block atlas is about to load its sprites in, so it can compose wear pictures
-     * ahead of the loads that will ask for them (WearGeneration.Ahead).
-     *
-     * <p>
-     * At the call that makes the copy the loading loop walks, {@code Maps.newHashMap(this.mapRegisteredSprites)}, and
-     * not merely at the head of the method, so the map is read as that copy is made of it. The pass makes its own copy
-     * the same way, which walks in the same order. Optional for the same reason as the count above: a mod that has
-     * rewritten the loop should cost speed, not the game, and the pass then guesses at the order and says so.
-     */
-    @Inject(
-        require = 0,
-        method = "loadTextureAtlas",
-        at = @At(
-            value = "INVOKE",
-            target = "Lcom/google/common/collect/Maps;newHashMap(Ljava/util/Map;)Ljava/util/HashMap;",
-            remap = false))
-    private void trmt$noteLoadOrder(IResourceManager manager, CallbackInfo callback) {
-        if ((Object) this != Minecraft.getMinecraft()
-            .getTextureMapBlocks()) return;
-        WearTextures.noteLoadOrder(mapRegisteredSprites);
     }
 }

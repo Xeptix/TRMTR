@@ -18,7 +18,7 @@ import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 
 /**
- * One wear backup on disk (0.9.229; docs/goals/0.9.229-wear-backup-spec.md, "Backups"): a zip holding the mirror as it
+ * One wear backup on disk: a zip holding the mirror as it
  * stood ({@code wear/...}, its region files as they are), all of this mod's world data beside it ({@code data/...},
  * the heal clock, the spawn grants and the rest, so a restore lines up with healing time), and a manifest
  * ({@code backup.properties}, {@link WearBackupSet.Backup#manifest}). Written beside itself and moved into place

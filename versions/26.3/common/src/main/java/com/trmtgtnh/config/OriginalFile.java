@@ -6,8 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 
 /**
- * The original mod's settings file, {@code trmt.json}, looked for beside this mod's own (0.9.229 W5 T9;
- * docs/goals/0.9.229-w5-spec.md, 2.8): "checked when the settings screen opens and on {@code /trmt reload}". The screen
+ * The original mod's settings file, {@code trmt.json}, looked for beside this mod's own (0.9.229 , 2.8): "checked when the settings screen opens and on {@code /trmt reload}". The screen
  * offers "Use your TRMT settings" only where it is found; {@code /trmt reload} looks again and says so where it is.
  */
 public final class OriginalFile {

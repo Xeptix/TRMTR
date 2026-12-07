@@ -2,6 +2,14 @@
   "replace": false,
   "values": [
     "trmtgtnh:ghost",
-    "trmtgtnh:ghost_stair"
+    "trmtgtnh:ghost_stair",
+    {
+      "id": "trmtgtnh:ghost_flat",
+      "required": false
+    },
+    {
+      "id": "trmtgtnh:ghost_stair_flat",
+      "required": false
+    }
   ]
 }

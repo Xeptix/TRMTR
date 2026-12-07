@@ -51,12 +51,11 @@ public final class Settling {
      * How far the ground under a position has dropped: the block it stands in for, less the height it can be stood
      * on at - the 1.7.10 edition's GhostRendering.settledDrop.
      *
-     * <p>
-     * Read off the ghost below, because what wants matching is what is there: a ghost knows both how far it has
+     * <p> Read off the ghost below, because what wants matching is what is there: a ghost knows both how far it has
      * sunk and how tall the block it stands in for was, and those are not the same question on ground that already
      * stood short. The height stood on is BlockGhost.heightAt's footing, which on anything but a slab is the drawn
      * one - so in visual mode snow and carpet come down into the drawn rut, the other edition's code rather than its
-     * comment, Xep's choice on 2026-10-08. Until 0.9.220 this took the collision depth, which kept them up.
+     * comment. Until 0.9.220 this took the collision depth, which kept them up.
      */
     public static double dropFor(IBlockAccess world, BlockPos pos) {
         if (world == null || pos == null || pos.getY() <= 0) return 0.0D;
@@ -73,7 +72,7 @@ public final class Settling {
      * The drop itself, from the square's record, the block it stands in for and its outline.
      *
      * <p>
-     * A covered stair never settles (0.9.228; Xep: "Covered stair never settles"): a worn stair is drawn and stood on
+     * A covered stair never settles (0.9.228): a worn stair is drawn and stood on
      * as the stair it covers and is never hollowed, so snow or a carpet on one has nothing to come down into - and the
      * server's PhysicalDecay.groundDropUnder answers nought for it too, so the two sides give the same nought. Until
      * then the stand-in's height treated a stair as a partial shape and lowered what rested on it by its sink, where
@@ -90,11 +89,10 @@ public final class Settling {
      * under it and lowered again, so the shape a click finds comes down with the picture - the 1.7.10 edition's
      * Settling.rayTrace (0.9.223).
      *
-     * <p>
-     * Xep, 2026-10-10, on the outline floating above settled snow: "lower it as long as the actual hitbox lowers with
-     * it, otherwise players may struggle to break it intentionally." Raising the ray rather than lowering the block's
-     * box leaves the box alone - collision is worked out from it elsewhere - and answers for a block of any shape, its
-     * own ray test included. The outline is lowered in {@link #outline} by the same test, so the two cannot part.
+     * <p> The outline and the hit test must come down together, or players would struggle to break settled snow
+     * intentionally. Raising the ray rather than lowering the block's box leaves the box alone - collision is worked
+     * out from it elsewhere - and answers for a block of any shape, its own ray test included. The outline is lowered
+     * in {@link #outline} by the same test, so the two cannot part.
      */
     public static net.minecraft.util.math.RayTraceResult rayTrace(IBlockState state, net.minecraft.world.World world,
         BlockPos pos, Vec3d start, Vec3d end) {
@@ -202,7 +200,7 @@ public final class Settling {
     }
 
     /**
-     * How many snow layers have been drawn down, and whether the face hook has ever run (0.9.222, spec SC32).
+     * How many snow layers have been drawn down, and whether the face hook has ever run (0.9.222).
      *
      * <p>
      * The face hook ({@code MixinSettledSnowFaces}) is injected without a requirement, as the 1.7.10 edition injects

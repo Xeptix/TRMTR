@@ -17,7 +17,7 @@ import com.trmtgtnh.block.GhostFamily;
 
 /**
  * A flying mob's movement over worn ice reads ice's friction, as {@code LivingEntity.travel} does for everything that
- * walks (0.9.222, spec GF17) - one of the five places vanilla reads a block's friction, all of which Forge patches to
+ * walks - one of the five places vanilla reads a block's friction, all of which Forge patches to
  * ask the block at the square. Two lookups here, each followed by its own read. See {@link MixinGhostLivingEntity}.
  *
  * <p>

@@ -118,8 +118,12 @@ public final class ClientSide implements Client.Side {
     @Override
     public void setWearLook(com.trmtgtnh.surface.SurfaceFamily family, String pattern) {
         com.trmtgtnh.config.FamilySettings settings = com.trmtgtnh.config.TrmtConfig.family(family);
-        if (settings == null || pattern == null || pattern.equals(settings.wearPattern)) return;
-        settings.wearPattern = pattern;
+        if (settings == null || pattern == null || pattern.equals(settings.chosenLook)) return;
+        // What the file names, and what that draws: default is worked out to a look here as a read works it
+        // out, so it draws the classic look where a switch is on and the look made for the family where not.
+        settings.chosenLook = pattern;
+        settings.wearPattern = com.trmtgtnh.config.FamilySettings
+            .effectiveLook(family, pattern, com.trmtgtnh.config.TrmtConfig.classicWear, settings.classicWear);
 
         com.trmtgtnh.config.ConfigFile config = com.trmtgtnh.config.TrmtConfig.raw();
         if (config != null) {
@@ -174,7 +178,7 @@ public final class ClientSide implements Client.Side {
         for (com.trmtgtnh.surface.SurfaceFamily each : com.trmtgtnh.surface.SurfaceFamily.values()) {
             com.trmtgtnh.config.FamilySettings settings = com.trmtgtnh.config.TrmtConfig.family(each);
             if (settings == null || com.trmtgtnh.config.FamilySettings.classicLook(each) == null) continue;
-            String chosen = settings.wearPattern;
+            String chosen = settings.chosenLook;
             if (config != null) {
                 com.trmtgtnh.config.ConfigFile.Setting look = config
                     .getCategory(
@@ -210,6 +214,28 @@ public final class ClientSide implements Client.Side {
             .considerServerTable(sent, fingerprint);
     }
 
+    /**
+     * Takes a server's wear patterns for the visit, laid over this client's own, and rebuilds the
+     * wear pictures where that changes a pattern some block's look draws. Nothing is taken in a world of one's own,
+     * whose patterns are already this game's.
+     */
+    @Override
+    public void installServerPatterns(com.trmtgtnh.client.texture.PatternSet set) {
+        if (com.trmtgtnh.Trmt.runningServer() != null) return;
+        long before = drawnPatterns();
+        com.trmtgtnh.client.texture.PatternSet.hold(set);
+        if (drawnPatterns() != before) {
+            WearRestitch.get()
+                .requestRestitch("This server's wear patterns differ from the ones your own files give.");
+        }
+    }
+
+    /** A signature of every pattern a looks file names, as the set in use defines it. */
+    private static long drawnPatterns() {
+        com.trmtgtnh.data.DataTable table = com.trmtgtnh.dataload.DataLoad.table();
+        return com.trmtgtnh.client.texture.PatternSet.drawnSignature(table, com.trmtgtnh.dataload.BlockLooks.patternsNamed(table));
+    }
+
     @Override
     public void installServerTable(long fingerprint, boolean holdsSwitch, byte[] bytes, boolean keysCarryForm) {
         ClientRules.get()
@@ -221,8 +247,17 @@ public final class ClientSide implements Client.Side {
     // ------------------------------------------------------------------
 
     @Override
+    public com.trmtgtnh.api.Inspection apiInspect(net.minecraft.world.level.Level level, int x, int y, int z) {
+        return level instanceof net.minecraft.client.multiplayer.ClientLevel
+            ? ApiInspection.inspect((net.minecraft.client.multiplayer.ClientLevel) level, x, y, z)
+            : null;
+    }
+
+    @Override
     public void acceptInspection(int x, int y, int z, float wear, float threshold, int untouchedSeconds,
         int recoverySeconds, int chainIndex, int chainLength, int reinforce, int ward) {
+        // Offered to both: the crosshair's slot and trmtr-api's each keep only a reply for the position they hold.
+        ApiInspection.accept(x, y, z, wear, threshold, untouchedSeconds, recoverySeconds, reinforce, ward);
         InspectionCache.accept(
             x,
             y,
@@ -238,8 +273,7 @@ public final class ClientSide implements Client.Side {
     }
 
     /**
-     * Whether this client asked the server for the snapshot screen and has not yet had the answer (0.9.228, CF79,
-     * CF81). Set by the tool's modifier gesture, taken by the answer that opens the screen, and dropped on leaving a
+     * Whether this client asked the server for the snapshot screen and has not yet had the answer. Set by the tool's modifier gesture, taken by the answer that opens the screen, and dropped on leaving a
      * world, so an answer that never came cannot make a later gesture open it.
      */
     private static boolean snapshotScreenAsked;
@@ -251,12 +285,11 @@ public final class ClientSide implements Client.Side {
 
     /**
      * The server's answer about the snapshot sides: the screen, opened on it - only when this client asked for it - or,
-     * when it is already open, refreshed in place, so pressing a button does not blink the screen (spec CF81; 1.7.10
+     * when it is already open, refreshed in place, so pressing a button does not blink the screen (1.7.10
      * {@code ClientProxy.openSnapshotScreen}).
      *
      * <p>
-     * <strong>A gesture's answer opens no screen</strong> (0.9.228; Xep: the gestures "no longer open its screen; only
-     * holding the modifier does"). Every store and every put-back the tool does is answered with the sides as they now
+     * <strong>A gesture's answer opens no screen</strong>. Every store and every put-back the tool does is answered with the sides as they now
      * stand, the same packet the modifier's request is answered with; until 0.9.228 each of those answers opened the
      * screen, so storing a snapshot by a sneaking click threw a screen up over the world. Only an asked answer opens it
      * now; an unasked one with no screen open is dropped. No change on the wire: the server answers as before.
@@ -280,7 +313,7 @@ public final class ClientSide implements Client.Side {
         client.setScreen(new com.trmtgtnh.client.gui.GuiSnapshot(flags));
     }
 
-    /** Whether this is the client's own thread, where its world is read (trmtr-api's position queries, W3 T7). */
+    /** Whether this is the client's own thread, where its world is read (trmtr-api's position queries). */
     @Override
     public boolean onClientThread() {
         return net.minecraft.client.Minecraft.getInstance()
@@ -349,7 +382,7 @@ public final class ClientSide implements Client.Side {
      *
      * <p>
      * Said in chat, through the same notice every other line of this mod uses, in 1.7.10's words and
-     * gray (spec CF38): what the server sets, that the change is saved, and that it applies on leaving.
+     * gray: what the server sets, that the change is saved, and that it applies on leaving.
      * A wear editor chip says it each time, because it answers a button just pressed; the settings
      * screen's Done says it once a visit, which {@code ServerRules.shouldTellPlayer} decides.
      */
@@ -497,6 +530,12 @@ public final class ClientSide implements Client.Side {
     }
 
     @Override
+    public boolean wearRecordedIn(int chunkX, int chunkZ) {
+        return ClientErosionCache.get()
+            .overlay(chunkX, chunkZ) != null;
+    }
+
+    @Override
     public int clientLightLevel(int x, int y, int z) {
         return ClientOverlay.get()
             .clientLightLevel(x, y, z);
@@ -524,9 +563,9 @@ public final class ClientSide implements Client.Side {
      */
     public static void tick() {
         // The hold a ghost takes while its dust is spawned, let go of here, as the 1.7.10 edition's is: a tick is the
-        // smallest window that covers the spawn (0.9.223, spec GF19).
+        // smallest window that covers the spawn.
         com.trmtgtnh.client.model.GhostDust.release();
-        // At the end of the client's tick, after its clicks: whether a chunk tamper's press is still held (RL19).
+        // At the end of the client's tick, after its clicks: whether a chunk tamper's press is still held.
         followTheAttackKey();
         sayHello();
         tellAboutTheModifier();
@@ -544,7 +583,7 @@ public final class ClientSide implements Client.Side {
     }
 
     /**
-     * Tells a chunk tamper's press, each client tick, whether the attack key is still held on a block (RL19, 0.9.229).
+     * Tells a chunk tamper's press, each client tick, whether the attack key is still held on a block.
      *
      * <p>
      * The game's own reading of a held key for digging, which is what continues or stops a dig: no screen, the mouse
@@ -589,7 +628,7 @@ public final class ClientSide implements Client.Side {
         // Digging and placing make the server send the block back, and placing the one it was set against
         // too, each over the ghost standing there - which reads in game as a path healing the instant it is
         // swung at. Those are the crosshair block and its neighbours, so all seven are looked at again every
-        // tick, as the 1.7.10 edition's verifyInteraction does (0.9.222, spec PT23).
+        // tick, as the 1.7.10 edition's verifyInteraction does.
         OverlayPainter painter = OverlayPainter.get();
         painter.verifyPosition(game.level, at.getX(), at.getY(), at.getZ());
         boolean ghost = game.level.getBlockState(at)
@@ -652,7 +691,7 @@ public final class ClientSide implements Client.Side {
         if (client == null || client.player == null) return;
 
         // Either hand: a chunk tamper in the off hand opens its screen on a modifier click too, and until 0.9.222 the
-        // server was never told the modifier was down, so the same click also mended or pinned (spec TA50).
+        // server was never told the modifier was down, so the same click also mended or pinned.
         boolean relevant = client.player.getMainHandItem()
             .getItem() instanceof com.trmtgtnh.item.ItemChunkTamper
             || client.player.getOffhandItem()
@@ -691,6 +730,37 @@ public final class ClientSide implements Client.Side {
         SnapshotNotice.joined(net.minecraft.client.Minecraft.getInstance());
     }
 
+    /** Whether this connection has heard a server's brand since its last login. */
+    private static boolean brandHeard;
+
+    /**
+     * Each loader's login hook: this client joined a server, or a proxy moved it to another by sending the game's login
+     * again (Velocity, a transfer, and from 1.20.2 every proxy's switch, through a new configuration). A login during a
+     * visit is a new server, and until 1.0.2 the visit's {@link #announced} outlived it: no hello went to the next
+     * server, so it sent no rules and no wear, and its ground stood unworn until the client reconnected. So the last
+     * visit is left as a disconnect leaves it ({@link #leaveWorld}: the old server's queued packets first, its rules and
+     * the wear it sent let go, this client's own settings read back) and the next tick says hello to the new one. A
+     * first login meets nothing announced and leaves nothing. The protocol is forgotten as before (review).
+     */
+    public static void joinedServer() {
+        if (announced) leaveWorld();
+        brandHeard = false;
+        com.trmtgtnh.network.TrmtNetwork.joinedServer();
+    }
+
+    /**
+     * A server's brand arrived. A game sends it once a login, so a second brand in one connection is a proxy that moved
+     * this client to another server by a respawn alone, as BungeeCord does before 1.20.2: no login comes, so
+     * {@link #joinedServer} never hears it, and the new server, never told hello, sent nothing. It is left as
+     * a new login's last visit is. A respawn is no seam for it, since a death and a dimension change respawn too; the
+     * brand is the new server's own first word, forwarded by the proxy. A server that sent its brand twice would only
+     * be greeted again, its wear sent once more.
+     */
+    public static void heardBrand() {
+        if (brandHeard && announced) leaveWorld();
+        brandHeard = true;
+    }
+
     /**
      * Puts everything this client is holding back, for leaving a world.
      *
@@ -711,7 +781,7 @@ public final class ClientSide implements Client.Side {
      * chains with themselves.
      */
     public static void leaveWorld() {
-        // After everything the old server had already sent (0.9.227, spec PN77): every packet handler queues its
+        // After everything the old server had already sent: every packet handler queues its
         // work here, and each loader called this before the tick's drain, so a chunk's wear or the server's rules
         // queued as the connection closed ran after the hand-back - painted into the next world at the same chunk,
         // or held at the menu. 1.7.10 queues its hand-back behind them; draining first is the same order.
@@ -736,12 +806,21 @@ public final class ClientSide implements Client.Side {
         ClientLightCache.get()
             .clear();
         InspectionCache.clear();
+        ApiInspection.clear();
         int[] underServer = ServerRules.chainAppearances();
         ServerRules.release();
         // And the older server's line, said once a visit (0.9.228), dropped where the server's rules are.
         OlderServerNotice.left();
-        // And the server's protocol, so the next server is sent no message before its own rules say it reads it (RL19).
+        // And the server's protocol, so the next server is sent no message before its own rules say it reads it.
         com.trmtgtnh.network.TrmtNetwork.leftServer();
+        // The server's wear patterns are the visit's (trmtr-api 1.1.0): let go, and the pictures built again where a
+        // pattern some block draws was the server's.
+        long patternsUnderServer = drawnPatterns();
+        com.trmtgtnh.client.texture.PatternSet.release();
+        if (drawnPatterns() != patternsUnderServer) {
+            WearRestitch.get()
+                .requestRestitch("Back on the wear patterns your own files give.");
+        }
         // The table a server named is the server's answer to what erodes, and a client that kept it
         // would meet the next world holding the last one's list. Released before the read, so the
         // rebuild below publishes this client's own table rather than the visit's again.
@@ -783,7 +862,7 @@ public final class ClientSide implements Client.Side {
      * unload takes them. Nothing needs restoring - the client is discarding that copy of the world wholesale - and the
      * server sends the chunk's wear again, whole, when it is watched again, unless there is none left to send: which is
      * exactly the case that kept an old record here until 0.9.222, so a chunk healed bare or put out while the player
-     * was away came back painted from it (spec PN33). The lights especially: a chunk with nothing lit in it sends no
+     * was away came back painted from it. The lights especially: a chunk with nothing lit in it sends no
      * light packet to say so, and would come back still glowing. Run from this mod's own queue, where each loader's
      * packet hook puts it behind the mod's packets that arrived first (ClearsInPacketOrder, 0.9.222).
      */
@@ -797,14 +876,14 @@ public final class ClientSide implements Client.Side {
     /**
      * A chunk arriving in the client's world with a record already held is queued for painting, whatever else is
      * switched on, as the 1.7.10 edition's chunk load does: the record often arrives before the blocks it describes,
-     * and until 0.9.222 only the optional packet hook, or the rescan up to two seconds later, caught it (spec PT18).
+     * and until 0.9.222 only the optional packet hook, or the rescan up to two seconds later, caught it.
      * Called by each loader's chunk-load hook.
      */
     public static void chunkLoaded(int chunkX, int chunkZ) {
         if (ClientErosionCache.get()
             .overlay(chunkX, chunkZ) == null) {
             // No record: the server sends none for a chunk with no wear, so Distant Horizons' far terrain is told that
-            // whatever it remembered worn here healed while away (0.9.229 W6 T17; see DistantColors).
+            // whatever it remembered worn here healed while away (0.9.229; see DistantColors).
             if (DistantColors.pluginRegistered()) {
                 net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
                 DistantColors.arrivedBare(level, ClientOverlay.heldChunk(level, chunkX, chunkZ), chunkX, chunkZ);
@@ -818,7 +897,7 @@ public final class ClientSide implements Client.Side {
     /**
      * The client's world is being replaced - a change of dimension - so every record, light and queued chunk goes, as
      * the 1.7.10 edition's world unload takes them. Both caches are filed by chunk position alone, so until 0.9.222 the
-     * last dimension's records sat on the next one's chunks at the same coordinates (spec PN34). Leaving a server is
+     * last dimension's records sat on the next one's chunks at the same coordinates. Leaving a server is
      * {@link #leaveWorld}, which also restores; a world being replaced is thrown away whole and needs nothing put back.
      * Run from this mod's own queue, where each loader's hook on the client's level changing puts it, behind the old
      * world's packets still waiting there and ahead of the new one's (ClearsInPacketOrder, 0.9.222).

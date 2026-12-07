@@ -14,22 +14,19 @@ import com.trmtgtnh.client.settings.SettingsGeometry.Rect;
 import com.trmtgtnh.client.settings.SettingsKeys;
 
 /**
- * A chooser's button and the dropdown it opens (spec M23).
+ * A chooser's button and the dropdown it opens.
  *
- * <p>
- * Xep, 2026-10-21, shown "Cost curve" = "pack" cycled on click: "How about drop down menus in some places also? For
- * better UX than clicking through things? Perhaps images where applicable to help you understand, or separate prompts
- * when hovering over each dropdown option to explain things in more detail?" So the button shows the chosen value's
- * title with a chevron, and opens the shared {@link Dropdown} of every value with its title, its line and its detail;
- * Left and Right step it closed, the wheel steps it while it has the focus, and a right-click steps it back.
+ * <p> A drop-down shows more than clicking through values, with pictures where they help and a longer explanation of
+ * each option on hover. So the button shows the chosen value's title with a chevron, and opens the shared {@link
+ * Dropdown} of every value with its title, its line and its detail; Left and Right step it closed, the wheel steps it
+ * while it has the focus, and a right-click steps it back.
  *
- * <p>
- * Where a picture helps (spec M23.2, S3) each value carries one, drawn in its row, at 32 by 32 in its detail panel, and
- * the chosen value's at the button's left: a family's wear look on its road block, its cost curve, the depth a preset
- * sinks a rut to and the steps a quality preset wears grass through ({@link ChooserPictures}). Two seams stand beside
- * the specification's fixed signature, and both are needed: {@link #details}, the lines a preset's detail panel lists
- * (spec S5), which the screen works out; and {@link #titles}, words filed under a chooser's own keys for a chooser
- * that is no setting's (0.9.229 W5 T9).
+ * <p> Where a picture helps each value carries one, drawn in its row, at 32 by 32 in its detail panel, and the chosen
+ * value's at the button's left: a family's wear look on its road block, its cost curve, the depth a preset sinks a rut
+ * to and the steps a quality preset wears grass through ({@link ChooserPictures}). Two seams stand beside the
+ * specification's fixed signature, and both are needed: {@link #details}, the lines a preset's detail panel lists,
+ * which the screen works out; and {@link #titles}, words filed under a chooser's own keys for a chooser that is no
+ * setting's (0.9.229).
  */
 public final class ChooserButton {
 
@@ -59,13 +56,13 @@ public final class ChooserButton {
         this.category = category;
         this.key = key;
         this.values = new ArrayList<String>(values);
-        // A value the file holds that is not on the list is kept, as its own option at the end (spec M23.4).
+        // A value the file holds that is not on the list is kept, as its own option at the end.
         if (chosen != null && !this.values.contains(chosen)) this.values.add(chosen);
         this.chosen = chosen;
         this.chose = chose;
     }
 
-    /** The lines a value's detail panel adds (spec S5): what choosing a preset would change. */
+    /** The lines a value's detail panel adds: what choosing a preset would change. */
     public ChooserButton details(Function<String, List<String>> details) {
         this.details = details;
         return this;
@@ -75,9 +72,9 @@ public final class ChooserButton {
     private Function<String, String> titleKeys;
 
     /**
-     * Words filed under keys of the chooser's own rather than a setting's (0.9.229 W5 T9, spec 2.8: "Use your TRMT
-     * settings" is chosen as a preset's rung is, and holds no setting): a value's title key, its line at
-     * {@code .line} and its detail at {@code .detail}, as {@link SettingsKeys#option} files them.
+     * Words filed under keys of the chooser's own rather than a setting's (0.9.229,: "Use your TRMT settings" is
+     * chosen as a preset's rung is, and holds no setting): a value's title key, its line at {@code .line} and its
+     * detail at {@code .detail}, as {@link SettingsKeys#option} files them.
      */
     public ChooserButton titles(Function<String, String> titleKeys) {
         this.titleKeys = titleKeys;
@@ -145,7 +142,7 @@ public final class ChooserButton {
             more);
     }
 
-    /** A value's picture, or null where this chooser has none (spec M23.2). */
+    /** A value's picture, or null where this chooser has none. */
     Object picture(String value) {
         return ChooserPictures.of(category, key, value);
     }
@@ -155,7 +152,7 @@ public final class ChooserButton {
         return option(canvas, chosen).title;
     }
 
-    /** The chosen value's line: a preset row's summary (spec M22.1). */
+    /** The chosen value's line: a preset row's summary. */
     public String line(Canvas canvas) {
         return option(canvas, chosen).line;
     }
@@ -181,7 +178,7 @@ public final class ChooserButton {
             control.x1,
             control.y1,
             focused || dropdownOpen() ? Canvas.GOLD : Canvas.RULE);
-        // The chosen value's picture at the button's left, inside its 150 (spec S3.1), the title after it.
+        // The chosen value's picture at the button's left, inside its 150, the title after it.
         Object picture = picture(chosen);
         int textX = control.x0 + 6;
         if (picture != null) {

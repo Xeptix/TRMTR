@@ -54,11 +54,10 @@ final class WearGeneration {
     /**
      * How many threads compose sprites.
      *
-     * <p>
-     * One short of the machine, because the thread running the pass is harvesting and installing between batches.
-     * Capped at eight because the gain past that is small and because a stitch is not only a launch-time event: a
-     * resource pack change or F3+T runs one with the world loaded, the chunk mesher's own threads alive and the
-     * integrated server ticking, and that is not the moment to claim a whole machine.
+     * <p> One short of the machine, because the thread running the pass is harvesting and installing between
+     * batches. Capped at eight because the gain past that is small and because a stitch is not only a launch-time
+     * event: a resource pack change or +T runs one with the world loaded, the chunk mesher's own threads alive and
+     * the integrated server ticking, and that is not the moment to claim a whole machine.
      */
     static ExecutorService newPool() {
         return newPool(
@@ -92,11 +91,10 @@ final class WearGeneration {
      * for the rest of the stitch anyway; the pixels are let go as each batch is encoded.
      */
     /**
-     * Composes again, on the pool, pictures the pass has already counted, and files each in place of the first: the
-     * check before the stitch, which takes a face from what the atlas in force draws (1.0.1, W3: until then one at a
-     * time on the thread running the pass, fourteen thousand pictures after a pack switch on the rig's Prominence copy).
-     * Installed here, as {@link #composeAndInstall} installs, and counted nowhere, because the pass counted each as it
-     * first made it; a picture that cannot be made again keeps the one it has.
+     * Composes again, on the pool, pictures the pass has already counted, and files each in place of the first:
+     * the check before the stitch, which takes a face from what the atlas in force draws (1.0.1). Installed here,
+     * as {@link #composeAndInstall} installs, and counted nowhere, because the pass counted each as it first made
+     * it; a picture that cannot be made again keeps the one it has.
      *
      * @return the sprites made again and filed, in the order they were handed in
      */
@@ -150,8 +148,8 @@ final class WearGeneration {
 
     /**
      * Composes on the pool and installs here, for the check after the stitch, which writes each picture into the
-     * finished atlas itself (1.0.1, W3: until then one at a time on the render thread): the installed sheet of each, its
-     * pixels kept, in the order handed in, or null where one could not be made.
+     * finished atlas itself (1.0.1): the installed sheet of each, its pixels kept, in the order handed in, or null
+     * where one could not be made.
      */
     static List<GeneratedPack.Sheet> composeInstalled(ExecutorService pool, List<WearSprite> pending,
         List<WearSprite.Source> ingredients) {
@@ -180,7 +178,7 @@ final class WearGeneration {
     }
 
     /**
-     * The pictures already made, for one pass (1.0.1, W3: {@link WearPictureCache}): the cache, what every key starts
+     * The pictures already made, for one pass (1.0.1; {@link WearPictureCache}): the cache, what every key starts
      * from (the mod's version), and each source's own key, made once a source however many sprites share it.
      */
     static final class Cached {
@@ -229,9 +227,19 @@ final class WearGeneration {
      */
     static void composeAndInstall(ExecutorService pool, List<WearSprite> pending, List<WearSprite.Source> ingredients,
         WearTextures.Tally tally, Map<WearSprite, GeneratedPack.Sheet> finished, Cached cached) {
+        composeAndInstall(pool, pending, ingredients, tally, finished, cached, null);
+    }
+
+    /**
+     * As {@link #composeAndInstall(ExecutorService, List, List, WearTextures.Tally, Map, Cached)}, each of its
+     * four phases - the cache, composing, installing, encoding - taken into {@code times}; null times nothing.
+     */
+    static void composeAndInstall(ExecutorService pool, List<WearSprite> pending, List<WearSprite.Source> ingredients,
+        WearTextures.Tally tally, Map<WearSprite, GeneratedPack.Sheet> finished, Cached cached, PassTimes times) {
         if (pending.isEmpty()) return;
 
         // The pictures already made, first, on this thread: they need no pool.
+        long began = System.nanoTime();
         List<byte[]> keys = new ArrayList<byte[]>(pending.size());
         if (cached != null) {
             List<WearSprite> missed = new ArrayList<WearSprite>(pending.size());
@@ -253,9 +261,17 @@ final class WearGeneration {
             pending.addAll(missed);
             ingredients.clear();
             ingredients.addAll(missedFrom);
-            if (pending.isEmpty()) return;
+            if (pending.isEmpty()) {
+                if (times != null) times.take(PassTimes.CACHE, System.nanoTime() - began);
+                return;
+            }
         } else {
             for (int i = 0; i < pending.size(); i++) keys.add(null);
+        }
+        if (times != null) {
+            long now = System.nanoTime();
+            times.take(PassTimes.CACHE, now - began);
+            began = now;
         }
 
         List<int[]> composed;
@@ -271,6 +287,11 @@ final class WearGeneration {
             for (int i = 0; i < pending.size(); i++) {
                 composed.add(composeSafely(pending.get(i), ingredients.get(i)));
             }
+        }
+        if (times != null) {
+            long now = System.nanoTime();
+            times.take(PassTimes.COMPOSING, now - began);
+            began = now;
         }
 
         List<WearSprite> installed = new ArrayList<WearSprite>(pending.size());
@@ -318,6 +339,11 @@ final class WearGeneration {
             installedKeys.add(keys.get(i));
             sheets.add(sheet);
         }
+        if (times != null) {
+            long now = System.nanoTime();
+            times.take(PassTimes.INSTALLING, now - began);
+            began = now;
+        }
 
         List<GeneratedPack.Sheet> encoded;
         try {
@@ -331,6 +357,7 @@ final class WearGeneration {
             }
         }
         sheets.clear();
+        if (times != null) times.take(PassTimes.ENCODING, System.nanoTime() - began);
 
         for (int i = 0; i < installed.size(); i++) {
             WearSprite sprite = installed.get(i);

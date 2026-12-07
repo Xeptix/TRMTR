@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import com.trmtgtnh.block.GhostInherit;
 
 /**
- * Bamboo and chorus stand on worn ground wherever the covered block would take them (0.9.223; Xep, 2026-10-10).
+ * Bamboo and chorus stand on worn ground wherever the covered block would take them (0.9.223).
  *
  * <p>
  * These four ask the ground by tag or by identity - bamboo whether it is among the blocks bamboo is planted on, chorus

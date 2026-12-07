@@ -19,8 +19,10 @@ import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 
 import com.trmtgtnh.Trmt;
+import com.trmtgtnh.client.settings.SettingsKeys;
 import com.trmtgtnh.config.ConfigFile;
 import com.trmtgtnh.config.TrmtConfig;
+import com.trmtgtnh.util.Translate;
 import com.trmtgtnh.network.PacketPushConfig;
 import com.trmtgtnh.network.TrmtNetwork;
 
@@ -36,9 +38,7 @@ import com.trmtgtnh.network.TrmtNetwork;
  * each, and the alternative is writing a scrolling property editor from scratch - which is a
  * fortnight of work to arrive somewhere worse. So {@code TrmtConfigGui}, {@code TrmtGuiFactory},
  * {@code ConfigAdapter}, {@code BlockIconArrayEntry} and {@code MobIconArrayEntry} are replaced by
- * this one class. It was required until 0.9.228, when this mod gained a screen of its own
- * ({@link WornPathScreen}, carried from 26.x; Xep: "If the user has it, it uses those (i.e Cloth), otherwise it falls
- * back to our own in-house screen"): Cloth is optional from then on, {@link ConfigScreens} decides which screen opens,
+ * this one class. It was required until 0.9.228, when this mod gained a screen of its own ({@link WornPathScreen}): Cloth is optional from then on, {@link ConfigScreens} decides which screen opens,
  * and this class is loaded only once Cloth is known to be there, because it names Cloth's types.
  *
  * <h2>Built from the file, not from a list</h2>
@@ -56,7 +56,7 @@ import com.trmtgtnh.network.TrmtNetwork;
  * The headings are 1.7.10's, in its order, and {@link ConfigLayout} says which: presets, then client -
  * the only part a player on somebody else's server can actually change - then the rest as that screen
  * names them, then each family as a heading of its own. The six 1.7.10 leaves to a text editor are
- * left off here too (spec CF58).
+ * left off here too.
  *
  * <p>
  * The two buttons are kept as well, at the top of the first category rather than in a row of their
@@ -67,8 +67,8 @@ import com.trmtgtnh.network.TrmtNetwork;
  * <p>
  * The block and mob lists draw an icon beside each entry, which is what {@code BlockIconArrayEntry}
  * and {@code MobIconArrayEntry} were for there: {@link IconListEntry} is Cloth's list with rows that
- * leave room for one (spec CF60). The two counted settings, {@code wearGradations} and
- * {@code wearRotations}, slide (spec CF59).
+ * leave room for one. The two counted settings, {@code wearGradations} and
+ * {@code wearRotations}, slide.
  */
 public final class ConfigScreen {
 
@@ -90,13 +90,12 @@ public final class ConfigScreen {
         ConfigEntryBuilder entries = builder.entryBuilder();
 
         boolean first = true;
-        // Every category the own screen's tabs hold, in their order, then the families (0.9.228, spec M14; Xep: "If there
-        // are settings missing then yeah we should add all categories there too") - until then the six the file alone
+        // Every category the own screen's tabs hold, in their order, then the families - until then the six the file alone
         // held were left off here, as Forge's screen leaves them off in the 1.7.10 edition no longer.
         for (String name : ConfigLayout.otherScreenHeadings(config.getCategoryNames())) {
             ConfigFile.Category category = config.getCategory(name);
             if (category == null) continue;
-            // Each heading by the own screen's tab name (0.9.228; Xep, 2026-10-25, "Use the tab names").
+            // Each heading by the own screen's tab name.
             String key = ConfigLayout.headingKey(name);
             ConfigCategory shown = builder.getOrCreateCategory(
                 key == null ? new TextComponent(title(leaf(name))) : new TranslatableComponent(key));
@@ -153,13 +152,15 @@ public final class ConfigScreen {
     }
 
     /** One setting, as whichever kind of entry its own type asks for. */
-    private static me.shedaniel.clothconfig2.api.AbstractConfigListEntry<?> entry(ConfigEntryBuilder entries,
+    static me.shedaniel.clothconfig2.api.AbstractConfigListEntry<?> entry(ConfigEntryBuilder entries,
         String category, final ConfigFile.Setting setting) {
         Component name = named(setting);
         Component[] note = note(setting);
+        // A suggested setting shows the visit's value, and a save of it is the player's choice.
+        final String shown = heldShown(category, setting);
 
         if (setting.isList()) {
-            // A list of blocks or mobs draws what each line names (spec CF60): Cloth's list, with
+            // A list of blocks or mobs draws what each line names: Cloth's list, with
             // rows of this mod's own that leave room for the picture.
             ConfigLayout.Icons icons = ConfigLayout.iconsFor(category, setting.getName());
             if (icons != ConfigLayout.Icons.NONE) {
@@ -168,52 +169,57 @@ public final class ConfigScreen {
                 final List<String> defaults = Arrays.asList(setting.getDefaultList());
                 return new IconListEntry(
                     name,
-                    Arrays.asList(setting.getStringList()),
+                    heldList(shown, setting),
                     () -> hover,
-                    values -> setting.set(values.toArray(new String[values.size()])),
+                    values -> heldSave(category, setting, shown, heldJoin(values),
+                        () -> setting.set(values.toArray(new String[values.size()]))),
                     () -> defaults,
                     entries.getResetButtonKey(),
                     icons);
             }
-            return entries.startStrList(name, Arrays.asList(setting.getStringList()))
+            return entries.startStrList(name, heldList(shown, setting))
                 .setDefaultValue(Arrays.asList(setting.getDefaultList()))
                 .setTooltip(note)
-                .setSaveConsumer(values -> setting.set(values.toArray(new String[values.size()])))
+                .setSaveConsumer(values -> heldSave(category, setting, shown, heldJoin(values),
+                    () -> setting.set(values.toArray(new String[values.size()]))))
                 .setExpanded(false)
                 .build();
         }
 
         switch (setting.getType()) {
             case BOOLEAN:
-                // The restart note on every kind, not only the words (0.9.227, spec CF61): the one setting that
+                // The restart note on every kind, not only the words: the one setting that
                 // needs a restart, perSurfaceTextures, is a switch, and was shown as one that takes effect at once.
                 return needsRestart(
-                    entries.startBooleanToggle(name, setting.getBoolean())
+                    entries.startBooleanToggle(name, Boolean.parseBoolean(shown))
                         .setDefaultValue(Boolean.parseBoolean(setting.getDefault()))
                         .setTooltip(note)
-                        .setSaveConsumer(value -> setting.set(value.booleanValue())),
+                        .setSaveConsumer(value -> heldSave(category, setting, shown, String.valueOf(value),
+                            () -> setting.set(value.booleanValue()))),
                     setting)
                         .build();
             case INTEGER: {
-                // The two counted settings slide rather than type (spec CF59) - within Cloth, by its
+                // The two counted settings slide rather than type - within Cloth, by its
                 // own slider. A slider needs both ends, which both have.
                 if (ConfigLayout.slides(category, setting.getName()) && setting.isBounded()) {
                     int min = (int) setting.getMin();
                     int max = (int) setting.getMax();
                     return needsRestart(
                         entries
-                            .startIntSlider(name, clamp((int) number(setting.getString(), min), min, max), min, max)
+                            .startIntSlider(name, clamp((int) number(shown, min), min, max), min, max)
                             .setDefaultValue(clamp((int) number(setting.getDefault(), min), min, max))
                             .setTooltip(note)
-                            .setSaveConsumer(value -> setting.set(value.intValue())),
+                            .setSaveConsumer(value -> heldSave(category, setting, shown, String.valueOf(value),
+                        () -> setting.set(value.intValue()))),
                         setting)
                             .build();
                 }
                 me.shedaniel.clothconfig2.impl.builders.IntFieldBuilder made = entries
-                    .startIntField(name, (int) number(setting.getString(), 0D))
+                    .startIntField(name, (int) number(shown, 0D))
                     .setDefaultValue((int) number(setting.getDefault(), 0D))
                     .setTooltip(note)
-                    .setSaveConsumer(value -> setting.set(value.intValue()));
+                    .setSaveConsumer(value -> heldSave(category, setting, shown, String.valueOf(value),
+                        () -> setting.set(value.intValue())));
                 if (setting.isBounded()) {
                     made.setMin((int) setting.getMin())
                         .setMax((int) setting.getMax());
@@ -222,10 +228,11 @@ public final class ConfigScreen {
             }
             case DOUBLE: {
                 me.shedaniel.clothconfig2.impl.builders.DoubleFieldBuilder made = entries
-                    .startDoubleField(name, number(setting.getString(), 0D))
+                    .startDoubleField(name, number(shown, 0D))
                     .setDefaultValue(number(setting.getDefault(), 0D))
                     .setTooltip(note)
-                    .setSaveConsumer(value -> setting.set(String.valueOf(value)));
+                    .setSaveConsumer(value -> heldSave(category, setting, shown, String.valueOf(value),
+                        () -> setting.set(String.valueOf(value))));
                 if (setting.isBounded()) {
                     made.setMin(setting.getMin())
                         .setMax(setting.getMax());
@@ -235,7 +242,7 @@ public final class ConfigScreen {
             default: {
                 // A setting that names its own valid values gets a chooser, not a text box.
                 //
-                // Found by the unwired sweep on 2026-10-06: ConfigFile.Setting has carried
+                // Found by the unwired sweep: ConfigFile.Setting has carried
                 // getValidValues() in this edition since it was ported and nothing ever asked it, so
                 // every such setting - the wear patterns, the looks - was a free text field here and a
                 // constrained chooser in the other two. A player could type a pattern that does not
@@ -243,7 +250,7 @@ public final class ConfigScreen {
                 // do, not in how it looks.
                 String[] choices = setting.getValidValues();
                 if (choices != null && choices.length > 0) {
-                    String current = setting.getString();
+                    String current = shown;
                     boolean known = false;
                     for (String one : choices) {
                         if (one.equals(current)) known = true;
@@ -253,17 +260,22 @@ public final class ConfigScreen {
                     // leaves it behind.
                     return needsRestart(
                         entries.startSelector(name, known ? choices : with(choices, current), current)
+                            .setNameProvider(value -> {
+                                String key = SettingsKeys.option(category + "." + setting.getName(), value);
+                                String title = Translate.get(key);
+                                return new TextComponent(key.equals(title) ? value : title);
+                            })
                             .setDefaultValue(setting.getDefault())
                             .setTooltip(note)
-                            .setSaveConsumer(value -> setting.set(value)),
+                            .setSaveConsumer(value -> heldSave(category, setting, shown, value, () -> setting.set(value))),
                         setting)
                                 .build();
                 }
                 return needsRestart(
-                    entries.startStrField(name, setting.getString())
+                    entries.startStrField(name, shown)
                         .setDefaultValue(setting.getDefault())
                         .setTooltip(note)
-                        .setSaveConsumer(value -> setting.set(value)),
+                        .setSaveConsumer(value -> heldSave(category, setting, shown, value, () -> setting.set(value))),
                     setting)
                             .build();
             }
@@ -284,6 +296,46 @@ public final class ConfigScreen {
             ConfigFile.Setting setting) {
         made.requireRestart(setting.requiresMcRestart());
         return made;
+    }
+
+    /**
+     * What this screen shows for a setting: the visit's value where a server suggests it, so the player sees what is in
+     * use and can set it back to their own here; the file's own value everywhere else. A list as its items
+     * joined by a comma and a space, as a server's rule writes it.
+     */
+    private static String heldShown(String category, ConfigFile.Setting setting) {
+        String own = setting.isList() ? heldJoin(Arrays.asList(setting.getStringList())) : setting.getString();
+        return com.trmtgtnh.config.ClientSettingsHeld.shown(category, setting.getName(), own);
+    }
+
+    /** A list setting's items as shown: the file's own, or the visit's held value split at its commas. */
+    private static List<String> heldList(String shown, ConfigFile.Setting setting) {
+        List<String> own = Arrays.asList(setting.getStringList());
+        if (shown.equals(heldJoin(own))) return own;
+        List<String> items = new ArrayList<String>();
+        for (String part : shown.split(",")) {
+            String item = part.trim();
+            if (!item.isEmpty()) items.add(item);
+        }
+        return items;
+    }
+
+    /** A list's items joined by a comma and a space, as a server's rule writes a list. */
+    private static String heldJoin(List<String> values) {
+        StringBuilder out = new StringBuilder();
+        for (String value : values) {
+            if (out.length() > 0) out.append(", ");
+            out.append(value);
+        }
+        return out.toString();
+    }
+
+    /**
+     * One entry's save: a setting a server suggests takes a change from what was shown as the player's choice for the
+     * visit, their own value among them, and leaves the file; every other setting is written as ever.
+     */
+    static void heldSave(String category, ConfigFile.Setting setting, String shown, String value, Runnable write) {
+        if (!com.trmtgtnh.config.ClientSettingsHeld.screenSaved(category, setting.getName(), shown, value)) write.run();
     }
 
     /** The valid values with one more on the end, for a file that already holds something else. */
@@ -384,13 +436,13 @@ public final class ConfigScreen {
      * and a {@code /trmt reload} would - including the surface re-detection and the texture rebuild
      * it may ask for. The other edition goes through Forge's config-changed event to the same place.
      */
-    private static void saved() {
-        // Saved at once and reloaded where the world is (spec CF49): this fires on the client
+    static void saved() {
+        // Saved at once and reloaded where the world is: this fires on the client
         // thread, which in single player does not own the world, so the reload waits for the
         // integrated server's thread - and the save goes first, because that thread's next tick never
         // comes when a player goes from the pause menu straight to Save and Quit. It reloads what the
         // entries just wrote rather than the file, and on somebody else's server it is the path that
-        // tells the player, once a visit, that the server's numbers stood over their edit (spec CF38).
+        // tells the player, once a visit, that the server's numbers stood over their edit.
         com.trmtgtnh.config.ConfigReload.fromGuiDeferred();
     }
 

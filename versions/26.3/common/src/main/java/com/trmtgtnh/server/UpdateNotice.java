@@ -115,7 +115,7 @@ public final class UpdateNotice {
      * third loader would have got wrong in silence.
      */
     // Each mod by the id its own jar gives itself at this version. From 26.1.2 Cloth Config is optional on every jar
-    // (Xep's decision, 0.9.227: its screen where it is installed, this mod's own otherwise), so it is no longer a mod a
+    // (uses Cloth Config when present and the built-in screen otherwise), so it is no longer a mod a
     // player is told to update - the Forge and NeoForge jars require nothing, and REQUIRED_FORGE, which named Cloth alone,
     // went with it. Fabric API stays: the Fabric jar does not start without it. Asked as "fabric-api", the id its 26.x
     // builds give themselves and the only one: until 1.21.1 Fabric API also provided "fabric", which this table asked
@@ -183,8 +183,7 @@ public final class UpdateNotice {
         development = inDevelopment;
         required = requires;
         // The key names the game this jar was built for, held to the build by EditionKeysNameThisGameTest. The running
-        // game's key is asked first and this one behind it (0.9.228; Xep, 2026-10-20: the edition key from the running
-        // game), so a hotfix version a loader lets the jar run on - 26.1.3 for a 26.1.2 jar - is read by its own line
+        // game's key is asked first and this one behind it, so a hotfix version a loader lets the jar run on - 26.1.3 for a 26.1.2 jar - is read by its own line
         // once the file has one, and by the build's until then, never falling silent. Said when the two differ.
         String running = runningGame();
         if (running != null && !key.startsWith(running + "-")) {
@@ -281,8 +280,7 @@ public final class UpdateNotice {
     }
 
     /**
-     * The round every eight hours (0.9.221; Xep, 2026-10-09: "make the text post on a 8h schedule, so 3 times a day if
-     * the server stays running that long"): the version file is read again, and once it answers everyone online who
+     * The round every eight hours (every eight hours while the server remains open): the version file is read again, and once it answers everyone online who
      * can update and has not quieted it is told afresh. Server tick, once a second.
      */
     public static void serverTick() {
@@ -312,8 +310,7 @@ public final class UpdateNotice {
         String who = player.getUUID()
             .toString();
         if ("silence".equals(what) && build != null && UpdateCheck.trusted(build)) {
-            // Asked first, and done only from the confirmation's own link (Xep, 2026-10-09: "should have a confirm
-            // system").
+            // Asked first, and done only from the confirmation's own link.
             if (!confirmed) {
                 return ask(
                     Support.fill(translate("trmtgtnh.notice.askSilence"), ASK_SILENCE_FALLBACK, build),
@@ -461,8 +458,7 @@ public final class UpdateNotice {
     }
 
     /**
-     * The notice, as a few short lines (0.9.221; Xep, 2026-10-09: "make sure the update chat looks good to the user, is
-     * formatted well, and is digestible"): the headline with the mod's mark - the build to get, in gold, against the
+     * The notice, as a few short lines: the headline with the mod's mark - the build to get, in gold, against the
      * one running - then under it, one thing to a line, the critical fix if a build since was critical for this jar,
      * what the newest change to it does if the release said, and where to get it; then each required mod older than
      * this mod wants; and last the Discord, its link on a line of its own. Every line fits the chat's own width, 320 of
@@ -546,7 +542,7 @@ public final class UpdateNotice {
 
     /**
      * The headline, with the mod's mark: the build to get in gold, the one running in gray - or, for a build marked
-     * bad (Xep, 2026-10-08), the running build and that it has known issues, with the one to use on the line under it.
+     * bad, the running build and that it has known issues, with the one to use on the line under it.
      */
     static Component headline(String newer, String running, boolean bad) {
         MutableComponent root = (MutableComponent) Notices.line("", null, true);
@@ -593,7 +589,7 @@ public final class UpdateNotice {
     }
 
     /**
-     * The critical sentence (0.9.221; Xep, 2026-10-09): "It includes a critical fix (a crash) from 0.9.218." - the
+     * The critical sentence (0.9.221): "It includes a critical fix (a crash) from 0.9.218." - the
      * newest build is still the one named above, and this says why it matters more than usual. The reason is one
      * of {@link UpdateCheck#REASONS}, put into words by this jar's language file, never by the version file.
      */
@@ -632,7 +628,7 @@ public final class UpdateNotice {
         return Component.literal(name).setStyle(
             // applyFormat rather than withUnderlined, which both loaders keep on the client only: this line
             // is built by the server, and a dedicated one would have thrown NoSuchMethodError at the first
-            // operator it told. Found by tools/server_safe.py on 2026-10-07, before any server had told one.
+            // operator it told.
             Style.EMPTY.applyFormat(ChatFormatting.AQUA)
                 .applyFormat(ChatFormatting.UNDERLINE)
                 .withClickEvent(openUrl(address))

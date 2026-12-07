@@ -53,8 +53,7 @@ import com.trmtgtnh.surface.SurfaceShape;
  * reaches highest, so a block built of a slab and a rim reports the surface a foot lands on; every
  * other side from the first element that has one.
  *
- * <p>
- * Two things on that road were found on 2026-10-08, with Chisel's own jar open, and both are why every Chisel
+ * <p> Two things on that road were found in 0.9.221, with Chisel's own jar open, and both are why every Chisel
  * stone wore its family's stand-in until then while the log said all of them had been read. <strong>A Forge
  * blockstate ({@code "forge_marker": 1}) keeps its textures in its variants</strong>, and Forge applies them only
  * to the models it makes of each variant and keeps to itself; the models the weighted list names are the bases,
@@ -83,8 +82,8 @@ public final class ModelFaces {
 
     /**
      * Per block, per meta, the side its snowy variant draws - the picture a turf shows on its flanks with snow on top
-     * (0.9.222, spec SC20). The 1.7.10 edition asks the covered block for it through a view of the world; a mesher
-     * thread may not ask another mod's model, so it is read here, with the rest of the survey.
+     * (0.9.222). The 1.7.10 edition asks the covered block for it through a view of the world; a mesher thread may
+     * not ask another mod's model, so it is read here, with the rest of the survey.
      */
     private static volatile Map<Block, String[]> snowed = new IdentityHashMap<Block, String[]>();
 
@@ -520,7 +519,7 @@ public final class ModelFaces {
      * A model asked of the loader, or null where the loader could not read it, the block recorded as passed over.
      *
      * <p>
-     * A LinkageError is passed over here and only here (E2E, 2026-11-11): VintageFix's overwrite of
+     * A LinkageError is passed over here and only here (E2E): VintageFix's overwrite of
      * VariantLoader.loadModel throws a MissingVariantException through a constructor the game's own jar keeps protected,
      * so for a variant its blockstate does not name - Extra Utilities 2 ships none - the throw fails as
      * IllegalAccessError. VintageFix's own loading catches Throwable there; StellarCore's getModel and Forge's
@@ -551,11 +550,10 @@ public final class ModelFaces {
      * The models a weighted list of variants was made into, each with its blockstate's textures already applied, or
      * none.
      *
-     * <p>
-     * Forge's {@code ModelLoader.WeightedRandomModel} makes one model per variant as it loads - the base model put
-     * through the variant's own {@code process}, which for a Forge blockstate is where its {@code "textures"} are
+     * <p> Forge's {@code ModelLoader.WeightedRandomModel} makes one model per variant as it loads - the base model
+     * put through the variant's own {@code process}, which for a Forge blockstate is where its {@code "textures"} are
      * applied - and keeps them in a private list with no getter, naming only the bases among its dependencies. Those
-     * bases are what this read before 2026-10-08, and a base names {@code #top} and {@code #all} and nothing they
+     * bases are what this read before 0.9.221, and a base names {@code #top} and {@code #all} and nothing they
      * resolve to. The list is found by its type, a {@code List<IModel>}, rather than by its name: the class has three
      * lists, and the other two hold the variants and their locations. Forge's own classes are not renamed in a
      * released game, so either would hold; the type says why it is the one.

@@ -168,7 +168,8 @@ public final class Edits {
 
     /**
      * The values the screen opened with taken as the defaults, for a photograph of "Changed only": what is left is what
-     * the photograph itself edited, not what the rig's development settings happen to hold (0.9.229, D3). It reaches no
+     * the photograph itself edited, not what the test setup's development settings happen to hold (0.9.229). It reaches
+     * no
      * file; a screen in a game never asks it.
      */
     public void restAtOpening() {

@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "_": [
+    "Natural slabs and stairs take their surface family, and worked variants stay unworn."
+  ],
+  "entries": [
+    { "blocks": ["thaumicbases:genericSlab:2", "thaumicbases:genericSlab:10", "thaumicbases:genericSlab:3", "thaumicbases:genericSlab:11", "thaumicbases:genericSlab_full:2", "thaumicbases:genericSlab_full:10", "thaumicbases:genericSlab_full:3", "thaumicbases:genericSlab_full:11"], "family": "cobble" }
+  ]
+}

@@ -44,8 +44,7 @@ import com.trmtgtnh.network.TrmtNetwork;
 import com.trmtgtnh.surface.SurfaceFamily;
 
 /**
- * The mod's own settings screen (0.9.228; Xep, 2026-10-21: "I just don't want this to be a downgrade from forge's mod
- * options / Cloth. It should feel like an upgrade"), drawn to docs/goals/0.9.228-settings-spec.md, Part 1.
+ * The mod's own settings screen (0.9.228), drawn to, Part 1.
  *
  * <p>
  * What it shows and does is decided in {@link SettingsModel}, which a test can ask; this draws it with this edition's
@@ -111,20 +110,20 @@ public class WornPathScreen extends GuiScreen implements GuiYesNoCallback {
     /**
      * The Advanced fold's photograph (settings-advanced): its row scrolled to the top of the panel. Since the Faithful
      * row
-     * came before it on the Presets tab (0.9.229 W5), the fold sat below the frame and the photograph showed none of
+     * came before it on the Presets tab (0.9.229), the fold sat below the frame and the photograph showed none of
      * it.
      */
     private boolean advancedShown;
 
     /**
-     * The Advanced fold's third photograph (settings-advanced-3; 0.9.229 W4, the design's Q5 a): its last row at the
+     * The Advanced fold's third photograph (settings-advanced-3; 0.9.229, the design's Q5 a): its last row at the
      * bottom of the panel, at the smallest GUI scale, where sculk's rows take a vanilla game's fold from 1.19 past one
      * frame, as flesh's and taint's do a pack's that holds them. With settings-advanced-2, which shows its top, the two
      * frames hold the whole fold.
      */
     private boolean advancedEnd;
 
-    /** Whether Faithful Mode's fold is open under its row (0.9.229 W5, spec 2.7). */
+    /** Whether Faithful Mode's fold is open under its row (0.9.229). */
     private static boolean faithfulOpen;
 
     private final GuiScreen parent;
@@ -249,13 +248,14 @@ public class WornPathScreen extends GuiScreen implements GuiYesNoCallback {
     // ------------------------------------------------------------------
 
     /**
-     * The screen as the rig photographs it: opened on a tab, or a Surfaces page ({@code families.grass}), and where
+     * The screen as the test setup photographs it: opened on a tab, or a Surfaces page ({@code families.grass}), and
+     * where
      * {@code hoverOf} names one of its settings, with that setting's hover shown as if the pointer rested on its name.
      * Null where there is no such tab or page.
      */
     public static WornPathScreen forPhotograph(GuiScreen parent, String heading, String hoverOf) {
         // Each photograph from a closed screen: what the session keeps open or scrolled for a player (spec M1.6) left
-        // the folds of one photograph open in every one after it (0.9.229, D3).
+        // the folds of one photograph open in every one after it (0.9.229).
         OPEN_LISTS.clear();
         SCROLLS.clear();
         advancedOpen = false;
@@ -284,7 +284,9 @@ public class WornPathScreen extends GuiScreen implements GuiYesNoCallback {
         return false;
     }
 
-    /** A list setting's own page, as the rig photographs it: the list {@code name} of {@code heading}, or null. */
+    /**
+     * A list setting's own page, as the test setup photographs it: the list {@code name} of {@code heading}, or null.
+     */
     public static WornPathListScreen listForPhotograph(GuiScreen parent, String heading, String name) {
         return listForPhotograph(parent, heading, name, null);
     }
@@ -352,7 +354,7 @@ public class WornPathScreen extends GuiScreen implements GuiYesNoCallback {
 
     /**
      * The pointer resting on a Surfaces sub-tab, its hover up over the sub-tabs beside it (0.9.229,
-     * settings-surfaces-hover; Xep, from GT New Horizons: the sub-tabs' blocks stood on a family's hover). The rig
+     * settings-surfaces-hover). The test setup
      * draws a screen with the pointer far off it, so the photograph says where it rests. Null where the open tab has
      * no such sub-tab.
      */
@@ -377,7 +379,7 @@ public class WornPathScreen extends GuiScreen implements GuiYesNoCallback {
 
     public WornPathScreen withChangedOnly() {
         changedOnly = true;
-        // The photograph's own edit and nothing the rig's development settings hold (spec Part 4, settings-changed).
+        // The photograph's own edit and nothing the test setup's development settings hold (settings-changed).
         model.edits()
             .restAtOpening();
         return this;
@@ -588,7 +590,7 @@ public class WornPathScreen extends GuiScreen implements GuiYesNoCallback {
                         .size())
                     * 10 + 8;
             case REMEMBERED:
-                // A family's rows only for a family this pack holds a block of (0.9.229, W4 T17).
+                // A family's rows only for a family this pack holds a block of (0.9.229).
                 if (remembered == null) remembered = new RememberedRows(
                     model.edits(),
                     left + 12,
@@ -725,8 +727,7 @@ public class WornPathScreen extends GuiScreen implements GuiYesNoCallback {
         drawPanel(mouseX, mouseY);
         drawFooter(mouseX, mouseY);
         ChooserButton open = drawnChooser();
-        // An open dropdown or the screen's own hover over the sub-tabs' blocks and the rows' pictures (0.9.229; Xep,
-        // from GT New Horizons: the sub-tabs' blocks stood on a family's hover - see SettingsCanvas.overPictures).
+        // An open dropdown or the screen's own hover over the sub-tabs' blocks and the rows' pictures (0.9.229).
         canvas.overPictures();
         if (open != null) open.drawDropdown(canvas, mouseX, mouseY, frame.rows, new Rect(0, 0, width, height));
         else drawHover(mouseX, mouseY);
@@ -1024,7 +1025,7 @@ public class WornPathScreen extends GuiScreen implements GuiYesNoCallback {
     }
 
     /**
-     * "Use your TRMT settings" (0.9.229 W5 T9, spec 2.8), drawn as a preset's row: its title, its line - the chosen
+     * "Use your TRMT settings" (0.9.229), drawn as a preset's row: its title, its line - the chosen
      * rung's, or the refusal of a file that cannot be read - and its chooser, whose dropdown's detail panel lists what
      * a rung changes and what could not be matched.
      */
@@ -1401,8 +1402,7 @@ public class WornPathScreen extends GuiScreen implements GuiYesNoCallback {
 
     private List<SettingsModel.Line> hoverOf(Object what) {
         if (what == null) return null;
-        // With Shift held, the whole description (0.9.228; Xep, from GT New Horizons: "Hold Shift for the whole
-        // description" showed on every hover and Shift changed nothing - this asked for the short hover always).
+        // With Shift held, the whole description (0.9.228).
         if (what instanceof SettingsModel.Setting) return model.hover((SettingsModel.Setting) what, shiftDown());
         if (what instanceof Control) return model.hover(((Control) what).setting, shiftDown());
         String said = (String) what;
@@ -1747,7 +1747,7 @@ public class WornPathScreen extends GuiScreen implements GuiYesNoCallback {
 
     /**
      * Save: every edit written into the settings, then the save and reload Forge's screen reaches through its
-     * config-changed event (spec CF49), then back - by the restart screen where a change waits for a restart or a
+     * config-changed event, then back - by the restart screen where a change waits for a restart or a
      * resource reload (M13.3).
      */
     private void save() {

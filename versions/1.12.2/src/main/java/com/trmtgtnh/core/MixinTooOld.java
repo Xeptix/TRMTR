@@ -9,8 +9,7 @@ import net.minecraftforge.fml.common.ModMetadata;
 import com.google.common.eventbus.EventBus;
 
 /**
- * Stops a game whose Mixin is older than this mod's mixins apply under, and says why (G17, Codex's review of R5,
- * 2026-11-11).
+ * Stops a game whose Mixin is older than this mod's mixins apply under, and says why.
  *
  * <p>
  * A pack whose first Mixin on the class path is of the 0.7 line - a mod carrying its own copy, loading ahead of every

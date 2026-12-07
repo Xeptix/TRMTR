@@ -12,8 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import com.trmtgtnh.block.GhostInherit;
 
 /**
- * A mushroom in the dark may stand on a worn square wherever it could stand on the covered block (0.9.222, spec
- * GF15).
+ * A mushroom in the dark may stand on a worn square wherever it could stand on the covered block.
  *
  * <p>
  * A mushroom has its own {@code canSurvive} rather than a bush's, and it asks the same question a bush does once the

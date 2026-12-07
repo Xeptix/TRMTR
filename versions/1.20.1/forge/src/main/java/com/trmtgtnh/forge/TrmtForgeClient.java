@@ -40,13 +40,13 @@ public final class TrmtForgeClient {
     private static boolean left;
 
     /**
-     * The client logged in to a server, as the game handles its login - a proxy moving it to another server included,
-     * which reaches no tick without a world: the last server's protocol is forgotten before this one's rules name its
-     * own (review R30, 0.9.229, TrmtNetwork.joinedServer).
+     * The client logged in to a server, as the game handles its login - a proxy moving it to another server
+     * included, which reaches no tick without a world: the last server's protocol is forgotten before this one's
+     * rules name its own.
      */
     @SubscribeEvent
     public static void joined(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn event) {
-        com.trmtgtnh.network.TrmtNetwork.joinedServer();
+        com.trmtgtnh.client.ClientSide.joinedServer();
     }
 
     private TrmtForgeClient() {}
@@ -57,7 +57,7 @@ public final class TrmtForgeClient {
 
         Minecraft client = Minecraft.getInstance();
         if (client.level == null || client.player == null) {
-            if (left) {
+            if (left || ClientSide.visitAborted(client.getConnection() != null)) {
                 left = false;
                 ClientSide.leaveWorld();
             }
@@ -93,7 +93,7 @@ public final class TrmtForgeClient {
         com.trmtgtnh.client.gui.ConfigScreens.afterInit(event.getScreen(), event.getListenersList(), event::addListener);
     }
 
-    /** A chunk arriving in the client's world, which Forge announces once its blocks are in (spec PT18). */
+    /** A chunk arriving in the client's world, which Forge announces once its blocks are in. */
     @SubscribeEvent
     public static void chunkLoaded(net.minecraftforge.event.level.ChunkEvent.Load event) {
         if (event.getLevel() == null || !event.getLevel()

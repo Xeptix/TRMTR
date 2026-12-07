@@ -14,8 +14,7 @@ import com.trmtgtnh.block.BlockGhost;
 import com.trmtgtnh.block.GhostInherit;
 
 /**
- * A worn square hands NeoForge's {@code canSustainPlant} to the block it covers (0.9.228, GF15; Xep: "Pass the question
- * on") - the 1.7.10 edition's {@code GhostLogic.sustainsPlant}, which asks the covered block with its own metadata,
+ * A worn square hands NeoForge's {@code canSustainPlant} to the block it covers (0.9.228) - the 1.7.10 edition's {@code GhostLogic.sustainsPlant}, which asks the covered block with its own metadata,
  * because the game asks a soil by identity and a ghost is never the grass it is drawn as.
  *
  * <p>

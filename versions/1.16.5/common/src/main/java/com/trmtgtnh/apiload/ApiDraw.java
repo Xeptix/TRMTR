@@ -13,8 +13,7 @@ import com.trmtgtnh.data.Selector;
 import com.trmtgtnh.surface.SurfaceRegistry;
 
 /**
- * The render hook in 1.16.5 (W3 T8; api/API.md, "Drawing a hooked block"; carried from the 1.12.2 tree's class of the
- * same name in T17): a worn ghost standing in for a block a plugin registered a {@code WearRenderer} for is handed to
+ * The render hook in 1.16.5: a worn ghost standing in for a block a plugin registered a {@code WearRenderer} for is handed to
  * it, and what it asks for is built as quads in place of TRMTR's own.
  *
  * <p>
@@ -28,8 +27,8 @@ import com.trmtgtnh.surface.SurfaceRegistry;
  * <strong>Nothing of the hook's is drawn until it returns true.</strong> Its boxes and quads are kept and built after,
  * into lists of this draw's own, so a hook that throws or declines leaves nothing behind and the ghost is drawn as
  * TRMTR draws it. What a hook adds to {@link #nativeContext()} (the list of quads being built) is in a list of this
- * draw's own as well, and goes with the rest. Every picture is read before a quad is built (Codex review R21); a face
- * or a quad with no picture hands the whole block back rather than leave a hole (Codex review R22). The 1.7.10
+ * draw's own as well, and goes with the rest. Every picture is read before a quad is built; a face
+ * or a quad with no picture hands the whole block back rather than leave a hole. The 1.7.10
  * edition's tessellator mark and its "stuck" draw have no counterpart here, as in 1.12.2: nothing is written anywhere
  * until the lists are handed to the renderer whole.
  *
@@ -39,7 +38,7 @@ import com.trmtgtnh.surface.SurfaceRegistry;
  * ground goes down.
  *
  * <p>
- * <strong>Light (0.9.229; found by the rig, 2026-11-06).</strong> 1.7.10 draws a hooked block with smooth lighting off,
+ * <strong>Light (0.9.229; found by the test setup).</strong> 1.7.10 draws a hooked block with smooth lighting off,
  * its outer faces lit by the cell each looks into and everything else - a cut's walls and floors, a hook's own quads -
  * by the cell above, what {@link #light()} reports. A model's quad cannot be handed its light: the game takes it from
  * the cell the quad points into or from its own, both solid under a cut, so walls drew near black. Two things carry the
@@ -197,7 +196,7 @@ public final class ApiDraw implements WearDraw {
                     + WearCuts.MOST_BOXES
                     + " boxes in one draw; the rest were not cut - report this to that mod");
         }
-        // Codex review R21: a failure building what the hook asked for hands the block back to the model whole. Every
+        // A failure building what the hook asked for hands the block back to the model whole. Every
         // picture is read before a quad is built, and nothing built reaches the renderer unless all of it was.
         try {
             return draw.build();
@@ -218,7 +217,7 @@ public final class ApiDraw implements WearDraw {
         float floor = painter.floor();
         float height = painter.height();
         List<WearCuts.Face> faces = cuts.faces();
-        // Every picture first (Codex review R21, R22): a face with none hands the whole block back, before a quad.
+        // Every picture first: a face with none hands the whole block back, before a quad.
         Object[] sprites = new Object[faces.size()];
         Object[] overlays = new Object[faces.size()];
         for (int i = 0; i < faces.size(); i++) {
@@ -226,7 +225,7 @@ public final class ApiDraw implements WearDraw {
             sprites[i] = face.outer ? painter.outer(face.face)
                 : face.stage > 0 ? painter.atStage(face.face, face.stage) : ownSprite(face.face);
             if (sprites[i] == null) throw new IllegalStateException("no picture for face " + face.face);
-            // A grass side keeps its tinted fringe over it (Codex review R21), as the ghost's own model and the
+            // A grass side keeps its tinted fringe over it, as the ghost's own model and the
             // covered block's own draw one: thinned as the ground's wear, or as the cut's stage, thins it.
             if (face.face >= WearCuts.NORTH) {
                 overlays[i] = face.outer ? painter.outerOverlay(face.face)

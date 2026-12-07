@@ -19,13 +19,11 @@ import com.trmtgtnh.util.OldNames;
 
 /**
  * What this mod's own settings screen shows and how, decided without the screen: which tabs, in which order, which
- * settings slide, what kind of editor each setting gets, and what each list's lines name (0.9.228; spec M1, M7, M16,
- * S2, S7 and survey 2.2).
+ * settings slide, what kind of editor each setting gets, and what each list's lines name.
  *
  * <p>
- * The tabs begin with the headings Forge's screen here names ({@link #HEADINGS}, spec CF58), in the same order, so the
- * two screens agree where they overlap; then the six categories the file alone held until 0.9.228 (Xep: they "become
- * tabs"), and the sixteen families are not tabs of their own but sub-tabs under Surfaces. The 1.7.10 edition and the
+ * The tabs begin with the headings Forge's screen here names ({@link #HEADINGS}), in the same order, so the
+ * two screens agree where they overlap; then the six categories the file alone held until 0.9.228, and the sixteen families are not tabs of their own but sub-tabs under Surfaces. The 1.7.10 edition and the
  * others carry a class of this name with the same answers; this one reads the mod's own {@link ConfigFile}, and also
  * says what a block or mob line of Cloth Config's screen stands for, which is this edition's other screen.
  */
@@ -55,7 +53,7 @@ public final class ConfigLayout {
             TrmtConfig.CATEGORY_WEATHER));
 
     /**
-     * The six categories only the file held until 0.9.228, which became tabs then (spec S2), after Forge's headings.
+     * The six categories only the file held until 0.9.228, which became tabs then, after Forge's headings.
      */
     static final List<String> FILE_ONLY = Collections.unmodifiableList(
         Arrays.asList(
@@ -66,9 +64,9 @@ public final class ConfigLayout {
             TrmtConfig.CATEGORY_INTEGRATION,
             TrmtConfig.CATEGORY_SPAWN_ITEMS));
 
-    /** Every tab the own screen can show, in its order (spec M1.1): Forge's headings, then the six. */
+    /** Every tab the own screen can show, in its order: Forge's headings, then the six. */
     /**
-     * The language key a heading reads on Cloth's screen (0.9.228; Xep, 2026-10-25, "Use the tab names"): the own
+     * The language key a heading reads on Cloth's screen: the own
      * screen's word for that tab, or for a family its sub-tab's ({@code SettingsModel.tabLabel} and {@code pageLabel});
      * null for a category neither screen shows, which keeps its own name.
      */
@@ -78,10 +76,20 @@ public final class ConfigLayout {
             String family = category.substring(families.length());
             return SurfaceFamily.byKey(family) == null ? null : SettingsKeys.OWN + "family." + family;
         }
+        // Faithful Mode's heading, named as its switch is, and each of its surfaces as that family's tab.
+        if (com.trmtgtnh.config.FaithfulProfile.CATEGORY.equals(category)) return FAITHFUL_HEADING_KEY;
+        String faithful = com.trmtgtnh.config.FaithfulProfile.CATEGORY + ConfigFile.CATEGORY_SPLITTER;
+        if (category.startsWith(faithful)) {
+            String family = category.substring(faithful.length());
+            return SurfaceFamily.byKey(family) == null ? null : SettingsKeys.OWN + "family." + family;
+        }
         return TABS.contains(category) ? SettingsKeys.OWN + "tab." + category : null;
     }
 
     static final List<String> TABS;
+
+    /** The word the other screen reads on Faithful Mode's heading: the switch's own name, "Faithful Mode". */
+    static final String FAITHFUL_HEADING_KEY = "trmtgtnh.setting.presets.faithful";
 
     static {
         List<String> tabs = new ArrayList<String>(HEADINGS);
@@ -95,7 +103,7 @@ public final class ConfigLayout {
     }
 
     /**
-     * The tabs to show, of those the file holds, in the screen's order (spec M1.1). Surfaces is shown where the file
+     * The tabs to show, of those the file holds, in the screen's order. Surfaces is shown where the file
      * holds it or any family, since the families are its sub-tabs.
      */
     public static List<String> tabs(Collection<String> inFile) {
@@ -109,7 +117,7 @@ public final class ConfigLayout {
     }
 
     /**
-     * Surfaces' sub-tabs, as the categories they open (spec M1.2): {@code surfaces} itself ("All surfaces"), then each
+     * Surfaces' sub-tabs, as the categories they open: {@code surfaces} itself ("All surfaces"), then each
      * family's heading in the enum's order. A family the file does not hold has none.
      */
     public static List<String> subTabs(Collection<String> inFile) {
@@ -124,7 +132,7 @@ public final class ConfigLayout {
 
     /**
      * The headings Forge's screen shows, of those the file holds, in its order: {@link #HEADINGS}, then each family's
-     * heading in the enum's order (spec CF58). Kept for Forge's screen and its test; the own screen asks
+     * heading in the enum's order. Kept for Forge's screen and its test; the own screen asks
      * {@link #tabs}.
      */
     public static List<String> headings(Collection<String> inFile) {
@@ -141,15 +149,19 @@ public final class ConfigLayout {
 
     /**
      * The headings Cloth Config's screen shows, of those the file holds, in its order: every tab of the own screen
-     * ({@link #TABS}), the six the file alone held included, then each family's heading in the enum's order (0.9.228;
-     * Xep, answering the specification's open question 3 of Forge's screen in the older editions: "If there are
-     * settings missing then yeah we should add all categories there too"), so the other screen holds every setting the
+     * ({@link #TABS}), the six the file alone held included, then each family's heading in the enum's order, so the other screen holds every setting the
      * own one does, as Forge's does in the 1.7.10 edition.
      */
     public static List<String> otherScreenHeadings(Collection<String> inFile) {
         List<String> shown = new ArrayList<String>();
         for (String heading : TABS) {
             if (inFile.contains(heading)) shown.add(heading);
+            // Faithful Mode's numbers straight after its switch: the own screen folds them into the
+            // presets tab, so the other screen, which has no folds, gives them their own heading beside it, its
+            // surfaces as its folders - the 1.7.10 edition's Forge screen, heading for heading.
+            if (Presets.CATEGORY.equals(heading) && inFile.contains(com.trmtgtnh.config.FaithfulProfile.CATEGORY)) {
+                shown.add(com.trmtgtnh.config.FaithfulProfile.CATEGORY);
+            }
         }
         for (SurfaceFamily family : SurfaceFamily.values()) {
             String heading = familyCategory(family);
@@ -159,7 +171,7 @@ public final class ConfigLayout {
     }
 
     /**
-     * Whether a number is drawn as a slider, by the shared rule (spec M7.1): a whole number of span at most 100, a
+     * Whether a number is drawn as a slider, by the shared rule: a whole number of span at most 100, a
      * decimal from 0 to at most 1, both bounded - and {@code client.wearGradations} and {@code client.wearRotations}
      * always.
      */
@@ -167,7 +179,7 @@ public final class ConfigLayout {
         return SliderRule.slides(kind, min, max, category, key);
     }
 
-    /** The two counted settings Forge's screen slides (spec CF59); every other slider is the own screen's alone. */
+    /** The two counted settings Forge's screen slides; every other slider is the own screen's alone. */
     public static boolean slides(String category, String key) {
         return TrmtConfig.CATEGORY_CLIENT.equals(category)
             && ("wearGradations".equals(key) || "wearRotations".equals(key));
@@ -223,30 +235,30 @@ public final class ConfigLayout {
         return out;
     }
 
-    /** The kind of editor a setting is given (spec 1.8 and M16.1). */
+    /** The kind of editor a setting is given (and). */
     public enum Editor {
         /** On and Off. */
         SWITCH,
-        /** A dropdown of its values (M23). */
+        /** A dropdown of its values. */
         CHOOSER,
-        /** A slider and its typed field (M7). */
+        /** A slider and its typed field. */
         SLIDER,
-        /** A typed number, stepped by Up, Down and the wheel (M6). */
+        /** A typed number, stepped by Up, Down and the wheel. */
         NUMBER,
-        /** A swatch opening the color picker (M10, M17). */
+        /** A swatch opening the color picker. */
         COLOR,
-        /** A list: in place when short, on its own page when long (S1). */
+        /** A list: in place when short, on its own page when long. */
         LIST,
-        /** Free words. Never a value holding structured text (M16.1). */
+        /** Free words. Never a value holding structured text. */
         TEXT,
-        /** The presets' memory, shown only under the Advanced fold as rows of its own (M16.2). */
+        /** The presets' memory, shown only under the Advanced fold as rows of its own. */
         REMEMBERED
     }
 
-    /** Where the presets keep what Custom brings back (spec M16.2). */
+    /** Where the presets keep what Custom brings back. */
     static final String REMEMBERED = Presets.CATEGORY + ConfigFile.CATEGORY_SPLITTER + "remembered";
 
-    /** The one color setting (spec M10). */
+    /** The one color setting. */
     static final String COLOR_CATEGORY = TrmtConfig.CATEGORY_CLIENT;
 
     static final String COLOR_KEY = "desirePathColor";
@@ -261,7 +273,7 @@ public final class ConfigLayout {
                 return 'I';
             case DOUBLE:
                 // This edition's file holds every float as a double ({@code ConfigFile.getFloat} writes 'D'), so the
-                // float's own decimal comes from the list the reads fill (spec M20.3), not from how the file holds it.
+                // float's own decimal comes from the list the reads fill, not from how the file holds it.
                 return TrmtConfig.isFloat(category, key) ? 'F' : 'D';
             default:
                 return 0;
@@ -281,7 +293,7 @@ public final class ConfigLayout {
         return setting == null || !setting.isBounded() ? null : ConfigWords.number(setting.getMax());
     }
 
-    /** The editor a setting is given (spec 1.8): every setting has exactly one, decided here. */
+    /** The editor a setting is given: every setting has exactly one, decided here. */
     public static Editor editorFor(String category, String key, ConfigFile.Setting setting) {
         if (category != null && (category.equals(REMEMBERED) || category.startsWith(REMEMBERED + "."))) {
             return Editor.REMEMBERED;
@@ -300,7 +312,7 @@ public final class ConfigLayout {
     }
 
     /**
-     * Whether a value is structured text no player should type whole (spec M16.1): {@code ;}, {@code =}, two commas.
+     * Whether a value is structured text no player should type whole: {@code;}, {@code =}, two commas.
      */
     static boolean structured(String value) {
         if (value == null) return false;
@@ -309,7 +321,7 @@ public final class ConfigLayout {
         return value.indexOf(';') >= 0 || value.indexOf('=') >= 0 || commas > 1;
     }
 
-    /** What a list draws beside each of its lines, as the list page draws it today (spec CF60). */
+    /** What a list draws beside each of its lines, as the list page draws it today. */
     public enum Icons {
         NONE,
         BLOCK,
@@ -317,9 +329,10 @@ public final class ConfigLayout {
     }
 
     /**
-     * Which lists carry a picture on today's list page: {@code surfaces.exclude} and each family's {@code blocks},
-     * {@code resistantBlocks} and {@code repairBlocks} a block's icon, {@code multipliers.mobs} a spawn egg (spec
-     * CF60). The picture rows of 0.9.228 ask {@link #listKind} instead.
+     * Which lists carry a picture on today's list page: {@code surfaces.exclude}, each family's {@code blocks},
+     * {@code resistantBlocks} and {@code repairBlocks}, and Faithful Mode's {@code faithful.vegetation} list of the
+     * plants it tramples a block's icon, {@code multipliers.mobs} a spawn egg (1.7.10's
+     * {@code TrmtConfigGui.showIconsOnBlockLists}). The picture rows of 0.9.228 ask {@link #listKind} instead.
      */
     public static Icons iconsFor(String category, String key) {
         if (category == null || key == null) return Icons.NONE;
@@ -329,6 +342,9 @@ public final class ConfigLayout {
             && ("blocks".equals(key) || "resistantBlocks".equals(key) || "repairBlocks".equals(key))) {
             return Icons.BLOCK;
         }
+        // The plants Faithful Mode tramples, drawn as blocks as 1.7.10's and 1.12.2's config screens draw them.
+        String plants = com.trmtgtnh.config.FaithfulProfile.CATEGORY + ConfigFile.CATEGORY_SPLITTER + "vegetation";
+        if (plants.equals(category) && "blocks".equals(key)) return Icons.BLOCK;
         return Icons.NONE;
     }
 
@@ -366,7 +382,7 @@ public final class ConfigLayout {
             return ListLine.Kind.ITEM_OR_FLUID;
         }
         if (TrmtConfig.CATEGORY_LIGHT.equals(category) && "materials".equals(key)) return ListLine.Kind.ITEM;
-        // The plants Faithful Mode tramples, as this edition names them: block and metadata (0.9.229 W5).
+        // The plants Faithful Mode tramples, as this edition names them: block and metadata.
         if ("faithful.vegetation".equals(category) && "blocks".equals(key)) return ListLine.Kind.BLOCK;
         if (TrmtConfig.CATEGORY_WARD.equals(category)
             && ("hostileMaterials".equals(key) || "passiveMaterials".equals(key))) {
@@ -379,7 +395,7 @@ public final class ConfigLayout {
         return ListLine.Kind.TEXT;
     }
 
-    /** The lists "tried in the order written", whose lines can be moved (spec S7). */
+    /** The lists "tried in the order written", whose lines can be moved. */
     public static boolean ordered(String category, String key) {
         if (category == null || key == null) return false;
         if (category.startsWith(TrmtConfig.CATEGORY_FAMILIES + ConfigFile.CATEGORY_SPLITTER)) {
@@ -480,8 +496,7 @@ public final class ConfigLayout {
     }
 
     /**
-     * A mob row's picture, in Xep's order (2026-10-20: "We should always try to show the mob itself, and falllback to
-     * spawn egg where possible, and perhaps we make a generic spawn egg icon or something as the final fallback"): the
+     * A mob row's picture: the
      * mob itself, drawn small, where it can be drawn; else its spawn egg; else this mod's own generic egg. A name no mob
      * answers to gets none, so a known mob without an egg still looks different from a name that is wrong.
      */

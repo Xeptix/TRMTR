@@ -65,7 +65,7 @@ public final class FaceRules {
      *
      * <p>
      * The underside was left out until 0.9.223 and nothing showed it until a pack held two lawns with one top on two
-     * earths. Xep, 2026-10-10: worn vanilla grass sank into an earth far darker than modded lawns', in GT New Horizons
+     * earths. worn vanilla grass sank into an earth far darker than modded lawns', in GT New Horizons
      * and back to 0.9.216. Biomes O' Plenty's loamy grass draws vanilla's grass_top and sorts before minecraft:grass,
      * so
      * it made the shared set from its own underside, dirt_loamy, and vanilla grass wore into that.
@@ -129,7 +129,7 @@ public final class FaceRules {
             case ICE:
                 return "ice";
             case FLESH:
-                // No vanilla flesh: soul sand is the Nether floor it is all but a twin of (0.9.229, W4 T17).
+                // No vanilla flesh: soul sand is the Nether floor it is all but a twin of (0.9.229).
                 return "soul_sand";
             case TAINT:
                 // No vanilla taint: mycelium's top is the purple living crust nearest a crust of it.
@@ -137,7 +137,7 @@ public final class FaceRules {
             case SCULK:
                 // Vanilla's own from 1.19, and Et Futurum Requiem's in the 1.7.10 edition, under the same name. Where
                 // no file of that name can be read, its second choice is obsidian (secondChoice), so this one table
-                // stays the same bytes in every edition (0.9.229, W4).
+                // stays the same bytes in every edition (0.9.229).
                 return "sculk";
             case CLOUD:
                 // No vanilla cloud: white wool is fluffy cloud's twin in all a ghost reports, as soft to dig, as
@@ -151,8 +151,8 @@ public final class FaceRules {
     /**
      * The vanilla texture a family's fallback set reads for one appearance and side: what the sprite is made of
      * ({@link #madeOf}, {@link #vanillaName}), except sculk worn into stone, which is the deepslate the deep dark's
-     * sculk is spread over, {@code deepslate_top} on top and {@code deepslate} on the sides (0.9.229, W4; Xep,
-     * 2026-11-11, "Yes, by default"). Without it sculk worn into stone would show vanilla's smooth stone, which is not
+     * sculk is spread over, {@code deepslate_top} on top and {@code deepslate} on the sides (0.9.229). Without it sculk
+     * worn into stone would show vanilla's smooth stone, which is not
      * the deep dark's rock. Where no deepslate file can be read, {@link #secondChoice} is stone's own.
      *
      * <p>
@@ -182,7 +182,7 @@ public final class FaceRules {
     /**
      * What a lawn shows on a face its own picture says is its top: {@code grass_side} on a flank, {@code dirt}
      * underneath,
-     * or null where the face is the block's own to draw (0.9.229, W6 S2).
+     * or null where the face is the block's own to draw (0.9.229 S2).
      *
      * <p>
      * A lawn is a block that draws vanilla's grass top, and everything downstream takes it at its word: its flank is
@@ -240,8 +240,7 @@ public final class FaceRules {
      *
      * <p>
      * A lawn whose underside is in its top's own colors and has a color of its own - Et Futurum's nether wart block and
-     * target, GalaxySpace's Barnarda C dirt - keeps its own earth, sunk and unsunk: Xep, 2026-10-10, "Before they were
-     * wearing as their own block, which is what I want, it's just the top layer wasn't really showing any wear." Its
+     * target, GalaxySpace's Barnarda C dirt - keeps its own earth, sunk and unsunk: Its
      * first run is given its own earth worn to {@link #EARTH_HEAD} instead; see {@link #earthHead}.
      */
     public static boolean standsInForEarth(boolean lawnCover, boolean revealsEarth, boolean cover,
@@ -282,7 +281,7 @@ public final class FaceRules {
 
     /**
      * How much of an underside has to be drawn in colors its top uses before it is no earth of its own. Measured on
-     * 2026-10-10 against the blocks themselves: the four with no visible first run came to 1.00 (the target's side
+     * against the blocks themselves: the four with no visible first run came to 1.00 (the target's side
      * against its top included), and every lawn on earth of its own measured - vanilla grass, mycelium and podzol on
      * dirt, Botania's dry grass, Biomes O' Plenty's lawns, GalaxySpace's Barnarda C grass on its own purple dirt - to
      * 0.02 or less. Exact colors, so an earth merely near its lawn's colors is never taken for none.

@@ -86,8 +86,8 @@ public abstract class MixinGhostShadeVanilla {
     private int[] vertexBrightness;
 
     /**
-     * A sunk top lit by its height, as Forge's light pipeline lights it (0.9.223; Xep, 2026-10-11: "On the bottom 3
-     * images, I prefer how the middle one looks the most, honestly") - the 1.7.10 edition's {@code MixinSunkLight}.
+     * A sunk top lit by its height, as Forge's light pipeline lights it (0.9.223) - the 1.7.10 edition's {@code
+     * MixinSunkLight}.
      *
      * <p>
      * Vanilla's smooth lighting takes a face that is not flush with its block's top from inside the block -

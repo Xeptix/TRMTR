@@ -222,7 +222,7 @@ public final class MobPictures {
         }
     }
 
-    /** The generic egg, for {@code *} in the mob list: every mob no line names (spec M3.2, ANY_MOB). */
+    /** The generic egg, for {@code *} in the mob list: every mob no line names (ANY_MOB). */
     static void drawGenericEgg(GuiGraphicsExtractor graphics, int x, int y) {
         drawGeneric(graphics, x, y);
     }

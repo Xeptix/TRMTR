@@ -2,7 +2,7 @@ package com.trmtgtnh.client.texture;
 
 /**
  * Whether this mod's wear pictures were composed for the block atlas, kept for the harness to judge (0.9.229, the
- * 1.7.10 tree's docs/goals/0.9.229-found.md, "The walk passed with no worn picture composed").
+ * 1.7.10 tree's).
  *
  * <p>
  * The harness's walk read the wear records and photographed the ground, and under FastCraft on 1.7.10 it passed with

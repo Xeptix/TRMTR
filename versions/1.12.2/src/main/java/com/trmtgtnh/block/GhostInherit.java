@@ -118,6 +118,36 @@ public final class GhostInherit {
     }
 
     /**
+     * How high a block's own collision stands in its cell, from its floor, where it spans its square and stops short of
+     * the top: soul sand's 14 pixels of 16. 1 for every other block, and for one that states no box of its own, none at
+     * all, one narrower than its square ({@link #ownFootingAt} answers that), or one that cannot say without a world.
+     *
+     * <p>
+     * Worn ground is cut down from this top, never built up past it (1.0.2: "Fix both"), the 1.7.10 edition's
+     * GhostInherit.ownTopAt. Until 1.0.2 a worn square stood a full cell high until it had sunk two pixels, while the
+     * server's own soul sand stayed 14: so a player on worn soul sand stood on top of its cell rather than in it, the
+     * game never asked the soul sand underneath what it does to what stands in it ({@link #entityCollided}), and its
+     * slow was lost on the one machine that works out the player's own steps. Both sides cap their worn box here.
+     */
+    public static double ownTopAt(IBlockState covered, IBlockAccess world, BlockPos pos) {
+        if (covered == null || covered.getBlock() instanceof BlockGhost) return 1.0D;
+        if (!enter()) return 1.0D;
+        try {
+            AxisAlignedBB own = covered.getCollisionBoundingBox(world, pos);
+            if (own == null) return 1.0D;
+            boolean spans = own.minX <= TOLERANCE && own.minZ <= TOLERANCE
+                && own.maxX >= 1.0D - TOLERANCE
+                && own.maxZ >= 1.0D - TOLERANCE;
+            return spans && own.maxY > 0.0D && own.maxY < 1.0D - TOLERANCE ? own.maxY : 1.0D;
+        } catch (RuntimeException awkwardBlock) {
+            // A block that cannot say its own top without a world, or will not, keeps the whole cell, as before.
+            return 1.0D;
+        } finally {
+            leave();
+        }
+    }
+
+    /**
      * Lets the block underneath go on scattering its own ambient particles.
      *
      * <p>
@@ -222,8 +252,8 @@ public final class GhostInherit {
 
     /**
      * Flesh's and crusted taint's own hardness where a square answers through their stand-in, or NaN: soul sand and
-     * mycelium are the nearest vanilla ground, and softer than the real blocks (0.9.229, W4 T17; see
-     * {@link GhostFamily#ownHardness}).
+     * mycelium are the nearest vanilla ground, and softer than the real blocks (0.9.229; see {@link
+     * GhostFamily#ownHardness}).
      */
     static float standInHardness(Block ghost, IBlockAccess world, BlockPos pos) {
         if (coveredAt(ghost, pos) != null) return Float.NaN;
@@ -246,7 +276,7 @@ public final class GhostInherit {
 
     /**
      * The covered block's hardness at this square, or NaN to let the ghost answer - the 1.7.10 edition's
-     * {@code GhostLogic.blockHardness} (spec GF11). An unbreakable block stays unbreakable, because its figure is
+     * {@code GhostLogic.blockHardness}. An unbreakable block stays unbreakable, because its figure is
      * handed straight back.
      *
      * <p>
@@ -257,7 +287,7 @@ public final class GhostInherit {
     public static float blockHardness(Block ghost, World world, BlockPos pos) {
         IBlockState covered = answeringFor(ghost, world, pos);
         if (covered == null) return Float.NaN;
-        // Flesh and crusted taint answer through a stand-in softer than the real block (0.9.229, W4 T17).
+        // Flesh and crusted taint answer through a stand-in softer than the real block (0.9.229).
         float own = standInHardness(ghost, world, pos);
         if (!Float.isNaN(own)) return own;
         if (!enter()) return Float.NaN;
@@ -272,7 +302,7 @@ public final class GhostInherit {
 
     /**
      * How fast this player breaks the covered block, tool and all, or NaN to let the ghost answer - the 1.7.10
-     * edition's {@code GhostLogic.breakSpeed} (spec GF12).
+     * edition's {@code GhostLogic.breakSpeed}.
      *
      * <p>
      * Forge works a break out as the player's speed against the block, over its hardness, over thirty where the tool
@@ -291,10 +321,10 @@ public final class GhostInherit {
         if (!enter()) return Float.NaN;
         try {
             float hardness = covered.getBlockHardness(world, pos);
-            // Flesh and crusted taint answer through a stand-in softer than the real block (0.9.229, W4 T17).
+            // Flesh and crusted taint answer through a stand-in softer than the real block (0.9.229).
             float own = standInHardness(ghost, world, pos);
             if (!Float.isNaN(own)) hardness = own;
-            // And sculk, which stands in as obsidian here, is dug as a block that needs no tool (0.9.229, W4).
+            // And sculk, which stands in as obsidian here, is dug as a block that needs no tool (0.9.229).
             IBlockState dug = Float.isNaN(own) ? covered : GhostFamily.dugAs(GhostFamily.familyAt(world, pos), covered);
             // Unbreakable underneath means unbreakable here. Nought rather than a negative, because this is a rate.
             if (hardness < 0F) return 0F;
@@ -310,7 +340,7 @@ public final class GhostInherit {
 
     /**
      * Whether the covered block would hold this plant, or null to let the ghost answer - the 1.7.10 edition's
-     * {@code GhostLogic.sustainsPlant} (spec GF15).
+     * {@code GhostLogic.sustainsPlant}.
      *
      * <p>
      * Forge decides what a plant may stand on by asking the block beneath whether it is grass, or dirt, or sand - by
@@ -339,7 +369,7 @@ public final class GhostInherit {
 
     /**
      * Whether a face of the covered block is solid, or null to let the ghost answer - the 1.7.10 edition's
-     * {@code GhostLogic.sideSolid} (spec GF16).
+     * {@code GhostLogic.sideSolid}.
      *
      * <p>
      * A torch, a lever, a ladder or a rail asks the block it would hang on, and the client asks before it sends the

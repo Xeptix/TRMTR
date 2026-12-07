@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import javax.imageio.ImageIO;
+import javax.imageio.stream.MemoryCacheImageInputStream;
 
 import net.minecraft.client.resources.IResource;
 import net.minecraft.client.resources.IResourceManager;
@@ -210,7 +211,7 @@ public final class WearPatterns {
 
     /**
      * The original mod's five sand pictures at one rotation, each as the ratio it holds to vanilla sand, or null when
-     * any of them will not read (0.9.229 W5 T4). {@code sand_top_0} to {@code _4} are the original's
+     * any of them will not read (0.9.229). {@code sand_top_0} to {@code _4} are the original's
      * {@code eroded_sand_0} to {@code _4} pixel for pixel at rotation 0, and turned at the other three. Render thread,
      * as {@link #modulation} is.
      */
@@ -333,7 +334,9 @@ public final class WearPatterns {
         try {
             IResource resource = resources.getResource(location);
             stream = resource.getInputStream();
-            return ImageIO.read(stream);
+            // Through memory, not ImageIO's own cache: read(InputStream) copies every picture into a temporary file
+            // first, and with the drive busy that copy held a stitch's readying for seconds (1.0.2).
+            return ImageIO.read(new MemoryCacheImageInputStream(stream));
         } catch (IOException missing) {
             return null;
         } catch (RuntimeException broken) {

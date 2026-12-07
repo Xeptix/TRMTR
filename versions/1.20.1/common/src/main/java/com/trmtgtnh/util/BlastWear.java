@@ -1,10 +1,7 @@
 package com.trmtgtnh.util;
 
 /**
- * How hard a blast wears the ground, and how far (0.9.228; Xep, 2026-10-22, from the blast photographs: "more like 2-5
- * blocks away with the damage sloping off the further it gets", and the crater's own floor worn "starting from the
- * epicenter and tapering off at the edges with some randomness to it" - docs/goals/0.9.228-decisions.md, "Blast wear,
- * from the blast photographs").
+ * How hard a blast wears the ground, and how far (0.9.228).
  *
  * <p>
  * Three numbers, each the same in every edition: how far from the middle the scouring reaches, how hard it is at the
@@ -23,8 +20,7 @@ package com.trmtgtnh.util;
  * two, blocks past it. The reach now runs that far past the blast's own radius instead - nine blocks for a creeper,
  * twelve for dynamite, at the same setting - and the share still falls in a straight line from the middle, so an
  * existing config gets the new shape with no setting moved. The share falls along a gentle curve rather than a straight
- * line, and the default strength is 168 (140 until Xep read the photographs: "I also wouldn't mind the blasts being
- * about 20% stronger overall as far as wear goes"). A creeper's crater then leaves its lip about two thirds as hard as
+ * line, and the default strength is 168 (140 until). A creeper's crater then leaves its lip about two thirds as hard as
  * its middle, ground two blocks past it a whole gradation of grass even at the dearest draw and the lowest roll, and
  * less than a step of untouched grass five blocks past it: worn ground ends four to five blocks out, ragged.
  */
@@ -32,9 +28,8 @@ public final class BlastWear {
 
     /**
      * How far a roll moves one position's wear either way, as a share of it: a half, so the same distance takes
-     * between a half and one and a half of its share. A quarter until Xep saw it photographed (2026-10-25, "More ragged
-     * edge"): the worn edge is ragged rather than a circle, a block or two either way where the share is small, and a
-     * square at the lip can now outwear one on the crater's floor - the floor is still worn hardest on the whole.
+     * between a half and one and a half of its share. That makes the worn edge ragged. A square at the lip can
+     * outwear one on the crater's floor, although the floor generally takes the most wear.
      */
     public static final float RAGGED = 0.5f;
 
@@ -72,8 +67,7 @@ public final class BlastWear {
 
     /**
      * How the share bends on its way out: what is left of the distance to the reach, raised to this. One was a straight
-     * line, which Xep read in the photographs as a hard blast one block round the crater and then a hard taper
-     * (2026-10-25: "If we can make it a little more gradual, that would be great"); below one the curve holds up
+     * line. With an exponent below one, the curve holds up
      * further out, so the ground three and four blocks past a creeper's crater takes about twice what the line gave
      * it, and still comes to nothing at the reach.
      */

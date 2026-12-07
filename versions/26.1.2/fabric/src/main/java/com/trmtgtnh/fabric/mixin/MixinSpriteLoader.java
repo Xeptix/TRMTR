@@ -45,9 +45,9 @@ import com.trmtgtnh.client.texture.WearTextures;
  * it there is no wear at all.
  *
  * <p>
- * <strong>Planned in the background from 1.0.1</strong> (W3: the freeze; D25). The head of {@code loadAndStitch} runs
+ * <strong>Planned in the background from 1.0.1</strong>. The head of {@code loadAndStitch} runs
  * on the render thread, and until 1.0.1 the whole plan and every picture's compose ran there, holding the window still
- * for as long as they took - on the rig's Prominence copy, minutes at every resource pack switch. Now the head keeps
+ * for as long as they took - on a Prominence installation, minutes at every resource pack switch. Now the head keeps
  * only what the render thread alone may read ({@code WearTextures.beforeBlockStitch}) and the atlas's own executor is
  * handed over with the plan put in front of its first task, the listing of the sources, which needs the plan done and
  * runs on the atlas's background stage ({@code WearTextures.planningFirst}). Both at the head, from the method's own

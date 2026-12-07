@@ -39,8 +39,7 @@ import com.trmtgtnh.block.BlockGhostStair;
  * its {@code level}, the chunk copy being meshed. Named by string and gated by {@link OculusGate} on this class being
  * there, so a client without Sodium never sees it, and {@code require = 0}, so a Sodium that has moved the call cannot
  * stop the game: the harness logs how many worn stairs were read here, nought where it did not bind. The same
- * {@code compute(III)I} and the same call are in Sodium 0.9.2 for 26.1.2, 26.2 and 26.3, Fabric and NeoForge alike
- * (javap, 2026-11-19).
+ * {@code compute(III)I} and the same call are in Sodium 0.9.2 for 26.1.2, 26.2 and 26.3, Fabric and NeoForge alike (javap).
  */
 @Pseudo
 @Mixin(targets = OculusGate.SODIUM_LIGHT, remap = false)

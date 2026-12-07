@@ -13,7 +13,7 @@ import net.minecraft.resources.Identifier;
  * dirt as it moves: path behind it, grass ahead.
  *
  * <p>
- * Which settings slide is {@link ConfigLayout#slides}, as on Cloth's screen (spec CF59) - the two counted settings,
+ * Which settings slide is {@link ConfigLayout#slides}, as on Cloth's screen - the two counted settings,
  * {@code wearGradations} and {@code wearRotations}. It moves in whole steps between the setting's own bounds and
  * says the number it stands at, as Cloth's integer slider does. Only the picture is the mod's own: the handle is the
  * game's.

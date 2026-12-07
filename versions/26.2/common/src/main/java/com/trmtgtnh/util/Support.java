@@ -7,7 +7,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * and its Discord, written once and held identical in every edition by the drift check.
  *
  * <p>
- * Asked for on 2026-10-08, to begin 0.9.221: crash reports and the mod's own error lines carry both links, and
+ * Asked for on, to begin 0.9.221: crash reports and the mod's own error lines carry both links, and
  * the update notice carries the Discord's, with a sentence asking the player to join to hear the moment an
  * update drops. A crash report is read by whoever has it in front of them - often a pack's player, who did
  * not choose this mod by name - so the report says where to take it, and that it is this mod's only when the
@@ -30,8 +30,7 @@ public final class Support {
     public static final String DISCORD = "https://discord.gg/RE85HRwYZZ";
 
     /**
-     * Where in the Discord a fault goes (Xep, 2026-10-09: "That + github issues are the two proper paths. Can also be
-     * posted on an individual release post of TRMTR in the mc releases"). The invite lands on #pick-your-games, so the
+     * Where in the Discord a fault goes. The invite lands on #pick-your-games, so the
      * words name the rooms.
      */
     public static final String DISCORD_ROOMS = "#mc-bug-reports or #mc-help";
@@ -41,8 +40,8 @@ public final class Support {
 
     /**
      * The invite the game's own chat links to - the update notice and its help line - made for them alone, so the
-     * server can count who arrives from inside the game (Xep, 2026-10-09: "specifically for the in-game link (for
-     * tracking purposes)"). Permanent too, landing on #welcome. Crash reports and log lines keep {@link #DISCORD}.
+     * server can count who arrives from inside the game. Permanent too, landing on #welcome. Crash reports and log
+     * lines keep {@link #DISCORD}.
      */
     public static final String DISCORD_IN_GAME = "https://discord.gg/vR6vwEKR6W";
 
@@ -59,9 +58,8 @@ public final class Support {
     public static final String JOIN_FALLBACK = "Join the Discord to hear the moment an update drops:";
 
     /**
-     * The snapshot message's words, when a language file has none (0.9.223; Xep, 2026-10-10: "a message to players
-     * that its a snapshot build and to report issues on the discord, and that I greatly appreciate them supporting me
-     * and becoming an early access member"). Told once a session to a player whose own jar is an early build, as the
+     * The snapshot message's words, when a language file has none (0.9.223). Told once a session to a player whose own
+     * jar is an early build, as the
      * notice is drawn: the headline with the mark and the build in gold, then a dashed line each, the in-game invite
      * on a line of its own. Every line fits the chat's 320 pixels with the longest early-build name this project
      * makes, measured by the 1.7.10 tree's tools/chat_width.py.

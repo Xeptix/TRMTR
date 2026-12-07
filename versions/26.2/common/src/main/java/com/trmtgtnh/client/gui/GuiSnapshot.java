@@ -50,7 +50,7 @@ public class GuiSnapshot extends Screen {
         // Through the three-argument init, which clears the buttons before laying them out again.
         // The bare init() only adds, so every answer stacked a fresh row of buttons over the last,
         // the old ones still clickable underneath with the old answer's greying - unseen until
-        // 0.9.223, when answers began refreshing this screen rather than opening a new one (CF81).
+        // 0.9.223, when answers began refreshing this screen rather than opening a new one.
         // From 26.1 that init takes the size alone - a screen is handed its game when it is made - and on a screen
         // already open it lays the buttons out again from clear just as 1.21.1's did.
         if (minecraft != null) init(width, height);

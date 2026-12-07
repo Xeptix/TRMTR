@@ -120,13 +120,13 @@ public final class GhostSides {
          * `uv [0, 1, 16, 16]`. Sliding an unsunk path drew that transparent row along the top of
          * every side - a see-through band in the cut-out pass, and a black one in the solid pass.
          */
-        // And only where the block's shape sinks at all (W3 T6 follow-up, 1.7.10's GhostRendering.sunkHere): a block a
+        // And only where the block's shape sinks at all (1.7.10's GhostRendering.sunkHere): a block a
         // data file keeps flat ("sinks": false) is fringed and walled as unsunk ground whatever its record's step says.
         boolean sunken = ErosionState.sinkOf(record) > 0 && !stair(under)
             && com.trmtgtnh.surface.SurfaceShape.sinks(under);
         // A worn stair is never sunk, whatever depth its record carries: it keeps the stair's own shape, and the
         // 1.7.10 edition's stair stand-in answers isSunken false and isUntinted false - so its flanks never slide, and
-        // a deep-worn turf stair never shows the earth a sunk lawn does (0.9.222, spec GF7).
+        // a deep-worn turf stair never shows the earth a sunk lawn does (0.9.222).
         // ...and only a flank may slide. The 1.7.10 edition says `side >= 2` in the same breath as
         // its sunken test, and it matters here in a way it never did there: the underside now comes
         // through this method too, and a bottom face anchored to the top of its own quad samples the
@@ -147,13 +147,13 @@ public final class GhostSides {
         }
 
         // Worn through to what was underneath: a rut through turf shows the soil it sat on, not the turf's flank. And
-        // grass sunk as grass counts as worn through (0.9.222, spec SC22): the 1.7.10 edition draws it with its
+        // grass sunk as grass counts as worn through (0.9.222): the 1.7.10 edition draws it with its
         // untinted sunken ghost, whose sides are earth - `|| ghost.isUntinted()` in its revealsEarth - so a sunken
         // lawn shows soil on its flanks, under snow or not, rather than turf below the turf beside it.
         boolean revealsEarth = originFamily == SurfaceFamily.GRASS
             && (appearance != SurfaceFamily.GRASS || sunken);
         if (revealsEarth) {
-            // Never slid (0.9.222, spec GS4): earth is not the block's own side picture, and the 1.7.10 edition slides
+            // Never slid (0.9.222): earth is not the block's own side picture, and the 1.7.10 edition slides
             // only a face drawn with that (`face == side`) - so revealed earth stays nailed to the bottom of the cell.
             return new Face(faceSprite(block, meta, 0, originFamily, appearance), false, null);
         }
@@ -170,7 +170,7 @@ public final class GhostSides {
             //
             // Never a stair, whatever its top is drawn with: the 1.7.10 edition's stair stand-in answers
             // mimicsVanillaGrassTop false, so a turf stair gets no fringe and no earth wall and takes the covered
-            // block's own tint on its sides like any block (0.9.222, spec GF7).
+            // block's own tint on its sides like any block (0.9.222).
             boolean lawn = mimicsVanillaGrassTop(block, meta) && !stair(under);
             boolean flank = side >= 2;
             // The thinned fringe and the earth wall are only for a square that has not sunk - the gate the
@@ -181,7 +181,7 @@ public final class GhostSides {
             TextureAtlasSprite fringe = lawn && flank ? fringeFor(record, fringeTurn, !sunken) : null;
             if (snowed && flank) {
                 // Snow sits on it, so the flank is the snowed one the block itself would draw; the fringe has
-                // nothing to do under snow. A flank only (0.9.222, spec SC19): the underside comes through here too,
+                // nothing to do under snow. A flank only (0.9.222): the underside comes through here too,
                 // and 1.7.10 asks `side >= 2` in the same breath as the snow, so a snowed lawn's underside is its own
                 // earth rather than the snowed side picture.
                 return new Face(snowedSide(block, meta, originFamily, appearance), false, null);
@@ -200,15 +200,14 @@ public final class GhostSides {
             // anything else, so this costs a null check per face and nothing else. When the atlas
             // could not fit one, vanilla's own grass side is drawn - the picture the block shows through its
             // holes anyway - as the 1.7.10 edition draws it, and the composer's report says how many it could
-            // not install. Until 0.9.223 the block's own side was drawn, holes and all (spec GS15).
+            // not install. Until 0.9.223 the block's own side was drawn, holes and all.
             if (flank) {
-                // Each flank asks for its own (1.0.1 W2b): one drawing a picture other than face 2's takes the mend made
+                // Each flank asks for its own (1.0.1): one drawing a picture other than face 2's takes the mend made
                 // from that picture, or none, never face 2's (FaceMends).
                 TextureAtlasSprite mended = WearTextures.mendedSide(block, meta, side);
                 if (mended != null) return new Face(mended, false, fringe);
                 if (WearTextures.mendWanted(block, meta, side)) {
-                    // Vanilla grass's own side, mended itself where a pack leaves that one with holes too (1.0.1 W2,
-                    // D27, the 1.7.10 edition's GhostRendering), so the fallback is never a see-through wall either.
+                    // Vanilla grass's own side, mended itself where a pack leaves that one with holes too (1.0.1 , the 1.7.10 edition's GhostRendering), so the fallback is never a see-through wall either.
                     Block grass = net.minecraft.world.level.block.Blocks.GRASS_BLOCK;
                     TextureAtlasSprite vanillaMend = WearTextures.mendedSide(grass, metaOf(grass, grass.defaultBlockState()), side);
                     return new Face(vanillaMend != null ? vanillaMend : atlasSprite(sprite("grass_side")), false, fringe);
@@ -217,7 +216,7 @@ public final class GhostSides {
             return new Face(faceSprite(block, meta, side, originFamily, appearance), false, fringe);
         }
 
-        // Slid only for a block with sides of its own (0.9.222, spec GS18): one of a single picture all round reaches
+        // Slid only for a block with sides of its own (0.9.222): one of a single picture all round reaches
         // here only when its worn side picture could not be had, and the 1.7.10 edition draws its own face unslid.
         return new Face(faceSprite(block, meta, side, originFamily, appearance), slides && hasOwnSides(block, meta),
             null);
@@ -262,10 +261,10 @@ public final class GhostSides {
 
     /**
      * Whether the covered block is a stair, whose stand-in in the 1.7.10 edition is never sunk and never grass's
-     * (0.9.222, spec GF7). See BlockGhost.coveredStair.
+     * (0.9.222). See BlockGhost.coveredStair.
      */
     public static boolean stair(BlockState under) {
-        // A data file's shape first (W3 T6), so a data stair is never sunk either, and a data "full" on a stair is.
+        // A data file's shape first, so a data stair is never sunk either, and a data "full" on a stair is.
         return under != null && com.trmtgtnh.surface.SurfaceShape.of(under) == com.trmtgtnh.surface.SurfaceShape.STAIR;
     }
 
@@ -295,7 +294,7 @@ public final class GhostSides {
 
     /**
      * The flank a snowed block draws: the side its own snowy variant draws, as the 1.7.10 edition asks the block itself
-     * (0.9.222, spec SC20) - so a modded turf with a snow picture of its own shows it; else vanilla's snowed grass side
+     * (0.9.222) - so a modded turf with a snow picture of its own shows it; else vanilla's snowed grass side
      * for a lawn, else the block's own side.
      */
     private static TextureAtlasSprite snowedSide(Block block, int meta, SurfaceFamily originFamily,
@@ -329,7 +328,7 @@ public final class GhostSides {
         if (named == null) return null;
         TextureAtlasSprite drawn = atlasSprite(sprite(named));
         // A stock face this version has no file of - sculk before 1.19 - is drawn from its second choice, as the wear
-        // pictures are (FaceRules.secondChoice; 0.9.229, W4, Codex's review of the new families).
+        // pictures are (FaceRules.secondChoice; 0.9.229).
         String second = stock == null ? null : com.trmtgtnh.client.texture.FaceRules.secondChoice(stock);
         if (second != null && missing(drawn)) drawn = atlasSprite(sprite(second));
         return drawn;

@@ -94,7 +94,7 @@ public class ItemSnapshotTool extends Item implements AirSwingTool {
     }
 
     /**
-     * Asks the server for the snapshot screen rather than opening it (spec CF81).
+     * Asks the server for the snapshot screen rather than opening it.
      *
      * <p>
      * The server answers with which sides hold something and whether there is a way back, and the
@@ -103,7 +103,7 @@ public class ItemSnapshotTool extends Item implements AirSwingTool {
      * else brought an answer, and opened for anybody at all. 1.7.10: {@code ClientProxy.requestSnapshotScreen}.
      *
      * <p>
-     * And the client notes that it asked (0.9.228, CF79, CF81): the answer to this is the one that opens the screen,
+     * And the client notes that it asked: the answer to this is the one that opens the screen,
      * and the answers every store and put-back are given open nothing (ClientSide.openSnapshotScreen).
      */
     private static void requestScreen() {
@@ -147,7 +147,7 @@ public class ItemSnapshotTool extends Item implements AirSwingTool {
             return;
         }
         // Announced only once it has taken: a put-back that failed has said so already, and until 0.9.222 it went
-        // on to say the side was loaded regardless (spec CF84).
+        // on to say the side was loaded regardless.
         if (!apply(player, snapshot)) return;
         say(
             player,

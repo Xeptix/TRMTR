@@ -158,7 +158,7 @@ public class ItemChunkTamper extends Item implements TamperTool {
             .getCompound(TAG_ROOT);
         if (!tag.contains(TAG_STEPS)) return 1;
         // Held to the setting rather than to sixteen, as reach is held to its own: a lowered chunkTamperMaxSteps, or a
-        // settings packet, went past it until 0.9.222 (spec TA47).
+        // settings packet, went past it until 0.9.222.
         return clamp(tag.getInt(TAG_STEPS), 1, Math.max(1, TrmtConfig.chunkTamperMaxSteps));
     }
 

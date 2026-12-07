@@ -5,8 +5,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Whether a flank's picture has any pixel less than opaque, asked of each picture once a stitch (1.0.1 W2b; Codex's
- * review of W2, 2026-11-21).
+ * Whether a flank's picture has any pixel less than opaque, asked of each picture once a stitch.
  *
  * <p>
  * The mend asks it of every grass state's flanks, and every state of a block, every metadata value and every flank

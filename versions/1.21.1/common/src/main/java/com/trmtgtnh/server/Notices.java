@@ -48,9 +48,8 @@ public final class Notices {
      * one, and a fake player is a machine: a block breaker or a dispenser has no chat window, and
      * keeping a place for it in the map would only hold a line back from nobody.
      *
-     * <p>
-     * Answers whether the line went out, for a caller that records having told someone (the conversion's line at join,
-     * 0.9.229 W5): a line held back by the quiet second was not said.
+     * <p> Answers whether the line went out, for a caller that records having told someone (the conversion's line
+     * at join, 0.9.229): a line held back by the quiet second was not said.
      */
     public static boolean say(Player player, Component line) {
         if (player == null || line == null || nobodyIsThere(player)) return false;

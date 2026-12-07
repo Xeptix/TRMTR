@@ -254,7 +254,7 @@ public final class ExtraRecipes {
 
     /**
      * What {@code /recipe} suggests for a recipe argument, with this mod's own recipes in it - or null to leave the
-     * game's answer as it is (0.9.228; Xep: "Add a small hook").
+     * game's answer as it is.
      *
      * <p>
      * From 26.3 a recipe argument is completed from the recipe registry ({@code CommandSourceStack

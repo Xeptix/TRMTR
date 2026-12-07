@@ -333,7 +333,7 @@ public class BlockGhostGrass extends BlockGrass implements GhostBlock {
     public void setBlockBoundsBasedOnState(IBlockAccess world, int x, int y, int z) {
         float[] boxes = GhostLogic.boxBoundsAt(this, world, x, y, z);
         if (boxes != null) {
-            // Round a data file's boxes (W3 T6); each box is drawn on its own by GhostBoxes.
+            // Round a data file's boxes; each box is drawn on its own by GhostBoxes.
             setBlockBounds(boxes[0], boxes[1], boxes[2], boxes[3], boxes[4], boxes[5]);
             return;
         }
@@ -345,7 +345,7 @@ public class BlockGhostGrass extends BlockGrass implements GhostBlock {
         return GhostLogic.solidBox(appearance, world, x, y, z);
     }
 
-    /** A data file's boxes collide one by one, as the server's do (W3 T6); everything else keeps its one box. */
+    /** A data file's boxes collide one by one, as the server's do; everything else keeps its one box. */
     @SuppressWarnings("rawtypes")
     @Override
     public void addCollisionBoxesToList(World world, int x, int y, int z, AxisAlignedBB mask, java.util.List list,
@@ -383,9 +383,9 @@ public class BlockGhostGrass extends BlockGrass implements GhostBlock {
     /**
      * Two whole grass windows of one kind side by side hide the face between them, as two panes of glass do - the
      * rule {@link BlockGhost#shouldSideBeRendered} gives every other window, and which this class lacked until
-     * 0.9.223, so two worn grass windows drew every face they share (spec GF4). Never a sunken one: a hollow's side
+     * 0.9.223, so two worn grass windows drew every face they share. Never a sunken one: a hollow's side
      * stands open onto its own rut, and two squares of different heights would leave a band seen straight through
-     * - Xep, 2026-10-10, "so long as they are the same physical height". A whole stand-in is a whole cell tall.
+     * -. A whole stand-in is a whole cell tall.
      */
     @Override
     @SideOnly(Side.CLIENT)

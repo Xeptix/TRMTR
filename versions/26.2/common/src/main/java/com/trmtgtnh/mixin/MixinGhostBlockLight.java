@@ -31,7 +31,7 @@ import com.trmtgtnh.block.BlockGhostStair;
  * fromState, toNode, toState, direction)} reading {@code getFaceOcclusionShape(level, pos, direction)}), and a ghost,
  * which keeps no state cache, answered for each square: none once it has sunk, the covered block's figure before. From
  * 1.21.2 both are asked of the state alone and kept in it ({@code BlockStateBase.initCache}), so every ghost would stop
- * all light as unworn earth does - darker ruts, a yard light census that fails. So at the two places the engine asks,
+ * all light as unworn earth does - darker ruts, a yard light measurements that fails. So at the two places the engine asks,
  * this asks the ghost's own per-square rules instead: {@link BlockGhost#getLightBlock} for the light it stops, and
  * {@link BlockGhostStair#getOcclusionShape(BlockState, BlockGetter, BlockPos)} for the worn stair's face, with
  * 1.21.1's arithmetic around each - at least one, and the face of the shape only where the state occludes and lights by

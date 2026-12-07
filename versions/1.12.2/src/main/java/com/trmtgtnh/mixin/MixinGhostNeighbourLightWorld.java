@@ -15,8 +15,8 @@ import com.trmtgtnh.block.BlockGhost;
 
 /**
  * The world's own two light reads at a ghost's square, asked per square whether it takes its neighbours' light - see
- * {@link BlockGhost#litFromNeighboursAt} and {@code MixinGhostNeighbourLightCache}, which answers the mesher (0.9.222,
- * spec GT27, GF8).
+ * {@link BlockGhost#litFromNeighboursAt} and {@code MixinGhostNeighbourLightCache}, which answers the mesher
+ * (0.9.222).
  *
  * <p>
  * These are what everything drawn outside a chunk build reads - an entity, a particle, a block entity standing in the

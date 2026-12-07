@@ -20,8 +20,7 @@ import cpw.mods.fml.client.config.IConfigElement;
  * <p>
  * Forge makes the rows a list holds when it opens from the setting's own row class, and every row added with "+" a
  * plain text row - so a mob typed into a new row of {@code multipliers.mobs}, or a block into a new row of a block
- * list, showed no picture until the list was closed and opened again (Xep, 2026-10-20, in GT New Horizons: "adding a
- * new mob doesn't show the spawn egg once you type in the correct mob name"). At the end of Forge's add, the plain row
+ * list, showed no picture until the list was closed and opened again. At the end of Forge's add, the plain row
  * it put in is swapped for one of the setting's own class, made as Forge makes the others. Only a list of this mod's
  * ({@link ArrayRows#ownRowClass}); any other mod's list is left as Forge builds it. FML's own class, so nothing is
  * remapped; and not required, so a Forge whose editor differs only goes without it.

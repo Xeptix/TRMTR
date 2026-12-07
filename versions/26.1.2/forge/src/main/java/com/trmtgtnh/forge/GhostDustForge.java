@@ -7,7 +7,7 @@ import net.minecraftforge.client.extensions.common.IClientBlockExtensions;
 import com.trmtgtnh.block.BlockGhost;
 
 /**
- * The ghost's hitting and breaking dust, held for the square's family (0.9.227; spec GF19), handed to Forge as the
+ * The ghost's hitting and breaking dust, held for the square's family (0.9.227), handed to Forge as the
  * ghost's client extensions.
  *
  * <p>

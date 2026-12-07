@@ -12,8 +12,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import com.trmtgtnh.Client;
 
 /**
- * Holds a worn square's family for the dust a runner kicks up from it, where Forge would ask the block (0.9.223, spec
- * GF19).
+ * Holds a worn square's family for the dust a runner kicks up from it, where Forge would ask the block
+ * (0.9.223).
  *
  * <p>
  * Forge asks the block under a sprinting entity for its own running dust ({@code addRunningEffects}) and the ghost

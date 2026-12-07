@@ -18,7 +18,7 @@ import com.trmtgtnh.Trmt;
 import com.trmtgtnh.block.BlockGhost;
 
 /**
- * A plant standing on a worn slab of Countered's Terrain Slabs stays down with its slab (W6, T8).
+ * A plant standing on a worn slab of Countered's Terrain Slabs stays down with its slab.
  *
  * <p>
  * Terrain Slabs lets a plant stand on a bottom slab and draws it half a block lower, so it sits on the slab rather

@@ -85,7 +85,7 @@ abstract class TamperEnchantment extends Enchantment {
      * against the game without Forge's additions and Forge's own method names are never remapped: on Forge this is
      * {@code Enchantment.canApplyAtEnchantingTable}, which a table asks instead of the category. Left to Forge's
      * default it asked the category, DIGGER, which takes only a digging tool - and a chunk tamper is no digging tool,
-     * so until 0.9.222 no table offered any of the three on one (spec RL2). Fabric's table asks the category alone;
+     * so until 0.9.222 no table offered any of the three on one. Fabric's table asks the category alone;
      * {@code MixinTableOffersUnlocks} adds the three there.
      */
     public boolean canApplyAtEnchantingTable(ItemStack stack) {

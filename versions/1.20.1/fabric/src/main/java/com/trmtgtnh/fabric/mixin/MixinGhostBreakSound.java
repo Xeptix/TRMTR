@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import com.trmtgtnh.block.GhostFamily;
 
 /**
- * A worn square breaks with its family's sound (0.9.222, spec GF10).
+ * A worn square breaks with its family's sound (0.9.222).
  *
  * <p>
  * The client's own break is played through the world event a breaking block raises (2001), carrying the state that

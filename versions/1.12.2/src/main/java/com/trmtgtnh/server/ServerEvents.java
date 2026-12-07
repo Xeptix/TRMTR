@@ -122,7 +122,7 @@ public final class ServerEvents {
     }
 
     /**
-     * The per-chunk caps (0.9.228; Xep: "Movers per chunk"), one per server. Cleared when the server stops, so a world
+     * The per-chunk caps (0.9.228), one per server. Cleared when the server stops, so a world
      * opened next starts from nothing.
      */
     private com.trmtgtnh.util.MobWear.Caps caps = new com.trmtgtnh.util.MobWear.Caps();
@@ -251,7 +251,7 @@ public final class ServerEvents {
         if (ModPotions.treadsLightly(entity, entity.getRidingEntity())) return;
         multiplier *= ModPotions.wearFactor(entity, entity.getRidingEntity());
 
-        // trmtr-api: the landing's wear carries its cause and who landed (W3 T7).
+        // trmtr-api: the landing's wear carries its cause and who landed.
         com.trmtgtnh.apiload.ApiHooks.enter(com.trmtgtnh.api.WearContext.Cause.IMPACT, entity);
         try {
             ErosionEngine.get()
@@ -489,7 +489,7 @@ public final class ServerEvents {
      *
      * <p>
      * The 1.7.10 edition's handler, which this edition did not have until 0.9.222: bone meal mended nothing here,
-     * though the patch, the purse and the settings were all carried (spec WD40 to WD43).
+     * though the patch, the purse and the settings were all carried (to).
      */
     @SubscribeEvent
     public void onBonemeal(net.minecraftforge.event.entity.player.BonemealEvent event) {
@@ -519,8 +519,7 @@ public final class ServerEvents {
         if (aimed == null || !aimed.staged) return;
         // Faithful Mode's sand takes no bone meal, as the original's did not; vanilla does what it does with it.
         if (FaithfulProfile.refusesBoneMeal(aimed)) return;
-        // Faithful Mode's grass and dirt take bone meal as the original's did (spec 2.6): the aimed square alone,
-        // one stage back along the healing chain, free of any block, and worth no experience.
+        // Faithful bone meal heals the centre, sides and corners without a block cost or experience.
         boolean faithful = FaithfulProfile.mendsOneStage(aimed);
 
         // Creative pays nothing, and has to: the game puts back only the stack in the hand after a
@@ -537,9 +536,8 @@ public final class ServerEvents {
         boolean aimedWorn = ErosionEngine.get()
             .restorable(world, pos.getX(), pos.getY(), pos.getZ());
 
-        // The step the heal would take, so worn plain dirt goes on into grass while dirtHealsToGrass is on, as the
-        // original's eroded dirt 0 went to eroded grass 4.
-        int mended = faithful ? purse.mendSquare(world, pos.getX(), pos.getY(), pos.getZ(), 1, true, true)
+        // An unworn centre leaves the bone meal to vanilla.
+        int mended = faithful ? (aimedWorn ? FaithfulArea.recover(world, pos, purse) : 0)
             : ErosionEngine.get()
                 .mendPatch(world, pos.getX(), pos.getY(), pos.getZ(), TrmtConfig.bonemealRadius, purse.patchWork());
         if (mended <= 0) {
@@ -667,7 +665,7 @@ public final class ServerEvents {
         // ErosionEngine.blastLater).
         Vec3d centre = explosion.getPosition();
         ErosionEngine.get()
-            .blastLater(world, centre.x, centre.y, centre.z, size);
+            .blastLater(world, centre.x, centre.y, centre.z, size, explosion.getExplosivePlacedBy());
     }
 
     /** Whether a spared block has been reported yet, so the log says it once a session. */

@@ -91,7 +91,7 @@ public final class GhostLayers {
      * Fabric's mods fill that table, through BlockRenderLayerMap, so it answers for them. Forge's do not - its
      * setRenderLayer keeps a predicate per block that the table never reads - so on Forge it answered solid for every
      * modded block, and a worn modded block with holes or see-through parts was drawn solid there and right on
-     * Fabric: two loaders disagreeing about one pack (found 2026-10-08). The Forge module hands its own lookup in.
+     * Fabric: two loaders disagreeing about one pack (observed with the same pack). The Forge module hands its own lookup in.
      *
      * <p>
      * From 26.1 there is no table: 1.21.1 read {@code ItemBlockRenderTypes.getChunkRenderType}, which is gone, and the

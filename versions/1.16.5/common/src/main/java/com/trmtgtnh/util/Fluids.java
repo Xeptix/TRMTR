@@ -57,7 +57,7 @@ public final class Fluids {
         ItemStack drained(ItemStack one);
 
         /**
-         * Which way the last question was answered, for the harness's log (0.9.228, spec RL13): on Fabric the bucket's
+         * Which way the last question was answered, for the harness's log: on Fabric the bucket's
          * own field or nothing, which a game is the only place to tell apart.
          */
         default String answeredBy() {

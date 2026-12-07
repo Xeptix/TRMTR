@@ -22,8 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * because the target is never remapped.
  *
  * <p>
- * <strong>GF1's hide of covered faces is not asked here</strong>: it is kept for vanilla's mesher alone (Xep,
- * 2026-11-09: "Keep, vanilla only"), where it measured cheaper, and the Sodium family measured no gain. See
+ * <strong>This hook does not hide covered faces</strong>: it is kept for vanilla's mesher alone, where it measured cheaper, and the Sodium family measured no gain. See
  * {@code client.render.GhostHide}.
  */
 @Pseudo

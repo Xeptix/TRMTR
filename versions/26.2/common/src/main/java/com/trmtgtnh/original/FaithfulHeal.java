@@ -3,8 +3,8 @@ package com.trmtgtnh.original;
 import com.trmtgtnh.surface.SurfaceFamily;
 
 /**
- * The original mod's healing, step for step, on Faithful Mode's chains (docs/goals/0.9.229-w5-spec.md, 2.4; original,
- * section 6): how many days each stage waits, what counts as isolated, which step back turns plain dirt into grass and
+ * The original mod's healing, step for step, on Faithful Mode's chains: how many days each stage waits, what counts as
+ * isolated, which step back turns plain dirt into grass and
  * which may grow short grass.
  *
  * <p>
@@ -20,12 +20,21 @@ import com.trmtgtnh.surface.SurfaceFamily;
  * </ul>
  *
  * <p>
- * The original's worn earth always heals into grass, even where it began as plain dirt: its {@code eroded_dirt} stage 0
- * becomes {@code eroded_grass_block} stage 4. Plain dirt's chain starts at worn earth 1, so the step back from its
- * first
- * index is the one that becomes grass, at the grass chain's bare earth. And the original's coarse end, which writes no
- * record of its own, heals at its first random tick, about a minute after it forms; that is a side effect, not a
- * figure, and is offered as one (spec question 4).
+ * Where 0.5.1 and 0.6 differ, Faithful Mode follows 0.6, and each of 0.5.1's ways is kept here for an edition to offer
+ * as a choice:
+ *
+ * <ul>
+ * <li>worn earth that began as grass heals back into turf in both: {@code eroded_dirt} stage 0 becomes {@code
+ * eroded_grass_block} stage 4, the grass chain's own step back from bare earth;</li>
+ * <li>worn earth that began as plain dirt, which 0.6 marks {@code from_dirt}, heals back to plain dirt in 0.6: stage 1
+ * or 0 becomes {@code dirt}. A record's base is the ground the square began as, so this is plain dirt's own chain
+ * stepping back off its first index to unworn ground. 0.5.1 could not tell the two apart and healed both into grass;
+ * plain dirt's chain starts at worn earth 1, so the step back from its first index is the one that became grass, at
+ * the grass chain's bare earth ({@link #healsIntoGrass});</li>
+ * <li>the coarse end waits its own figure in 0.6, which gives it a heal clock. 0.5.1 wrote it no record, so it healed
+ * at its first random tick, about a minute after it formed ({@link #RANDOM_TICK_DAYS}): a side effect, not a
+ * figure.</li>
+ * </ul>
  *
  * <p>
  * Pure, so it is the same file in all eight editions and its rules are tried without a game.
@@ -50,8 +59,8 @@ public final class FaithfulHeal {
     public static final double SHORT_GRASS_CHANCE = 0.05d;
 
     /**
-     * How long the original's coarse end lasts, in days, with no record of its own: one vanilla random tick of a block
-     * at the shipped tick speed, 4096 game ticks over 3, of a day's 24000.
+     * How long 0.5.1's coarse end lasts, in days, with no record of its own: one vanilla random tick of a block at the
+     * shipped tick speed, 4096 game ticks over 3, of a day's 24000. 0.6 waits {@link #days} instead.
      */
     public static final double RANDOM_TICK_DAYS = 4096d / 3d / 24000d;
 
@@ -113,8 +122,9 @@ public final class FaithfulHeal {
     }
 
     /**
-     * Whether the step back from this index is the one that turns plain dirt into grass: plain dirt's first index, its
-     * first worn earth stage, which the original heals to bare earth and on into turf.
+     * Whether the step back from this index is the one 0.5.1 takes into grass: plain dirt's first index, its first
+     * worn earth stage, which 0.5.1 heals to bare earth and on into turf. 0.6 heals the same step back to plain dirt,
+     * as plain dirt's chain does with no rule asked.
      */
     public static boolean healsIntoGrass(SurfaceFamily base, int index) {
         return base == SurfaceFamily.DIRT && index == 0;

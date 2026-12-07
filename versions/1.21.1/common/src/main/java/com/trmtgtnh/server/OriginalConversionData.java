@@ -16,9 +16,9 @@ import com.trmtgtnh.Trmt;
 import com.trmtgtnh.original.OriginalChunk;
 
 /**
- * What this save knows of being converted from the original mod, The Roads More Travelled (0.9.229 W5, spec 2.9,
- * "Telling"; D39): when it first converted, how many chunks and squares have been converted since, and whether an
- * operator has been told.
+ * What this save knows of being converted from the original mod, The Roads More Travelled (0.9.229): when it
+ * first converted, how many chunks and squares have been converted since, and whether an operator has been
+ * told.
  *
  * <p>
  * Built like {@link SpawnGrantData} and {@link HealClockData}: one record a save, in the overworld's data storage, which
@@ -37,8 +37,8 @@ public class OriginalConversionData extends SavedData {
     public static final String NAME = "trmtgtnh_original_conversion";
 
     /**
-     * The chat line an operator is told at join until one has been (spec 2.9, final words for Xep with the rest); the
-     * count is the squares converted so far, said in the brackets.
+     * The chat line an operator is told at join until one has been; the count is the squares converted so far,
+     * said in the brackets.
      */
     static final String TOLD_BEFORE = "This world was made with The Roads More Travelled. Its worn paths are carried over "
         + "as each part of the world loads (";

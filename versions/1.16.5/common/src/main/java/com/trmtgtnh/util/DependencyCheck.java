@@ -8,9 +8,7 @@ import java.util.Properties;
 import java.util.regex.Pattern;
 
 /**
- * Whether a mod this one requires is older than this mod wants (0.9.221; Xep, 2026-10-09: "track in the
- * latest.properties the minimum and recommended versions of each mandatory dependency, and display a similar message
- * to the user like we do for updates to warn them if the dependency is on a version lower than the minimum"). The
+ * Whether a mod this one requires is older than this mod wants (0.9.221). The
  * loaders refuse to start below a hard floor; this is the softer one above it, below which things work but may not
  * work well - and it can move after a jar has shipped, because it is read from the same file the update notice
  * reads.
@@ -22,7 +20,7 @@ import java.util.regex.Pattern;
  * can put words into anybody's chat.
  *
  * <p>
- * Lines are {@code requires.<edition>.<mod id>.minimum} and {@code .recommended}:
+ * Lines are {@code requires.<edition>.<mod id>.minimum} and {@code.recommended}:
  * {@code requires.1.16.5-fabric.fabric.minimum=0.42.0}. Portable: no Minecraft, no logging framework.
  */
 public final class DependencyCheck {

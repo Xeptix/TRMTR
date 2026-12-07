@@ -20,6 +20,8 @@
     "MixinWornCollision"
   ],
   "client": [
+    "MixinGhostSpeedFactor",
+    "MixinTamperHoldsItsPress",
     "MixinModelManagerBaked",
     "MixinSpriteImages",
     "MixinGhostSoilTagged",

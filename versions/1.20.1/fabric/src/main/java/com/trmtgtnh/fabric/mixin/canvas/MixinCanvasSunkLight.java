@@ -20,8 +20,7 @@ import com.trmtgtnh.client.render.SunkLighting;
 import com.trmtgtnh.client.texture.SunkLight;
 
 /**
- * A sunk top lit by its height under Canvas, as every other renderer here lights it (0.9.224; Xep: "Try a Canvas hook
- * for sunk light").
+ * A sunk top lit by its height under Canvas, as every other renderer here lights it (0.9.224).
  *
  * <p>
  * Canvas lights a face below its block's top the way vanilla does - from inside the block, every corner alike - so a

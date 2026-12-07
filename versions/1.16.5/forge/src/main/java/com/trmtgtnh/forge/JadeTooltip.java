@@ -69,7 +69,7 @@ public final class JadeTooltip implements IWailaPlugin {
         registrar.registerComponentProvider(new Ground(false), TooltipPosition.BODY, BlockGhost.class);
         registrar.registerComponentProvider(new Ground(true), TooltipPosition.BODY, Block.class);
         registrar.registerComponentProvider(new Golem(), TooltipPosition.BODY, EntityGolemOfWays.class);
-        // A worn square named for the block it covers, and that block's mod (spec GF14; 0.9.227). Jade names it from
+        // A worn square named for the block it covers, and that block's mod. Jade names it from
         // the pick-block already for a block in its jade:pick tag, which the ghosts are in (data/jade/tags/blocks), and
         // takes the mod from the block itself; WTHIT on Forge, which loads this plugin too, names it from the block.
         // So both lines are put right here, after the mod's own: the name at the head, the mod at the tail.

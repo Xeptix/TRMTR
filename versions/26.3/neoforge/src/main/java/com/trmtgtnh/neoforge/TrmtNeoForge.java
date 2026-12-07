@@ -81,8 +81,8 @@ public final class TrmtNeoForge {
         // the recipes waited for an iron tag that never filled, and were never built (0.9.226, the first NeoForge load).
         com.trmtgtnh.util.OreNames.namespace("c");
         // NeoForge's own word for a machine's player, which the shared module cannot name; the connection alone misses
-        // one given a connection anyway (Machines; spec WD59). A block keeps a tile entity only as an EntityBlock, which
-        // the shared module already asks (spec SD6).
+        // one given a connection anyway (Machines). A block keeps a tile entity only as an EntityBlock, which
+        // the shared module already asks.
         com.trmtgtnh.util.Machines.use(player -> player instanceof net.neoforged.neoforge.common.util.FakePlayer);
 
         // "This grows out of whatever is underneath it", which is exactly the question Plants asks. Forge answers with
@@ -126,8 +126,7 @@ public final class TrmtNeoForge {
         // registry's is called whenever a snapshot (a world's or a server's numbering) is applied to it, or it is put
         // back (MappedRegistry.freeze, RegistryManager.applySnapshot, read from 26.1.2.122). It is also called as the
         // registries are frozen at start, which is let go: NeoForge 21.1.259 posted its event only then (from
-        // GameData.freezeData), and 1.21.1's jar never said "Block ids changed" at start on a dedicated server (its
-        // run logs, 2026-10-14 to 2026-10-18), and the table is built when the server starts in any case.
+        // GameData.freezeData), and 1.21.1's jar never said "Block ids changed" at start on a dedicated server (its run logs, to), and the table is built when the server starts in any case.
         net.minecraft.core.registries.BuiltInRegistries.BLOCK.addCallback(
             net.neoforged.neoforge.registries.callback.BakeCallback.class,
             (net.neoforged.neoforge.registries.callback.BakeCallback<net.minecraft.world.level.block.Block>) moved -> {
@@ -135,7 +134,7 @@ public final class TrmtNeoForge {
                     com.trmtgtnh.server.ServerEvents.idsMoved();
             });
 
-        // The data files and trmtr-api (W3 spec 2.2 and 2.5, carried in T19): where NeoForge's mods are and which packs
+        // The data files and trmtr-api: where NeoForge's mods are and which packs
         // are its own packs of their files, then the first read and the plugins, at common setup - once every mod has
         // been constructed and registered its blocks, so an example mod has set what its plugin needs, and never in
         // this constructor, which NeoForge may run beside another mod's. On the main thread (enqueueWork), one at a time.
@@ -157,6 +156,8 @@ public final class TrmtNeoForge {
         });
 
         // The game version read from the game, so the line cannot go stale as the edition is carried (see TrmtFabric).
+        // An older trmtr-api jar beside TRMTR stops the game. See OlderApiStop.
+        OlderApiStop.atConstruct(modBus, container);
         Trmt.LOG.info("{} on NeoForge, Minecraft {}", Trmt.NAME, net.minecraft.SharedConstants.getCurrentVersion()
             .name());
     }

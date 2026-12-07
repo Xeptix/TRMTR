@@ -29,7 +29,7 @@ import com.trmtgtnh.client.settings.HoverText;
 import com.trmtgtnh.client.settings.Slider;
 
 /**
- * This edition's {@link Canvas}: how the shared settings widgets reach a 1.16.5 screen (spec Part 3.2).
+ * This edition's {@link Canvas}: how the shared settings widgets reach a 1.16.5 screen (.2).
  *
  * <p>
  * A fill is {@code GuiComponent.fill}; a gradient a quad through the {@code Tesselator} with
@@ -237,14 +237,14 @@ final class SettingsCanvas implements Canvas {
             return;
         }
         if (ref instanceof com.trmtgtnh.surface.SurfaceFamily) {
-            // A family, as its sub-tab (spec M1.2), its Advanced fold row (M16.2) and its chip draw it: its own
+            // A family, as its sub-tab, its Advanced fold row and its chip draw it: its own
             // block, the pack's first block of it, or its stand-in, never nothing (0.9.229, WearIcons.familyPicture).
             Object shown = WearIcons.familyPicture((com.trmtgtnh.surface.SurfaceFamily) ref);
             if (shown != null) picture(shown, x, y);
             return;
         }
         if (ref instanceof ChooserPictures.Picture) {
-            // A chooser value's picture (spec M23.2): a wear look, a cost curve, a preset's depth or steps.
+            // A chooser value's picture: a wear look, a cost curve, a preset's depth or steps.
             ((ChooserPictures.Picture) ref).draw(pose, x, y);
             RenderSystem.color4f(1F, 1F, 1F, 1F);
             return;
@@ -255,7 +255,7 @@ final class SettingsCanvas implements Canvas {
             return;
         }
         if (SettingsPictures.draws(ref)) {
-            // A list's picture: a block, its texture, an item, a fluid, a sprite, a mob (spec M3), within the frame's
+            // A list's picture: a block, its texture, an item, a fluid, a sprite, a mob, within the frame's
             // budget of first tries (Part 6).
             SettingsPictures.draw(pose, ref, x, y);
             afterPicture();

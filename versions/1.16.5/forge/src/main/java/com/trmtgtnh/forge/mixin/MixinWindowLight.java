@@ -20,8 +20,8 @@ import com.trmtgtnh.client.model.GhostWindows;
  * seen through it - the top of the block below, the sides of its neighbours - read their light from its cell, which
  * holds none. That edition's twin says {@code useNeighborBrightness} and its world then answers with the brightest of
  * the cells around; this version has no such flag, and every renderer on it - vanilla's, Forge's own pipeline, Rubidium, Embeddium and OptiFine - reads a cell's
- * light through this one method (javap, 2026-10-08), so the answer is given here, at its head, and only ever for a
- * window: everything else returns before anything is asked. 0.9.220; Xep's choice of the exact rule over letting light
+ * light through this one method (javap), so the answer is given here, at its head, and only ever for a
+ * window: everything else returns before anything is asked. 0.9.220; 's choice of the exact rule over letting light
  * into the cell.
  *
  * <p>

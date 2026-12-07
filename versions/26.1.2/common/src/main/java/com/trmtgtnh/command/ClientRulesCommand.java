@@ -14,7 +14,7 @@ import com.trmtgtnh.network.TrmtNetwork;
 import com.trmtgtnh.util.ClientSettingRules;
 
 /**
- * {@code /trmt clientrules} (0.9.229; Xep, 2026-11-18: "config + command + copy my settings"): an operator lists, sets
+ * {@code /trmt clientrules}: an operator lists, sets
  * and clears the settings this server sets for its players, live. Every change is written to the server's file and
  * sent to everyone online. The words are read and answered by ClientSettingRules, the same in every edition; this is
  * the edition's wiring alone. Held to the operator level by {@link CommandTrmt}, before it gets here.

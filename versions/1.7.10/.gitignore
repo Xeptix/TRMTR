@@ -41,7 +41,7 @@ __pycache__/
 # the two copies of the portable core. Machine-specific, so never committed.
 sibling.properties
 
-# Crosswire memories: facts for later shifts, kept here and out of git (planning D56).
+# Local workspace notes stay out of version control.
 /.crosswire/
 
 # Cross-edition scratch patches and findings remain local to a worktree.

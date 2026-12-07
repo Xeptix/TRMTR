@@ -93,10 +93,10 @@ final class GhostLogic {
                 // Biomes O' Plenty's flesh is sponge, read from its jar.
                 return Material.sponge;
             case CLOUD:
-                // Twilight Forest builds fluffy cloud on packed ice's material, read from its jar (0.9.229, W4).
+                // Twilight Forest builds fluffy cloud on packed ice's material, read from its jar (0.9.229).
                 return Material.packedIce;
             default:
-                // Et Futurum Requiem's sculk is earth, read from its jar (0.9.229, W4). Crusted taint's own is
+                // Et Futurum Requiem's sculk is earth, read from its jar (0.9.229). Crusted taint's own is
                 // Thaumcraft's, which a ghost cannot name: earth is the nearest the game has.
                 return Material.ground;
         }
@@ -122,15 +122,15 @@ final class GhostLogic {
             case ICE:
                 return 0.5f;
             case FLESH:
-                // Each the block's own, read from its jar (0.9.229, W4 T17).
+                // Each the block's own, read from its jar (0.9.229).
                 return 0.4f;
             case TAINT:
                 return 1.75f;
             case SCULK:
-                // Et Futurum Requiem's own, read from its jar (0.9.229, W4).
+                // Et Futurum Requiem's own, read from its jar (0.9.229).
                 return 0.6f;
             case CLOUD:
-                // Twilight Forest's own, read from its jar (0.9.229, W4).
+                // Twilight Forest's own, read from its jar (0.9.229).
                 return 0.8f;
             default:
                 return 0.5f;
@@ -161,14 +161,14 @@ final class GhostLogic {
             case FLESH:
             case TAINT:
                 // Flesh's own sound is gravel's, read from its jar. Crusted taint's is Thaumcraft's "gore", which a
-                // ghost cannot name without Thaumcraft there to play it, so it takes gravel's too (0.9.229, W4 T17).
+                // ghost cannot name without Thaumcraft there to play it, so it takes gravel's too (0.9.229).
                 return Block.soundTypeGravel;
             case SCULK:
                 // Et Futurum Requiem's sculk has a sound of its own, which a ghost cannot name without that mod there
-                // to play it, so it takes gravel's, as crusted taint does (0.9.229, W4).
+                // to play it, so it takes gravel's, as crusted taint does (0.9.229).
                 return Block.soundTypeGravel;
             case CLOUD:
-                // Fluffy cloud's own, read from Twilight Forest's jar (0.9.229, W4).
+                // Fluffy cloud's own, read from Twilight Forest's jar (0.9.229).
                 return Block.soundTypeCloth;
             default:
                 return Block.soundTypeGravel;
@@ -273,7 +273,7 @@ final class GhostLogic {
                 return Blocks.mycelium;
             case SCULK:
                 // No sculk in this game but Et Futurum's: obsidian is the nearest vanilla face to it, and every edition
-                // has it. Its map color is sculk's own, below (0.9.229, W4).
+                // has it. Its map color is sculk's own, below (0.9.229).
                 return Blocks.obsidian;
             case CLOUD:
                 // White wool is fluffy cloud's twin in all a ghost reports: as soft to dig, the same cloth sound, and
@@ -359,10 +359,10 @@ final class GhostLogic {
         if (appearance == SurfaceFamily.GRAVEL) return MapColor.stoneColor;
         if (appearance == SurfaceFamily.END) return MapColor.sandColor;
         // The two with no vanilla block of their own report what the real block does, read from each jar: flesh's
-        // sponge material gives cloth's color, and Thaumcraft builds its taint material on grass's (0.9.229, W4 T17).
+        // sponge material gives cloth's color, and Thaumcraft builds its taint material on grass's (0.9.229).
         if (appearance == SurfaceFamily.FLESH) return MapColor.clothColor;
         if (appearance == SurfaceFamily.TAINT) return MapColor.grassColor;
-        // Sculk is black on every map from 1.19 and here, and fluffy cloud's packed ice gives ice's (0.9.229, W4); the
+        // Sculk is black on every map from 1.19 and here, and fluffy cloud's packed ice gives ice's (0.9.229); the
         // stand-ins' own would say obsidian and white wool.
         if (appearance == SurfaceFamily.SCULK) return MapColor.blackColor;
         if (appearance == SurfaceFamily.CLOUD) return MapColor.iceColor;
@@ -667,8 +667,7 @@ final class GhostLogic {
      * On a slab the two part company in visual mode, where the rut is a picture and the server still
      * holds a block of full height: this takes the collision depth and the drawn one does not. On
      * anything else heightAt takes the drawn depth for both, so in visual mode snow and carpet resting
-     * on a worn whole block come down into the drawn rut. That is the rule - Xep's, on 2026-10-08, when
-     * this comment was found saying otherwise; the ports follow it.
+     * on a worn whole block come down into the drawn rut.
      */
     static double collidedHeightAt(GhostBlock ghost, net.minecraft.world.IBlockAccess world, int x, int y, int z) {
         return heightAt(ghost, world, x, y, z, true);
@@ -684,7 +683,7 @@ final class GhostLogic {
         int meta = originMetaAt(x, y, z);
         DataShape boxes = boxesOf(origin, meta);
         if (boxes != null) {
-            // A data file's boxes (W3 T6): worn from the walked box's top, and never through it.
+            // A data file's boxes: worn from the walked box's top, and never through it.
             double top = boxes.walkedTop() / 16.0D;
             if (!ghost.isSunken()) return top;
             return top - SurfaceShape.sunk(ghost.appearance(), heldSink(world, x, y, z), origin, meta, footing) / 16.0D;
@@ -705,8 +704,7 @@ final class GhostLogic {
 
         double base = originTop(ghost, x, y, z);
         if (!ghost.isSunken()) return base;
-        // The drawn depth whether or not this is footing - see collidedHeightAt. Deliberate since
-        // 2026-10-08, when it was found and Xep chose it over the comment that said otherwise.
+        // The drawn depth applies to footing and other shapes. See collidedHeightAt.
         return Math.min(
             base,
             SinkProfile
@@ -737,7 +735,7 @@ final class GhostLogic {
     /**
      * The boxes worn ground over a file's boxes is drawn or stood on as, in block units from the block's corner, or
      * null
-     * where the covered block has no boxes (W3 spec 2.4, T6): the walked boxes' tops lowered by the depth, the drawn
+     * where the covered block has no boxes: the walked boxes' tops lowered by the depth, the drawn
      * one or ({@code footing}) the collision one, as {@link #heightAt} takes it; the rest as the file gives them.
      */
     public static double[][] boxesAt(GhostBlock ghost, net.minecraft.world.IBlockAccess world, int x, int y, int z,
@@ -806,7 +804,7 @@ final class GhostLogic {
      */
     static double originTop(GhostBlock ghost, int x, int y, int z) {
         Block origin = Trmt.proxy.originBlockAt(x, y, z);
-        // A file's boxes stand as tall as their walked box, whatever the block's own bounds say (W3 T6).
+        // A file's boxes stand as tall as their walked box, whatever the block's own bounds say.
         DataShape boxes = boxesOf(origin, originMetaAt(x, y, z));
         if (boxes != null) return boxes.walkedTop() / 16.0D;
         if (origin != null && origin != ghost.asBlock()) {
@@ -904,7 +902,7 @@ final class GhostLogic {
         Block origin = Trmt.proxy.originBlockAt(x, y, z);
         int meta = originMetaAt(x, y, z);
         // A file's boxes before the block's own footing: the file says what shape the block is, and the server's
-        // PhysicalDecay.boxAt asks them first as well (W3 T6). One box round them all here; collision proper takes
+        // PhysicalDecay.boxAt asks them first as well. One box round them all here; collision proper takes
         // them one by one through addBoxes.
         DataShape boxes = boxesOf(origin, meta);
         if (boxes != null) {
@@ -929,6 +927,9 @@ final class GhostLogic {
         }
         double height = SinkProfile
             .heightFor(SurfaceShape.sunk(appearance, heldSink(world, x, y, z), origin, meta, true));
+        // Never above the block's own top, as the server's box is not: worn soul sand keeps its 14 pixels, so a
+        // player stands in its cell and the soul sand's slow reaches them through entityCollided.
+        if (origin != null) height = Math.min(height, GhostInherit.ownTopAt(origin, world, x, y, z));
         return AxisAlignedBB.getBoundingBox(x, y, z, x + 1.0D, y + height, z + 1.0D);
     }
 

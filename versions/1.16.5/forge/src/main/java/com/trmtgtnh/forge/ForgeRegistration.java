@@ -45,6 +45,10 @@ public final class ForgeRegistration {
         ModBlocks.register(
             (name, block) -> event.getRegistry()
                 .register(block.setRegistryName(name)));
+        // And the flat ghosts, which Embeddium lights a square a plugin draws flat by (1.0.2, BlockGhostFlat).
+        ModBlocks.registerFlat(
+            (name, block) -> event.getRegistry()
+                .register(block.setRegistryName(name)));
         Trmt.LOG.info("Registered blocks with Forge");
     }
 

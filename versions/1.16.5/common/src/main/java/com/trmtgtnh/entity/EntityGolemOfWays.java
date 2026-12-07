@@ -1547,7 +1547,7 @@ public class EntityGolemOfWays extends PathfinderMob implements net.minecraft.wo
             held.shrink(taken);
             remaining -= taken;
             // Null, the storage's one word for a free slot: every reader carried from 1.7.10 asks for null, and an
-            // EMPTY left here read as occupied - stock went to the floor beside free slots (0.9.222, spec GO32).
+            // EMPTY left here read as occupied - stock went to the floor beside free slots.
             if (held.isEmpty()) inventory[slot] = null;
         }
         return remaining;
@@ -2326,7 +2326,7 @@ public class EntityGolemOfWays extends PathfinderMob implements net.minecraft.wo
         }
         if (slot < 0 || slot >= inventory.length) return;
         // The game hands EMPTY for nothing at this version; the storage keeps null, which is what every reader asks
-        // for (0.9.222, spec GO28). getItem turns it back into EMPTY on the way out.
+        // for. getItem turns it back into EMPTY on the way out.
         inventory[slot] = stack == null || stack.isEmpty() ? null : stack;
         // Somebody has just reached in. Whatever it was carrying a moment ago is no longer a safe
         // answer, and the difference between armed and unarmed is the difference between a golem
@@ -2567,8 +2567,7 @@ public class EntityGolemOfWays extends PathfinderMob implements net.minecraft.wo
         // below and is saved with it. Left in, the equipment the creature class writes for us
         // would come back on load as a tamper the golem does not have and never had.
         tag.remove("Equipment");
-        // Written as HandItems at this version, and the picture came back on load until the next tick replaced it
-        // (0.9.222, spec GO11).
+        // Written as HandItems at this version, and the picture came back on load until the next tick replaced it.
         tag.remove("HandItems");
         tag.putInt("radius", radius);
         tag.putBoolean("anchored", anchored);

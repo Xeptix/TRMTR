@@ -176,7 +176,7 @@ public class BlockIconArrayEntry extends GuiEditArrayEntries.StringEntry {
     /**
      * Whether a line's block threw when it was drawn, and so is never drawn again - asked by the mod's own screen's
      * list
-     * page, which draws through {@link #drawIcon} as these rows do (spec CF60).
+     * page, which draws through {@link #drawIcon} as these rows do.
      */
     static boolean broken(String key) {
         return BROKEN.contains(key);
@@ -196,7 +196,7 @@ public class BlockIconArrayEntry extends GuiEditArrayEntries.StringEntry {
             // As the game draws a slot's item (GuiContainer.drawSlot): depth testing on and the item lifted to z 100,
             // in front of the screen's plane (0.9.228). With it off, as this drew until then, a cube's six faces were
             // painted in the order they are drawn, so its back faces came out over its front ones and every block in
-            // the settings screen looked hollow, seen from inside (Xep, from GT New Horizons).
+            // the settings screen looked hollow, seen from inside.
             GL11.glEnable(GL11.GL_DEPTH_TEST);
             GL11.glEnable(GL12.GL_RESCALE_NORMAL);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);

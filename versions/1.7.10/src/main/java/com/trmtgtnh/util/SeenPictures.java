@@ -12,7 +12,7 @@ import java.util.Map;
  * and waterstone) that a chunk section within the render distance has been drawn with (0.9.221).
  *
  * <p>
- * Xep, 2026-10-08: worn Chisel should move "not more animated than normal Chisel, not less". An unworn Chisel block
+ * worn Chisel should move "not more animated than normal Chisel, not less". An unworn Chisel block
  * moves because the one liquid picture behind it moves - one upload, whatever stands where. A worn picture carries
  * its own copy of the liquid under its own shell, so every one of them that moves is an upload of its own, and on
  * GT New Horizons with Chisel there are 15,872 of them. Until 0.9.221 the atlas asked all of them every tick, in view

@@ -68,7 +68,7 @@ public final class CommandTrmt {
         "clientrules",
         "version");
 
-    /** The one subcommand any player may run (0.9.227; Xep: "Everyone"): it reports and changes nothing. */
+    /** The one subcommand any player may run: it reports and changes nothing. */
     private static final String OPEN = "version";
 
     /** Whether this sender may run what these words ask: the open subcommand for anyone, the rest for operators. */
@@ -176,7 +176,7 @@ public final class CommandTrmt {
     }
 
     /**
-     * The names the data files give, for {@code /trmt data <block>} (W3 spec 2.3), each written after the subcommand,
+     * The names the data files give, for {@code /trmt data <block>}, each written after the subcommand,
      * since the whole line is one argument here and a suggestion replaces it whole.
      */
     private static List<String> dataSuggestions() {
@@ -354,7 +354,7 @@ public final class CommandTrmt {
                 sender,
                 ChatFormatting.GRAY,
                 com.trmtgtnh.dataload.DataLoad.summary() + ". /trmt data shows where each value came from.");
-            // The original mod's file, looked for again (spec 2.8) where the settings screen that offers it runs: a
+            // The original mod's file, looked for again where the settings screen that offers it runs: a
             // physical client, which is where the client module wires its seam.
             if (com.trmtgtnh.Client.wired() && OriginalFile.look(TrmtConfig.folder()) != null) {
                 reply(
@@ -392,7 +392,7 @@ public final class CommandTrmt {
         } else if ("wear".equals(sub)) {
             wear(sender, args);
         } else if ("clientrules".equals(sub)) {
-            // The settings this server sets for its players (0.9.229; Xep, 2026-11-18).
+            // The settings this server sets for its players (0.9.229).
             ClientRulesCommand.run(sender, Arrays.copyOfRange(args, 1, args.length));
         } else if (OPEN.equals(sub)) {
             for (String line : com.trmtgtnh.server.UpdateNotice.versionLines()) {
@@ -470,8 +470,7 @@ public final class CommandTrmt {
     }
 
     /**
-     * A backup before a command that clears or resets wear in bulk (wear backups, 0.9.229; the spec's "before any /trmt
-     * command that clears or resets wear in bulk"): purge, which clears it; showcase, which sets every square in reach
+     * A backup before a command that clears or resets wear in bulk: purge, which clears it; showcase, which sets every square in reach
      * to a stage; demonstrate with overwrite or cleararea, which builds over or empties what stands; and a reload that
      * changes which blocks wear, whose records the sweep then drops. Said to whoever asked, with the way back.
      */
@@ -486,7 +485,7 @@ public final class CommandTrmt {
     }
 
     /**
-     * The wear backups (0.9.229; the 1.7.10 tree's docs/goals/0.9.229-wear-backup-spec.md): what there is, the list
+     * The wear backups (0.9.229): what there is, the list
      * newest first, a restore from one of them (or {@code latest}, the mirror and then the newest backup), and the
      * undo of the last.
      */
@@ -1009,12 +1008,12 @@ public final class CommandTrmt {
                     if (opaqueAt(world, x, y + 1, z)) continue;
 
                     // Stripe the stages across one axis so every gradation is visible at once, along the chain the
-                    // block follows (its own where a data file gives it one, W3 T9), as forceStage reads the index.
+                    // block follows (its own where a data file gives it one), as forceStage reads the index.
                     int steps = ErosionEngine.chainFor(world, x, y, z, family)
                         .length();
                     if (steps <= 0) break;
                     int target = ((dx + radius) * steps) / (radius * 2 + 1);
-                    // trmtr-api: a command wearing ground asks the plugins' rules and listeners first (W3 T7).
+                    // trmtr-api: a command wearing ground asks the plugins' rules and listeners first.
                     com.trmtgtnh.apiload.ApiHooks.enter(com.trmtgtnh.api.WearContext.Cause.COMMAND, player);
                     try {
                         if (ErosionEngine.get()
@@ -1584,7 +1583,7 @@ public final class CommandTrmt {
             int underMeta = shape.isPartial() ? 0 : demo.meta;
             // And under a turf, what it becomes when covered: a course of grass under grass turns to dirt on its own
             // random ticks, so which squares were still grass when a photograph was taken was chance, and the band it
-            // drew in a platform's side differed from run to run (0.9.223; Xep, 2026-10-10).
+            // drew in a platform's side differed from run to run (0.9.223).
             if (under instanceof net.minecraft.world.level.block.SpreadingSnowyDirtBlock) {
                 under = net.minecraft.world.level.block.Blocks.DIRT;
                 underMeta = 0;
@@ -1641,7 +1640,7 @@ public final class CommandTrmt {
 
                     int x = platformX + column;
                     int z = platformZ + row;
-                    // Along the chain the block there follows, its own where a data file gives it one (W3 T9), as
+                    // Along the chain the block there follows, its own where a data file gives it one, as
                     // forceStage reads the index.
                     int chainLength = ErosionEngine.chainFor(world, x, topY, z, demo.state.family)
                         .length();
@@ -2067,8 +2066,8 @@ public final class CommandTrmt {
                     if (profile <= 0.02D) continue;
 
                     double depth = Math.max(0.0D, Math.min(1.0D, deepest * profile));
-                    // Along the chain the road block just laid follows, its own where a data file gives it one (W3
-                    // T9), as forceStage reads the index.
+                    // Along the chain the road block just laid follows, its own where a data file gives it one (
+                    //), as forceStage reads the index.
                     int own = ErosionEngine.chainFor(world, x, baseY + 1, z, family)
                         .length();
                     if (own <= 0) continue;
@@ -2185,7 +2184,7 @@ public final class CommandTrmt {
         Container holder = (Container) standing;
         for (int slot = 0; slot < holder.getContainerSize(); slot++) {
             // EMPTY, which a container's slot list takes at this version; null threw, and a re-run over a chest that
-            // was still standing stopped part way (0.9.222, spec CM70).
+            // was still standing stopped part way.
             holder.setItem(slot, net.minecraft.world.item.ItemStack.EMPTY);
         }
         holder.setChanged();
@@ -2311,7 +2310,7 @@ public final class CommandTrmt {
             case TAINT:
             case SCULK:
             case CLOUD:
-                // None is a vanilla block of this game (0.9.229, W4 T17; sculk and cloud, W4), so none has a road, a
+                // None is a vanilla block of this game (0.9.229, sculk and cloud), so none has a road, a
                 // yard platform or a row to open on; every caller skips a family with none.
                 return null;
             default:
@@ -2450,7 +2449,7 @@ public final class CommandTrmt {
     }
 
     /**
-     * {@code /trmt data [block]} (W3 spec 2.3): the data files read, from where, every refusal still standing, and for
+     * {@code /trmt data [block]}: the data files read, from where, every refusal still standing, and for
      * a named block or entity where each of its values came from. It reads the last published table and changes
      * nothing; the words are {@code DataReport}'s, held by its test.
      */
@@ -2479,7 +2478,7 @@ public final class CommandTrmt {
      * Straight to a player rather than through the source's success line, which this version copies to every other
      * operator online and into the log when it is told to, and hides from the player altogether when the
      * {@code sendCommandFeedback} rule is off; until 0.9.222 every line was sent that way, so an operator's
-     * {@code /trmt status} reached every other operator's chat (spec CM10). Anyone else - the console, a command
+     * {@code /trmt status} reached every other operator's chat. Anyone else - the console, a command
      * block - is answered through its own source without the copy.
      */
     static void tell(CommandSourceStack sender, net.minecraft.network.chat.Component text) {
@@ -2504,7 +2503,7 @@ public final class CommandTrmt {
      * <p>
      * None of that can happen here. There is one ghost block, it inherits from nothing that carries a
      * tint, and {@code getMapColor} is handed a position, so it answers for the square it is asked
-     * about: the material that square has worn into, darkened (spec CO25). The question worth asking
+     * about: the material that square has worn into, darkened. The question worth asking
      * is therefore what the ground under your feet and beside it draw as, which is what a map is given
      * before any wear, and what a minimap is told once it is worn.
      */

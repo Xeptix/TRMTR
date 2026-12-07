@@ -12,15 +12,13 @@ import com.trmtgtnh.client.render.Settling;
 /**
  * Draws snow and carpet down with the ground worn away under them under Canvas, as every other renderer here does.
  *
- * <p>
- * The others add a block state's offset to its model whatever the block is, which is the seat
- * {@link Settling} answers through. Canvas asks first whether the block's offset type is none, and asks the state
- * for an offset only when it is not - and snow and carpet have none, so it never asked, and a snowed-over rut was
+ * <p> The others add a block state's offset to its model whatever the block is, which is the seat {@link
+ * Settling} answers through. Canvas asks first whether the block's offset type is none, and asks the state for
+ * an offset only when it is not - and snow and carpet have none, so it never asked, and a snowed-over rut was
  * drawn with its snow standing at the height of the road beside it. Found by the bench's snow and carpet
- * photographs on 2026-10-08, where Canvas alone drew them flat. So Canvas's one question is answered by
- * {@link Settling#offsetFor}: an offset for a block that settles, the block's own for anything
- * else. Vanilla's offset itself still reads the real type, so a settling block not on worn ground is drawn where
- * it stands.
+ * photographs, where Canvas alone drew them flat. So Canvas's one question is answered by {@link
+ * Settling#offsetFor}: an offset for a block that settles, the block's own for anything else. Vanilla's offset
+ * itself still reads the real type, so a settling block not on worn ground is drawn where it stands.
  *
  * <p>
  * {@code @Pseudo}, because Canvas is not on this build's classpath, and {@code require = 0}, because a Canvas that

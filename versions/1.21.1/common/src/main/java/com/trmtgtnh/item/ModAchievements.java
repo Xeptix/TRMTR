@@ -30,16 +30,16 @@ import com.trmtgtnh.config.TrmtConfig;
  * earns one of these is this mod's own doing, a square mended or a block warded or a book read, none
  * of which is a thing vanilla watches for.
  *
- * <p>
- * The other edition refuses to register an achievement for a feature the config has switched off, so that nothing
- * unreachable sits on the page. <strong>From 0.9.228 the files load on the same rule</strong> (BP30, BP33; Xep: "Match
- * 1.7.10"): each names, under every key its loaders read, one condition, {@code trmtgtnh:settings}, carrying the
- * switches that must all be on for it to load - {@link #SWITCHES} - and every loader's condition asks
- * {@link #allOn}. With {@code general.achievements} off there is no tab; a mode and its book load only with that mode's
- * switch on; the golem only with the golem on, All Ways only with its upgrades too. A child names its parent's
- * switches as well, because vanilla drops a child whose parent was filtered, with a warning. Read when data loads - at
- * server start and on {@code /reload} - and a world's earned ones stay in its save either way. The grants still ask the
- * switches, which costs nothing and keeps a pack's own copy of a file from being earned while it is switched off.
+ * <p> The other edition refuses to register an achievement for a feature the config has switched off, so that
+ * nothing unreachable sits on the page. <strong>From 0.9.228 the files load on the same rule</strong>: each
+ * names, under every key its loaders read, one condition, {@code trmtgtnh:settings}, carrying the switches
+ * that must all be on for it to load - {@link #SWITCHES} - and every loader's condition asks {@link #allOn}.
+ * With {@code general.achievements} off there is no tab; a mode and its book load only with that mode's switch
+ * on; the golem only with the golem on, All Ways only with its upgrades too. A child names its parent's
+ * switches as well, because vanilla drops a child whose parent was filtered, with a warning. Read when data
+ * loads - at server start and on {@code /reload} - and a world's earned ones stay in its save either way. The
+ * grants still ask the switches, which costs nothing and keeps a pack's own copy of a file from being earned
+ * while it is switched off.
  */
 public final class ModAchievements {
 
@@ -74,7 +74,7 @@ public final class ModAchievements {
     // Loading
     // ------------------------------------------------------------------
 
-    /** The condition every advancement file names, under each of its loaders' keys (0.9.228, BP30, BP33). */
+    /** The condition every advancement file names, under each of its loaders' keys (0.9.228). */
     public static final String CONDITION = "settings";
 
     /**
@@ -149,11 +149,11 @@ public final class ModAchievements {
     // ------------------------------------------------------------------
 
     /**
-     * The advancements that hang from nothing in 1.7.10 - Ground Underfoot, It Lives, the four books read and The Whole
-     * Shelf - where the award walk stops (0.9.227, spec BP34). The tab here hangs the golem and the books from the tamper
-     * and the book-read ones from Mk I, a picture decided for this version (BP32); walked through that picture, opening
-     * any guide also granted Ground Underfoot and Well Read, building a golem granted Ground Underfoot, and The Whole
-     * Shelf came after three books. 1.7.10's chain gives each of these alone.
+     * The advancements that hang from nothing in 1.7.10 - Ground Underfoot, It Lives, the four books read and The
+     * Whole Shelf - where the award walk stops (0.9.227). The tab here hangs the golem and the books from the
+     * tamper and the book-read ones from Mk I, a picture decided for this version; walked through that picture,
+     * opening any guide also granted Ground Underfoot and Well Read, building a golem granted Ground Underfoot,
+     * and The Whole Shelf came after three books. 1.7.10's chain gives each of these alone.
      */
     private static final java.util.Set<String> ROOTS_IN_THE_REFERENCE = new java.util.HashSet<String>(
         java.util.Arrays.asList(
@@ -175,8 +175,7 @@ public final class ModAchievements {
      */
     private static void award(Player player, ResourceLocation which) {
         if (which == null || !(player instanceof ServerPlayer)) return;
-        // The switch the 1.7.10 edition asks before it registers anything: off, nothing is awarded (0.9.222, spec
-        // BP30). The tab itself still loads at this version, as a data file does.
+        // The switch the 1.7.10 edition asks before it registers anything: off, nothing is awarded (0.9.222). The tab itself still loads at this version, as a data file does.
         if (!com.trmtgtnh.config.TrmtConfig.achievements) return;
         ServerPlayer real = (ServerPlayer) player;
         if (real.server == null) return;
@@ -188,7 +187,7 @@ public final class ModAchievements {
         // Everything it hangs from first, root down, as the 1.7.10 edition hands its achievements over - there the game
         // dropped one whose parent was still locked, so the chain was walked, and crafting a Reinforcing book gave Set in
         // Stone, By the Cubic Yard and Ground Underfoot with it. An advancement here is granted alone, so until 0.9.222
-        // the book gave one and no other (spec BP34). Only this mod's own.
+        // the book gave one and no other. Only this mod's own.
         java.util.List<AdvancementHolder> chain = new java.util.ArrayList<AdvancementHolder>();
         for (AdvancementHolder at = advancement; at != null; at = at.value()
             .parent()

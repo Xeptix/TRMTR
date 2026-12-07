@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import com.trmtgtnh.block.BlockGhost;
 
 /**
- * How slippery a worn square is, asked by the name NeoForge gives the question (spec GF17).
+ * How slippery a worn square is, asked by the name NeoForge gives the question.
  *
  * <p>
  * The shared ghost answers it as {@code getSlipperiness(state, world, pos, entity)}, which is Forge's name for the

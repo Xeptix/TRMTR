@@ -13,7 +13,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.trmtgtnh.block.GhostInherit;
 
 /**
- * A reed may stand on worn grass, earth or sand beside water (0.9.222, spec GF15).
+ * A reed may stand on worn grass, earth or sand beside water (0.9.222).
  *
  * <p>
  * A reed is no bush: it asks the block below it whether it is grass, dirt, sand or another reed, by identity, and only

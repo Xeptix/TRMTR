@@ -8,7 +8,7 @@ import java.util.WeakHashMap;
 import com.trmtgtnh.Trmt;
 
 /**
- * Keeps the blending pass of the chunks round the camera drawn in the order the camera needs (0.9.229, G17).
+ * Keeps the blending pass of the chunks round the camera drawn in the order the camera needs (0.9.229).
  *
  * <p>
  * This version draws its blending pass with depth writes off ({@code EntityRenderer.renderWorldPass}:
@@ -21,14 +21,13 @@ import com.trmtgtnh.Trmt;
  * ({@code RenderChunk.makeCompileTaskTransparency}). A camera that then holds still keeps whatever order was handed to
  * the card last, and nothing looks at it again.
  *
- * <p>
- * A worn window is drawn in the blending pass (the 1.7.10 edition's twin answers render pass 1), and a sunk one is
- * hollow: it shares no pane, so it draws all four of its sides and its neighbours draw theirs against it. Those faces
- * stand inside the row, behind the tops beside them, and are only ever hidden by being drawn first. In the second
- * demonstrate yard's window row, photographed from the west, the west sides of sunk squares 4 to 7 came out over the
- * tops in front of them, dark, in some runs and not others (dev 1.12.2, the Rig and the Chisel target, 2026-11-02 to
- * 2026-11-04): the row's chunk was drawn in an order sorted from east of it, while the light under every one of those
- * faces counted full ({@code SpikeWalk.benchLight}).
+ * <p> A worn window is drawn in the blending pass (the 1.7.10 edition's twin answers render pass 1), and a sunk one
+ * is hollow: it shares no pane, so it draws all four of its sides and its neighbours draw theirs against it. Those
+ * faces stand inside the row, behind the tops beside them, and are only ever hidden by being drawn first. In the
+ * second demonstrate yard's window row, photographed from the west, the west sides of sunk squares 4 to 7 came out
+ * over the tops in front of them, dark, in some runs and not others (dev 1.12.2 and the Chisel target): the row's
+ * chunk was drawn in an order sorted from east of it, while the light under every one of those faces counted full
+ * ({@code SpikeWalk.benchLight}).
  *
  * <p>
  * The 1.7.10 edition cannot draw it so: its {@code RenderGlobal.sortAndRender} sorts the twenty-seven nearest chunks

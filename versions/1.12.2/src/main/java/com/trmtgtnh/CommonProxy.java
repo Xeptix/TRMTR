@@ -17,6 +17,14 @@ import com.trmtgtnh.erosion.ErosionStore;
  */
 public class CommonProxy {
 
+    /**
+     * What stops the game at start where an older trmtr-api jar sits beside TRMTR: on a server, the crash it
+     * stops on, its message all the player is told. A client's proxy gives a screen of TRMTR's own instead.
+     */
+    public RuntimeException olderApi(com.trmtgtnh.apiload.ApiLoad.Stop stop) {
+        return new IllegalStateException(stop.whole());
+    }
+
     public void preInit() {
         // The store listens for chunks loading, saving and unloading, which is the whole of how wear
         // is persisted: it rides inside each chunk's own NBT rather than in a file of its own, so it
@@ -51,6 +59,9 @@ public class CommonProxy {
         net.minecraftforge.fml.common.network.NetworkRegistry.INSTANCE
             .registerGuiHandler(Trmt.instance, new com.trmtgtnh.entity.TrmtGuiHandler());
     }
+
+    /** After every mod's init: nothing on the server; the client binds what has to follow another mod's init. */
+    public void postInit() {}
 
     /**
      * The golem's screen, for the gui handler to answer a client with.
@@ -105,8 +116,8 @@ public class CommonProxy {
     public void considerServerBuild(boolean sent, int protocol, String build) {}
 
     /**
-     * Whether this is the client's own thread, the one its world is read on (trmtr-api's position queries, Codex review
-     * R16). A dedicated server has no client.
+     * Whether this is the client's own thread, the one its world is read on (trmtr-api's position queries). A dedicated
+     * server has no client.
      */
     public boolean onClientThread() {
         return false;
@@ -132,6 +143,9 @@ public class CommonProxy {
 
     /** A server's surface table arrived. Only a client has anything to do with it. */
     public void installServerTable(long fingerprint, boolean holdsSwitch, byte[] bytes) {}
+
+    /** Client side: takes a server's wear patterns for the visit (trmtr-api 1.1.0). Nothing on a server. */
+    public void installServerPatterns(com.trmtgtnh.client.texture.PatternSet set) {}
 
     /**
      * Only ever used to decide whether to draw the controls. Every edit is checked again on the
@@ -171,6 +185,16 @@ public class CommonProxy {
      */
     public short ghostRecordAt(net.minecraft.world.IBlockAccess world, int x, int y, int z) {
         return com.trmtgtnh.erosion.ErosionState.NONE;
+    }
+
+    /**
+     * Whether this client may hold a record of wear anywhere in a chunk, asked before reading any square of it
+     * ({@link #ghostRecordAt}) where that is asked of a great many squares: Distant Horizons' far terrain asks the color
+     * of every far square of a wearable block (DistantColors.colorAt). True where it cannot say, so a caller reads
+     * on.
+     */
+    public boolean wearRecordedIn(int chunkX, int chunkZ) {
+        return true;
     }
 
     /**
@@ -231,8 +255,8 @@ public class CommonProxy {
     }
 
     /**
-     * Whether this is the physical client, where the settings screen runs (0.9.229 W5 T9: {@code /trmt reload} looks
-     * for the original mod's file there). Asked through the proxy so the command names no loader; 1.7.10 asks FML.
+     * Whether this is the physical client, where the settings screen runs (0.9.229: {@code /trmt reload} looks for
+     * the original mod's file there). Asked through the proxy so the command names no loader; 1.7.10 asks FML.
      */
     public boolean physicalClient() {
         return false;
@@ -288,6 +312,14 @@ public class CommonProxy {
     public void acceptInspection(int x, int y, int z, float wear, float threshold, int untouchedSeconds,
         int recoverySeconds, int chainIndex, int chainLength, int reinforce, int ward) {}
 
+    /**
+     * What a client knows of a position for trmtr-api's {@code Queries.inspect}, asking the server for the rest
+     * (trmtr-api 1.1). Only a client has a client's world to be asked about.
+     */
+    public com.trmtgtnh.api.Inspection apiInspect(net.minecraft.world.World world, int x, int y, int z) {
+        return null;
+    }
+
     /** Opens a guide book. Only a client has anywhere to read it. */
     public void openGuideScreen(int bookOrdinal) {}
 
@@ -331,7 +363,7 @@ public class CommonProxy {
 
     /**
      * Holds a ghost square's family while its dust is spawned, so the dust takes that family's picture - see
-     * client.model.GhostDust (0.9.223, spec GF19). Only a client has ghosts, or dust.
+     * client.model.GhostDust (0.9.223). Only a client has ghosts, or dust.
      */
     public void holdDust(net.minecraft.world.IBlockAccess world, net.minecraft.util.math.BlockPos pos) {}
 
@@ -349,7 +381,7 @@ public class CommonProxy {
     /**
      * Whether the block a ghost stands over is drawn through the holes in its worn picture. Only a client has
      * ghosts, and pictures to see through; asked by the ghost block, which is shared code, so it can open its cell
-     * without naming the client's half of the mod (2026-10-08).
+     * without naming the client's half of the mod.
      */
     public boolean ghostWindowOf(int origin) {
         return false;

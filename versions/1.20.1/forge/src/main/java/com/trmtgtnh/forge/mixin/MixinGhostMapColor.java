@@ -14,7 +14,7 @@ import net.minecraft.world.level.material.MapColor;
 import com.trmtgtnh.block.BlockGhost;
 
 /**
- * Makes a worn square paint on a map as the material it has worn into, darkened (spec CO25).
+ * Makes a worn square paint on a map as the material it has worn into, darkened.
  *
  * <p>
  * Everything that draws a map reads this - the vanilla map item, every minimap, and anything
@@ -31,10 +31,9 @@ import com.trmtgtnh.block.BlockGhost;
  * {@link BlockGhost#mapColorAt} where it can be read beside the rest of what a ghost owes the block
  * it covers.
  *
- * <p>
- * Guarded on the block first, so every other block in the world pays one {@code instanceof} and
- * nothing else. A null answer means the square has no opinion - nothing recorded there, so no family
- * to answer as (0.9.222, spec CO25) - and the color the state was built with stands.
+ * <p> Guarded on the block first, so every other block in the world pays one {@code instanceof} and nothing
+ * else. A null answer means the square has no opinion - nothing recorded there, so no family to answer as
+ * (0.9.222) - and the color the state was built with stands.
  */
 @Mixin(BlockBehaviour.BlockStateBase.class)
 public abstract class MixinGhostMapColor {

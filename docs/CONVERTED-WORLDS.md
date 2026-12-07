@@ -13,7 +13,7 @@ each one back into the plain block it was worn from, with its wear kept.
 | 1.21.1 | NeoForge, Forge, Fabric |
 | 26.1.2, 26.2, 26.3 | NeoForge, Forge, Fabric |
 
-A world made with the original's 0.5.1 converts in this mod's edition for the same Minecraft version. A 26.1 world also
+A world made with the original's 0.5.1 or 0.6 converts in this mod's edition for the same Minecraft version. A 26.1 world also
 opens in 26.2 and 26.3, through the game's own two upgrade questions. 1.7.10, 1.12.2 and 1.16.5 never convert: the
 original has no edition for them.
 
@@ -42,8 +42,11 @@ original has no edition for them.
   and its stage becomes the matching point on this mod's run. Where both mods had worn the same square, the more worn
   of the two is kept.
 - **Sunk sand stays sunk.** The original sinks its sand by stage; it is drawn sunk to the same depth here.
-- **Worn dirt becomes worn grass**, as a lawn walked bare and left would grow back. `conversion.dirtBecomesGrass` turns
-  that off.
+- **Snowy grass stays snowy.** Grass the original 0.6 saved as snowy keeps its snowy look.
+- **Plain dirt stays plain dirt.** Worn dirt and coarse dirt the original 0.6 marked as having started as plain dirt go
+  on this mod's plain-dirt wear chain.
+- **Worn dirt from 0.5.1 becomes worn grass**, as a lawn walked bare and left would grow back; a 0.5.1 world is read in
+  its own saved form. `conversion.dirtBecomesGrass` turns that off.
 
 ## What does not
 

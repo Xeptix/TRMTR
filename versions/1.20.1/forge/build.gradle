@@ -29,8 +29,8 @@ configurations {
 dependencies {
     forge "net.minecraftforge:forge:${rootProject.minecraft_version}-${rootProject.forge_version}"
 
-    // MixinExtras, inside this jar (decided 2026-10-13: "Bundle it in the jar"). Forge 47 does not carry it, and a
-    // player installs nothing extra; MIT-licensed, and made to be shipped this way. include() is Loom's jar-in-jar.
+    // MixinExtras, inside this jar. Forge 47 does not carry it, and a player installs nothing extra; MIT-licensed,
+    // and made to be shipped this way. include() is Loom's jar-in-jar.
     compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${rootProject.mixinextras_version}"))
     implementation(include("io.github.llamalad7:mixinextras-forge:${rootProject.mixinextras_version}"))
 
@@ -40,15 +40,15 @@ dependencies {
     modCompileOnly "maven.modrinth:the-one-probe:${rootProject.top_version}"
 
     // Cloth Config, whose screen is the other of this mod's two - optional from 0.9.228 (decided), and kept on the
-    // development run so the rig can photograph both screens. See ConfigScreens.
+    // development run so the test installation can photograph both screens. See ConfigScreens.
     modImplementation("me.shedaniel.cloth:cloth-config-forge:${rootProject.cloth_version}") {
         exclude group: "net.fabricmc"
         exclude group: "net.fabricmc.fabric-api"
     }
 
-    // Distant Horizons' API, compile only and never shipped (0.9.229 W6 T17, as the Fabric module's): that mod is
-    // LGPL-3.0, and the plugin that names it (com.trmtgtnh.forge.dh) is loaded only where a player has it installed.
-    // From Modrinth's Maven; 7.2.0 is the API inside DistantHorizons-3.3.3-1.20.1-fabric-forge.jar, one jar for both.
+    // Distant Horizons' API, compile only and never shipped (0.9.229): that mod is LGPL-3.0, and the plugin that
+    // names it (com.trmtgtnh.forge.dh) is loaded only where a player has it installed. From Modrinth's Maven; 7.2.0
+    // is the API inside DistantHorizons-3.3.3-1.20.1-fabric-forge.jar, one jar for both.
     compileOnly "maven.modrinth:distanthorizonsapi:${rootProject.distanthorizons_api_version}"
 
     common(project(path: ":common", configuration: "namedElements")) { transitive false }
@@ -84,15 +84,15 @@ remapJar {
 // The TRMTR API's example mod, on the development runs only
 // ---------------------------------------------------------------------------
 //
-// The example mod (0.9.229, W3 spec 2.8, carried in T18) lives in the 1.7.10 tree's api/example/: its portable plugin
-// and data in common/, and this loader's one registration class in 1.20.1/forge/. That tree is found through the
-// untracked sibling.properties at the root: its apiHome line where one is given (a worktree names its own 1.7.10
-// worktree there), otherwise by following otherEdition to the tree each names in turn. Where neither leads to the folder, this tree and its public repository build exactly as before. It is a source
-// set of its own so that nothing a shipped jar takes - shadowJar and remapJar read the main source set and the common
-// module alone - can reach it, and its jar is written to build/example/, outside build/libs, where staging and the jar
-// checks look. It compiles against the game and TRMTR's classes because the dev run needs both on one classpath; that
-// it uses nothing of TRMTR's but trmtr-api, and that no shipped jar holds it, are checked by guards in the 1.7.10
-// tree's tools.
+// The example mod (0.9.229) lives in the 1.7.10 tree's api/example/: its portable plugin and data in common/, and
+// this loader's one registration class in 1.20.1/forge/. That tree is found through the untracked sibling.properties
+// at the root: its apiHome line where one is given (a worktree names its own 1.7.10 worktree there), otherwise by
+// following otherEdition to the tree each names in turn. Where neither leads to the folder, this tree and its public
+// repository build exactly as before. It is a source set of its own so that nothing a shipped jar takes - shadowJar
+// and remapJar read the main source set and the common module alone - can reach it, and its jar is written to
+// build/example/, outside build/libs, where staging and the jar checks look. It compiles against the game and
+// TRMTR's classes because the dev run needs both on one classpath; that it uses nothing of TRMTR's but trmtr-api,
+// and that no shipped jar holds it, are checked by guards in the 1.7.10 tree's tools.
 //
 // Forge 47 loads a second mod in development from the run's classpath: its ClasspathLocator (fmlloader 1.20.1-47.4.27,
 // net/minecraftforge/fml/loading/moddiscovery/ClasspathLocator) takes every jar on the class path holding
@@ -145,10 +145,10 @@ if (exampleHome != null) {
     // Loom's run tasks keep a classpath of their own, and classpath() adds to it whether the run goes by an argument
     // file or a bare class path (architectury-loom 1.7's AbstractRunTask).
 
-    // R3's client is a real game under this loader's own names, so the blocks-only copy it is given is made from the
-    // example remapped to them (tools/api_server.py; a development jar's names crash a real game, as 1.7.10's did in
-    // the example's preInit). Beside the development jar, under a name of its own, never in build/libs, and built by
-    // runServer, the task api_server.py runs.
+    // The test client is a real game under this loader's own names, so the blocks-only copy it is given is made from
+    // the example remapped to them (tools/api_server.py; a development jar's names crash a real game, as 1.7.10's
+    // did in the example's preInit). Beside the development jar, under a name of its own, never in build/libs, and
+    // built by runServer, the task api_server.py runs.
     def exampleRemap = tasks.register('remapExampleJar', net.fabricmc.loom.task.RemapJarTask) {
         description = 'The TRMTR API example mod under the names a real game runs with, for R3 only.'
         dependsOn exampleJar

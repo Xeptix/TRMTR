@@ -51,6 +51,10 @@ public final class ModBlocks {
 
     private static BlockGhostStair ghostStair;
 
+    private static BlockGhostFlat ghostFlat;
+
+    private static BlockGhostStairFlat ghostStairFlat;
+
     private ModBlocks() {}
 
     /** The one ghost. Null until a loader has registered it, which is during that loader's startup. */
@@ -59,8 +63,7 @@ public final class ModBlocks {
     }
 
     /**
-     * The ghost painted over a worn stair, which occludes as this version's stairs do - see {@link BlockGhostStair}
-     * (0.9.223, spec GF8). Null until registered, like the ghost. Everything that asks whether a block is a ghost asks
+     * The ghost painted over a worn stair, which occludes as this version's stairs do - see {@link BlockGhostStair}. Null until registered, like the ghost. Everything that asks whether a block is a ghost asks
      * by class, so it is one; everything that hands the ghost to a loader - a render layer, a color handler, a model -
      * hands over both, through {@link #ghosts}.
      */
@@ -68,9 +71,36 @@ public final class ModBlocks {
         return ghostStair;
     }
 
-    /** Both ghosts, for the loaders to hand a render layer, a color handler or a model each; none until registered. */
+    /**
+     * The flat ghost, painted over a square a plugin draws where nothing lights it (1.0.2, see
+     * {@link BlockGhostFlat}). Forge only: null on Fabric, which never registers it.
+     */
+    public static BlockGhostFlat ghostFlat() {
+        return ghostFlat;
+    }
+
+    /** The worn stair's flat ghost ({@link BlockGhostStairFlat}); null where {@link #ghostFlat} is. */
+    public static BlockGhostStairFlat ghostStairFlat() {
+        return ghostStairFlat;
+    }
+
+    /**
+     * Whether the flat ghosts can be painted this session: registered, and in the registry the session runs on. A client
+     * on a server of a build without them is handed that server's blocks, and Forge leaves a block only the client has
+     * out of the session's registry and so out of its state numbering; a state with no number cannot be held by a chunk.
+     */
+    public static boolean flatHere() {
+        return ghostFlat != null && ghostStairFlat != null && Block.getId(ghostFlat.defaultBlockState()) >= 0
+            && Block.getId(ghostStairFlat.defaultBlockState()) >= 0;
+    }
+
+    /**
+     * Every ghost, for the loaders to hand a render layer, a color handler or a model each, and for the map mods to be
+     * told of; none until registered. The flat ghosts where this session holds them ({@link #flatHere}).
+     */
     public static Block[] ghosts() {
         if (ghost == null || ghostStair == null) return new Block[0];
+        if (flatHere()) return new Block[] { ghost, ghostStair, ghostFlat, ghostStairFlat };
         return new Block[] { ghost, ghostStair };
     }
 
@@ -113,5 +143,18 @@ public final class ModBlocks {
         // spike needed something placeable to look at - the store, the painter and /trmt can all wear
         // ground without one, and had all landed, so what it left behind was a block in the creative
         // menu that neither shipped edition has and that shows its own name key.
+    }
+
+    /**
+     * Makes the two flat ghosts and hands them over (1.0.2, see {@link BlockGhostFlat}). Forge alone calls it,
+     * right after {@link #register}: they are what Embeddium is told a plugin's square is drawn flat by, and Fabric's
+     * renderers are told by the quads' own material, so Fabric's registry keeps the two ghosts it always had. Registered
+     * whatever any setting says, like the ghosts.
+     */
+    public static void registerFlat(Registrar into) {
+        if (ghostFlat == null) ghostFlat = new BlockGhostFlat();
+        into.block(new ResourceLocation(Trmt.MODID, "ghost_flat"), ghostFlat);
+        if (ghostStairFlat == null) ghostStairFlat = new BlockGhostStairFlat();
+        into.block(new ResourceLocation(Trmt.MODID, "ghost_stair_flat"), ghostStairFlat);
     }
 }

@@ -13,12 +13,12 @@ import net.minecraftforge.forgespi.locating.IModFile;
 import com.trmtgtnh.dataload.DataFiles;
 
 /**
- * Where Forge's mods are, for the data read (W3 spec 2.10: "1.21.1 Forge: as 1.20.1"; task T4, carried in T19): each
+ * Where Forge's mods are, for the data read (as 1.20.1's): each
  * file Forge loaded mods from, once, with the mod ids it holds and the one root its resources are read from,
  * {@code SecureJar.getRootPath} - the root of the union file system Forge reads every mod through, which holds a jar's
  * inside or a development run's class and resource folders together. Forge 52 reads it through securemodules 2.2.24, not
  * 1.20.1's securejarhandler; {@code ForgesRootPathListsTest} holds that the root it gives lists a jar and two folders.
- * Never the parent of a {@code findResource}, which has a parent only by luck (W3's found entry for R1's Forge fix).
+ * Never the parent of a {@code findResource}, which has a parent only by luck (a fix made in 0.9.229).
  *
  * <p>
  * And which of the game's packs are Forge's own packs of its mods' files - each mod's {@code PathPackResources}, which

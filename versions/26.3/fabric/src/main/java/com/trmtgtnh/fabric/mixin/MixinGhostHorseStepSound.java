@@ -19,7 +19,7 @@ import com.trmtgtnh.block.GhostFamily;
 /**
  * A horse's step on a worn square, which is not {@code Entity.playStepSound} - a horse plays its own, and a horse the
  * player rides is moved, and heard, on the player's own client. The same family's sound as a footstep, for the same
- * reason; see {@link MixinGhostStepSound} (0.9.222, spec GF10). Forge patches this method too.
+ * reason; see {@link MixinGhostStepSound} (0.9.222). Forge patches this method too.
  */
 @Mixin(AbstractHorse.class)
 public abstract class MixinGhostHorseStepSound {

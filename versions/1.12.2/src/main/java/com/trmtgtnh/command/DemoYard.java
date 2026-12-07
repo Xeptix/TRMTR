@@ -285,7 +285,7 @@ final class DemoYard {
                     set(world, x, y + up, z, Blocks.AIR, 0);
                 }
 
-                // Along the chain the placed block follows, its own where a data file gives it one (W3 T9), as
+                // Along the chain the placed block follows, its own where a data file gives it one, as
                 // forceStage reads the index.
                 int length = ErosionEngine.chainFor(world, x, y, z, family)
                     .length();
@@ -342,7 +342,7 @@ final class DemoYard {
     private static void stock(World world, int x, int y, int z, List<ItemStack> contents, EnumFacing facing) {
         if (!loadedAt(world, x, y, z) || !loadedAt(world, x + 1, y, z)) return;
         // The second stands even when the first holds everything: the pair is what makes the double chest
-        // (CM78), and placed only on overflow it never stood, since neither list fills a chest. Both are
+        //, and placed only on overflow it never stood, since neither list fills a chest. Both are
         // turned only once both stand: placing the second makes the chest choose the pair's facing again.
         int placed = CommandTrmt.placeContainer(world, x, y, z, contents, 0);
         CommandTrmt.placeContainer(world, x + 1, y, z, contents, placed);

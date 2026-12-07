@@ -16,9 +16,7 @@ import com.trmtgtnh.config.TrmtConfig;
  * it is installed and {@code client.settingsScreen} asks for it (0.9.228).
  *
  * <p>
- * <strong>Cloth is optional on 26.x</strong> - Xep's decision for 0.9.227: "if it's there it uses that, if not uses
- * our in house one", and from 0.9.228 in every edition (Xep, 2026-10-20: "If the user has it, it uses those (i.e
- * Cloth), otherwise it falls back to our own in-house screen"). At 26.1.2 Cloth has no Forge build at all, so requiring
+ * <strong>Cloth is optional on 26.x</strong>. Since 0.9.228, every edition has a built-in fallback (use Cloth Config when installed and the built-in screen otherwise). At 26.1.2 Cloth has no Forge build at all, so requiring
  * it would leave Forge with no settings screen, and NeoForge and Fabric players would be asked for a library to open
  * one page. Every way to the settings comes through here: each loader's mod list (NeoForge's and Forge's config
  * factories, {@code FabricModMenu}), {@code /trmt config}, the key, and the Options-screen button.
@@ -30,20 +28,20 @@ import com.trmtgtnh.config.TrmtConfig;
  * loading it without them throws.
  *
  * <p>
- * <strong>There is no other screen without Cloth</strong> (spec 3.4, M14.5): NeoForge's own {@code ConfigurationScreen}
+ * <strong>There is no other screen without Cloth</strong>: NeoForge's own {@code ConfigurationScreen}
  * is in every 26.x NeoForge jar and does not serve - it shows NeoForge's own config specs, which this mod's file is not
- * (Xep, 2026-10-21: NeoForge's own screen is not the other screen) - Forge 26.x has no generic config screen and Fabric
+ * (NeoForge's own settings screen is separate) - Forge 26.x has no generic config screen and Fabric
  * has none. Then the toggle is not drawn on the own screen, and {@code client.settingsScreen}'s hover
  * says why ({@code toggle.none}).
  *
  * <p>
- * <strong>From 0.9.228 the own screen opens first</strong> (Xep, 2026-10-20: "Our own" by default), in every edition:
+ * <strong>From 0.9.228 the own screen opens first</strong>, in every edition:
  * Cloth's opens only when {@code client.settingsScreen} is {@code other} and Cloth is there. The setting is shown on
  * both screens, so either can switch to the other.
  *
  * <p>
  * {@code -Dtrmt.config.ownScreen=true} opens the mod's own screen whatever the setting says, and
- * {@code -Dtrmt.config.otherScreen=true} Cloth's where it is installed - how the rig photographs both in one game.
+ * {@code -Dtrmt.config.otherScreen=true} Cloth's where it is installed - how the test installation photographs both in one game.
  */
 public final class ConfigScreens {
 
@@ -79,7 +77,7 @@ public final class ConfigScreens {
     }
 
     /**
-     * Whether there is another settings screen to switch to (spec M14.1, M14.5): Cloth's, where it is installed. With
+     * Whether there is another settings screen to switch to: Cloth's, where it is installed. With
      * none, the own screen draws no toggle and the setting's hover says why.
      */
     public static boolean otherExists() {
@@ -93,8 +91,7 @@ public final class ConfigScreens {
 
     /**
      * The screen to switch to - the own one, or the other - over the same parent, the choice written into
-     * {@code client.settingsScreen} first (spec M14.2, M14.3; Xep: "We should be able to easily toggle between the old
-     * settings screen and our own"). Written at once and alone, not on the next Save: the next way in - the Options
+     * {@code client.settingsScreen} first. Written at once and alone, not on the next Save: the next way in - the Options
      * button, the key, {@code /trmt config}, the mod list - reads it at its press, and a switch that waited for a
      * Save would be forgotten by everybody who switched and left. Without Cloth the other is the own screen again.
      */
@@ -185,11 +182,11 @@ public final class ConfigScreens {
         wayBackTo(screen, children, add);
     }
 
-    /** The way back's size: a 20 by 20 icon button, the game's own button height (spec M14.3, 3.2). */
+    /** The way back's size: a 20 by 20 icon button, the game's own button height (3.2). */
     static final int WAY_BACK = 20;
 
     /**
-     * The way back on Cloth's screen (spec M14.3, 3.2): a 20 by 20 icon button at its top right, in its title row - which
+     * The way back on Cloth's screen (3.2): a 20 by 20 icon button at its top right, in its title row - which
      * Cloth leaves empty but for the title it draws in the middle, its tabs beginning 41 pixels down - placed where no
      * widget of Cloth's stands ({@link #wayBackSpot}). Only on the screen {@link ConfigScreen} built; a category's
      * folders are on the same screen there, so the way back is on every page of it.

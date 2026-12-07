@@ -6,7 +6,7 @@ import com.trmtgtnh.client.settings.Canvas;
 import com.trmtgtnh.client.settings.SettingsGeometry.Rect;
 
 /**
- * One edit box of a list row (spec 1.2's picture row, M5): the line as written, a caret, and the ghost of a suggestion
+ * One edit box of a list row ('s picture row): the line as written, a caret, and the ghost of a suggestion
  * after it, drawn through the shared {@link Canvas}.
  *
  * <p>
@@ -160,7 +160,7 @@ final class LineBox {
 
     /**
      * Drawn at {@code at}: a dark fill while focused, the text in its color, the caret blinking, and where given the
-     * suggestion's ghost after a caret at the end (M5.1).
+     * suggestion's ghost after a caret at the end.
      */
     void draw(Canvas canvas, Rect where, String ghost, long now) {
         at = where;

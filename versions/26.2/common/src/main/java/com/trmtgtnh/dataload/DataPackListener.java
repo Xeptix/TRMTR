@@ -7,8 +7,7 @@ import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 
 /**
- * The server's data packs' data files, read on every data reload (W3 spec 2.2: "1.16.5 on, the server's data on every
- * data-pack reload ({@code /reload} included) before {@code resolve}"; task T4, carried in T18): families,
+ * The server's data packs' data files, read on every data reload ("1.16.5 on, the server's data on every data-pack reload ({@code /reload} included) before {@code resolve}"): families,
  * shapes and wearers from {@code data/<ns>/trmtr/}.
  *
  * <p>

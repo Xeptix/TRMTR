@@ -18,13 +18,12 @@ import com.trmtgtnh.surface.SurfaceFamily;
 
 /**
  * What this mod's own settings screen shows and how, decided without the screen: which tabs, in which order, which
- * settings slide, what kind of editor each setting gets, and what each list's lines name (0.9.228; spec M1, M7, M16,
- * S2, S7 and survey 2.2).
+ * settings slide, what kind of editor each setting gets, and what each list's lines name (0.9.228, S7 and survey 2.2).
  *
  * <p>
- * The tabs begin with the headings Forge's screen here names ({@link #HEADINGS}, spec CF58), in the same order, so the
- * two screens agree where they overlap; then the six categories the file alone held until 0.9.228 (Xep: they "become
- * tabs"), and the sixteen families are not tabs of their own but sub-tabs under Surfaces. The newer editions carry a
+ * The tabs begin with the headings Forge's screen here names ({@link #HEADINGS}), in the same order, so the
+ * two screens agree where they overlap; then the six categories the file alone held until 0.9.228, and the sixteen
+ * families are not tabs of their own but sub-tabs under Surfaces. The newer editions carry a
  * class of this name with the same answers.
  */
 public final class ConfigLayout {
@@ -76,10 +75,20 @@ public final class ConfigLayout {
             String family = category.substring(families.length());
             return SurfaceFamily.byKey(family) == null ? null : SettingsKeys.OWN + "family." + family;
         }
+        // Faithful Mode's heading, named as its switch is, and each of its surfaces as that family's tab (1.0.2).
+        if (com.trmtgtnh.config.FaithfulProfile.CATEGORY.equals(category)) return FAITHFUL_HEADING_KEY;
+        String faithful = com.trmtgtnh.config.FaithfulProfile.CATEGORY + Configuration.CATEGORY_SPLITTER;
+        if (category.startsWith(faithful)) {
+            String family = category.substring(faithful.length());
+            return SurfaceFamily.byKey(family) == null ? null : SettingsKeys.OWN + "family." + family;
+        }
         return TABS.contains(category) ? SettingsKeys.OWN + "tab." + category : null;
     }
 
     static final List<String> TABS;
+
+    /** The word Forge's screen reads on Faithful Mode's heading: the switch's own name, "Faithful Mode". */
+    static final String FAITHFUL_HEADING_KEY = "trmtgtnh.setting.presets.faithful";
 
     static {
         List<String> tabs = new ArrayList<String>(HEADINGS);
@@ -122,7 +131,7 @@ public final class ConfigLayout {
 
     /**
      * The headings Forge's screen shows, of those the file holds, in its order: {@link #HEADINGS}, then each family's
-     * heading in the enum's order (spec CF58). Kept for Forge's screen and its test; the own screen asks
+     * heading in the enum's order. Kept for Forge's screen and its test; the own screen asks
      * {@link #tabs}.
      */
     public static List<String> headings(Collection<String> inFile) {
@@ -146,7 +155,7 @@ public final class ConfigLayout {
         return SliderRule.slides(kind, min, max, category, key);
     }
 
-    /** The two counted settings Forge's screen slides (spec CF59); every other slider is the own screen's alone. */
+    /** The two counted settings Forge's screen slides; every other slider is the own screen's alone. */
     public static boolean slides(String category, String key) {
         return TrmtConfig.CATEGORY_CLIENT.equals(category)
             && ("wearGradations".equals(key) || "wearRotations".equals(key));
@@ -227,7 +236,7 @@ public final class ConfigLayout {
         return value.indexOf(';') >= 0 || value.indexOf('=') >= 0 || commas > 1;
     }
 
-    /** What a list draws beside each of its lines, as the list page draws it today (spec CF60). */
+    /** What a list draws beside each of its lines, as the list page draws it today. */
     public enum Icons {
         NONE,
         BLOCK,
@@ -237,7 +246,7 @@ public final class ConfigLayout {
     /**
      * Which lists carry a picture on today's list page: {@code surfaces.exclude} and each family's {@code blocks},
      * {@code resistantBlocks} and {@code repairBlocks} a block's icon, {@code multipliers.mobs} a spawn egg (spec
-     * CF60). The picture rows of 0.9.228 ask {@link #listKind} instead.
+     * ). The picture rows of 0.9.228 ask {@link #listKind} instead.
      */
     public static Icons iconsFor(String category, String key) {
         if (category == null || key == null) return Icons.NONE;
@@ -284,7 +293,7 @@ public final class ConfigLayout {
             return ListLine.Kind.ITEM_OR_FLUID;
         }
         if (TrmtConfig.CATEGORY_LIGHT.equals(category) && "materials".equals(key)) return ListLine.Kind.ITEM;
-        // The plants Faithful Mode tramples, as this edition names them: block and metadata (0.9.229 W5).
+        // The plants Faithful Mode tramples, as this edition names them: block and metadata (0.9.229).
         if ("faithful.vegetation".equals(category) && "blocks".equals(key)) return ListLine.Kind.BLOCK;
         if (TrmtConfig.CATEGORY_WARD.equals(category)
             && ("hostileMaterials".equals(key) || "passiveMaterials".equals(key))) {

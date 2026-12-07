@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.GlStateManager;
  *
  * <p>
  * Which settings slide is {@link ConfigLayout#slides} - {@code wearGradations} and {@code wearRotations}, as on Forge's
- * screen here (spec CF59). It moves in whole steps between the setting's own bounds and says the number it stands at.
+ * screen here. It moves in whole steps between the setting's own bounds and says the number it stands at.
  * Only the picture is the mod's own: the handle is the game's, drawn as its own Options sliders draw theirs, and the
  * drag is theirs too - followed in {@link #mouseDragged}, which the game calls each frame the button is drawn.
  */

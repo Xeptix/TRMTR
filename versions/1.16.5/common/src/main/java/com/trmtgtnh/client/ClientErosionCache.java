@@ -30,6 +30,15 @@ public final class ClientErosionCache {
 
     private final Map<Long, ChunkOverlay> chunks = new ConcurrentHashMap<Long, ChunkOverlay>();
 
+    /**
+     * Records dropped while their ghost still stood, each with the tick count it was dropped in: kept for the
+     * tick the ghost outlives its record. Read from the mesher threads as the overlays are.
+     */
+    private final Map<Long, long[]> kept = new ConcurrentHashMap<Long, long[]>();
+
+    /** The ticks counted by {@link #letGo}, which the kept records are aged by. */
+    private volatile long ticks;
+
     private ClientErosionCache() {}
 
     public static ClientErosionCache get() {
@@ -67,6 +76,66 @@ public final class ClientErosionCache {
 
     public void clear() {
         chunks.clear();
+        kept.clear();
+    }
+
+    /**
+     * Keeps the record a square leaves while its ghost still stands ("Keep the record"): through the tick the
+     * ghost outlives it, until the painter has taken the ghost back, the square is still drawn worn and the API answers
+     * it as worn and drawn, as the 1.7.10 edition's stand-ins, which carry their family and stage in the block, are
+     * drawn and answered. A record that showed nothing is not kept. Whoever reads it asks whether a ghost still stands
+     * there first; {@link #letGo} drops it after one tick.
+     */
+    public void keep(int x, int y, int z, short record) {
+        if (record == ErosionState.NONE || ErosionState.layerOf(record) < 0) return;
+        kept.put(Long.valueOf(packPosition(x, y, z)), new long[] { record, ticks, x, y, z });
+    }
+
+    /** The record kept at a square whose ghost outlived it ({@link #keep}), or {@link ErosionState#NONE}. */
+    public short keptAt(int x, int y, int z) {
+        if (kept.isEmpty()) return ErosionState.NONE;
+        long[] held = kept.get(Long.valueOf(packPosition(x, y, z)));
+        return held == null ? ErosionState.NONE : (short) held[0];
+    }
+
+    /**
+     * The kept record as the API answers it, as the 1.7.10 edition answers a ghost outliving its record: the family
+     * it is drawn as and its stage, unsunk, unpinned and unreinforced, those having gone with the record there.
+     * {@link ErosionState#NONE} where nothing is kept.
+     */
+    public short keptAnswer(int x, int y, int z) {
+        return answered(keptAt(x, y, z));
+    }
+
+    /** A kept record cut to what the 1.7.10 edition's stand-in holds: family and stage. */
+    public static short answered(short record) {
+        if (record == ErosionState.NONE || ErosionState.layerOf(record) < 0) return ErosionState.NONE;
+        return ErosionState.pack(ErosionState.familyOf(record), ErosionState.layerOf(record), 0);
+    }
+
+    /**
+     * Counts one client tick and drops every record kept before the last one, so a record dropped in one tick is kept
+     * through the next and no longer. Gives back the squares dropped, x y z each, for the painter to have redrawn where
+     * a ghost still stands. Called once a tick, from the painter's tick.
+     */
+    public java.util.List<int[]> letGo() {
+        java.util.List<int[]> gone = new java.util.ArrayList<int[]>();
+        long now = ticks;
+        if (!kept.isEmpty()) {
+            for (java.util.Iterator<long[]> each = kept.values()
+                .iterator(); each.hasNext();) {
+                long[] held = each.next();
+                if (held[1] >= now) continue;
+                each.remove();
+                gone.add(new int[] { (int) held[2], (int) held[3], (int) held[4] });
+            }
+        }
+        ticks = now + 1;
+        return gone;
+    }
+
+    private static long packPosition(int x, int y, int z) {
+        return ((long) (x & 0x3FFFFFF) << 38) | ((long) (z & 0x3FFFFFF) << 12) | (y & 0xFFFL);
     }
 
     /** Packed {@code blockId << 4 | meta} of the block that was painted over, or -1. */

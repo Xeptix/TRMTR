@@ -16,7 +16,7 @@ import com.trmtgtnh.block.GhostFamily;
 
 /**
  * A footstep on a worn square sounds like the family the square is worn as - the 1.7.10 edition's
- * {@code GhostLogic.stepSoundFor} (0.9.222, spec GF10).
+ * {@code GhostLogic.stepSoundFor}.
  *
  * <p>
  * That edition sets the sound on each stand-in per family; here one ghost stands for every family, and vanilla, which

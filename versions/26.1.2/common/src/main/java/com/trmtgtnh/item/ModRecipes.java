@@ -101,7 +101,7 @@ public final class ModRecipes {
      * The hand tamper, one recipe per material the pack can supply.
      *
      * <p>
-     * Two grips, a shaft, a flat sole. The shape was picked by taking an occupancy census of
+     * Two grips, a shaft, a flat sole. The shape was picked by reviewing the occupied slots of
      * every literal recipe in all 233 jars of the pack. This mask appears in five of them and in
      * nothing vanilla or Forge registers, and all five want a non-stick item in the top corners
      * and three different items along the bottom - so no grid can satisfy both, and nothing here
@@ -166,7 +166,7 @@ public final class ModRecipes {
      * The chunk tamper: a ring of the grade's own material around a tamper of that same material.
      *
      * <p>
-     * Collision-proof by construction rather than by census. The centre slot holds an item only
+     * Collision-proof by construction . The centre slot holds an item only
      * this mod registers, so no recipe anywhere in any pack can match this shape - which is a far
      * better guarantee than checking two hundred jars and hoping. It also reads correctly: a
      * chunk tamper is a tamper with a great deal more of the same metal behind it.
@@ -390,8 +390,7 @@ public final class ModRecipes {
             GuideBook.GOLEM,
             mk1,
             new ItemStack(net.minecraft.world.item.Items.PLAYER_HEAD),
-            // The harder guide's earth is the compressed block, and plain dirt wherever that block is missing (0.9.228,
-            // spec BP20; Xep: "Dirt when missing"): the earth is a whole ingredient of the plain recipe, so a pack
+            // The harder guide's earth is the compressed block, and plain dirt wherever that block is missing: the earth is a whole ingredient of the plain recipe, so a pack
             // without the compressed block must not get a guide cheaper than the plain one. compressed answers
             // nothing at this version, so with the enhancements on the guide asks for dirt here.
             harder ? orDirt(compressed(10)) : new ItemStack(net.minecraft.world.level.block.Blocks.DIRT),
@@ -678,7 +677,7 @@ public final class ModRecipes {
 
     /**
      * The stack, or plain dirt where there is none - for an ingredient that stands in for dirt, so a missing compressed
-     * block costs the recipe nothing (0.9.228, spec BP20).
+     * block costs the recipe nothing (0.9.228).
      */
     static ItemStack orDirt(ItemStack stack) {
         return stack == null || stack.isEmpty() ? new ItemStack(net.minecraft.world.level.block.Blocks.DIRT) : stack;

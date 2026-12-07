@@ -6,17 +6,15 @@ import com.trmtgtnh.util.MobEntries;
 import com.trmtgtnh.util.MobWear;
 
 /**
- * What a row of the mobs list page says, decided without the screen (0.9.228; Xep, 2026-10-20: "each row's multiplier
- * a field of its own, defaulting to 1.0"; docs/goals/0.9.228-decisions.md, "Which mobs wear the ground"): a row's name
- * and its number, the line they write, whether a name answers to no mob, and which picture the row is drawn with. Plain
- * Java over {@link MobEntries} and {@link MobWear}, so the page reads a line
- * exactly as the server does and a test can ask every rule.
+ * What a row of the mobs list page says, decided without the screen (0.9.228): a row's name and its number, the line
+ * they write, whether a name answers to no mob, and which picture the row is drawn with. Plain Java over {@link
+ * MobEntries} and {@link MobWear}, so the page reads a line exactly as the server does and a test can ask every rule.
  *
  * <p>
  * {@link #ONE}, {@link #nameOf}, {@link #numberOf}, {@link #numberReads}, {@link #line} and {@link #unknown} are the
  * 1.7.10 edition's, word for word: the number field shows the number exactly as the line writes it - "0" stays "0",
  * "2" stays "2" - and "1.0" where the line gives none. Until 0.9.228's fix this edition showed a line with no number as
- * "1", where the reference shows "1.0" (seen in {@code screens-settings-list}, 2026-10-21).
+ * "1", where the reference shows "1.0" (seen in {@code screens-settings-list}).
  */
 final class MobRows {
 
@@ -113,9 +111,9 @@ final class MobRows {
     }
 
     /**
-     * The picture, in Xep's order: "We should always try to show the mob itself, and falllback to spawn egg where
-     * possible, and perhaps we make a generic spawn egg icon or something as the final fallback" - and a name no mob
-     * answers to gets none, so a known mob without an egg still looks different from an unknown name.
+     * The picture, in order: the mob itself, then its spawn egg, then a generic spawn egg icon as the final fallback
+     * - and a name no mob answers to gets none, so a known mob without an egg still looks different from an unknown
+     * name.
      */
     static Picture pictureFor(boolean known, boolean drawable, boolean egg) {
         if (!known) return Picture.NONE;

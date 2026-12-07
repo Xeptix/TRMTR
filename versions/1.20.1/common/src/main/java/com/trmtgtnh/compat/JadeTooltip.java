@@ -73,10 +73,10 @@ public final class JadeTooltip implements IWailaPlugin {
         registrar.registerBlockComponent(new Ground(false), BlockGhost.class);
         registrar.registerBlockComponent(new Ground(true), Block.class);
         registrar.registerEntityComponent(new Golem(), EntityGolemOfWays.class);
-        // A worn square is named for the block it covers, as 1.7.10's Waila names it from the covered block's stack
-        // (spec GF14): Jade names a block it is told to pick from its pick-block stack - its name, its mod and its
-        // icon - and a stand-in's pick-block is the covered block's item. Until 0.9.226 Jade said "Worn Ground" and
-        // this mod's name over every worn square.
+        // A worn square is named for the block it covers, as 1.7.10's Waila names it from the covered block's stack:
+        // Jade names a block it is told to pick from its pick-block stack - its name, its mod and its icon - and a
+        // stand-in's pick-block is the covered block's item. Until 0.9.226 Jade said "Worn Ground" and this mod's
+        // name over every worn square.
         for (Block ghost : com.trmtgtnh.block.ModBlocks.ghosts()) {
             if (ghost != null) registrar.usePickedResult(ghost);
         }

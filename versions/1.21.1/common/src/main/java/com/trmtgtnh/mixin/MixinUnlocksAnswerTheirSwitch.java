@@ -11,7 +11,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import com.trmtgtnh.item.TamperEnchantment;
 
 /**
- * A switched-off unlock goes onto nothing new: not at an anvil, not by {@code /enchant} (spec RL2).
+ * A switched-off unlock goes onto nothing new: not at an anvil, not by {@code /enchant}.
  *
  * <p>
  * 1.20.1's {@code TamperEnchantment.canEnchant} answered {@code enabled() && a chunk tamper}. The second half is the

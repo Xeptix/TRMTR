@@ -29,6 +29,9 @@
     "fabric": ">=0.30.0",
     "minecraft": "1.16.5"
   },
+  "breaks": {
+    "trmtr-api": "<1.1.0"
+  },
   "recommends": {
     "modmenu": "*"
   },

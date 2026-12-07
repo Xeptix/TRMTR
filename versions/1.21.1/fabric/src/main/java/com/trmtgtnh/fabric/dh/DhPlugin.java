@@ -26,8 +26,7 @@ import com.trmtgtnh.block.ModBlocks;
 import com.trmtgtnh.client.DistantColors;
 
 /**
- * Distant Horizons' far terrain told where the wear is and what it looks like (0.9.229 W6 T16, the spike, and T17, the
- * carry; docs/goals/0.9.229-w6-spec.md 3.13 in the 1.7.10 tree). <strong>The only class in this mod that names Distant
+ * Distant Horizons' far terrain told where the wear is and what it looks like (0.9.229). <strong>The only class in this mod that names Distant
  * Horizons</strong>, one copy in a package per loader and those packages the only places one may: it is loaded only
  * where that mod is (each loader's client setup asks its loader first), so a game without it never loads a class of it
  * and starts exactly as before. Nothing in it is a loader's, so every copy is this one but for its package. Compiled
@@ -35,40 +34,51 @@ import com.trmtgtnh.client.DistantColors;
  * DistantHorizonsIsTouchedOnlyThroughThePluginTest holds all three.
  *
  * <p>
+ * <strong>That mod is never given a ghost (1.0.2).</strong> That mod saves the block states it holds by name; until
+ * 1.0.2 this plugin put the ghost on every worn square, so its saves held {@code trmtgtnh:ghost} states, which it
+ * reads as air once this mod is removed (one warning line; a worn square a one-block dip in the far view until built
+ * again near; measured on this edition). So that mod is given the original block and recolored: a ghost it meets as
+ * it builds is handed over as the block it covers, and the wearable blocks are opted in to the color question, so
+ * far paths still draw worn.
+ *
+ * <p>
  * Every signature here was read from the API classes of {@code DistantHorizons-3.3.3-1.21.1-fabric-neoforge.jar}, one jar
- * for both loaders (its API 7.2.0, the version compiled against, whose signatures are that jar's own, javap, T17):
+ * for both loaders (its API 7.2.0, the version compiled against, whose signatures are that jar's own, javap):
  * <ul>
  * <li>{@code DhApiBlockStateWrapperCreatedEvent}, fired once per block state as that mod first wraps it
- * ({@code BlockStateWrapper.fromBlockState}): this mod's ghosts are opted in with {@code setAllowApiColorOverride(true)}
- * and drawn fully opaque ({@code setOpacity(16)}, the figure its {@code LodDataBuilder} reads as opaque), and nothing
- * else is touched, so the color question below is asked of worn squares alone.</li>
+ * ({@code BlockStateWrapper.fromBlockState}): every state a ghost can cover, and this mod's ghosts, are opted in with
+ * {@code setAllowApiColorOverride(true)} ({@link DistantColors#optsIn}); a ghost is also drawn fully opaque
+ * ({@code setOpacity(16)}, the figure its {@code LodDataBuilder} reads as opaque), and a wearable block keeps its own
+ * opacity, so far ice and snow are drawn as that mod draws them. Nothing else is touched.</li>
  * <li>{@code DhApiChunkProcessingEvent}, fired as that mod builds its data from a chunk, once at each change of block
- * down a column ({@code LodDataBuilder.createFromChunk}): on a square {@link DistantColors#wornAt} says is worn, the
- * block is set to the ghost, so a server chunk, which never holds one, still carries the path.</li>
+ * down a column ({@code LodDataBuilder.createFromChunk}): where the block is one of this mod's ghosts (a client chunk
+ * the painter has painted), it is set to the block that ghost covers ({@link DistantColors#coveredBy}), so no ghost
+ * reaches that mod's data or its saves; on every build. And once that mod has opted a state in, each square it reads is
+ * asked {@link DistantColors#wornAt}, which remembers a worn square's color for when its record has gone.</li>
  * <li>{@code DhApiBlockColorOverrideEvent}, fired as that mod works out a far square's color, for an opted-in state
  * only ({@code ClientBlockStateColorCache.getColor} reads the wrapper's flag first): {@link DistantColors#colorAt}
- * answers; its alpha is kept. That mod asks at the foot of the ghost's run, which reaches down through the ground under
- * the worn square ({@code FullDataToRenderDataTransformer}: the run's bottom plus the level's floor), so the answer is
- * read up the run from there (G17: the band drawn in that mod's own color for the ghost).</li>
+ * answers; its alpha is kept. That mod asks at the foot of a run, which reaches down through the ground under the worn
+ * square ({@code FullDataToRenderDataTransformer}: the run's bottom plus the level's floor), so the answer is read up
+ * the run from there, and a wearable block's run only where the worn square it stands for was handed over as that
+ * block.</li>
  * <li>{@code DhApiAfterRenderEvent}, each frame that mod draws: counted, so the harness can wait for a far picture, and
  * the chunks owed to that mod are looked at ({@link DistantColors#drawn}).</li>
  * <li>{@code DhApiLevelLoadEvent}, as each of that mod's levels loads (its {@code levelWrapper}): every state of the
- * ghosts is wrapped there by the plugin itself, through {@code wrapperFactory.getBlockStateWrapper}, whose
- * {@code WrapperFactory} calls {@code BlockStateWrapper.fromBlockState} and so fires the wrapped event above while the
- * plugin is bound. That mod keeps every wrapper it makes ({@code WRAPPER_BY_BLOCK_STATE}, never cleared) and its API
- * offers no way to make one again, so the ghost is opted in by this call rather than whenever that mod first meets a
- * ghost in a chunk, which on 26.2 NeoForge was never (G17).</li>
+ * ghosts, and every wearable state, is wrapped there by the plugin itself, through {@code
+ * wrapperFactory.getBlockStateWrapper}, whose {@code WrapperFactory} calls {@code BlockStateWrapper.fromBlockState} and
+ * so fires the wrapped event above while the plugin is bound. That mod keeps every wrapper it makes ({@code
+ * WRAPPER_BY_BLOCK_STATE}, never cleared) and its API offers no way to make one again, so each is opted in by this call
+ * rather than whenever that mod first meets it in a chunk, which for the ghost on 26.2 NeoForge was never.</li>
  * </ul>
  * And a chunk the painter has just painted is handed back to it through {@code terrainRepo.overwriteChunkDataAsync},
  * which takes {chunk, level} ({@code WrapperFactory.createChunkWrapper}), because it read that chunk once, as it
- * arrived, before the ghosts were there. That call answers success and queues the chunk, or drops it without a word
+ * arrived, before the wear was there. That call answers success and queues the chunk, or drops it without a word
  * where the chunk is already queued or set aside ({@code SharedApi.applyChunkUpdate}), so each chunk handed over is owed
  * until the processing event names it ({@link DistantColors#processing}) and is handed over again until then. The events
  * run on that mod's own worker threads; what they ask of this mod is the client's record at a square, which the ghost's
  * model already reads off the main thread (GhostFamily.appearanceAt). And where the overlay is switched either way,
  * {@code renderProxy.clearRenderDataCache} has it build its far terrain again from the data it holds, so every
- * opted-in square is asked its color again ({@link DistantColors#followTheSwitch}; Xep, 2026-11-09: "Follow the
- * switch").
+ * opted-in square is asked its color again ({@link DistantColors#followTheSwitch}).
  */
 public final class DhPlugin implements DistantColors.Plugin {
 
@@ -77,9 +87,6 @@ public final class DhPlugin implements DistantColors.Plugin {
 
     /** The opacity that mod reads as a whole block. */
     static final int OPAQUE = 16;
-
-    /** The ghost as that mod wraps it, made once it is first needed. */
-    private static volatile IDhApiBlockStateWrapper ghostWrapped;
 
     private DhPlugin() {}
 
@@ -104,7 +111,10 @@ public final class DhPlugin implements DistantColors.Plugin {
         }
     }
 
-    /** This mod's ghosts, and nothing else, asked for their color and drawn as whole blocks. */
+    /**
+     * Every state a ghost can cover, and this mod's ghosts, asked for their color; a ghost drawn as a whole block, a
+     * wearable block at its own opacity.
+     */
     static final class OptInTheGhost extends DhApiBlockStateWrapperCreatedEvent {
 
         @Override
@@ -113,12 +123,13 @@ public final class DhPlugin implements DistantColors.Plugin {
             IDhApiBlockStateWrapper wrapper = event.value.getBlockStateWrapper();
             if (wrapper != null && DistantColors.optsIn(wrapper.getWrappedMcObject())) {
                 event.value.setAllowApiColorOverride(true);
-                event.value.setOpacity(OPAQUE);
+                Object state = wrapper.getWrappedMcObject();
+                if (state instanceof BlockState && ModBlocks.isGhost(((BlockState) state).getBlock())) event.value.setOpacity(OPAQUE);
             }
         }
     }
 
-    /** Every state of this mod's ghosts wrapped as each of that mod's levels loads, so each is opted in now (G17). */
+    /** Every state of this mod's ghosts, and every wearable state, wrapped as each of that mod's levels loads. */
     static final class OptInEveryGhost extends DhApiLevelLoadEvent {
 
         @Override
@@ -128,7 +139,10 @@ public final class DhPlugin implements DistantColors.Plugin {
         }
     }
 
-    /** The ghost put on every worn square of a chunk that mod builds its data from. */
+    /**
+     * Each ghost in a chunk that mod builds its data from handed over as the block it covers, never as itself,
+     * on every build; and once that mod has opted a state in, each worn square's color remembered.
+     */
     static final class PutTheWearOn extends DhApiChunkProcessingEvent {
 
         @Override
@@ -138,15 +152,17 @@ public final class DhPlugin implements DistantColors.Plugin {
             DhApiChunkProcessingEvent.EventParam at = event.value;
             IDhApiBlockStateWrapper current = at.currentBlock;
             if (current == null || current.isAir() || current.isLiquid()) return;
-            BlockGetter world = clientWorldFor(at.levelWrapper);
-            if (world == null) return;
             int x = (at.chunkX << 4) + at.relativeBlockPosX;
             int z = (at.chunkZ << 4) + at.relativeBlockPosZ;
-            if (!DistantColors.wornAt(world, x, at.blockPosY, z)) return;
+            // Until that mod has opted a state in it asks no color, so there is nothing to remember for it.
+            if (DistantColors.ghostOptedIn()) {
+                BlockGetter world = clientWorldFor(at.levelWrapper);
+                if (world != null) DistantColors.wornAt(world, x, at.blockPosY, z);
+            }
             Object state = current.getWrappedMcObject();
-            if (state instanceof BlockState && ModBlocks.isGhost(((BlockState) state).getBlock())) return;
-            IDhApiBlockStateWrapper ghost = ghostFor(at.levelWrapper);
-            if (ghost != null) at.setBlockOverride(ghost);
+            if (!(state instanceof BlockState) || !ModBlocks.isGhost(((BlockState) state).getBlock())) return;
+            IDhApiBlockStateWrapper covered = wrapped(DistantColors.coveredBy((BlockState) state, x, at.blockPosY, z), at.levelWrapper);
+            if (covered != null) at.setBlockOverride(covered);
         }
     }
 
@@ -195,14 +211,13 @@ public final class DhPlugin implements DistantColors.Plugin {
         return client;
     }
 
-    /** The ghost's default state as that mod wraps it, made once. */
-    private static IDhApiBlockStateWrapper ghostFor(IDhApiLevelWrapper level) {
-        IDhApiBlockStateWrapper held = ghostWrapped;
-        if (held != null || ModBlocks.ghost() == null || DhApi.Delayed.wrapperFactory == null) return held;
-        held = DhApi.Delayed.wrapperFactory.getBlockStateWrapper(new Object[] { ModBlocks.ghost()
-            .defaultBlockState() }, level);
-        ghostWrapped = held;
-        return held;
+    /**
+     * A block state as that mod wraps it in this level, or null where it cannot: that mod keeps every wrapper it makes
+     * ({@code WRAPPER_BY_BLOCK_STATE}), so a covered block met again is the wrapper it already holds.
+     */
+    private static IDhApiBlockStateWrapper wrapped(BlockState state, IDhApiLevelWrapper level) {
+        if (state == null || DhApi.Delayed.wrapperFactory == null) return null;
+        return DhApi.Delayed.wrapperFactory.getBlockStateWrapper(new Object[] { state }, level);
     }
 
     /** That mod's wrapper of this world, or of its single-player level where it holds none of this one. */

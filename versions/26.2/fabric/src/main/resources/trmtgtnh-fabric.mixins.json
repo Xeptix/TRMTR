@@ -28,6 +28,7 @@
     "MixinWornCollision"
   ],
   "client": [
+    "MixinGhostSpeedFactor",
     "MixinModelManagerBaked",
     "MixinSpriteImages",
     "MixinGhostSoilTagged",
@@ -57,6 +58,7 @@
     "MixinServerLightArrives",
     "MixinSettledFaces",
     "MixinSettledFacesIndigo",
+    "MixinWornStairCentreLightIndigo",
     "MixinStitcher",
     "MixinStitcherRegion",
     "MixinTextureAtlas",

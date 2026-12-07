@@ -2,10 +2,12 @@ package com.trmtgtnh.neoforge;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModLoader;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
 import com.trmtgtnh.Trmt;
+import com.trmtgtnh.apiload.ApiLoad;
 
 /**
  * The client registrations that have to wait until the registries are full. The Forge module's ForgeClientSetup
@@ -26,7 +28,7 @@ import com.trmtgtnh.Trmt;
  * the golem's screen ({@link #screens}), because NeoForge keeps vanilla's {@code MenuScreens.register} private, and the
  * ghost's dust ({@link #extensions}), because NeoForge asks a block's client extensions for it rather than the block.
  */
-// The mod's bus named (0.9.228, step 9; Xep: "Fix the code too"): FML 4.0.40 (NeoForge 21.1.181) and later ignore
+// The mod's bus named (0.9.228): FML 4.0.40 (NeoForge 21.1.181) and later ignore
 // it and send each listener to the mod's bus or the game's by its event's type, but every FML before reads it and
 // takes the game's bus when none is named - where a mod-bus event is refused, the mod's subscribers are not
 // registered, and NeoForge 21.1.68 to 21.1.180 never got as far as a world. Every listener here is the mod's bus's,
@@ -59,10 +61,10 @@ public final class NeoForgeClientSetup {
 
     /** What client setup does, run by {@link #client} on the game's own thread. */
     private static void onTheGamesThread() {
-        // The enabled resource packs' data files after every resource reload from now on (W3 spec 2.2); each block-atlas
+        // The enabled resource packs' data files after every resource reload from now on; each block-atlas
         // stitch reads them itself as it begins, the first one included.
         com.trmtgtnh.client.PackData.start();
-        // Distant Horizons' far terrain told what a worn square looks like (0.9.229 W6 T17, as TrmtFabricClient does),
+        // Distant Horizons' far terrain told what a worn square looks like (0.9.229, as TrmtFabricClient does),
         // only where that mod is loaded: the plugin is the one class that names it, and a game without it never loads it.
         if (net.neoforged.fml.ModList.get()
             .isLoaded("distanthorizons")) {
@@ -172,6 +174,7 @@ public final class NeoForgeClientSetup {
      */
     @SubscribeEvent
     public static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+        if (!canRegisterGolemRendering()) return;
         event.registerEntityRenderer(
             com.trmtgtnh.entity.ModEntities.golemType(),
             com.trmtgtnh.client.render.RenderGolemOfWays::new);
@@ -183,9 +186,15 @@ public final class NeoForgeClientSetup {
      */
     @SubscribeEvent
     public static void layers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions event) {
+        if (!canRegisterGolemRendering()) return;
         event.registerLayerDefinition(
             com.trmtgtnh.client.render.ModelGolemOfWays.LAYER,
             com.trmtgtnh.client.render.ModelGolemOfWays::createBodyLayer);
+    }
+
+    private static boolean canRegisterGolemRendering() {
+        return !ModLoader.hasErrors()
+            && ApiLoad.olderApi(net.neoforged.fml.loading.FMLPaths.MODSDIR.get().toFile()) == null;
     }
 
     /** The grade property, on both tools that are drawn by one. */

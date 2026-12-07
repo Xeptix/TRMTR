@@ -133,7 +133,7 @@ public final class WearDrops {
         if (!(world instanceof net.minecraft.server.level.ServerLevel)) return null;
         // Rolled until it gives a seed, a bounded number of times. The 1.7.10 edition's seed table hands a seed over on
         // every roll that reaches it, so a turf square sheds at the full wearDropChance; vanilla's grass table here
-        // gives one about one time in eight, and one roll shed at an eighth of the rate until 0.9.222 (spec WD62).
+        // gives one about one time in eight, and one roll shed at an eighth of the rate until 0.9.222.
         // Sixty-four rolls leave about one chance in five thousand of nothing, and a pack's own seeds still come in
         // through the table.
         for (int roll = 0; roll < SEED_ROLLS; roll++) {

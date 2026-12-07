@@ -56,7 +56,7 @@ public class MixinGrassTint {
         // block's position-free getIcon for the top face, get vanilla's own grass_top back, and key
         // the untinted sides off that name.
         //
-        // **OptiFine never makes that call.** Measured on 2026-10-06 with a probe: plain 1.7.10 asks
+        // **OptiFine never makes that call.** Measured with a probe: plain 1.7.10 asks
         // the position-free icon twice in a run and OptiFine not once in fifty-three icon lookups. So
         // under OptiFine the only route left to the grass treatment is this identity comparison, and
         // it has to be substituted wherever the comparison is made rather than in one method of three.

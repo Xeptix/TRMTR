@@ -11,11 +11,13 @@ import net.minecraft.world.World;
 
 import com.trmtgtnh.Trmt;
 import com.trmtgtnh.api.Actions;
+import com.trmtgtnh.api.Inspection;
 import com.trmtgtnh.api.Queries;
 import com.trmtgtnh.api.Trmtr;
 import com.trmtgtnh.api.TrmtrApi;
 import com.trmtgtnh.api.Wear;
 import com.trmtgtnh.api.WearContext;
+import com.trmtgtnh.apihost.InspectionRecord;
 import com.trmtgtnh.apihost.PluginHost;
 import com.trmtgtnh.apihost.WearRecord;
 import com.trmtgtnh.block.ModBlocks;
@@ -31,24 +33,25 @@ import com.trmtgtnh.erosion.ErosionState;
 import com.trmtgtnh.erosion.ErosionStore;
 import com.trmtgtnh.erosion.RecordReadout;
 import com.trmtgtnh.erosion.SinkProfile;
+import com.trmtgtnh.network.PacketInspect;
 import com.trmtgtnh.surface.SurfaceFamily;
 import com.trmtgtnh.surface.SurfaceRegistry;
 import com.trmtgtnh.surface.SurfaceShape;
 
 /**
- * TRMTR as the 1.12.2 edition hands it to a mod: {@link Trmtr}, its {@link Queries} and its {@link Actions} (W3 spec
- * 2.5; api/API.md; carried from the 1.7.10 tree's class of the same name in T16). Installed into {@code TrmtrApi}
- * once, by {@link ApiLoad#start}, before any plugin is called.
+ * TRMTR as the 1.12.2 edition hands it to a mod: {@link Trmtr}, its {@link Queries} and its {@link Actions}
+ * (api/API.md; carried from the 1.7.10 tree's class of the same name in). Installed into {@code TrmtrApi} once, by
+ * {@link ApiLoad#start}, before any plugin is called.
  *
  * <p>
  * <strong>Queries</strong> by key ({@code familyOf}, {@code chainLength}) answer on any thread from what is published:
  * the surface table (published whole by {@code SurfaceRegistry.resolve}) and the chains. A question about a position
  * ({@code familyAt}, {@code chainLengthAt}, {@code wearAt}) reads the live world and the server's store or the
- * client's cache, so it is answered only on that world's own thread and answers as unworn elsewhere, said once (Codex
- * review R16); a position that is not loaded answers as unworn too.
- * {@code familyOf(Object)} takes an {@code IBlockState} here (API.md's table), whose metadata is asked of its block; a
- * selector by name with properties ({@code ns:name[half=bottom]}) answers where every metadata value whose state has
- * those properties is in one family, and where they differ is null, the forms to use said once in the log.
+ * client's cache, so it is answered only on that world's own thread and answers as unworn elsewhere, said once; a
+ * position that is not loaded answers as unworn too. {@code familyOf(Object)} takes an {@code IBlockState} here
+ * (API.md's table), whose metadata is asked of its block; a selector by name with properties ({@code
+ * ns:name[half=bottom]}) answers where every metadata value whose state has those properties is in one family, and
+ * where they differ is null, the forms to use said once in the log.
  *
  * <p>
  * <strong>Actions</strong> run on the server thread only, through the engine's own paths, so a pin, the per-chunk cap,
@@ -190,7 +193,7 @@ final class ApiBridge implements Trmtr, Queries, Actions {
     public int chainLengthAt(Object level, int x, int y, int z) {
         if (!ownThread(level, "chainLengthAt")) return 0;
         try {
-            // The block's own chain where a data file gives it one (W3 T9), as Queries promises.
+            // The block's own chain where a data file gives it one, as Queries promises.
             return chainThere(level, x, y, z).length();
         } catch (RuntimeException unread) {
             return 0;
@@ -205,7 +208,7 @@ final class ApiBridge implements Trmtr, Queries, Actions {
             if (!world.isRemote) return ApiHooks.wearAt(world, x, y, z);
             short state = ClientErosionCache.get()
                 .stateAt(x, y, z);
-            if (state == ErosionState.NONE) return null;
+            if (state == ErosionState.NONE) return keptWear(world, x, y, z);
             Ground there = groundThere(world, x, y, z);
             return there == null ? clientWear(state, ErosionChain.of(null))
                 : clientWearOn(state, there.block, there.meta);
@@ -215,9 +218,82 @@ final class ApiBridge implements Trmtr, Queries, Actions {
     }
 
     /**
+     * A worn square this client still draws while it holds no record for it: the tick a ghost outlives its record,
+     * whose record the client keeps for that tick. Answered as the 1.7.10 edition
+     * answers its ghost then: the family it is drawn as and its stage, unsunk, unpinned and unreinforced, its ground
+     * taken to be what it is drawn as. Null where nothing is kept or no ghost stands.
+     */
+    static Wear keptWear(World world, int x, int y, int z) {
+        short kept = ClientErosionCache.get()
+            .keptAnswer(x, y, z);
+        if (kept == ErosionState.NONE || !ModBlocks.isGhost(world.getBlockState(new net.minecraft.util.math.BlockPos(x, y, z))
+            .getBlock())) return null;
+        return keptWear(kept);
+    }
+
+    /** A kept record, cut to family and stage ({@code ClientErosionCache.answered}), as the API hands it. */
+    static Wear keptWear(short kept) {
+        return kept == ErosionState.NONE ? null
+            : clientWear(kept, ErosionChain.of(ErosionState.familyOf(kept)));
+    }
+
+    @Override
+    public Inspection inspect(Object level, int x, int y, int z) {
+        if (!ownThread(level, "inspect")) return null;
+        World world = (World) level;
+        try {
+            if (y < 0 || y > 255 || !world.isBlockLoaded(new BlockPos(x, y, z))) return null;
+            if (world.isRemote) return Trmt.proxy == null ? null : Trmt.proxy.apiInspect(world, x, y, z);
+            ErosionEntry entry = ErosionStore.get()
+                .getEntry(world, x, y, z);
+            return serverInspection(
+                entry,
+                entry == null ? null : PacketInspect.readout(world, x, y, z),
+                ApiHooks.wearOf(world, x, y, z, entry));
+        } catch (RuntimeException unread) {
+            return null;
+        }
+    }
+
+    /**
+     * What the server knows about a position, as {@code inspect} hands it (trmtr-api 1.1): the figures its
+     * inspection reply would carry, read by the same {@code PacketInspect.readout} a client's tooltip is answered
+     * from, and the reinforcement, ward and path light its record keeps, worn or not. Each feature switched off reads
+     * as none, as the tooltips say nothing of it. A position with no record is answered as plain ground, told. The
+     * 1.7.10 edition's, line for line.
+     */
+    static Inspection serverInspection(ErosionEntry entry, RecordReadout readout, Wear wear) {
+        if (entry == null) {
+            return new InspectionRecord(
+                true,
+                InspectionRecord.UNTOLD,
+                InspectionRecord.UNTOLD,
+                InspectionRecord.UNTOLD,
+                0,
+                0,
+                0,
+                0,
+                false,
+                null);
+        }
+        boolean lit = TrmtConfig.lightEnabled;
+        return new InspectionRecord(
+            true,
+            readout == null ? InspectionRecord.UNTOLD : InspectionRecord.towardNext(readout.wear, readout.threshold),
+            readout == null ? InspectionRecord.UNTOLD : readout.recoverySeconds,
+            readout == null ? InspectionRecord.UNTOLD : readout.untouchedSeconds,
+            TrmtConfig.reinforceEnabled ? entry.getReinforce() : 0,
+            TrmtConfig.wardEnabled ? entry.getWard() : 0,
+            lit ? entry.getLightLevel() : 0,
+            lit ? entry.getLightColor() : 0,
+            entry.isVisible(),
+            wear);
+    }
+
+    /**
      * Whether a question about a position may be answered here: it reads the live world and store, so only on that
-     * world's own thread, the server's for a server's world and the client's for a client's (Codex review R16).
-     * Anywhere else, or given no world, it is said once for that query and the caller answers its no-answer.
+     * world's own thread, the server's for a server's world and the client's for a client's. Anywhere else, or
+     * given no world, it is said once for that query and the caller answers its no-answer.
      */
     private static boolean ownThread(Object level, String query) {
         if (level instanceof World
@@ -245,7 +321,7 @@ final class ApiBridge implements Trmtr, Queries, Actions {
     }
 
     /**
-     * The chain the block at a position follows as it stands - its own where a data file gives it one (W3 T9) - with
+     * The chain the block at a position follows as it stands - its own where a data file gives it one - with
      * its metadata; on a client, the block a worn ghost stands in for. One with no family and no steps where it does
      * not
      * wear, or the position is not loaded.
@@ -288,7 +364,7 @@ final class ApiBridge implements Trmtr, Queries, Actions {
     }
 
     /**
-     * A server record as the API hands it, its step and steps counted on the chain its block follows (W3 T9); on the
+     * A server record as the API hands it, its step and steps counted on the chain its block follows; on the
      * family's chain of what it shows where the block does not wear.
      */
     /**
@@ -392,7 +468,7 @@ final class ApiBridge implements Trmtr, Queries, Actions {
         World world = serverWorld(level, "wear");
         if (world == null) return false;
         if (!(amount > 0f) || Float.isInfinite(amount)) return false;
-        // Held as a listener's answer is, so the wear banked stays finite (Codex review R16).
+        // Held as a listener's answer is, so the wear banked stays finite.
         amount = Math.min(amount, PluginHost.MOST_AMOUNT);
         if (!TrmtConfig.enabled || !TrmtConfig.dimensionAllowed(world.provider.getDimension())) return false;
         long before = mark(world, x, y, z);

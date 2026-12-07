@@ -65,7 +65,7 @@ final class PatternPreview {
 
     /**
      * The fourth point, three quarters through the run: the one picture of a look the settings screen's chooser draws
-     * beside each option (0.9.228, spec M23.2, S3.1), where a look has had time to show what it does and has not yet
+     * beside each option (0.9.228), where a look has had time to show what it does and has not yet
      * finished doing it. After the three the Wear Editor shows, so its row of three is unchanged.
      */
     static final int THREE_QUARTERS = 3;
@@ -133,7 +133,8 @@ final class PatternPreview {
      * everything, in the order their families arrived, so no older row moves, and the seven made for the older
      * families after those, in the order of the families they were made for.
      */
-    private static final String[] LOOKS = { FamilySettings.PATTERN_GRASS, FamilySettings.PATTERN_CRACK,
+    private static final String[] LOOKS = { FamilySettings.PATTERN_DEFAULT, FamilySettings.PATTERN_GRASS,
+        FamilySettings.PATTERN_CRACK,
         FamilySettings.PATTERN_CRACK_LITE, FamilySettings.PATTERN_SMOOTH, FamilySettings.PATTERN_SMOOTH_HEAVY,
         FamilySettings.PATTERN_DIRT, FamilySettings.PATTERN_DIRT_LITE, FamilySettings.PATTERN_SMOOTH_CRACK,
         FamilySettings.PATTERN_SMOOTH_DIRT, FamilySettings.PATTERN_CRACK_DIRT, FamilySettings.PATTERN_CRACK_DIRT_LITE,
@@ -144,6 +145,17 @@ final class PatternPreview {
 
     static String[] looks() {
         return LOOKS.clone();
+    }
+
+    /**
+     * The look a row draws: itself, and for default the look default draws for this family now, the look made
+     * for it or its classic look while a classic wear switch is on. Default first in the list, as the file offers
+     * it, being no choice at all.
+     */
+    static String drawn(SurfaceFamily family, String look) {
+        if (family == null || !FamilySettings.PATTERN_DEFAULT.equals(look)) return look;
+        FamilySettings own = TrmtConfig.family(family);
+        return FamilySettings.effectiveLook(family, look, TrmtConfig.classicWear, own != null && own.classicWear);
     }
 
     /** How many rows the picker has, which its geometry asks every frame. */
@@ -168,6 +180,7 @@ final class PatternPreview {
      * folded would highlight the wrong row AND make clicking its own row do nothing whatever.
      */
     static String canonical(String pattern) {
+        if (FamilySettings.PATTERN_DEFAULT.equals(pattern)) return pattern;
         for (String look : LOOKS) {
             if (look.equals(pattern)) return look;
         }
@@ -184,6 +197,7 @@ final class PatternPreview {
      * has to come back for them.
      */
     static String nameOf(String pattern) {
+        if (FamilySettings.PATTERN_DEFAULT.equals(pattern)) return "default";
         if (FamilySettings.PATTERN_GRASS.equals(pattern)) return "cover off";
         if (FamilySettings.PATTERN_CRACK.equals(pattern)) return "cracked";
         if (FamilySettings.PATTERN_CRACK_LITE.equals(pattern)) return "cracked lite";
@@ -375,8 +389,7 @@ final class PatternPreview {
     }
 
     /**
-     * The family's stock face, or its second choice where this version has no file of it - sculk before 1.19
-     * (FaceRules.secondChoice; 0.9.229, W4, Codex's review of the new families).
+     * The family's stock face, or its second choice where this version has no file of it - sculk before 1.19 (FaceRules.secondChoice; 0.9.229).
      */
     private int[] readStock(SurfaceFamily family, int side) {
         String name = FaceRules.vanillaName(family, side);

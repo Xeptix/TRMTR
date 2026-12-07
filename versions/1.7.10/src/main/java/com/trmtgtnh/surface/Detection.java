@@ -3,14 +3,14 @@ package com.trmtgtnh.surface;
 import java.util.Locale;
 
 /**
- * The rules of detection, with no game in them: which family a block's facts make it (W4 spec 3.2).
+ * The rules of detection, with no game in them: which family a block's facts make it.
  *
  * <p>
  * {@link SurfaceRegistry#resolve} walks the block registry and asks {@link BlockFacts#of} what a block is, then asks
- * this class what follows. Split so the census can write those facts down and every tree's suite can put each pack's
+ * this class what follows. Split so the survey can write those facts down and every tree's suite can put each pack's
  * whole registry through the rules again in seconds, with no pack on disk and no game ({@code DetectionReplayTest}):
  * a change here shows as the lines that moved, which is what makes reviewing each pack's diff before a change lands
- * affordable (D34).
+ * affordable.
  *
  * <p>
  * Material leads, name only excludes. An earlier version required the name to say "grass" or "dirt" as well, and that
@@ -138,8 +138,8 @@ public final class Detection {
      * a tile entity, and otherwise {@link #refineSlab}'s answer.
      *
      * <p>
-     * Asked of the value and not of the block (Xep, 2026-11-09, on Galacticraft's moon and Mars rock: "Fix it,
-     * per-value rule"). A ghost stands in for a block in the client's copy of the world and a tile entity does not come
+     * Asked of the value and not of the block. A ghost stands in for a block in the client's copy of the world and a
+     * tile entity does not come
      * with it, so a value holding one never wears; but one block may hold the ground, the rock under it and a boss
      * spawner, with a tile entity at the spawner's value alone, and the ground is ground. Asked first, so a value kept
      * out is asked nothing more.

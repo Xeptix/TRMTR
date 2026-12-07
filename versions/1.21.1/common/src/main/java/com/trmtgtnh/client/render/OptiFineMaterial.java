@@ -156,14 +156,13 @@ public final class OptiFineMaterial {
     /**
      * Said once, the first time OptiFine's push reaches the seat for any block at all.
      *
-     * <p>
-     * The one line that tells a seat never bound from a seat bound and never handed a ghost: the claim's
-     * own line comes only with a ghost. Under OptiFabric on 2026-10-07 neither came. OptiFabric defines
-     * OptiFine's classes itself, from a cache of its own and after Mixin has prepared every config, so no
-     * mixin binds to one there - the log says "Error loading class: net/optifine/shaders/SVertexBuilder"
-     * the moment one tries. Binding it would not have helped either: there Indigo draws the ghost and
-     * cancels OptiFine's renderModel before OptiFine's push, so no push for a ghost ever arrives to seat.
-     * OptiFabric has its own route since 0.9.220 - {@link #pushClaim}.
+     * <p> The one line that tells a seat never bound from a seat bound and never handed a ghost: the claim's own
+     * line comes only with a ghost. Under OptiFabric neither came. OptiFabric defines OptiFine's classes itself,
+     * from a cache of its own and after Mixin has prepared every config, so no mixin binds to one there - the log
+     * says "Error loading class: net/optifine/shaders/SVertexBuilder" the moment one tries. Binding it would not
+     * have helped either: there Indigo draws the ghost and cancels OptiFine's renderModel before OptiFine's push,
+     * so no push for a ghost ever arrives to seat. OptiFabric has its own route since 0.9.220 - {@link
+     * #pushClaim}.
      */
     private static void noteReached() {
         if (reachedSaid) return;

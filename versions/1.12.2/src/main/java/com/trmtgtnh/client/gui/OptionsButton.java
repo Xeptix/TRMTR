@@ -18,11 +18,11 @@ import com.trmtgtnh.Trmt;
 import com.trmtgtnh.config.TrmtConfig;
 
 /**
- * A small button for this mod's settings on the game's own Options screen (0.9.228; Xep, 2026-10-20: "Can we make it
- * like Distant Horizons button? Just a small one off to the side?"). Distant Horizons puts a square icon button just
- * left of the top row - the field of view slider and, in a world, the difficulty button with its lock; this one is its
- * mirror, just right of the top row's right-hand button, the row's own height, four pixels off. On by default,
- * {@code client.optionsButton} hides it, and it is never on the pause menu, which is a screen of its own.
+ * A small button for this mod's settings on the game's own Options screen (0.9.228). Distant Horizons puts a square
+ * icon button just left of the top row - the field of view slider and, in a world, the difficulty button with its
+ * lock; this one is its mirror, just right of the top row's right-hand button, the row's own height, four pixels off.
+ * On by default, {@code client.optionsButton} hides it, and it is never on the pause menu, which is a screen of its
+ * own.
  *
  * <p>
  * <strong>It never covers another button.</strong> Where something already stands in its spot it steps aside: one
@@ -31,10 +31,8 @@ import com.trmtgtnh.config.TrmtConfig;
  * single-player world, the difficulty button in somebody else's, and Realms notifications at the main menu; the rule
  * reads the row, so it is right beside whichever it is.
  *
- * <p>
- * Its picture is composed from the game's own pictures - its grass top, tinted, with the most worn picture across the
- * middle ({@link WornPathArt#icon}) - so it follows whatever resource pack is loaded (Xep: "A custom icon, showing a
- * worn grass path from in-game own textures").
+ * <p> Its picture is composed from the game's own pictures - its grass top, tinted, with the most worn picture across
+ * the middle ({@link WornPathArt#icon}) - so it follows whatever resource pack is loaded.
  */
 public final class OptionsButton {
 

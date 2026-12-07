@@ -106,7 +106,7 @@ public final class ModRecipes {
      * The hand tamper, one recipe per material the pack can supply.
      *
      * <p>
-     * Two grips, a shaft, a flat sole. The shape was picked by taking an occupancy census of
+     * Two grips, a shaft, a flat sole. The shape was picked by taking an occupancy survey of
      * every literal recipe in all 233 jars of the pack. This mask appears in five of them and in
      * nothing vanilla or Forge registers, and all five want a non-stick item in the top corners
      * and three different items along the bottom - so no grid can satisfy both, and nothing here
@@ -170,11 +170,10 @@ public final class ModRecipes {
     /**
      * The chunk tamper: a ring of the grade's own material around a tamper of that same material.
      *
-     * <p>
-     * Collision-proof by construction rather than by census. The centre slot holds an item only
-     * this mod registers, so no recipe anywhere in any pack can match this shape - which is a far
-     * better guarantee than checking two hundred jars and hoping. It also reads correctly: a
-     * chunk tamper is a tamper with a great deal more of the same metal behind it.
+     * <p> Collision-proof by construction rather than by survey. The centre slot holds an item
+     * only this mod registers, so no recipe anywhere in any pack can match this shape - which is
+     * a far better guarantee than checking two hundred jars and hoping. It also reads correctly:
+     * a chunk tamper is a tamper with a great deal more of the same metal behind it.
      *
      * <p>
      * The centre has to be the <em>matching</em> tamper, and enforcing that needs
@@ -630,14 +629,13 @@ public final class ModRecipes {
      * Looked up by name rather than depended on, so the harder recipes simply do not appear on a pack
      * without them and the plain ones still do.
      *
-     * <p>
-     * The other edition's name first, then Extra Utilities 2's, which is the mod at this version (0.9.222, spec BP20
-     * and RL6: until then only the old name was asked, nothing registers it here, and the harder recipes never
-     * appeared). The old mod kept cobblestone, dirt, gravel and sand compressed in one block, told apart by metadata -
-     * cobblestone 0 to 7, dirt 8 to 11, gravel 12 and 13, sand 14 and 15 - and the new one gives each its own block,
-     * counted from nought, so the metadata the recipes were written in is read into the new block and its own count.
-     * Read from Extra Utilities 2's naming as remembered, not from its jar: no instance here holds the mod, so the
-     * first pack that does should be looked at once. A pack with neither still builds the plain recipes.
+     * <p> The other edition's name first, then Extra Utilities 2's, which is the mod at this version (0.9.222,: until
+     * then only the old name was asked, nothing registers it here, and the harder recipes never appeared). The old mod
+     * kept cobblestone, dirt, gravel and sand compressed in one block, told apart by metadata - cobblestone 0 to 7,
+     * dirt 8 to 11, gravel 12 and 13, sand 14 and 15 - and the new one gives each its own block, counted from nought,
+     * so the metadata the recipes were written in is read into the new block and its own count. Read from Extra
+     * Utilities 2's naming as remembered, not from its jar: no instance here holds the mod, so the first pack that
+     * does should be looked at once. A pack with neither still builds the plain recipes.
      */
     private static ItemStack compressed(int meta) {
         ItemStack old = blockStack("ExtraUtilities:cobblestone_compressed", meta);
@@ -650,7 +648,7 @@ public final class ModRecipes {
 
     /**
      * The Golem guide's earth under the harder recipe: the compressed block - 1.7.10's name, or Extra Utilities 2's
-     * compressed dirt - or plain dirt where the pack has neither (0.9.228, BP20; Xep: "Dirt when missing"). The harder
+     * compressed dirt - or plain dirt where the pack has neither (0.9.228). The harder
      * recipe only ever adds to the plain one, and the guide's earth is the one ingredient it swaps rather than adds, so
      * a pack with the enhancements on and no compressed block lost the dirt altogether and the harder guide came out
      * cheaper than the plain. The other harder ingredients only add, and are left to skip a missing block.

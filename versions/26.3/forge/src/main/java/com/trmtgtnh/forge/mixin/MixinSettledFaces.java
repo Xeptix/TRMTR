@@ -43,7 +43,7 @@ public abstract class MixinSettledFaces {
     private boolean cull;
 
     // Optional, as the 1.7.10 edition's cosmetic hooks are: its loss costs a picture, where a required one that a
-    // pack's renderer had moved would stop the game from starting (0.9.222, spec SU21).
+    // pack's renderer had moved would stop the game from starting (0.9.222).
     @Inject(method = "shouldRenderFace", at = @At("RETURN"), cancellable = true, require = 0)
     private void trmt$keepSettledFace(BlockAndTintGetter level, BlockState state, Direction face, BlockPos neighbour,
         CallbackInfoReturnable<Boolean> callback) {

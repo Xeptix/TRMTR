@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.trmtgtnh.fabric.mixin.voxy",
+  "plugin": "com.trmtgtnh.fabric.mixin.voxy.VoxyGate",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "MixinVoxyIngestCovered"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

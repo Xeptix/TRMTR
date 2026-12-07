@@ -13,9 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import com.trmtgtnh.client.render.SunkLighting;
 
 /**
- * A ghost that holds no light is closed to light in Indigo's corner average, as it was before 26.3 (0.9.228; Xep,
- * 2026-10-26, of the full pass's blast photographs: "26.3 Fabric / Vanilla dev ... The craters look darker (more
- * shadows) than the other versions").
+ * A ghost that holds no light is closed to light in Indigo's corner average, as it was before 26.3 (the blast crater exposed overly dark lighting under Indigo).
  *
  * <p>
  * Indigo's {@code AoCalculator.computeFace} asks each cell around a face whether it is clear, and a clear cell's light

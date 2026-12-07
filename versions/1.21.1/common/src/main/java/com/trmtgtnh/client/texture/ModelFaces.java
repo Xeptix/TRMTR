@@ -92,8 +92,8 @@ public final class ModelFaces {
 
     /**
      * Per block, the side its snowy variant draws - the picture a turf shows on its flanks with snow on top
-     * (0.9.222, spec SC20). The 1.7.10 edition asks the covered block for it through a view of the world; a mesher
-     * thread may not ask another mod's model, so it is read here, with the rest of the survey.
+     * (0.9.222). The 1.7.10 edition asks the covered block for it through a view of the world; a mesher thread
+     * may not ask another mod's model, so it is read here, with the rest of the survey.
      */
     private static volatile Map<Block, String> snowed = new IdentityHashMap<Block, String>();
 
@@ -165,7 +165,7 @@ public final class ModelFaces {
         return sides == null ? null : sides[side];
     }
 
-    /** The side a block's snowy variant draws, or null where it has none or its model did not say (SC20). */
+    /** The side a block's snowy variant draws, or null where it has none or its model did not say. */
     public static String snowedSideName(Block block) {
         return block == null ? null : snowed.get(block);
     }

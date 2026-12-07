@@ -31,11 +31,48 @@ def described = providers.exec {
     ignoreExitValue = true
 }.standardOutput.asText.map { it.trim() }.getOrElse('')
 
+// The version being prepared, from the 1.7.10 tree's tools/release/release.json, found through the untracked
+// sibling.properties the drift check reads (1.0.2). No development tree has been tagged since 0.9.220 (bump.py
+// tags only with --tag), so every development jar of 1.0.1 named itself "0.9.220-397-g51b628a", and TRMTR's own
+// shading line named it so. Where that file names a newer version than the nearest tag, the tag is replaced by it and
+// the count of commits since that old tag dropped, which would read as commits since the new one:
+// "1.0.2-g51b628a", "-dirty" kept. A tree without the file, as the public repository is, describes itself as before.
+// The same rule as the 1.7.10 tree's addon.gradle; guarded by a_development_build_names_the_version_being_prepared.
+def preparedVersion = { ->
+    File sibling = file('sibling.properties')
+    if (!sibling.isFile()) return ''
+    Properties held = new Properties()
+    sibling.withInputStream { held.load(it) }
+    String other = held.getProperty('otherEdition', '').trim()
+    File release = other.isEmpty() ? null : new File(other, 'tools/release/release.json')
+    if (release == null || !release.isFile()) return ''
+    String said = providers.fileContents(objects.fileProperty().fileValue(release)).asText.getOrElse('')
+    return said.isEmpty() ? '' : (new groovy.json.JsonSlurper().parseText(said)?.version?.toString() ?: '')
+}
+
+def newerThan = { String ours, String theirs ->
+    List<Integer> a = ours.tokenize('.').collect { it as Integer }
+    List<Integer> b = theirs.tokenize('.').collect { it as Integer }
+    for (int i = 0; i < Math.max(a.size(), b.size()); i++) {
+        int order = (i < a.size() ? a[i] : 0) <=> (i < b.size() ? b[i] : 0)
+        if (order != 0) return order > 0
+    }
+    return false
+}
+
 if (!overridden.isEmpty()) {
     logger.lifecycle("Version override from the environment: ${overridden}")
     project.setProperty('mod_version', overridden)
 } else if (described.isEmpty()) {
     logger.lifecycle("No git description available; the version stays at ${propertyString('mod_version')} from gradle.properties")
 } else {
-    project.setProperty('mod_version', described)
+    String prepared = preparedVersion()
+    def tagged = described =~ /^(\d+(?:\.\d+)+)-\d+-(g[0-9a-fA-F]+(?:-dirty)?)$/
+    if (prepared ==~ /\d+(?:\.\d+)+/ && tagged.matches() && newerThan(prepared, tagged.group(1))) {
+        String named = prepared + '-' + tagged.group(2)
+        logger.lifecycle("Version stamp: the nearest tag is ${tagged.group(1)} and ${prepared} is being prepared, so ${described} is ${named}")
+        project.setProperty('mod_version', named)
+    } else {
+        project.setProperty('mod_version', described)
+    }
 }

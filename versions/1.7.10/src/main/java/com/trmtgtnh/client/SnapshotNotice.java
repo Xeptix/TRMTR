@@ -19,8 +19,7 @@ import com.trmtgtnh.util.Support;
 import com.trmtgtnh.util.UpdateCheck;
 
 /**
- * The snapshot message (0.9.223; Xep, 2026-10-10: "a message to players that its a snapshot build and to report issues
- * on the discord, and that I greatly appreciate them supporting me and becoming an early access member").
+ * The snapshot message (0.9.223).
  *
  * <p>
  * Told by the client, about the client's own jar, because that is the build the player is trying - on a server

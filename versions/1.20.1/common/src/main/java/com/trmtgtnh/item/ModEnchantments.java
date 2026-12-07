@@ -58,15 +58,15 @@ public final class ModEnchantments {
     }
 
     /**
-     * Puts the three where an enchanting table should offer them, and only there (spec RL2): Fabric's table asks an
-     * enchantment's category alone, and the category is DIGGER, which takes every digging tool and no chunk tamper -
-     * so it offered the unlocks on a pickaxe and never on the one tool they are for. Taken off any other tool the
-     * table put them on (a plain book keeps them: the table offers a book everything discoverable, and
-     * {@code isDiscoverable} is the feature switch), then added to a chunk tamper, asked the questions the table asks
-     * every other enchantment - treasure, discoverable, the tool, and the cost window for each level from the top - and
-     * the question the other editions' {@code canApplyAtEnchantingTable} asks, through {@code canEnchant}. Forge's
-     * table asks that question itself (see TamperEnchantment), so only Fabric's {@code MixinTableOffersUnlocks} calls
-     * this, with the list the table has just built.
+     * Puts the three where an enchanting table should offer them, and only there: Fabric's table asks an
+     * enchantment's category alone, and the category is DIGGER, which takes every digging tool and no chunk tamper
+     * - so it offered the unlocks on a pickaxe and never on the one tool they are for. Taken off any other tool
+     * the table put them on (a plain book keeps them: the table offers a book everything discoverable, and {@code
+     * isDiscoverable} is the feature switch), then added to a chunk tamper, asked the questions the table asks
+     * every other enchantment - treasure, discoverable, the tool, and the cost window for each level from the top
+     * - and the question the other editions' {@code canApplyAtEnchantingTable} asks, through {@code canEnchant}.
+     * Forge's table asks that question itself (see TamperEnchantment), so only Fabric's {@code
+     * MixinTableOffersUnlocks} calls this, with the list the table has just built.
      */
     public static void offerAtTable(int power, net.minecraft.world.item.ItemStack stack, boolean treasure,
         java.util.List<net.minecraft.world.item.enchantment.EnchantmentInstance> offered) {
@@ -98,7 +98,7 @@ public final class ModEnchantments {
     }
 
     /**
-     * A chest book drawn again if vanilla's draw landed on one of the three (0.9.222, spec BP29).
+     * A chest book drawn again if vanilla's draw landed on one of the three (0.9.222).
      *
      * <p>
      * The 1.7.10 edition's chests never hand out an unlock book: their enchanted book is rolled at level thirty, past

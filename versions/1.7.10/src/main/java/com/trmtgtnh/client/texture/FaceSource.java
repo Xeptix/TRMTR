@@ -84,15 +84,50 @@ public final class FaceSource {
 
     /**
      * Whether a block's own look takes a cover off: a looks file's {@code look} for this very block where it gives one
-     * (W3 T5), else its family's. Asked by the plan, which keys and prices the block's set by it, and by the sprite
+     * Else its family's. Asked by the plan, which keys and prices the block's set by it, and by the sprite
      * that draws it, so both answer alike.
      */
     static boolean coverLook(FamilySettings look, Block block, int meta) {
-        String pattern = lookOf(block, meta).patternOr(look == null ? null : look.wearPattern);
+        String pattern = drawnPattern(lookOf(block, meta), look == null ? null : look.wearPattern);
         return FamilySettings.PATTERN_GRASS.equals(pattern);
     }
 
-    /** What the looks files say of a block state (W3 T5), or none. Never throws. */
+    /**
+     * The pattern a block's own look names (trmtr-api 1.1.0), from the set in use - this game's own patterns with a
+     * visited server's laid over them - or null where the look names none, or names one no side defines.
+     */
+    static CustomPattern customOf(BlockLooks.Look own) {
+        if (own == null || own.custom == null) return null;
+        try {
+            return PatternSet.inUse(com.trmtgtnh.dataload.DataLoad.table())
+                .get(own.custom);
+        } catch (RuntimeException unexpected) {
+            return null;
+        }
+    }
+
+    /**
+     * The built-in look a block's face is worked by: where its look names a pattern in use, that pattern's base (or,
+     * for a pattern this TRMTR cannot read, its fallback); else the look's own {@code look}, else the family's. The
+     * plan and the sprite both ask here, so the cover a set is planned with is the cover its pictures draw.
+     */
+    static String drawnPattern(BlockLooks.Look own, String family) {
+        CustomPattern custom = customOf(own);
+        if (custom != null) return custom.drawn();
+        return own == null ? family : own.patternOr(family);
+    }
+
+    /**
+     * The look a block's own glow is asked of: none for a pattern drawn as a pattern, whose region holds only part of
+     * its base and none of a glow the base would light (WearSprite.composeGlow); otherwise the look drawn.
+     */
+    static String glowPatternOf(BlockLooks.Look own) {
+        CustomPattern custom = customOf(own);
+        if (custom != null && custom.readable) return null;
+        return drawnPattern(own, null);
+    }
+
+    /** What the looks files say of a block state, or none. Never throws. */
     static BlockLooks.Look lookOf(Block block, int meta) {
         if (block == null) return BlockLooks.Look.NONE;
         try {
@@ -105,7 +140,7 @@ public final class FaceSource {
 
     /**
      * What a block draws on one side, as a name, or null when it will not say. Asked of the top to tell subtypes apart,
-     * and by the plan for every face it prices. Says nothing when a block refuses, because the census and the planner's
+     * and by the plan for every face it prices. Says nothing when a block refuses, because the survey and the planner's
      * own walk both ask every block, and one refusal is worth no more than the line the build writes for it.
      */
     static String iconName(Block block, int meta, int side) {
@@ -113,7 +148,9 @@ public final class FaceSource {
         try {
             IIcon icon = faceIcon(block, meta, side);
             return icon == null ? null : icon.getIconName();
-        } catch (RuntimeException awkwardBlock) {
+        } catch (RuntimeException | LinkageError awkwardBlock) {
+            // A LinkageError too: a mod's getIcon reaching for a class an absent or mismatched companion mod would hold
+            // is one block that will not say, not the end of the stitch (1.0.2). Any other Error is the game's.
             return null;
         }
     }
@@ -121,7 +158,7 @@ public final class FaceSource {
     /**
      * The icon a covered block shows on a face: its own, except that a lawn drawing its top on that face keeps a lawn's
      * face, so everything downstream treats it as the lawn it is - see {@link FaceRules#lawnFace}, and the same read in
-     * each port's ModelFaces (W6 S2). Vanilla's own icons, as the fringe and the mended side reach for them. Never a
+     * each port's ModelFaces ( S2). Vanilla's own icons, as the fringe and the mended side reach for them. Never a
      * stair: its stand-in is never grass's and takes the covered block's tint on every face, where the top is green and
      * vanilla's flank would not be. Asked where a covered block's icon is asked for what the ghost draws, and in the
      * block's own terms, so a block that throws on the metadata form of getIcon throws here as it did there.
@@ -177,7 +214,7 @@ public final class FaceSource {
      */
     static String faceName(IResourceManager manager, Block block, int meta, int side, SurfaceFamily made) {
         if (block != null) {
-            // A looks file's face, worn in place of the block's own top (W3 T5): priced and read as the top.
+            // A looks file's face, worn in place of the block's own top: priced and read as the top.
             String authored = side == 1 ? lookOf(block, meta).face : null;
             if (authored != null && WearPatterns.headerWidth(manager, authored) > 0) return authored;
             String icon = iconName(block, meta, side);
@@ -190,7 +227,7 @@ public final class FaceSource {
 
     /**
      * A vanilla name as it can be read here: the name itself where its file can be, else its second choice where that
-     * one can (sculk's obsidian, deepslate's stone: FaceRules.secondChoice, 0.9.229 W4), else the name, which reads as
+     * one can (sculk's obsidian, deepslate's stone: FaceRules.secondChoice, 0.9.229), else the name, which reads as
      * nothing, as it always did. The plan prices the file the pass then reads.
      */
     static String readable(IResourceManager manager, String name) {
@@ -232,7 +269,7 @@ public final class FaceSource {
     Face read(Block origin, int meta, int side, SurfaceFamily originFamily, SurfaceFamily appearance) {
         String name = null;
         if (origin != null && side == 1) {
-            // A looks file's face in place of the block's own top (W3 T5). Its own pixels by the file's choice, so not
+            // A looks file's face in place of the block's own top. Its own pixels by the file's choice, so not
             // counted as improvised; a face that will not read falls through to the block's own.
             String authored = lookOf(origin, meta).face;
             int[] pixels = authored == null ? null : fileFace(authored);
@@ -246,9 +283,10 @@ public final class FaceSource {
                     if (loaded != null) return new Face(loaded, true);
                 }
                 if (icon != null) name = icon.getIconName();
-            } catch (RuntimeException awkwardBlock) {
+            } catch (RuntimeException | LinkageError awkwardBlock) {
                 // Some blocks assume a world context even in the metadata form of getIcon. Falling back keeps one bad
-                // actor from failing the whole stitch.
+                // actor from failing the whole stitch. A LinkageError as well, a mod's getIcon reaching for a class its
+                // absent companion would hold (1.0.2).
                 Trmt.LOG.debug(
                     "Block {} refused a plain getIcon; reading its face from a file instead",
                     origin,
@@ -260,7 +298,7 @@ public final class FaceSource {
             // stock texture.
             if (name == null) name = suffixedName(manager, origin, side);
         }
-        // Sculk worn into stone reads deepslate (FaceRules.fallbackName, 0.9.229 W4), and a vanilla name whose file is
+        // Sculk worn into stone reads deepslate (FaceRules.fallbackName, 0.9.229), and a vanilla name whose file is
         // not here its second choice: sculk's obsidian before 1.19, and in the 1.7.10 edition without Et Futurum.
         if (name == null) name = FaceRules.fallbackName(originFamily, appearance, side);
         int[] pixels = fileFace(name);

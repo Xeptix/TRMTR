@@ -71,7 +71,7 @@ public final class Settling {
      * sunk and how tall the block it stands in for was, and those are not the same question on a grass path that
      * already stood short. The height stood on is BlockGhost.heightAt's footing, which on anything but a slab is the
      * drawn one - so in visual mode snow and carpet come down into the drawn rut, the other edition's code rather
-     * than its comment, Xep's choice on 2026-10-08. Until 0.9.220 this took the collision depth, which kept them up.
+     * than its comment. Until 0.9.220 this took the collision depth, which kept them up.
      */
     public static double dropFor(BlockGetter level, BlockPos pos) {
         if (level == null || pos == null) return 0.0D;
@@ -89,7 +89,7 @@ public final class Settling {
      * apart so it can be asked of a record and a block with no world.
      *
      * <p>
-     * Nothing settles on a covered stair (0.9.228; Xep: "Covered stair never settles"): a worn stair is drawn and stood
+     * Nothing settles on a covered stair: a worn stair is drawn and stood
      * on as the stair it covers and is never hollowed, so a carpet or snow resting on one has nothing to come down
      * into - and the server's PhysicalDecay.groundDropUnder answers the same 0 for it, so the picture and the box stay
      * together at the stair's own top. Asked of the covered block, because the client holds a ghost at the square; the
@@ -106,8 +106,7 @@ public final class Settling {
      * so the shape a click finds comes down with the picture - the 1.7.10 edition's Settling.rayTrace (0.9.223).
      *
      * <p>
-     * Xep, 2026-10-10, on the outline floating above settled snow: "lower it as long as the actual hitbox lowers with
-     * it, otherwise players may struggle to break it intentionally." This version's crosshair clips a block's outline
+     * The outline and hit target must move together so players can break the settled snow This version's crosshair clips a block's outline
      * shape, so lowering what that clip is handed lowers the hit; the outline drawn round it comes down in
      * {@link #outline} by the same test, and only once a hit has, so the two cannot part.
      */
@@ -157,7 +156,7 @@ public final class Settling {
      */
     public static Vec3 offset(BlockState state, BlockGetter level, BlockPos pos, Vec3 vanilla) {
         if (state == null) return null;
-        // A block Terrain Slabs draws down on a slab stays down when that slab wears (W6): see SlabPlants.
+        // A block Terrain Slabs draws down on a slab stays down when that slab wears: see SlabPlants.
         double onSlab = SlabPlants.dropUnder(state, level, pos);
         double drop = settles(state.getBlock()) ? dropFor(level, pos) : 0.0D;
         if (drop > 0.0D) {
@@ -212,7 +211,7 @@ public final class Settling {
     }
 
     // Whether a culling hook has asked keepsFace at all, and how often a dropped block wanted a face kept before one did.
-    // 1.7.10's rule (spec SC32): its six culling hooks are injected without a requirement, so a renderer detail never
+    // 1.7.10's rule: its six culling hooks are injected without a requirement, so a renderer detail never
     // takes a client down, and a hook that fails to bind otherwise says nothing - so after 4096 corrections wanted with
     // no hook run, an error says they did not take. The hooks here are require = 0 too (vanilla's face test on each
     // loader, the Sodium family's, OptiFine's), and until 0.9.226 nothing said so. The correction is counted at the shift,
@@ -246,7 +245,7 @@ public final class Settling {
 
     /**
      * Said once, the first time a block is drawn down - the only evidence the wrapped model was asked with a view at
-     * all, since a renderer that never asks it is silent and the picture it leaves is merely the old one (SC31).
+     * all, since a renderer that never asks it is silent and the picture it leaves is merely the old one.
      */
     private static void noteShiftRan() {
         if (shiftSaid) return;

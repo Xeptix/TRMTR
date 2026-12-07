@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "_": [
+    "Natural slabs and stairs take their surface family, and worked variants stay unworn."
+  ],
+  "entries": [
+    { "blocks": ["Natura:GrassSlab:0", "Natura:GrassSlab:3", "Natura:GrassSlab:4", "Natura:GrassSlab:5", "Natura:GrassSlab:6", "Natura:GrassSlab:7", "Natura:GrassSlab:8", "Natura:GrassSlab:11", "Natura:GrassSlab:12", "Natura:GrassSlab:13", "Natura:GrassSlab:14", "Natura:GrassSlab:15", "Natura:GrassSlab:1", "Natura:GrassSlab:9", "Natura:GrassSlab:2", "Natura:GrassSlab:10"], "family": "grass" }
+  ]
+}

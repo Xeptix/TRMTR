@@ -6,19 +6,18 @@ import java.util.zip.CRC32;
 import java.util.zip.Deflater;
 
 /**
- * ARGB pixels to the bytes of a PNG, with one compressor a thread for as long as the thread lives (1.0.1, W3: the
- * freeze).
+ * ARGB pixels to the bytes of a PNG, with one compressor a thread for as long as the thread lives (1.0.1, the freeze).
  *
  * <p>
  * <strong>Why not ImageIO, which this used until 1.0.1.</strong> Its PNG writer makes a new {@link Deflater} for every
  * picture and ends it after, and a Deflater is zlib's own state, a quarter of a megabyte allocated from the process's
  * native heap and freed again. A stitch encodes ninety to a hundred and ten thousand pictures in a large pack, and a
  * game that has run for a while has a native heap holding tens of thousands of blocks of every size: measured on
- * 2026-11-21 (the W3 section of 1.0.1-found), forty thousand sixteen-pixel pictures on eight threads took 614 ms
+ * In a benchmark, forty thousand sixteen-pixel pictures on eight threads took 614 ms
  * through ImageIO in a fresh JVM and 38,674 ms once 20,000 mixed native blocks were held, while a compressor kept per
  * thread took 250 ms and 310 ms. A dev run's flight recording showed the same: zlib's {@code init} and {@code end}
  * a sixth of the pool's samples at startup and more than half after two pack switches. That is the whole of why the
- * same pictures took 24 s at startup on the rig's Prominence copy and 141 to 254 s after a pack switch, in 0.9.228 and
+ * same pictures took 24 s at startup on a Prominence installation and 141 to 254 s after a pack switch, in 0.9.228 and
  * 1.0.0 alike.
  *
  * <p>

@@ -16,8 +16,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import com.trmtgtnh.block.GhostFamily;
 
 /**
- * Landing on a worn square sounds like its family, and moving across one slides like its family - worn ice is ice to
- * the client that moves its own player, as the server's real ice is (0.9.222, spec GF10 and GF17).
+ * Landing on a worn square sounds like its family, and moving across one slides like its family - worn ice is
+ * ice to the client that moves its own player, as the server's real ice is (0.9.222).
  *
  * <p>
  * Both are asked of the block with no square in it in vanilla, which is what Fabric runs - {@code getSoundType()} on

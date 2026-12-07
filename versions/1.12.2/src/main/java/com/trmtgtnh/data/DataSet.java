@@ -6,7 +6,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * One read of every data file, from every source, into one merged {@link DataTable} (W3 spec 2.2).
+ * One read of every data file, from every source, into one merged {@link DataTable}.
  *
  * <p>
  * The adapter hands over each file it finds - a mod jar's, a pack's, the config folder's, a plugin's - in any order,

@@ -52,7 +52,7 @@ public final class FabricClientChannel {
                 return;
             }
             Payload payload = Payload.of(entry, message);
-            // The press only to a server that declared it (review R30, 0.9.229): the protocol the server's rules named
+            // The press only to a server that declared it: the protocol the server's rules named
             // says so, and Fabric's own record of the channels the server declared says it again, which holds after a
             // proxy's move to an older server where the protocol heard may not yet be forgotten. The press alone: the
             // hello goes once a visit and never again, so a declaration missed or read late (in play on 1.16.5 and

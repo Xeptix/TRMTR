@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "_": [
+    "Natural slabs and stairs take their surface family, and worked variants stay unworn."
+  ],
+  "entries": [
+    { "blocks": ["chisel:limestone_stairs.0", "chisel:limestone_stairs.1", "chisel:limestone_stairs.2", "chisel:limestone_stairs.3", "chisel:limestone_stairs.4", "chisel:limestone_stairs.5", "chisel:limestone_stairs.6", "chisel:limestone_stairs.7", "chisel:marble_stairs.0", "chisel:marble_stairs.1", "chisel:marble_stairs.2", "chisel:marble_stairs.3", "chisel:marble_stairs.4", "chisel:marble_stairs.5", "chisel:marble_stairs.6", "chisel:marble_stairs.7"], "family": "stone" }
+  ]
+}

@@ -1,5 +1,6 @@
 package com.trmtgtnh.client.gui;
 
+import java.util.List;
 import java.util.Map;
 
 import net.minecraftforge.common.config.ConfigCategory;
@@ -52,9 +53,33 @@ public final class ConfigAdapter {
      */
     private static Configuration open;
 
+    /**
+     * What the copy showed for each setting a server suggests, by its place (1.0.2): the visit's value, so the
+     * read-back tells a change from what was on the screen rather than from the file, and a player can set a
+     * suggestion back to their own value here.
+     */
+    private static final Map<String, String> SHOWN = new java.util.HashMap<String, String>();
+
+    /**
+     * Whether the screen the copy was made for has left the view: for one of its headings' pages, which goes back to it
+     * with Done, or for good. The game closes a screen when a page opens over it, so the copy is kept until the screen
+     * is set up again; a read-back while it is away is a screen closed some way other than its Done, and reads nothing.
+     */
+    private static boolean away;
+
     /** Whether a copy is open, so the read-back can be asked unconditionally. */
     static boolean isOpen() {
         return open != null;
+    }
+
+    /** The screen left the view, for a heading's page or for good: see {@link #away}. */
+    static void left() {
+        away = true;
+    }
+
+    /** The screen set up again, back from a heading's page: see {@link #away}. */
+    static void back() {
+        away = false;
     }
 
     /**
@@ -69,6 +94,8 @@ public final class ConfigAdapter {
     static Configuration project() {
         ConfigFile mine = TrmtConfig.raw();
         Configuration theirs = new Configuration();
+        SHOWN.clear();
+        away = false;
         if (mine == null) return theirs;
 
         for (String name : mine.getCategoryNames()) {
@@ -79,10 +106,46 @@ public final class ConfigAdapter {
                 ConfigFile.Setting setting = each.getValue();
                 if (setting == null) continue;
                 carry(theirs, name, setting);
+                showHeld(theirs, name, setting);
             }
         }
         open = theirs;
         return theirs;
+    }
+
+    /**
+     * A setting a server suggests, shown at the visit's value rather than the file's (1.0.2), and what was
+     * shown kept for the read-back.
+     */
+    private static void showHeld(Configuration theirs, String category, ConfigFile.Setting setting) {
+        String own = setting.isList() ? joined(setting.getStringList()) : setting.getString();
+        if (!com.trmtgtnh.config.ClientSettingsHeld.suggested(category, setting.getName())) return;
+        String shown = com.trmtgtnh.config.ClientSettingsHeld.shown(category, setting.getName(), own);
+        SHOWN.put(com.trmtgtnh.util.ClientSettingRules.id(category, setting.getName()), shown);
+        if (shown.equals(own) || !theirs.hasCategory(category)) return;
+        Property property = theirs.getCategory(category)
+            .get(setting.getName());
+        if (property == null) return;
+        if (property.isList()) {
+            List<String> items = new java.util.ArrayList<String>();
+            for (String part : shown.split(",")) {
+                String item = part.trim();
+                if (!item.isEmpty()) items.add(item);
+            }
+            property.set(items.toArray(new String[items.size()]));
+        } else {
+            property.set(shown);
+        }
+    }
+
+    /** A list's items joined by a comma and a space, as a server's rule writes a list. */
+    private static String joined(String[] values) {
+        StringBuilder out = new StringBuilder();
+        if (values != null) for (String value : values) {
+            if (out.length() > 0) out.append(", ");
+            out.append(value);
+        }
+        return out.toString();
     }
 
     /** One setting, as the property the screen will draw. */
@@ -153,6 +216,10 @@ public final class ConfigAdapter {
      * save, a reload and a packet to every client.
      */
     public static boolean readBack() {
+        if (away) {
+            discard();
+            return false;
+        }
         Configuration theirs = open;
         open = null;
         ConfigFile mine = TrmtConfig.raw();
@@ -168,6 +235,16 @@ public final class ConfigAdapter {
                 if (property == null || property.getName() == null) continue;
                 ConfigFile.Setting setting = ours.get(property.getName());
                 if (setting == null) continue;
+                // A setting a server suggests: a change from what was shown is the player's choice for the visit,
+                // their own value among them, and the file is left as it is (1.0.2).
+                String shown = SHOWN.get(com.trmtgtnh.util.ClientSettingRules.id(name, property.getName()));
+                if (shown != null) {
+                    String value = property.isList() ? joined(property.getStringList()) : property.getString();
+                    if (com.trmtgtnh.config.ClientSettingsHeld.screenSaved(name, property.getName(), shown, value)) {
+                        if (!value.equals(shown)) moved++;
+                        continue;
+                    }
+                }
                 if (setting.isList()) {
                     if (!same(setting.getStringList(), property.getStringList())) {
                         setting.set(property.getStringList());
@@ -187,6 +264,8 @@ public final class ConfigAdapter {
     /** Drops the copy without reading it, for a screen closed by any route but Done. */
     public static void discard() {
         open = null;
+        away = false;
+        SHOWN.clear();
     }
 
     private static boolean same(String[] ours, String[] theirs) {

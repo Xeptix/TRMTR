@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.trmtgtnh.compat.viaromana.TripWear;
 
 /**
- * Notes each Via Romana fast trip as it is asked for, so the road it goes along can be worn once it lands (0.9.228;
- * Xep's decision of 2026-10-20, "Via Romana", part two, off unless integration.viaRomanaTripWear is on).
+ * Notes each Via Romana fast trip as it is asked for, so the road it goes along can be worn once it lands
+ * (0.9.228).
  *
  * <p>
  * The target is the trip request itself, Via Romana's record

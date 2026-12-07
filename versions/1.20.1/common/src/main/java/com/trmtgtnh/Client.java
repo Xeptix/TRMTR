@@ -78,10 +78,21 @@ public final class Client {
 
         void installServerTable(long fingerprint, boolean holdsSwitch, byte[] bytes, boolean keysCarryForm);
 
+        /** Takes a server's wear patterns for the visit (trmtr-api 1.1.0). */
+        default void installServerPatterns(com.trmtgtnh.client.texture.PatternSet set) {}
+
         // ---- screens and readouts ----
 
         void acceptInspection(int x, int y, int z, float wear, float threshold, int untouchedSeconds,
             int recoverySeconds, int chainIndex, int chainLength, int reinforce, int ward);
+
+        /**
+         * What this client knows of a position for trmtr-api's {@code Queries.inspect}, asking the server for the
+         * rest (trmtr-api 1.1). A default, so the test stand-ins of this seam need not answer it.
+         */
+        default com.trmtgtnh.api.Inspection apiInspect(net.minecraft.world.level.Level level, int x, int y, int z) {
+            return null;
+        }
 
         /**
          * Offers the single-player screen that asks whether to restore lost wear (0.9.229, wear backups): how many
@@ -96,16 +107,16 @@ public final class Client {
         void openSnapshotScreen(int flags);
 
         /**
-         * Whether the caller is on the client's own thread (W3 T7: trmtr-api answers a question about a client's world
-         * only there). A default, so the test stand-ins of this seam need not answer it.
+         * Whether the caller is on the client's own thread. A default, so the test stand-ins of this seam need not
+         * answer it.
          */
         default boolean onClientThread() {
             return false;
         }
 
         /**
-         * This client has asked for the snapshot screen, so the answer to it may open it (0.9.228, CF79, CF81): a
-         * gesture with the tool is answered the same way and opens nothing.
+         * This client has asked for the snapshot screen, so the answer to it may open it (0.9.228): a gesture with the
+         * tool is answered the same way and opens nothing.
          */
         void askedForSnapshotScreen();
 
@@ -198,7 +209,15 @@ public final class Client {
 
         int ghostOriginAt(int x, int y, int z);
 
-        /** Holds a square's family while its dust is spawned - see client.model.GhostDust (0.9.223, spec GF19). */
+        /**
+         * Whether this client may hold a record of wear anywhere in a chunk - see {@link Client#wearRecordedIn}. True
+         * where it cannot say, so a caller reads on.
+         */
+        default boolean wearRecordedIn(int chunkX, int chunkZ) {
+            return true;
+        }
+
+        /** Holds a square's family while its dust is spawned - see client.model.GhostDust (0.9.223). */
         void holdDust(BlockGetter level, BlockPos pos);
 
         int clientLightLevel(int x, int y, int z);
@@ -241,8 +260,8 @@ public final class Client {
     }
 
     /**
-     * Whether this is the client's own thread, the one its world is read on (trmtr-api's position queries, Codex review
-     * R16). False with no client, as on a dedicated server. Read straight from the field, as {@link #idsMoved} is.
+     * Whether this is the client's own thread, the one its world is read on (trmtr-api's position queries). False
+     * with no client, as on a dedicated server. Read straight from the field, as {@link #idsMoved} is.
      */
     public static boolean onClientThread() {
         Side at = side;
@@ -325,9 +344,23 @@ public final class Client {
         if (at != null) at.applyClientRules(rules);
     }
 
+    public static void installServerPatterns(com.trmtgtnh.client.texture.PatternSet set) {
+        Side at = reaching();
+        if (at != null) at.installServerPatterns(set);
+    }
+
     public static void installServerTable(long fingerprint, boolean holdsSwitch, byte[] bytes, boolean keysCarryForm) {
         Side at = reaching();
         if (at != null) at.installServerTable(fingerprint, holdsSwitch, bytes, keysCarryForm);
+    }
+
+    /**
+     * trmtr-api's {@code Queries.inspect} on a client's world (1.1), or null where no client is wired. Asked by a mod,
+     * not by a packet, so a missing client is not complained of.
+     */
+    public static com.trmtgtnh.api.Inspection apiInspect(net.minecraft.world.level.Level level, int x, int y, int z) {
+        Side at = side;
+        return at == null ? null : at.apiInspect(level, x, y, z);
     }
 
     public static void acceptInspection(int x, int y, int z, float wear, float threshold, int untouchedSeconds,
@@ -386,8 +419,8 @@ public final class Client {
     // there, so the honest answer is that there is nothing to see.
 
     /**
-     * Holds a ghost square's family while its dust is spawned, so the dust takes that family's picture - the 1.7.10
-     * edition's, side by side (0.9.223, spec GF19; see client.model.GhostDust). Asked only where a client spawns dust.
+     * Holds a ghost square's family while its dust is spawned, so the dust takes that family's picture - the
+     * 1.7.10 edition's, side by side (0.9.223). Asked only where a client spawns dust.
      */
     public static void holdDust(BlockGetter level, BlockPos pos) {
         Side at = reaching();
@@ -458,6 +491,18 @@ public final class Client {
     public static int ghostOriginAt(int x, int y, int z) {
         Side at = reaching();
         return at == null ? -1 : at.ghostOriginAt(x, y, z);
+    }
+
+    /**
+     * Whether this client may hold a record of wear anywhere in a chunk, asked before reading any square of it
+     * ({@link #ghostRecordAt}) where that is asked of a great many squares: Distant Horizons' far terrain asks the
+     * color of every far square of a wearable block (1.0.2, DistantColors.colorAt). True where it cannot say,
+     * with no client as with a client that does not answer, so a caller reads on - the 1.7.10 edition's {@code
+     * CommonProxy.wearRecordedIn}.
+     */
+    public static boolean wearRecordedIn(int chunkX, int chunkZ) {
+        Side at = reaching();
+        return at == null || at.wearRecordedIn(chunkX, chunkZ);
     }
 
     /** The light this square should be drawn at, or 0 where the client is not holding one. */

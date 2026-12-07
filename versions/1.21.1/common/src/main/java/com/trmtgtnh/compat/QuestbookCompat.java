@@ -813,11 +813,11 @@ public final class QuestbookCompat {
     }
 
     /**
-     * The vanilla stand-ins for a reward the pack has not got (0.9.225; Xep, at the review of 2026-10-14: "Vanilla
-     * stand-ins", in "Every edition" that writes the chapter into a pack). The rewards are GT New Horizons' own - its loot
-     * bags and HarvestCraft's food - and a pack without them was paid only at the finale. Each bag is paid in a fixed
-     * vanilla equivalent of its tier, scaled by how many bags it was: a Steam bag 4 iron ingots and 8 coal, an LV bag 2
-     * gold ingots and a diamond. 1.12.2's merge holds the same table, and check_tools holds the two to each other.
+     * The vanilla stand-ins for a reward the pack has not got (0.9.225). The rewards are GT New Horizons' own -
+     * its loot bags and HarvestCraft's food - and a pack without them was paid only at the finale. Each bag is
+     * paid in a fixed vanilla equivalent of its tier, scaled by how many bags it was: a Steam bag 4 iron ingots
+     * and 8 coal, an LV bag 2 gold ingots and a diamond. 1.12.2's merge holds the same table, and check_tools
+     * holds the two to each other.
      */
     static List<Stack> standInsFor(Stack missing) {
         List<Stack> out = new ArrayList<Stack>();

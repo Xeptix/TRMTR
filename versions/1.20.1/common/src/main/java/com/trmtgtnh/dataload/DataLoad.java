@@ -17,8 +17,8 @@ import com.trmtgtnh.data.DataProblems;
 import com.trmtgtnh.data.DataTable;
 
 /**
- * The 1.20.1 edition's data read (W3 spec 2.2 and 2.3, task T4, carried in T18): when the data files are read, the
- * table they make, and the one summary line each read ends with.
+ * The 1.20.1 edition's data read: when the data files are read, the table they make, and the one summary line
+ * each read ends with.
  *
  * <p>
  * <strong>When.</strong> Once every mod is constructed and has registered its blocks (each loader's common setup, or
@@ -128,12 +128,12 @@ public final class DataLoad {
     }
 
     /**
-     * The first read, taken now where nothing has read yet, and nothing where something has. Asked as a block-atlas
-     * stitch begins ({@code client.PackData.beforeStitch}): on Forge and NeoForge the game's first resource reload
-     * plans that stitch before common setup reads the files, so the plan's sets were keyed without the looks files and
-     * a block whose model names the same faces as another's shared its pictures - on 1.21.1 TerraFirmaCraft's grass wore
-     * the leaf litter of the duff of its soil (0.9.229 W6 R9). The read at common setup still runs, and reads the same
-     * files again. Never throws.
+     * The first read, taken now where nothing has read yet, and nothing where something has. Asked as a
+     * block-atlas stitch begins ({@code client.PackData.beforeStitch}): on Forge and NeoForge the game's first
+     * resource reload plans that stitch before common setup reads the files, so the plan's sets were keyed without
+     * the looks files and a block whose model names the same faces as another's shared its pictures - on 1.21.1
+     * TerraFirmaCraft's grass wore the leaf litter of the duff of its soil (0.9.229). The read at common setup
+     * still runs, and reads the same files again. Never throws.
      */
     public static synchronized void readIfUnread() {
         if (!readOnce) read();
@@ -260,7 +260,7 @@ public final class DataLoad {
     }
 
     /**
-     * The data files the plugins gave from code ({@code Registrar.data}, W3 T7), handed over once their plugins are
+     * The data files the plugins gave from code ({@code Registrar.data}), handed over once their plugins are
      * loaded: each counts as its own mod's jar in the load order, is kept for every later read, and the table is
      * published again with them. Never throws.
      */

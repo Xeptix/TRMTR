@@ -29,8 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * Fabric runs Mojang's names from 26.1 (no intermediary), so the one Mojang descriptor is the whole of the name.
  *
  * <p>
- * <strong>GF1's hide of covered faces is not asked here</strong>: it is kept for vanilla's mesher alone (Xep,
- * 2026-11-09: "Keep, vanilla only"), where it measured cheaper, and the Sodium family measured no gain. See
+ * <strong>covered face culling of covered faces is not asked here</strong>: it is kept for vanilla's mesher alone, where it measured cheaper, and the Sodium family measured no gain. See
  * {@code client.render.GhostHide}.
  */
 @Pseudo

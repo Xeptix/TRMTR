@@ -18,7 +18,7 @@ import com.trmtgtnh.mixin.OculusGate;
  * OptiFine looks a block's shader id up once per block, from the shader pack's {@code block.properties},
  * and keeps the answer on a small stack carried by the chunk's own buffer: {@code BlockModelRenderer}
  * pushes it as a block's model starts and pops it as the model ends, and every vertex written in
- * between carries the top of the stack. Read with javap from OptiFine 1.16.5 HD U G8, its patched
+ * between carries the top of the stack. Read with javap from OptiFine 1.16.5 HD U, its patched
  * classes rebuilt by its own patcher. A ghost's quads are built in between, so there the top of the
  * stack is the ghost's own id - a stranger's, to the pack - and that is the one entry this rewrites.
  *
@@ -158,7 +158,7 @@ public final class OptiFineMaterial {
      *
      * <p>
      * The one line that tells a seat never bound from a seat bound and never handed a ghost: the claim's
-     * own line comes only with a ghost. Under OptiFabric on 2026-10-07 neither came. OptiFabric defines
+     * own line comes only with a ghost. Under OptiFabric neither came. OptiFabric defines
      * OptiFine's classes itself, from a cache of its own and after Mixin has prepared every config, so no
      * mixin binds to one there - the log says "Error loading class: net/optifine/shaders/SVertexBuilder"
      * the moment one tries. Binding it would not have helped either: there Indigo draws the ghost and

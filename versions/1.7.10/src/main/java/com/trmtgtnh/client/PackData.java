@@ -16,7 +16,7 @@ import com.trmtgtnh.dataload.DataFiles;
 import com.trmtgtnh.dataload.DataLoad;
 
 /**
- * The resource packs' data files, the client's half of the data read (W3 spec 2.2, task T4): the looks a resource pack
+ * The resource packs' data files, the client's half of the data read: the looks a resource pack
  * gives under {@code assets/<ns>/trmtr/looks/}, read from each enabled pack in the game's own order.
  *
  * <p>
@@ -64,7 +64,7 @@ public final class PackData {
     }
 
     /**
-     * Reads the enabled packs again as a block-atlas stitch begins (W3 T5), so the wear textures are built from the
+     * Reads the enabled packs again as a block-atlas stitch begins, so the wear textures are built from the
      * packs' looks as they are now: the game's own atlas is reloaded before any mod's listener, so the listener above
      * alone would leave a stitch drawing the packs from before the change. Never throws.
      */

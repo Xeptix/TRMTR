@@ -7,8 +7,7 @@ import net.minecraft.client.gui.screens.Screen;
 import com.mojang.blaze3d.platform.InputConstants;
 
 /**
- * The two ways to the settings besides the mod list's Config button (0.9.228; Xep, 2026-10-20: "/trmt config", "A key
- * binding", and the Options-screen button, {@link OptionsButton}): a key, unbound until a player binds it, and a client
+ * The two ways to the settings besides the mod list's Config button (the configured key and the Options button, {@link OptionsButton}): a key, unbound until a player binds it, and a client
  * command. Each loader registers the key and catches the command in its own way and hands its client tick here; what
  * they do is this class's, the same on both loaders.
  *

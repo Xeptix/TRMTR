@@ -13,7 +13,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.trmtgtnh.block.GhostInherit;
 
 /**
- * A cactus may stand on worn sand (0.9.222, spec GF15).
+ * A cactus may stand on worn sand (0.9.222).
  *
  * <p>
  * A cactus is no bush: it asks the block below it whether it is sand, red sand or another cactus, by identity, and a

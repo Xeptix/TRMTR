@@ -29,8 +29,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public abstract class MixinSettledFaces {
 
     // Optional, as the 1.7.10 edition's cosmetic hooks are: its loss costs a picture, where a required one that a
-    // pack's renderer had moved would stop the game from starting (0.9.222, spec SU21).
-    // shouldRenderFace is handed the neighbour's position as well from 1.18; the question is asked of the face.
+    // pack's renderer had moved would stop the game from starting (0.9.222). shouldRenderFace is handed the
+    // neighbour's position as well from 1.18; the question is asked of the face.
     @Inject(method = "shouldRenderFace", at = @At("RETURN"), cancellable = true, require = 0)
     private static void trmt$keepSettledFace(BlockState state, BlockGetter level, BlockPos pos, Direction face,
         BlockPos neighbour, CallbackInfoReturnable<Boolean> callback) {

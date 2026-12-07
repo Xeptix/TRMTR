@@ -105,7 +105,7 @@ public class GhostModelFabric implements BakedModel, FabricBakedModel {
                 return;
             }
             // Through the level-aware build, where trmtr-api's render hook is asked for a ghost over a block a plugin
-            // draws (W3 T8). The six faces first and the faces with no side last, the order vanilla's renderer asks a
+            // draws. The six faces first and the faces with no side last, the order vanilla's renderer asks a
             // model in, which is what lets the hook's one drawing serve all seven asks and be forgotten after them.
             for (Direction side : Direction.values()) {
                 emit(
@@ -239,12 +239,19 @@ public class GhostModelFabric implements BakedModel, FabricBakedModel {
 
     /**
      * The same pass with smooth lighting off, for a hooked block's quads. This Fabric API's finder has no
-     * {@code copyFrom}, so it is the square's pass again; a claimed Canvas material is left as it is, smooth, and a
-     * hooked block under Canvas keeps the look it had (api/API.md).
+     * {@code copyFrom}, so it is the square's pass again. Under Canvas the square's quads carry the claimed block's FREX
+     * material, and FREX's own finder can copy one (FREX 4.8.209, inside Canvas 1.0.1511, javap): the claimed material
+     * whole, with smooth lighting off, which Canvas's {@code EncoderUtils.applyBlockLighting} reads to light the quads
+     * flat (1.0.2, until then the claimed material was left as it was, smooth). A material FREX will not copy is
+     * left as it is.
      */
     private static net.fabricmc.fabric.api.renderer.v1.material.RenderMaterial flat(
         net.fabricmc.fabric.api.renderer.v1.material.RenderMaterial material, int origin) {
-        if (material == null || FrexMaterial.active()) return material;
+        if (material == null) return material;
+        if (FrexMaterial.active()) {
+            net.fabricmc.fabric.api.renderer.v1.material.RenderMaterial copied = FrexMaterial.flat(material);
+            return copied != null ? copied : material;
+        }
         return net.fabricmc.fabric.api.renderer.v1.RendererAccess.INSTANCE.getRenderer()
             .materialFinder()
             .clear()
@@ -295,7 +302,7 @@ public class GhostModelFabric implements BakedModel, FabricBakedModel {
      * {@code fromVanilla} copies a whole quad at the stride the renderer fixed once, when it first started, from
      * {@code DefaultVertexFormat.BLOCK} - which OptiFine grows while a shader pack is on. Under OptiFabric, Indigo
      * can fix the grown stride and then be handed these eight-int vertices once the pack is turned off, and it
-     * copies past their end: on 2026-10-07 the mid-session toggle crashed the game there, with
+     * copies past their end: the mid-session toggle crashed the game there, with
      * ArrayIndexOutOfBoundsException in {@code MutableQuadViewImpl.fromVanilla}, on a chunk rebuilt after the pack
      * went. One attribute at a time reads no stride at all.
      *
@@ -381,7 +388,7 @@ public class GhostModelFabric implements BakedModel, FabricBakedModel {
      * <p>
      * It used to answer with nothing, and nothing is the worst available answer - the ghost has
      * replaced the ground in the client's own copy of the world, so no quads means a hole you can
-     * see the sky through rather than a path. That is exactly what Forge's half did on 2026-10-06
+     * see the sky through rather than a path. That is exactly what Forge's half did
      * with Rubidium installed, photographed in a real instance, and this is the same fault waiting on
      * this side. Unworn ground says "this renderer draws no wear"; a hole says "this mod is broken".
      */
@@ -413,7 +420,7 @@ public class GhostModelFabric implements BakedModel, FabricBakedModel {
     @Override
     public TextureAtlasSprite getParticleIcon() {
         // The fallback's, unless a ghost square's dust is being spawned, which takes that square's family's
-        // picture - the 1.7.10 edition's, side by side (0.9.223, spec GF19; see GhostDust).
+        // picture - the 1.7.10 edition's, side by side (see GhostDust).
         return com.trmtgtnh.client.model.GhostDust.sprite(fallback.getParticleIcon());
     }
 

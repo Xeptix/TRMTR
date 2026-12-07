@@ -17,9 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import com.trmtgtnh.client.render.SunkLighting;
 
 /**
- * A ghost that holds no light is closed to light in NeoForge's enhanced corner average, as it was before 26.3 (0.9.228;
- * Xep, 2026-10-26, of the full pass's blast photographs: "26.3 NeoForge / Vanilla dev ... The craters look darker (more
- * shadows) than the other versions").
+ * A ghost that holds no light is closed to light in NeoForge's enhanced corner average, as it was before 26.3 (the blast crater exposed overly dark lighting under NeoForge).
  *
  * <p>
  * NeoForge draws blocks with its {@code EnhancedBlockModelLighter}, whose {@code FullFaceCalculator.calculateFaceUncached}

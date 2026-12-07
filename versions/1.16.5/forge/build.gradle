@@ -71,7 +71,7 @@ dependencies {
         exclude group: "net.fabricmc.fabric-api"
     }
 
-    // Distant Horizons' API, compile only and never shipped (0.9.229 W6 T17, as the Fabric module's): that mod is
+    // Distant Horizons' API, compile only and never shipped (as in the Fabric module): that mod is
     // LGPL-3.0, and the plugin that names it (com.trmtgtnh.forge.dh) is loaded only where a player has it installed.
     // From Modrinth's Maven; 7.2.0 is the API inside DistantHorizons-3.3.3-1.16.5-fabric-forge.jar, one jar for both.
     compileOnly "maven.modrinth:distanthorizonsapi:${rootProject.distanthorizons_api_version}"
@@ -112,7 +112,7 @@ remapJar {
 // The TRMTR API's example mod, on the development runs only
 // ---------------------------------------------------------------------------
 //
-// The example mod (0.9.229, W3 spec 2.8, carried in T17) lives in the 1.7.10 tree's api/example/: its portable plugin
+// The example mod lives in the 1.7.10 tree's api/example/: its portable plugin
 // and data in common/, and this loader's one registration class in 1.16.5/forge/. That tree is found through the
 // untracked sibling.properties at the root: its apiHome line where one is given (a worktree names its own 1.7.10
 // worktree there), otherwise by following otherEdition - the 1.12.2 tree - to the tree its own sibling.properties
@@ -171,6 +171,16 @@ if (exampleHome != null) {
         destinationDirectory.set(layout.buildDirectory.dir('example'))
     }
 
+    // Remap the example so it can run against an installed copy of the game. A development jar uses different names.
+    // As 1.20.1's remapExampleJar: beside the development jar, under a name of its own, never in build/libs.
+    tasks.register('remapExampleJar', net.fabricmc.loom.task.RemapJarTask) {
+        description = 'The TRMTR API example mod under the names a real game runs with, for the rig only.'
+        dependsOn exampleJar
+        inputFile.set(exampleJar.flatMap { it.archiveFile })
+        archiveFileName.set('example-1.16.5-forge-remapped.jar')
+        destinationDirectory.set(layout.buildDirectory.dir('example'))
+    }
+
     // Loom's run tasks keep a classpath of their own, and classpath() adds to it whether the run goes by an argument
     // file or a bare class path (architectury-loom 1.7's AbstractRunTask).
     ['runClient', 'runServer'].each { taskName ->
@@ -182,7 +192,7 @@ if (exampleHome != null) {
 }
 
 // Forge's maven now answers 404 for the version listings (maven-metadata.xml) under cpw.mods and friends, and for
-// forge-1.16.5-36.2.34-installer.jar (seen 2026-11-16). Loom resolves Forge's libraries at every configure, and the
+// forge-1.16.5-36.2.34-installer.jar. Loom resolves Forge's libraries at every configure, and the
 // POMs of modlauncher and eventbus ask for ranges (grossjava9hacks 1.3.+, typetools 0.8.+, modlauncher 6.1.+ and
 // 5.1.+, forgespi 3.1.+) that can no longer be listed once Gradle's cached listings expire or are refreshed. Each range
 // is pinned to the version Forge 36.2.34 ships, so the build needs no listing at all. The installer is only fetched

@@ -107,7 +107,7 @@ public final class HealingCost {
             player,
             aimedAt,
             covered.asItem(),
-            // The family's list and what a data file says of this very state (repairWith, W3 T5): both pay.
+            // The family's list and what a data file says of this very state (repairWith): both pay.
             SurfaceData.joined(settings == null ? null : settings.repairBlocks, SurfaceRegistry.repairWithOf(state)));
     }
 

@@ -37,7 +37,7 @@ import com.trmtgtnh.erosion.Rotations;
  * on {@code BlockRenderDispatcher.renderBatched} (1.16.5's renderModel; by 26.1 Forge's
  * {@code ModelBlockRenderer.tesselateBlock}), which is vanilla's path and not everybody's:
  * Rubidium meshes chunks itself and never calls that method, so with it installed the seat was never
- * taken and every worn square drew nothing - a hole cut in the ground, seen on 2026-10-06 in a real
+ * taken and every worn square drew nothing - a hole cut in the ground, seen in a real
  * instance. It does ask the model for its data, as any Forge-aware renderer should, so the square
  * now arrives that way and the seat is what answers when a renderer skips both.
  *
@@ -114,7 +114,7 @@ public class GhostModelForge implements BlockStateModel {
         boolean snowed = BlockGhost.snowedAt(level, pos);
 
         // Through the level-aware build, where trmtr-api's render hook is asked for a ghost over a block a plugin draws
-        // (W3 T8). The part carries the square's glow overlays too (0.9.228, real glow), each in the cutout pass and
+        //. The part carries the square's glow overlays too (0.9.228, real glow), each in the cutout pass and
         // giving off its own light, which Forge 64's VertexConsumer.putBlockBakedQuad keeps the brighter of with the
         // cell's. Forge's renderer reads smooth lighting for a whole block from its first part and has no word per
         // quad, so the overlays are lit as the picture under them is - their light held, their corners shaded alike -
@@ -203,7 +203,7 @@ public class GhostModelForge implements BlockStateModel {
     @Nonnull
     public Material.Baked particleMaterial() {
         // The fallback's, unless a ghost square's dust is being spawned, which takes that square's family's
-        // picture - the 1.7.10 edition's, side by side (0.9.223, spec GF19; see GhostDust).
+        // picture - the 1.7.10 edition's, side by side (0.9.223; see GhostDust).
         Material.Baked own = fallback.particleMaterial();
         TextureAtlasSprite sprite = com.trmtgtnh.client.model.GhostDust.sprite(own.sprite());
         return sprite == own.sprite() ? own : new Material.Baked(sprite, own.forceTranslucent());

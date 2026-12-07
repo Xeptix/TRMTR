@@ -9,7 +9,7 @@ import com.trmtgtnh.data.DataProblems;
 import com.trmtgtnh.data.DataTable;
 
 /**
- * What {@code /trmt data} says (W3 spec 2.3): the sources read and their counts, every refusal still standing, and,
+ * What {@code /trmt data} says: the sources read and their counts, every refusal still standing, and,
  * for a named block, where each of its values came from ({@link DataTable#targets}).
  *
  * <p>

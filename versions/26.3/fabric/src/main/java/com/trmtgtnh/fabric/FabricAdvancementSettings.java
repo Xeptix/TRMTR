@@ -15,8 +15,7 @@ import com.trmtgtnh.Trmt;
 import com.trmtgtnh.item.ModAchievements;
 
 /**
- * {@code trmtgtnh:settings} on Fabric: an advancement file loads only with every switch it names on (0.9.228, spec
- * BP30, BP33; Xep: "Match 1.7.10"). Fabric API's resource conditions read a data file's
+ * {@code trmtgtnh:settings} on Fabric: an advancement file loads only with every switch it names on. Fabric API's resource conditions read a data file's
  * {@code fabric:load_conditions} in every JSON reload listener - read in fabric-resource-conditions-api-v1 6.1.0 and
  * 6.2.0, whose {@code SimpleJsonResourceReloadListenerMixin} drops a file whose conditions fail - and find a condition
  * by its {@code condition} name among the types registered with {@link ResourceConditions#register}, which
