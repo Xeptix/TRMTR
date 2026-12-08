@@ -64,8 +64,8 @@ snow layer and a carpet did not.
 *Changes: 1.7.10 and 1.12.2.*
 
 **Faithful Mode tramples only the plants of its own list.** `faithful.vegetation.blocks`, the original's eighteen plants
-out of the box, is now what Faithful Mode tramples: a plant added to it is trampled, and a fern, a dead bush or another
-mod's plant left off it is not. Until now the list was kept and nothing read it.
+out of the box (sixteen on 1.7.10 and 1.12.2, which have no cornflower or lily of the valley), is now what Faithful
+Mode tramples: a plant added to it is trampled, and a fern, a dead bush or another mod's plant left off it is not. Until now the list was kept and nothing read it.
 
 *Changes: 1.7.10, 1.12.2, 1.16.5, 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3.*
 
@@ -76,9 +76,9 @@ leaves and plants, as the mod's own screen shows them under its Presets tab.
 *Changes: 1.7.10, 1.12.2, 1.16.5, 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3.*
 
 **Worn soul sand still slows you, and Soul Speed still works on it.** A worn square of soul sand let a player cross it
-at full speed while mobs on it stayed slow, and the server could pull the player back; Soul Speed did not count it as
-soul sand. Worn soul sand now slows as soul sand does, Soul Speed counts it, and worn ground never stands higher than
-its own block, so worn soul sand keeps its sunken top until wear cuts below it.
+at full speed while mobs on it stayed slow, and the server could pull the player back; from 1.16.5, Soul Speed did not
+count it as soul sand. Worn soul sand now slows as soul sand does, from 1.16.5 Soul Speed counts it, and worn ground
+never stands higher than its own block, so worn soul sand keeps its sunken top until wear cuts below it.
 
 *Changes: 1.7.10, 1.12.2, 1.16.5, 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3.*
 
@@ -259,14 +259,14 @@ only the states that hold one are left alone, as on 1.7.10. Before, one such sta
 
 *Changes: 1.16.5 Forge.*
 
-**Far terrain draws each worn square in the color a map mod gives it.** With Distant Horizons, a worn path beyond your
-view distance is now drawn in the color JourneyMap draws that square in: the color of the block under it, fading toward
-what that ground wears into and darkening as it wears, so a lightly worn path is lighter than a deep one and a path
-across different blocks keeps each block's own color. Before, every worn square of one material was the same darker
-color from the game's map palette, which on 1.7.10 drew worn earth black. The desire-path highlight color stays on
-JourneyMap's map alone.
+**Far terrain draws each worn square in its own color.** With Distant Horizons, a worn path beyond your view distance
+is now shaded square by square as this mod shades it for map mods, and JourneyMap is not needed: the map color of the
+block under it, fading toward what that ground wears into and darkening as it wears, so a lightly worn path is lighter
+than a deep one and a path across different blocks keeps each block's own color. Before, every worn square of one
+material was the same darker color from the game's map palette, which on 1.7.10 drew worn earth black. The desire-path
+highlight color stays on JourneyMap's map alone.
 
-*Changes: every edition.*
+*Changes: 1.7.10 Forge, 1.12.2 Forge, 1.16.5 Forge, 1.16.5 Fabric, 1.20.1 Forge, 1.20.1 Fabric, 1.21.1 NeoForge, 1.21.1 Fabric, 26.1.2 NeoForge, 26.1.2 Fabric, 26.2 NeoForge, 26.2 Fabric, 26.3 NeoForge and 26.3 Fabric.*
 
 **More natural slabs and stairs wear like their full blocks.** More modded stone, earth, ice and other natural
 shapes now wear, and more worked variants such as roof tiles stay unworn. Mangrove roots and muddy mangrove roots
