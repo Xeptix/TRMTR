@@ -11,7 +11,7 @@ replaces the game's light engine, a chunk could reach the client without the gam
 falls, and re-lighting a worn square in it stopped the game with a NullPointerException. Such a chunk is now passed
 over, and the light around the worn square is still updated.
 
-*Changes: 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3.*
+*Changes: 1.21.1 NeoForge, 1.21.1 Fabric, 26.1.2 NeoForge, 26.1.2 Fabric, 26.2 NeoForge, 26.2 Fabric, 26.3 NeoForge and 26.3 Fabric.*
 
 **trmtr-api 1.1.0: what a tooltip needs beyond the record, on a client as on a server.** A mod can now ask TRMT:
 Reimagined about any square for the figures only the server keeps - how far it has worn toward its next step, when it
