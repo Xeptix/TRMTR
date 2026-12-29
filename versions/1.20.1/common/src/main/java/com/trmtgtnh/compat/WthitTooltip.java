@@ -87,7 +87,7 @@ public final class WthitTooltip implements IWailaPlugin {
 
         @Override
         public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
-            if (!config.getBoolean(TOGGLE)) return;
+            if (!WailaCompat.shows(config.getBoolean(TOGGLE))) return;
             BlockPos at = accessor.getPosition();
             List<String> said = new ArrayList<String>();
             WailaCompat
@@ -135,7 +135,7 @@ public final class WthitTooltip implements IWailaPlugin {
 
         @Override
         public void appendBody(ITooltip tooltip, IEntityAccessor accessor, IPluginConfig config) {
-            if (!config.getBoolean(TOGGLE)) return;
+            if (!WailaCompat.shows(config.getBoolean(TOGGLE))) return;
             Entity looked = accessor.getEntity();
             List<String> said = new ArrayList<String>();
             WailaGolem.golem(said, looked);

@@ -30,6 +30,11 @@ public abstract class MixinGhostHidesFaces {
     @Inject(method = "shouldRenderFace", at = @At("HEAD"), cancellable = true, require = 0)
     private static void trmt$hideFaceAgainstGhost(BlockState state, BlockGetter level, BlockPos pos, Direction face,
         BlockPos neighbour, CallbackInfoReturnable<Boolean> callback) {
+        if (level.getBlockState(neighbour).getBlock() instanceof com.trmtgtnh.block.BlockGhostStair) {
+            Boolean visible = com.trmtgtnh.client.render.GhostStairFaces.answer(state, level, pos, face, neighbour);
+            if (visible != null) callback.setReturnValue(visible);
+            return;
+        }
         if (com.trmtgtnh.client.render.GhostHide.hidden(state, level, pos, face, neighbour)) {
             callback.setReturnValue(Boolean.FALSE);
         }

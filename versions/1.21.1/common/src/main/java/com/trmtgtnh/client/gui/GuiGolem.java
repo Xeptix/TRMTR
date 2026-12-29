@@ -12,6 +12,7 @@ import net.minecraft.world.item.ItemStack;
 
 import com.trmtgtnh.entity.ContainerGolem;
 import com.trmtgtnh.entity.EntityGolemOfWays;
+import com.trmtgtnh.entity.GolemStorageWindow;
 import com.trmtgtnh.network.PacketGolemHome;
 import com.trmtgtnh.network.TrmtNetwork;
 import com.trmtgtnh.surface.SurfaceFamily;
@@ -22,7 +23,8 @@ import com.trmtgtnh.surface.SurfaceFamily;
  * <p>
  * Drawn rather than skinned - the panel is rectangles in the mod's own colors, which saves an
  * asset and lets the screen be exactly as tall as whatever the golem is carrying. A plain golem
- * holds sixteen tools and a wide one sixty-four, and the screen grows to fit.
+ * holds sixteen tools and a wide one sixty-four, and the screen grows to fit, as far as the screen it is on has room:
+ * the storage rows past that are paged (1.0.3), so the window never runs off the top or bottom of a short screen.
  *
  * <p>
  * The families are paged four at a time because there are ten of them and only so much room. Each
@@ -43,6 +45,8 @@ public class GuiGolem extends AbstractContainerScreen<ContainerGolem> {
     private static final int ID_RADIUS_UP = 2;
     private static final int ID_PAGE_PREV = 3;
     private static final int ID_PAGE_NEXT = 4;
+    private static final int ID_STORAGE_PREV = 5;
+    private static final int ID_STORAGE_NEXT = 6;
     private static final int ID_FAMILY_BASE = 20;
     private static final int ID_HELD_BASE = 60;
     private static final int ID_HOME_HERE = 70;
@@ -70,6 +74,12 @@ public class GuiGolem extends AbstractContainerScreen<ContainerGolem> {
 
     /** The status line, between the title bar and the first row of storage. */
     private static final int STATUS_DY = 19;
+
+    /**
+     * The storage's page arrows, on the status line's right, in the orders' own page columns (1.0.3): there only
+     * while the screen is too short for every storage row, so a golem whose rows all fit looks as it always has.
+     */
+    private static final int STORAGE_ARROWS_DY = 17;
 
     /** Rows within the orders block, measured from its top. */
     private static final int HEADER_DY = 0;
@@ -164,9 +174,55 @@ public class GuiGolem extends AbstractContainerScreen<ContainerGolem> {
         return ContainerGolem.ordersTop(storageRows);
     }
 
+    /**
+     * Places the storage rows the screen has room for, and measures the panel from them (1.0.3).
+     *
+     * <p>
+     * Before the panel is centred, so it is centred at the height it will be drawn. A 1080p screen at the automatic
+     * scale is 270 tall: room for three rows, where a golem with the storage upgrade has eight, whose window was 357
+     * tall and ran off the top and bottom of the screen.
+     */
+    private void fitStorage() {
+        int room = GolemStorageWindow.rowsThatFit(orders().storageRows(), height, ContainerGolem.panelHeight(0));
+        orders().fitStorageTo(room);
+        this.storageRows = orders().shownRows();
+        this.imageHeight = ContainerGolem.panelHeight(storageRows);
+    }
+
+    /** Whether the storage rows are paged on this screen. */
+    private boolean storagePaged() {
+        return orders().storagePages() > 1;
+    }
+
+    /** What the harness reads: the panel's height and the screen's, and which storage rows of how many are shown. */
+    public String storageWindowSaid() {
+        ContainerGolem window = orders();
+        return "panel " + imageHeight
+            + " tall on a screen "
+            + height
+            + " tall, storage rows "
+            + (window.firstShownRow() + 1)
+            + "-"
+            + (window.firstShownRow() + window.shownRows())
+            + " of "
+            + window.storageRows()
+            + ", page "
+            + (window.storagePage() + 1)
+            + "/"
+            + window.storagePages();
+    }
+
+    /** Whether the panel fits its screen and shows as many storage rows as there is room for. */
+    public boolean storageWindowFits() {
+        ContainerGolem window = orders();
+        int room = GolemStorageWindow.rowsThatFit(window.storageRows(), height, ContainerGolem.panelHeight(0));
+        return window.shownRows() == room && (imageHeight <= height || window.shownRows() == 1);
+    }
+
     @SuppressWarnings({ "rawtypes", "unchecked" })
     @Override
     public void init() {
+        fitStorage();
         super.init();
         // Every widget, drawn or clicked. The superclass clears them before it calls this, so on the
         // ordinary path this does nothing - but this screen calls init() again itself when the page or
@@ -177,6 +233,12 @@ public class GuiGolem extends AbstractContainerScreen<ContainerGolem> {
         int left = leftPos;
         int ordersTop = topPos + ordersTop();
         String off = com.trmtgtnh.util.Translate.get("trmtgtnh.golem.gui.off");
+
+        if (storagePaged()) {
+            int y = topPos + STORAGE_ARROWS_DY;
+            addRenderableWidget(new Flat(this, ID_STORAGE_PREV, left + COL_PAGE_PREV, y, W_STEP, BUTTON_H, "<"));
+            addRenderableWidget(new Flat(this, ID_STORAGE_NEXT, left + COL_PAGE_NEXT, y, W_STEP, BUTTON_H, ">"));
+        }
 
         // Header: the radius on the left, the page arrows on the right.
         addRenderableWidget(new Flat(this, ID_RADIUS_DOWN, left + MARGIN, ordersTop + HEADER_DY, W_STEP, BUTTON_H, "-"));
@@ -248,6 +310,10 @@ public class GuiGolem extends AbstractContainerScreen<ContainerGolem> {
     }
 
     void actionPerformed(int id) {
+        if (id == ID_STORAGE_PREV || id == ID_STORAGE_NEXT) {
+            orders().turnStoragePage(id == ID_STORAGE_NEXT ? 1 : -1);
+            return;
+        }
         if (id == ID_PAGE_PREV) {
             page = (page - 1 + pages()) % pages();
             init();
@@ -586,7 +652,14 @@ public class GuiGolem extends AbstractContainerScreen<ContainerGolem> {
                 .getString();
             color = 0x3A5A2A;
         }
-        graphics.drawString(font, trim(note, RIGHT - MARGIN), MARGIN, STATUS_DY, color, false);
+        if (storagePaged()) {
+            // The status line gives the storage's arrows its right end, and their page between them.
+            graphics.drawString(font, trim(note, COL_PAGE_PREV - 2 - MARGIN), MARGIN, STATUS_DY, color, false);
+            String storagePage = (orders().storagePage() + 1) + "/" + orders().storagePages();
+            graphics.drawString(font, storagePage, PAGE_TEXT_MID - font.width(storagePage) / 2, STATUS_DY, 0x3A2A14, false);
+        } else {
+            graphics.drawString(font, trim(note, RIGHT - MARGIN), MARGIN, STATUS_DY, color, false);
+        }
 
         int headerY = ordersTop + HEADER_DY + 2;
         graphics.drawString(font, com.trmtgtnh.util.Translate.get("trmtgtnh.golem.gui.radius") + " " + golem.watchedRadius(),

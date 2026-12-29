@@ -190,6 +190,50 @@ public class GuiWearEditor extends GuiScreen {
      */
     private static boolean stock;
 
+    /**
+     * The harness's hold before it photographs this screen (1.0.3): what the stock button does, every family on its
+     * plain vanilla block and the cycle held, so the photograph shows the same icons in every run and every edition.
+     * Hands back the hold and stock as they were, for putBackCycle.
+     */
+    public static boolean[] holdOnVanilla() {
+        boolean[] was = { paused, stock };
+        stock = true;
+        paused = true;
+        return was;
+    }
+
+    /** The hold and stock as holdOnVanilla found them. */
+    public static void putBackCycle(boolean[] was) {
+        paused = was[0];
+        stock = was[1];
+    }
+
+    /** Each family's picture as it is drawn now, in the rail's order, by registry name and damage, for the harness. */
+    public String picturesShown() {
+        StringBuilder said = new StringBuilder();
+        for (SurfaceFamily family : families) {
+            ItemStack shown = iconFor(family);
+            if (said.length() > 0) said.append(", ");
+            said.append(family.key())
+                .append('=')
+                .append(
+                    shown == null ? "nothing"
+                        : net.minecraft.item.Item.itemRegistry.getNameForObject(shown.getItem()) + "@"
+                            + shown.getItemDamage());
+        }
+        return said.toString();
+    }
+
+    /** The families whose picture is not their plain vanilla block now, for the harness to FAIL. */
+    public List<String> picturesOffStock() {
+        List<String> off = new ArrayList<String>();
+        for (SurfaceFamily family : families) {
+            if (WearIcons.sameItem(iconFor(family), WearIcons.stock(family))) continue;
+            off.add(family.key());
+        }
+        return off;
+    }
+
     private int cycleTicks;
 
     public GuiWearEditor(GuiScreen parent) {

@@ -1215,10 +1215,10 @@ public final class TrmtConfig {
     public static boolean showErosion = true;
 
     /**
-     * Client only: whether The One Probe shows this mod's lines (0.9.224). The probe
-     * has no switch per provider on these versions, where Hwyla and Jade carry {@code trmtgtnh.wear}, so this is that
-     * switch. The probe's lines are written on the server, so the client says this in its hello and the server asks it
-     * for that player (TrmtNetwork.probeLinesFor).
+     * Client only: whether the probe mods show this mod's lines (0.9.224) - The One Probe and Hwyla alike (1.0.3;
+     * until then The One Probe's alone, since Hwyla carries {@code trmtgtnh.wear} as a toggle of its own). Hwyla
+     * asks it on the client (WailaCompat, WailaGolem). The One Probe's lines are written on the server, so the client
+     * says this in its hello and the server asks it for that player (TrmtNetwork.probeLinesFor).
      */
     public static boolean probeLines = true;
 
@@ -3460,7 +3460,7 @@ public final class TrmtConfig {
             CATEGORY_CLIENT,
             "probeLines",
             true,
-            "Client only. Whether The One Probe shows this mod's lines - how worn a square is, its reinforcement, ward and path light, and what a Golem of Ways is doing. Hwyla and Jade have a switch of their own for these lines; The One Probe has none, so this is it. Told to the server as you join, and again whenever it changes, since the probe's lines are written there.");
+            "Client only. Whether the probe mods show this mod's lines - how worn a square is, its reinforcement, ward and path light, and what a Golem of Ways is doing. Off hides them in every one: The One Probe and Hwyla. Hwyla also has a switch of its own for these lines, and either one off hides them there. Told to the server as you join, and again whenever it changes, since The One Probe's lines are written there.");
         probe.setLanguageKey("trmtgtnh.config.probeLines");
         probeLines = probe.getBoolean();
         readScreenChoice(config);

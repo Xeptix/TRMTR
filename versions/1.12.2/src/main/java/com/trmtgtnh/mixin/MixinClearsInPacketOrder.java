@@ -1,6 +1,9 @@
 package com.trmtgtnh.mixin;
 
+import java.nio.charset.StandardCharsets;
+
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.network.NetHandlerPlayClient;
 import net.minecraft.network.play.server.SPacketCustomPayload;
 import net.minecraft.network.play.server.SPacketJoinGame;
@@ -8,6 +11,7 @@ import net.minecraft.network.play.server.SPacketRespawn;
 import net.minecraft.network.play.server.SPacketUnloadChunk;
 
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -59,11 +63,30 @@ public class MixinClearsInPacketOrder {
      * A server's brand heard, so a proxy that moves this client by a respawn alone (BungeeCord) is a new visit (1.0.2;
      * {@link ClientProxy#heardBrand}). At the tail, which only the client thread's run reaches: the handler hands
      * itself on and returns by throwing first. Optional, unlike the clears above: without it only that switch goes
-     * unheard, as before.
+     * unheard, as before. The brand's words are handed on for the seam's trace (1.0.3, SwitchTrace): at the tail, as
+     * the handler has just read them into the player.
      */
     @Inject(method = "handleCustomPayload", at = @At("TAIL"), require = 0)
     private void trmt$brandHeard(SPacketCustomPayload packet, CallbackInfo ci) {
-        if ("MC|Brand".equals(packet.getChannelName())) ClientProxy.heardBrand();
+        if ("MC|Brand".equals(packet.getChannelName())) ClientProxy.heardBrand(trmt$brandRead());
+    }
+
+    /** The brand's words as the handler read them into the player, as UTF-8, or null when there are none to read. */
+    @Unique
+    private static byte[] trmt$brandRead() {
+        EntityPlayerSP player = Minecraft.getMinecraft().player;
+        String brand = player == null ? null : player.getServerBrand();
+        return brand == null ? null : brand.getBytes(StandardCharsets.UTF_8);
+    }
+
+    /**
+     * A respawn, heard only for the seam's trace (1.0.3, SwitchTrace): it starts no visit. At the head, so the player's
+     * dimension is still the one the respawn leaves, and on the client thread's run alone, so it is heard once.
+     */
+    @Inject(method = "handleRespawn", at = @At("HEAD"), require = 0)
+    private void trmt$respawnHeard(SPacketRespawn packet, CallbackInfo ci) {
+        if (Minecraft.getMinecraft()
+            .isCallingFromMinecraftThread()) ClientProxy.heardRespawn(packet.getDimensionID());
     }
 
     @Inject(method = "handleRespawn", at = @At("HEAD"), require = 1)

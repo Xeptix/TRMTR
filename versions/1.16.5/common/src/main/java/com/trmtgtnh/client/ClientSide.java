@@ -726,6 +726,8 @@ public final class ClientSide implements Client.Side {
         announced = true;
         probeLinesSaid = com.trmtgtnh.config.TrmtConfig.probeLines;
         com.trmtgtnh.network.TrmtNetwork.sendHello(com.trmtgtnh.config.TrmtConfig.showErosion);
+        // A visit begun, counted and, in a harness run, said (1.0.3, SwitchTrace).
+        SwitchTrace.hello();
         // And, once a session, the player is told when this jar is a snapshot (0.9.223).
         SnapshotNotice.joined(net.minecraft.client.Minecraft.getInstance());
     }
@@ -743,9 +745,29 @@ public final class ClientSide implements Client.Side {
      * first login meets nothing announced and leaves nothing. The protocol is forgotten as before (review).
      */
     public static void joinedServer() {
+        SwitchTrace.login(announced);
         if (announced) leaveWorld();
         brandHeard = false;
         com.trmtgtnh.network.TrmtNetwork.joinedServer();
+    }
+
+    /**
+     * A respawn arrived: a death, a dimension change, or a proxy's move by respawns alone, which no respawn can tell
+     * apart, so it starts no visit (see {@link #heardBrand}). Heard only for the seam's trace and its count (1.0.3,
+     * {@link SwitchTrace}): the order of a move's respawns and its brand is what the trace is for. Heard at the
+     * handler's head, which runs first on the network thread and hands itself to the client thread: only the run on
+     * the client thread is heard, so a respawn is counted once and the player's dimension is the one it leaves.
+     */
+    public static void heardRespawn(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension) {
+        net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
+        if (!client.isSameThread()) return;
+        String to = dimension.location()
+            .toString();
+        String now = client.player == null ? to
+            : client.player.level.dimension()
+                .location()
+                .toString();
+        SwitchTrace.respawn(to, now, announced);
     }
 
     /**
@@ -754,11 +776,21 @@ public final class ClientSide implements Client.Side {
      * {@link #joinedServer} never hears it, and the new server, never told hello, sent nothing. It is left as
      * a new login's last visit is. A respawn is no seam for it, since a death and a dimension change respawn too; the
      * brand is the new server's own first word, forwarded by the proxy. A server that sent its brand twice would only
-     * be greeted again, its wear sent once more.
+     * be greeted again, its wear sent once more. The brand's words are read only for the seam's trace (1.0.3,
+     * {@link SwitchTrace}), said before the decision so the line holds what the decision was made from.
      */
-    public static void heardBrand() {
+    public static void heardBrand(String brand) {
+        traceBrand(brand);
         if (brandHeard && announced) leaveWorld();
         brandHeard = true;
+    }
+
+    /** The brand's line and count (see SwitchTrace): what was heard, and the two flags the move is decided from. */
+    private static void traceBrand(String brand) {
+        net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
+        boolean ready = client.level != null && client.player != null
+            && !(client.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen);
+        SwitchTrace.brand(brand, brandHeard, announced, ready);
     }
 
     /**

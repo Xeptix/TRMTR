@@ -205,6 +205,44 @@ public class GuiWearEditor extends Screen {
         this.parent = parent;
     }
 
+    /**
+     * Holds the block cycle and shows every family as its plain vanilla block, as the hold and reset buttons do, or
+     * lets both go (1.0.3): the harness photographs this screen held so, the same block in every
+     * picture in every run and every edition, and puts back what it found.
+     */
+    public static void holdCycle(boolean hold, boolean onStock) {
+        paused = hold;
+        stock = hold && onStock;
+    }
+
+    /** The hold and the reset as they stand, {paused, stock}, for the harness to put back. */
+    public static boolean[] cycleHold() {
+        return new boolean[] { paused, stock };
+    }
+
+    /** Each family's picture as the rail draws it now, by registry name, for the harness to say. */
+    public String picturesShown() {
+        StringBuilder said = new StringBuilder();
+        for (SurfaceFamily family : families) {
+            ItemStack shown = iconFor(family);
+            if (said.length() > 0) said.append(", ");
+            said.append(family.key())
+                .append('=')
+                .append(shown == null ? "nothing" : net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(shown.getItem()));
+        }
+        return said.toString();
+    }
+
+    /** The families whose picture is not their plain vanilla block now, for the harness to FAIL. */
+    public List<String> picturesOffStock() {
+        List<String> off = new ArrayList<String>();
+        for (SurfaceFamily family : families) {
+            if (WearIcons.sameItem(iconFor(family), WearIcons.stock(family))) continue;
+            off.add(family.key());
+        }
+        return off;
+    }
+
     /** Open the look picker at its first look for the screens photograph. */
     public GuiWearEditor withLookPickerTop() {
         lookOpen = true;

@@ -58,6 +58,14 @@ import cpw.mods.fml.common.FMLCommonHandler;
  */
 public class CommandTrmt extends CommandBase {
 
+    private static volatile DemoPlatformCorners lastDemoCorners;
+
+    /** Corners published only after the server has laid every platform. */
+    public static int[] demoCorner(Block block, boolean plainest, int atX, int atZ) {
+        DemoPlatformCorners corners = lastDemoCorners;
+        return corners == null ? null : corners.find(block, plainest, atX, atZ);
+    }
+
     private static final List<String> SUBCOMMANDS = Arrays.asList(
         "status",
         "enable",
@@ -975,6 +983,7 @@ public class CommandTrmt extends CommandBase {
     }
 
     private void demonstrate(ICommandSender sender, String[] args) {
+        lastDemoCorners = null;
         if (!(sender instanceof EntityPlayerMP)) {
             reply(sender, EnumChatFormatting.RED, "Only a player has somewhere for this to be built above.");
             return;
@@ -1283,6 +1292,7 @@ public class CommandTrmt extends CommandBase {
         int centreZ = anchored ? anchorZ : MathHelper.floor_double(player.posZ);
         int originX = centreX - (columns * pitch) / 2;
         int originZ = centreZ - (rows * pitch) / 2;
+        DemoPlatformCorners platformCorners = new DemoPlatformCorners(originX + size / 2, originZ + size / 2);
         int baseY = askedY >= 0 ? askedY : MathHelper.floor_double(player.posY) + DEMO_CLEARANCE;
         int topY = baseY + height;
         if (topY > 254) {
@@ -1442,6 +1452,7 @@ public class CommandTrmt extends CommandBase {
                     }
                 }
             }
+            platformCorners.add(demo.state.block, demo.meta, platformX, platformZ);
         }
 
         int painted = 0;
@@ -1517,6 +1528,7 @@ public class CommandTrmt extends CommandBase {
             if (data != null) TrmtNetwork.sendChunkToWatchers(world, chunkX, chunkZ, data, true);
         }
 
+        lastDemoCorners = platformCorners;
         if (teleport) {
             player.mountEntity(null);
             player.fallDistance = 0f;

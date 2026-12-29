@@ -1,8 +1,94 @@
 # TRMT: Reimagined - changelog
 
-One version number across every edition. 1.0.2 is the same release on Minecraft 1.7.10, 1.12.2,
+One version number across every edition. 1.0.3 is the same release on Minecraft 1.7.10, 1.12.2,
 1.16.5, 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3, and later releases will carry whatever editions exist then. A change in one edition
 moves the number for all of them, so an edition's entry saying nothing changed is saying something true.
+
+## 1.0.3 - 2026-12-27
+
+**No more missing block sides beside worn stairs.** A block next to a worn stair could lose the face that should show
+in the stair's open half, so the sky or the void showed through the ground. The game keeps each answer about whether a
+face is hidden by a pair of block kinds, and every worn stair is one kind to it whatever stair it covers, so the first
+worn stair's answer was reused for every other one. A face beside a worn stair is now worked out for that stair, with
+the game's own test for each version and loader, and every other face is left to the game as before.
+
+*Changes: 1.16.5, 1.20.1 and 1.21.1.*
+
+**The update notice links to the mod's new Modrinth address.** The project's Modrinth page moved to
+`modrinth.com/mod/trmt-reimagined`, and the link the notice offers now goes there.
+
+*Changes: every edition.*
+
+**The golem's window fits the screen.** A golem with four storage rows or more drew a window taller than a 1080p
+screen at the automatic GUI scale, its top and bottom cut off and a hovered item's name drawn above the screen. The
+window now shows the storage rows that fit and pages through the rest with arrows on its status line, as the orders
+list does. A window that already fits is unchanged.
+
+*Changes: every edition.*
+
+**Probe lines off hides this mod's lines in every probe mod.** The One Probe hid them, but WTHIT and Jade still
+showed the worn, frozen and overall lines, and on 1.7.10 the setting did nothing in Waila. It now hides them in Waila,
+Hwyla, WTHIT, Jade and The One Probe, wherever each exists, and the setting says "probe mods".
+
+*Changes: every edition.*
+
+**The golem's face is drawn lit on 26.x.** Its eyes drew dim orange and its face cross dark brown, where every other
+edition draws them lit. The glow is now added to the face as it is on the energy swirl.
+
+*Changes: 26.1.2, 26.2 and 26.3.*
+
+**The golem's eyes glow at full strength on 1.7.10 and 1.12.2.** They were drawn shaded and at half their glow, so
+they read a dull orange where 1.16.5 and later show them lit yellow. They are now drawn the way those editions draw
+them.
+
+*Changes: 1.7.10 and 1.12.2.*
+
+**A worn grass side is no brighter than the plain side.** 26.x stores the grass side picture as a grey image, which
+was read a third too bright, so a worn grass side stood out lighter than the plain side beside it. A grey picture is
+now read as it is stored, which also reads a resource pack's grey pictures right on 1.16.5 to 1.21.1.
+
+*Changes: 1.16.5, 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3.*
+
+**Each mob keeps its own icon on 26.x Forge.** In the settings list and the mob picker every row showed the last
+row's mob. Each row now draws its own.
+
+*Changes: 26.1.2 Forge, 26.2 Forge and 26.3 Forge.*
+
+**The color picker's square is the same true gradient in every edition.** The saturation square drew as a diagonal
+blend on 1.7.10, 1.12.2, 1.16.5, 1.20.1 and 1.21.1, and on 1.20.1 and 1.21.1 the caption under the strip was cut to
+one line. The square now runs from white to the hue across and darkens downward in every edition, and the caption
+wraps.
+
+*Changes: 1.7.10, 1.12.2, 1.16.5, 1.20.1 and 1.21.1.*
+
+**The settings screen's worn lawn wears to bare earth in every edition.** From 1.16.5 on, the lawn behind the
+settings screen was drawn from the worn ground's own pictures, which keep some grass at every wear, so the header's
+path never faded to bare dirt. The lawn is now composed from the game's own grass and dirt as 1.7.10 composes it: all
+grass at no wear, a quarter more of the grass gone at each step, and bare dirt at the most worn.
+
+*Changes: 1.16.5, 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3.*
+
+**The settings headers wear from grass at the ends to dirt in the middle.** The lawn band across the top of the
+settings screens was worn along a path running below it, so its wear barely changed from end to end and the mob
+picker's taller header was worn unevenly down its height. The band now runs from untouched grass at both ends to bare
+dirt in the middle, through every wear between, and is worn the same from its top to its bottom.
+
+*Changes: every edition.*
+
+**1.12.2's texture picker offers block pictures only.** A search for lava also offered the lava bucket, because
+1.12.2 keeps item pictures beside block pictures. Item pictures are left out.
+
+*Changes: 1.12.2.*
+
+**No settings row shows under Done in 1.12.2's Forge settings screen.** The bottom of the screen showed category rows
+again under the Done row. The list now keeps the screen's height, so its cover reaches the bottom.
+
+*Changes: 1.12.2.*
+
+**Carrots read "Has no item of its own" in the Blocks list.** The carrots crop showed the carrot item's icon on 1.20.1
+and later; the crop block has no item of its own, as the other editions already said.
+
+*Changes: 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3.*
 
 ## 1.0.2 - 2026-12-07
 

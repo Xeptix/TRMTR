@@ -201,6 +201,15 @@ public final class WearIcons {
         return made;
     }
 
+    /**
+     * Whether two pictures are the same item and metadata, for the harness's check that a held picture is its stock
+     * block (1.0.3).
+     */
+    static boolean sameItem(ItemStack one, ItemStack two) {
+        if (one == null || two == null) return one == two;
+        return one.getItem() == two.getItem() && one.getMetadata() == two.getMetadata();
+    }
+
     private static Block vanillaFor(SurfaceFamily family) {
         switch (family) {
             case GRASS:

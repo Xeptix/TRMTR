@@ -52,6 +52,29 @@ public class LayerGolemGlow
      */
     private static final int FULL_BRIGHT = 15728640;
 
+    /** The glow pass's render type for each glow texture, made once: vanilla makes a new one at every call. */
+    private static final java.util.Map<net.minecraft.resources.Identifier, net.minecraft.client.renderer.rendertype.RenderType> GLOW_TYPES =
+        new java.util.concurrent.ConcurrentHashMap<net.minecraft.resources.Identifier, net.minecraft.client.renderer.rendertype.RenderType>();
+
+    /**
+     * The render type the glow is drawn in: one that adds the glow's pixels to the skin under them (1.0.3).
+     *
+     * <p>
+     * A glow texture is transparent everywhere but the places the golem glows, and those hold the light to add, not the
+     * color to show - {@code golem_glow_none.png}'s cross is (54, 41, 22), which reads tan only once added to the
+     * skin's own cross. 1.21.1 drew this pass with vanilla's eyes render type, whose blend was additive. From 26.1 the
+     * eyes render type blends as translucent (RenderPipelines.EYES, {@code BlendFunction.TRANSLUCENT}, read from 26.2's
+     * jar), which painted the glow's dark pixels over the skin in place of adding them: on every 26.x target the face's
+     * cross drew dark brown and the eyes dim orange (the final pass's golem-south photograph). Vanilla's energy swirl
+     * is the old eyes' additive blend on the same entity shader, emissive, unshaded and without overlay, as the eyes
+     * pipeline is; at no offset its texture transform leaves the glow where it is. Its pixels that are not glow are
+     * clear and are dropped by its alpha cut, so nothing else is added.
+     */
+    static net.minecraft.client.renderer.rendertype.RenderType glowType(net.minecraft.resources.Identifier glow) {
+        return GLOW_TYPES.computeIfAbsent(glow,
+            texture -> net.minecraft.client.renderer.rendertype.RenderTypes.energySwirl(texture, 0F, 0F));
+    }
+
     // A golem's skin and glow come from its state from 1.21.2, so the golem itself is no longer named here.
     public LayerGolemGlow(RenderGolemOfWays renderer) {
         super(renderer);
@@ -70,8 +93,9 @@ public class LayerGolemGlow
         float headPitch) {
         // Everything the other edition does by hand - additive blending, alpha off, no depth write,
         // the lightmap pinned at full bright, and all of it put back afterwards - is this one
-        // choice of render type. It is vanilla's own, the one the enderman's and the spider's eyes
-        // use, and picking it rather than setting it is the whole difference.
+        // choice of render type. It is vanilla's own - until 26.1 the one the enderman's and the
+        // spider's eyes use, from 26.1 the charged creeper's, since the eyes' stopped adding (glowType) -
+        // and picking it rather than setting it is the whole difference.
         //
         // Which also retires a bug the other edition had to write a paragraph about. Its restore
         // put the lightmap back by hand, and had to, because the next layer hangs a tamper in the
@@ -84,7 +108,7 @@ public class LayerGolemGlow
                 golem,
                 pose,
                 // Chosen when the golem was read, by the same call 1.21.1 made here.
-                net.minecraft.client.renderer.rendertype.RenderTypes.eyes(golem.glow),
+                glowType(golem.glow),
                 FULL_BRIGHT,
                 net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
                 // White, fully opaque: the four ones the older editions pass, packed as 1.21 takes them.

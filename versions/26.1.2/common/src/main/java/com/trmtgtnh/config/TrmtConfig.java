@@ -1255,10 +1255,10 @@ public final class TrmtConfig {
     public static boolean showErosion = true;
 
     /**
-     * Client only: whether The One Probe shows this mod's lines. The probe has
-     * no switch per provider on these versions, where Hwyla and Jade carry {@code trmtgtnh.wear}, so this is that switch.
-     * The probe's lines are written on the server, so the client says this in its hello and the server asks it for that
-     * player (TrmtNetwork.probeLinesFor).
+     * Client only: whether The One Probe, Jade and WTHIT show this mod's lines. Off hides them in all three (1.0.3;
+     * until then it was The One Probe's alone, since Jade and WTHIT carry a switch of their own, which still
+     * applies on top - WailaCompat asks this one first). The One Probe's lines are written on the server, so the client
+     * says this in its hello and the server asks it for that player (TrmtNetwork.probeLinesFor).
      */
     public static boolean probeLines = true;
 
@@ -3247,7 +3247,7 @@ public final class TrmtConfig {
             CATEGORY_CLIENT,
             "probeLines",
             true,
-            "Client only. Whether The One Probe shows this mod's lines - how worn a square is, its reinforcement, ward and path light, and what a Golem of Ways is doing. Hwyla and Jade have a switch of their own for these lines; The One Probe has none, so this is it. Told to the server as you join, and again whenever it changes, since the probe's lines are written there.");
+            "Client only. Whether The One Probe, Jade and WTHIT show this mod's lines - how worn a square is, its reinforcement, ward and path light, and what a Golem of Ways is doing. Off hides them in all three, whatever Jade's and WTHIT's own switches for them say. Told to the server as you join, and again whenever it changes, since The One Probe's lines are written there.");
         probe.setLanguageKey("trmtgtnh.config.probeLines");
         probeLines = probe.getBoolean();
         settingsScreen = config.getString(

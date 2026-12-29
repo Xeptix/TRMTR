@@ -45,8 +45,11 @@ import com.trmtgtnh.erosion.ErosionState;
  * something that has neither mod, and are.
  *
  * <p>
- * The toggle is the caller's. Both tooltip mods write their own config entry for it and hand the
- * answer in; this is asked only once the answer is yes.
+ * Two switches decide whether these lines are said. Each tooltip mod writes its own config entry for them and asks
+ * it before calling here; and this mod's own probe switch, {@code client.probeLines}, is asked here first, because
+ * off hides this mod's lines in every probe mod (1.0.3;
+ * until then the switch was The One Probe's alone, and Jade and WTHIT went on showing the worn, frozen and overall
+ * lines with it off).
  *
  * <p>
  * The lines themselves are worded in {@link TooltipLines}, which words them for The One Probe as well; this
@@ -64,6 +67,8 @@ public final class WailaCompat {
      * @param ghostHere  whether what is being looked at is one of this mod's own worn squares
      */
     public static void ground(List<String> into, boolean everyBlock, boolean ghostHere, int x, int y, int z) {
+        // The probe switch, which hides this mod's lines in Jade and WTHIT as in The One Probe (1.0.3).
+        if (!TrmtConfig.probeLines) return;
         if (!com.trmtgtnh.util.InspectionReach.speaks(everyBlock, ghostHere)) return;
 
         // The client's own copies: the overlay it is drawing from, the light it is drawing, and the server's

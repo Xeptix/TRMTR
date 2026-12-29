@@ -664,7 +664,7 @@ public final class ClientSide implements Client.Side {
     private static boolean probeLinesSaid;
 
     /**
-     * Says a change to the switch that hides this mod's lines in The One Probe, in a hello, from whichever screen or
+     * Says a change to the switch that hides this mod's lines in every probe mod, in a hello, from whichever screen or
      * file it was changed in (0.9.224). The probe's lines are written on the server, so that is where the switch has to
      * be known. The hello answers with the player's surroundings again, as the overlay's own switch does; it is a
      * setting, changed by hand, and rarely.

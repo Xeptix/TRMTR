@@ -109,9 +109,12 @@ public class TrmtConfigGui extends GuiConfig {
             height = realHeight;
             shortened = entryList;
         } else {
-            entryList.height = height - PUSH_ROW;
             entryList.bottom = height - PUSH_ROW - 32;
         }
+        // Only the list's bottom is cut; its height stays the screen's (1.0.3). GuiSlot covers from its bottom to its
+        // height, and this edition's draws every row wherever it lies, so a height cut short left the screen's bottom 24
+        // pixels uncovered and the category rows showed again under Done.
+        entryList.height = height;
 
         buttonList.add(
             new net.minecraft.client.gui.GuiButton(

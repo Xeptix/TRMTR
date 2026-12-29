@@ -25,6 +25,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 
 import com.trmtgtnh.client.settings.Canvas;
+import com.trmtgtnh.client.settings.ColorMath;
 import com.trmtgtnh.client.settings.HoverText;
 import com.trmtgtnh.client.settings.Slider;
 
@@ -33,7 +34,8 @@ import com.trmtgtnh.client.settings.Slider;
  *
  * <p>
  * A fill is {@code GuiComponent.fill}; a gradient a quad through the {@code Tesselator} with
- * {@code DefaultVertexFormat.POSITION_COLOR} and a color at each corner, smooth shading on and texture off, as
+ * {@code DefaultVertexFormat.POSITION_COLOR} and a color at each corner (in columns a pixel wide where the corners
+ * differ across, since a quad is split corner to corner; 1.0.3), smooth shading on and texture off, as
  * {@code GuiComponent.fillGradient} does it inside (that one is vertical only); text the game's own font with its
  * shadow, scaled through the frame's {@code PoseStack}; a clip the scissor test in window pixels, counted from the
  * bottom, kept as a stack that intersects as it grows ({@code RenderSystem.enableScissor} keeps none); the icons and the
@@ -105,6 +107,7 @@ final class SettingsCanvas implements Canvas {
 
     @Override
     public void gradient(int x0, int y0, int x1, int y1, int topLeft, int topRight, int bottomLeft, int bottomRight) {
+        if (x1 <= x0 || y1 <= y0) return;
         Matrix4f matrix = pose.last()
             .pose();
         RenderSystem.disableTexture();
@@ -115,16 +118,50 @@ final class SettingsCanvas implements Canvas {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder buffer = tesselator.getBuilder();
         buffer.begin(GL11.GL_QUADS, DefaultVertexFormat.POSITION_COLOR);
-        vertex(buffer, matrix, x1, y0, topRight);
-        vertex(buffer, matrix, x0, y0, topLeft);
-        vertex(buffer, matrix, x0, y1, bottomLeft);
-        vertex(buffer, matrix, x1, y1, bottomRight);
+        if (topLeft == topRight && bottomLeft == bottomRight) {
+            column(buffer, matrix, x0, y0, x1, y1, topLeft, bottomLeft);
+        } else {
+            // A column a pixel wide, each from its own top color to its own bottom one, mixed across as the corners
+            // give. One quad of four colors is laid as two triangles split corner to corner, each blending its own
+            // three corners alone, which drew the color picker's square as a diagonal blend (1.0.3, R2-1).
+            int width = x1 - x0;
+            for (int column = 0; column < width; column++) {
+                float across = width == 1 ? 0F : column / (float) (width - 1);
+                column(
+                    buffer,
+                    matrix,
+                    x0 + column,
+                    y0,
+                    x0 + column + 1,
+                    y1,
+                    mixArgb(topLeft, topRight, across),
+                    mixArgb(bottomLeft, bottomRight, across));
+            }
+        }
         tesselator.end();
         RenderSystem.shadeModel(GL11.GL_FLAT);
         RenderSystem.disableBlend();
         RenderSystem.enableAlphaTest();
         RenderSystem.enableTexture();
         RenderSystem.color4f(1F, 1F, 1F, 1F);
+    }
+
+    /** One upright quad from its top color to its bottom one; the same across, so how it is split cannot show. */
+    private static void column(BufferBuilder buffer, Matrix4f matrix, int x0, int y0, int x1, int y1, int top,
+        int bottom) {
+        vertex(buffer, matrix, x1, y0, top);
+        vertex(buffer, matrix, x0, y0, top);
+        vertex(buffer, matrix, x0, y1, bottom);
+        vertex(buffer, matrix, x1, y1, bottom);
+    }
+
+    /** Two ARGB colors mixed with their alpha: the shared {@code ColorMath.mix} for the color, the same for the alpha. */
+    static int mixArgb(int from, int to, float amount) {
+        float clamped = Math.max(0F, Math.min(1F, amount));
+        int alphaFrom = from >>> 24;
+        int alphaTo = to >>> 24;
+        int alpha = Math.round(alphaFrom + (alphaTo - alphaFrom) * clamped);
+        return alpha << 24 | ColorMath.mix(from & 0xFFFFFF, to & 0xFFFFFF, clamped) & 0xFFFFFF;
     }
 
     private static void vertex(BufferBuilder buffer, Matrix4f matrix, int x, int y, int argb) {

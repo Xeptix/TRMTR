@@ -1,5 +1,8 @@
 package com.trmtgtnh.client.gui;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.function.Consumer;
 
 import org.lwjgl.glfw.GLFW;
@@ -18,6 +21,7 @@ import com.trmtgtnh.client.journeymap.JourneyMapColors;
 import com.trmtgtnh.client.settings.Canvas;
 import com.trmtgtnh.client.settings.ColorMath;
 import com.trmtgtnh.client.settings.ColorPicker;
+import com.trmtgtnh.client.settings.HoverText;
 import com.trmtgtnh.client.settings.SettingsGeometry.Rect;
 import com.trmtgtnh.client.settings.SettingsKeys;
 import com.trmtgtnh.config.TrmtConfig;
@@ -59,6 +63,20 @@ public final class ColorField {
 
     ColorPicker picker() {
         return picker;
+    }
+
+    /**
+     * The preview's words as the small font (0.75) writes them in a place {@code width} pixels wide: wrapped, at most
+     * {@link ColorPicker#PREVIEW_WORDS_LINES} lines, the last trimmed where more would follow.
+     */
+    static List<String> previewLines(Canvas canvas, String words, int width) {
+        int room = (int) (width / 0.75F);
+        List<String> wrapped = HoverText.wrap(canvas, Collections.singletonList(words), room);
+        if (wrapped.size() <= ColorPicker.PREVIEW_WORDS_LINES) return wrapped;
+        List<String> out = new ArrayList<String>(wrapped.subList(0, ColorPicker.PREVIEW_WORDS_LINES));
+        int last = out.size() - 1;
+        out.set(last, canvas.trim(out.get(last) + " " + wrapped.get(last + 1), room));
+        return out;
     }
 
     /** The hex field's text as typed: a reading moves the ring and the marker, a refusal holds Apply. */
@@ -172,12 +190,7 @@ public final class ColorField {
                 canvas.fill(x0, strip.y0, x1, strip.y1, cells[i]);
             }
             Canvas.frame(canvas, strip.x0 - 1, strip.y0 - 1, strip.x1 + 1, strip.y1 + 1, Canvas.RULE);
-            canvas.text(
-                canvas.trim(canvas.words(SettingsKeys.COLOR_PREVIEW), (int) ((strip.width() + 10) / 0.75F)),
-                strip.x0,
-                strip.y1 + 2,
-                Canvas.GREY,
-                0.75F);
+            drawPreviewWords(canvas, picker.previewWords());
             Rect at = picker.hexField();
             canvas.fill(at.x0, at.y0, at.x1, at.y1, Canvas.TAB_OPEN);
             Canvas.frame(
@@ -191,6 +204,17 @@ public final class ColorField {
             hex.render(graphics, mouseX, mouseY, partial);
             canvas.drewText();
             graphics.setColor(1F, 1F, 1F, 1F);
+        }
+
+        /**
+         * What the strip shows, wrapped in the small font to the place the picker keeps for it under the strip
+         * (1.0.3): written as one trimmed line it was cut to "As a worn path dr...", where 1.7.10 wraps it.
+         */
+        static void drawPreviewWords(Canvas canvas, Rect at) {
+            List<String> lines = previewLines(canvas, canvas.words(SettingsKeys.COLOR_PREVIEW), at.width());
+            for (int i = 0; i < lines.size(); i++) {
+                canvas.text(lines.get(i), at.x0, at.y0 + i * ColorPicker.SMALL_LINE, Canvas.GREY, 0.75F);
+            }
         }
 
         @Override

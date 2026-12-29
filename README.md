@@ -3,7 +3,7 @@
 # TRMT: Reimagined
 
 [![Download on CurseForge](https://img.shields.io/badge/CurseForge-Download-F16436?logo=curseforge&logoColor=white)](https://www.curseforge.com/minecraft/mc-mods/trmt-reimagined)
-[![Download on Modrinth](https://img.shields.io/badge/Modrinth-Download-1BD96A?logo=modrinth&logoColor=white)](https://modrinth.com/mod/trmtr)
+[![Download on Modrinth](https://img.shields.io/badge/Modrinth-Download-1BD96A?logo=modrinth&logoColor=white)](https://modrinth.com/mod/trmt-reimagined)
 [![Join the Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/RE85HRwYZZ)
 
 The line between your base and the mine is a path whether you built one or not. This makes it look

@@ -1211,6 +1211,13 @@ public final class TrmtConfig {
     /** Client only. When false you see plain terrain; nobody else is affected. */
     public static boolean showErosion = true;
 
+    /**
+     * Client only: whether the probe mods show this mod's lines - Waila here, The One Probe, Hwyla, WTHIT and Jade in
+     * the other editions (1.0.3; until then it did nothing in this edition). Waila asks it on the client
+     * (WailaCompat, WailaGolem), beside its own {@code trmtgtnh.wear} toggle.
+     */
+    public static boolean probeLines = true;
+
     /** The settings screen that opens: this mod's own. */
     public static final String SCREEN_OWN = "own";
 
@@ -3038,14 +3045,14 @@ public final class TrmtConfig {
         show.setLanguageKey("trmtgtnh.config.showErosion");
         showErosion = show.getBoolean();
 
-        // The One Probe's switch for this mod's lines, read on 1.12.2 and 1.16.5 (0.9.224) and written here only so a
-        // pack moving between versions keeps the same settings file. No One Probe is made for this version.
-        config.get(
+        // The probe mods' switch for this mod's lines (0.9.224): every probe mod from 1.0.3, Waila here.
+        Property probe = config.get(
             CATEGORY_CLIENT,
             "probeLines",
             true,
-            "Does nothing in this edition, and left in the file so a pack can move between versions: there is no The One Probe for 1.7.10. What follows is what it means on 1.12.2 and 1.16.5. Client only. Whether The One Probe shows this mod's lines - how worn a square is, its reinforcement, ward and path light, and what a Golem of Ways is doing. Hwyla and Jade have a switch of their own for these lines; The One Probe has none, so this is it. Told to the server as you join, and again whenever it changes, since the probe's lines are written there.")
-            .setLanguageKey("trmtgtnh.config.probeLines");
+            "Client only. Whether the probe mods show this mod's lines - how worn a square is, its reinforcement, ward and path light, and what a Golem of Ways is doing. Off hides them in every one: Waila here, and The One Probe, Hwyla, WTHIT and Jade in the other editions. Waila also has a switch of its own for these lines, and either one off hides them.");
+        probe.setLanguageKey("trmtgtnh.config.probeLines");
+        probeLines = probe.getBoolean();
         readScreenChoice(config);
 
         Property distance = config.get(

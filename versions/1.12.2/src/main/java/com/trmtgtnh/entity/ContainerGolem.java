@@ -175,6 +175,20 @@ public class ContainerGolem extends Container {
     /** How many rows the slots are currently placed for, so a change can be noticed. */
     private int shownRows;
 
+    /** How many storage rows the golem has now, shown or not. */
+    private int storageRows;
+
+    /** The first storage row on the screen; above zero only while the rows are paged. */
+    private int firstShown;
+
+    /**
+     * How many storage rows the screen has room for, and the page of them it is on (1.0.3): see
+     * {@link GolemStorageWindow}. Set by the screen alone, so the server, which has no screen, places every row.
+     */
+    private int roomForRows = Integer.MAX_VALUE;
+
+    private int storagePage;
+
     /**
      * The last values sent, so a bar is only resent when it changes.
      *
@@ -262,20 +276,26 @@ public class ContainerGolem extends Container {
      */
     public boolean relayout() {
         int rows = Math.max(1, golem.slotCount() / STORAGE_COLUMNS);
-        if (rows == shownRows) return false;
-        shownRows = rows;
+        // The rows the screen has room for, from the first row of the page it is on (1.0.3).
+        int visible = Math.min(rows, Math.max(1, roomForRows));
+        int first = GolemStorageWindow.firstRow(storagePage, rows, visible);
+        if (rows == storageRows && visible == shownRows && first == firstShown) return false;
+        storageRows = rows;
+        shownRows = visible;
+        firstShown = first;
 
         int shown = rows * STORAGE_COLUMNS;
         for (int index = 0; index < storage.length; index++) {
+            int row = index / STORAGE_COLUMNS;
             place(
                 storage[index],
-                index < shown,
+                index < shown && row >= first && row < first + visible,
                 MARGIN + (index % STORAGE_COLUMNS) * 18,
-                STORAGE_TOP + (index / STORAGE_COLUMNS) * 18);
+                STORAGE_TOP + (row - first) * 18);
         }
-        place(upgrade, golem.upgradesAllowed(), UPGRADE_X, upgradeSlotY(rows));
+        place(upgrade, golem.upgradesAllowed(), UPGRADE_X, upgradeSlotY(visible));
 
-        int inventoryTop = playerTop(rows);
+        int inventoryTop = playerTop(visible);
         for (int index = 0; index < pockets.length; index++) {
             place(
                 pockets[index],
@@ -292,9 +312,45 @@ public class ContainerGolem extends Container {
         slot.yPos = shown ? y : STOWED;
     }
 
-    /** How many storage rows the slots are currently placed for. */
+    /** How many storage rows the slots are currently placed for: the rows on the screen, not all the golem has. */
     public int shownRows() {
         return shownRows;
+    }
+
+    /** How many storage rows the golem has, on the screen or not. */
+    public int storageRows() {
+        return storageRows;
+    }
+
+    /** The first storage row on the screen. */
+    public int firstShownRow() {
+        return firstShown;
+    }
+
+    /** How many pages the storage rows make on this screen; one when they all fit. */
+    public int storagePages() {
+        return GolemStorageWindow.pages(storageRows, shownRows);
+    }
+
+    /** The page of storage rows on the screen, from zero. */
+    public int storagePage() {
+        return GolemStorageWindow.wrap(storagePage, storagePages());
+    }
+
+    /**
+     * Client side: the screen says how many storage rows it has room for, and the slots are placed again for it.
+     * Returns whether anything moved. A screen tall enough for every row passes at least as many as the golem has, and
+     * nothing is paged.
+     */
+    public boolean fitStorageTo(int rowsWithRoom) {
+        roomForRows = Math.max(1, rowsWithRoom);
+        return relayout();
+    }
+
+    /** Client side: the next page of storage rows, or the one before for a negative step, wrapping round. */
+    public boolean turnStoragePage(int step) {
+        storagePage = GolemStorageWindow.wrap(storagePage() + step, storagePages());
+        return relayout();
     }
 
     public EntityGolemOfWays golem() {

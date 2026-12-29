@@ -38,6 +38,9 @@ public final class IconListEntry extends AbstractTextFieldListListEntry<String, 
 
     private final ConfigLayout.Icons kind;
 
+    // Set by the photograph harness for the particular list it is observing.
+    List<String> photographedRows;
+
     public IconListEntry(Component name, List<String> value, Supplier<Optional<Component[]>> tooltip,
         Consumer<List<String>> save, Supplier<List<String>> defaults, Component resetKey, ConfigLayout.Icons kind) {
         // Collapsed, no restart, a delete button on each line and new lines at the top: what
@@ -56,6 +59,17 @@ public final class IconListEntry extends AbstractTextFieldListListEntry<String, 
     /** The kind of picture each line draws. */
     ConfigLayout.Icons kind() {
         return kind;
+    }
+
+    /** Bottom of the second drawable row relative to the list heading, or -1 if there are fewer than two. */
+    int firstTwoIconsBottom() {
+        int bottom = getInitialReferenceOffset();
+        int found = 0;
+        for (Cell cell : cells) {
+            bottom += cell.getCellHeight();
+            if (!resolve(kind, cell.getValue()).isEmpty() && ++found == 2) return bottom;
+        }
+        return -1;
     }
 
     /** One line: Cloth's text field, and the picture of what it names. */
@@ -122,7 +136,12 @@ public final class IconListEntry extends AbstractTextFieldListListEntry<String, 
             if (icon.isEmpty()) return;
             // The text field stands at y + 1 and is eighteen high, so sixteen at y + 2 sits in the
             // middle of it, the height of an inventory slot.
-            WearIcons.drawIcon(graphics, lastText.trim(), icon, x, y + 2);
+            boolean drewIcon = WearIcons.extractIcon(graphics, lastText.trim(), icon, x, y + 2);
+            List<String> photographed = listListEntry.photographedRows;
+            if (photographed != null && drewIcon && graphics.containsPointInScissor(x, y)
+                && graphics.containsPointInScissor(x + entryWidth - 1, y + entryHeight - 1)) {
+                photographed.add(text);
+            }
         }
     }
 

@@ -179,6 +179,12 @@ public final class WearIcons {
         return made;
     }
 
+    /** Whether two pictures are of the same item, nothing and nothing alike (the harness's held photographs, 1.0.3). */
+    static boolean sameItem(ItemStack one, ItemStack two) {
+        if (one == null || two == null) return one == two;
+        return one.getItem() == two.getItem();
+    }
+
     private static Block vanillaFor(SurfaceFamily family) {
         switch (family) {
             case GRASS:

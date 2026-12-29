@@ -197,6 +197,52 @@ public class GuiWearEditor extends Screen {
 
     private int cycleTicks;
 
+    /**
+     * Presses the stock button for a harness photograph (1.0.3): every family on its plain vanilla block and the cycle
+     * held, as the button leaves them, so the column is the same in every run and every edition rather than whichever
+     * block the frame landed on. Hands back the hold and the stock as they were, for putBackCycle.
+     */
+    public static boolean[] holdOnVanilla() {
+        boolean[] was = { paused, stock };
+        stock = true;
+        paused = true;
+        return was;
+    }
+
+    /** Puts the hold and the stock back as holdOnVanilla found them. */
+    public static void putBackCycle(boolean[] was) {
+        paused = was[0];
+        stock = was[1];
+    }
+
+    /** The families whose picture is not their plain vanilla block now, for the harness to FAIL. */
+    public List<String> picturesOffStock() {
+        List<String> off = new ArrayList<String>();
+        if (families == null) return off;
+        for (SurfaceFamily family : families) {
+            if (WearIcons.sameItem(iconFor(family), WearIcons.stock(family))) continue;
+            off.add(family.key());
+        }
+        return off;
+    }
+
+    /** Which block each family's icon shows now, in the rail's order, for the harness to say beside its photograph. */
+    public String iconsShown() {
+        if (families == null) return "none, the screen not laid out";
+        StringBuilder said = new StringBuilder();
+        for (SurfaceFamily family : families) {
+            ItemStack shown = iconFor(family);
+            if (said.length() > 0) said.append(", ");
+            said.append(family.key())
+                .append(' ')
+                .append(
+                    shown == null ? "none"
+                        : net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(shown.getItem())
+                            .toString());
+        }
+        return said.toString();
+    }
+
     public GuiWearEditor(Screen parent) {
         // A screen carries its own name at this version; the heading's key is handed over so the
         // two cannot disagree.

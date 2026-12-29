@@ -179,6 +179,12 @@ public final class WearIcons {
         return made;
     }
 
+    /** Whether two pictures are of the same item, nothing and nothing alike (the harness's held photographs, 1.0.3). */
+    static boolean sameItem(ItemStack one, ItemStack two) {
+        if (one == null || two == null) return one == two;
+        return one.getItem() == two.getItem();
+    }
+
     private static Block vanillaFor(SurfaceFamily family) {
         switch (family) {
             case GRASS:
@@ -270,15 +276,21 @@ public final class WearIcons {
      * the part of that list this edition does not keep.
      */
     public static void drawIcon(net.minecraft.client.gui.GuiGraphics graphics, String key, ItemStack stack, int x, int y) {
-        if (stack == null || stack.isEmpty() || (key != null && BROKEN.contains(key))) return;
+        tryDrawIcon(graphics, key, stack, x, y);
+    }
+
+    static boolean tryDrawIcon(net.minecraft.client.gui.GuiGraphics graphics, String key, ItemStack stack, int x, int y) {
+        if (stack == null || stack.isEmpty() || (key != null && BROKEN.contains(key))) return false;
         net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
-        if (client == null || client.getItemRenderer() == null) return;
+        if (client == null || client.getItemRenderer() == null) return false;
         try {
             graphics.renderItem(stack, x, y);
+            return true;
         } catch (Throwable hostileRenderer) {
             // A name can reach any mod in the pack. Something in here throwing is a reason to draw
             // nothing, and to go on drawing nothing, never a reason to take the screen down.
             if (key != null) BROKEN.add(key);
+            return false;
         }
     }
 }

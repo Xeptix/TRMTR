@@ -3,6 +3,7 @@ package com.trmtgtnh.client.gui;
 import java.awt.image.BufferedImage;
 import java.io.InputStream;
 import java.util.Arrays;
+import java.util.Comparator;
 
 import javax.imageio.ImageIO;
 import javax.imageio.stream.MemoryCacheImageInputStream;
@@ -30,12 +31,13 @@ import com.trmtgtnh.client.settings.SettingsGeometry;
  * (0.9.228).
  *
  * <p> The screen uses the same path textures as worn ground: dirt and grass behind it, headers on a path strip,
- * sliders that wear grass to dirt, the mod's icon in the title. Every lawn picture is one this jar already
- * carries for the worn ground itself, the same files 26.3 carries: {@code grass_top_<n>_r<k>} is grass at wear
- * {@code n} of four (its pixels thin as {@code n} rises, so the dirt beneath shows through) in four turns, and
- * {@code dirt_all_0_r<k>} the earth under it. The grass is grey in the file, as the game's own is, and is drawn
- * tinted with the game's default grass color. The 1.7.10 edition's jar carries none, and composes the same
- * squares from the game's own grass; the look is the same.
+ * sliders that wear grass to dirt, the mod's icon in the title. <strong>The lawn is composed as 1.7.10 composes
+ * it</strong> (1.0.3): the game's own grass top, tinted with the default grass color since the file is grey, over the
+ * game's own dirt, with {@code n} quarters of the grass taken away at wear {@code n} of four by a fixed per-pixel
+ * hash, in four turns, so wear nought is all grass and wear four the dirt itself. Until 1.0.3 the lawn was the worn
+ * ground's own pictures, {@code grass_top_<n>_r<k>} over {@code dirt_all_0_r<k>}, which keep grass at every wear (232
+ * of 256 pixels at nought, 59 at four), so the header never faded to bare earth as 1.7.10's does and the mob picker's
+ * taller band read as unworn along its bottom (round 2's R2-2 and R2-3).
  *
  * <p>
  * <strong>The screen's dark dirt is composed from the pack's own dirt</strong>, as in every edition: the
@@ -44,13 +46,12 @@ import com.trmtgtnh.client.settings.SettingsGeometry;
  * follows whatever resource pack is loaded.
  *
  * <p>
- * Drawn with 1.20.1's {@code GuiGraphics}: each picture blitted by its location, the grass over the earth with blending
- * on (its thinned pixels are the transparent ones) and multiplied by the tint through the shader color, which is put
- * back to white after every tinted picture so nothing drawn next comes out green.
+ * Drawn with 1.20.1's {@code GuiGraphics}: each picture blitted by its location; a picture multiplied by a color
+ * through the shader color is put back to white after it, so nothing drawn next comes out tinted.
  */
 public final class WornPathArt {
 
-    /** The most worn picture there is: {@code grass_top_4}. */
+    /** The most worn square of lawn there is: every pixel of grass taken away. */
     static final int MOST_WORN = 4;
 
     /** The size a square of lawn is drawn at behind the screen: twice the picture's own sixteen. */
@@ -62,8 +63,17 @@ public final class WornPathArt {
     /** What the screen's title is drawn beside: the tamper, the first tool the mod gives a player. */
     static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(Trmt.MODID, "textures/item/tamper.png");
 
-    /** The game's own dirt, which the screen's dark dirt is composed from. */
+    /** The game's own dirt, which the screen's dark dirt and the lawn's earth are composed from. */
     static final ResourceLocation DIRT = ResourceLocation.parse("textures/block/dirt.png");
+
+    /** The game's own grass top, grey as the file holds it, which the lawn's grass is composed from (1.0.3). */
+    static final ResourceLocation GRASS = ResourceLocation.parse("textures/block/grass_block_top.png");
+
+    /** How many turns each square of lawn comes in. */
+    static final int TURNS = 4;
+
+    /** The composed squares of lawn, by wear then turn; null until first drawn and after a reload. */
+    private static ResourceLocation[][] lawn;
 
     /** The wordmark, regular and compact, and the settings screen's icons, shipped in the jar. */
     static final ResourceLocation WORDMARK = ResourceLocation.fromNamespaceAndPath(Trmt.MODID, "textures/gui/wordmark.png");
@@ -88,14 +98,89 @@ public final class WornPathArt {
     // Composing - plain, so a test can ask it
     // ------------------------------------------------------------------
 
-    /** Grass at a wear of nought (untouched) to four (nearly gone), in one of its four turns. */
-    static ResourceLocation grass(int wear, int turn) {
-        return ResourceLocation.fromNamespaceAndPath(Trmt.MODID, "textures/block/grass_top_" + wear + "_r" + (turn & 3) + ".png");
+    /**
+     * Which quarter of the grass each pixel of a {@code size} square is taken away in, nought to three: a fixed hash of
+     * where it is, ranked, so each quarter holds exactly a quarter of the pixels and the answer never changes. 1.7.10's
+     * arithmetic, line for line, so the lawns are the same lawn (1.0.3).
+     */
+    static int[] quarters(int size) {
+        final int count = size * size;
+        Integer[] order = new Integer[count];
+        final int[] hashed = new int[count];
+        for (int at = 0; at < count; at++) {
+            order[at] = Integer.valueOf(at);
+            hashed[at] = mix(at % size, at / size);
+        }
+        Arrays.sort(order, new Comparator<Integer>() {
+
+            @Override
+            public int compare(Integer a, Integer b) {
+                int byHash = Integer.compare(hashed[a.intValue()], hashed[b.intValue()]);
+                return byHash != 0 ? byHash : Integer.compare(a.intValue(), b.intValue());
+            }
+        });
+        int[] quarter = new int[count];
+        for (int rank = 0; rank < count; rank++) {
+            quarter[order[rank].intValue()] = (int) ((long) rank * 4 / count);
+        }
+        return quarter;
     }
 
-    /** The earth beneath, in one of its four turns. */
-    static ResourceLocation dirt(int turn) {
-        return ResourceLocation.fromNamespaceAndPath(Trmt.MODID, "textures/block/dirt_all_0_r" + (turn & 3) + ".png");
+    /** A well-mixed number for a pixel, the same for the same place every time. */
+    static int mix(int x, int y) {
+        int h = x * 73856093 ^ y * 19349663;
+        h ^= h >>> 16;
+        h *= 0x85EBCA6B;
+        h ^= h >>> 13;
+        h *= 0xC2B2AE35;
+        h ^= h >>> 16;
+        return h;
+    }
+
+    /** A color multiplied by a tint, as the game tints grass; the alpha is the color's own. */
+    static int tint(int argb, int tint) {
+        int r = ((argb >> 16) & 0xFF) * ((tint >> 16) & 0xFF) / 255;
+        int g = ((argb >> 8) & 0xFF) * ((tint >> 8) & 0xFF) / 255;
+        int b = (argb & 0xFF) * (tint & 0xFF) / 255;
+        return (argb & 0xFF000000) | r << 16 | g << 8 | b;
+    }
+
+    /**
+     * One square of lawn, {@code size} by {@code size}: the dirt, and the tinted grass over it with {@code wear}
+     * quarters of its pixels taken away, the whole turned a quarter turn clockwise {@code turn} times. Wear nought is
+     * all grass and wear four the dirt itself, as 1.7.10 draws it; the worn ground's own pictures keep grass at every
+     * wear, so a lawn of them never wore to bare earth (1.0.3, R2-2 and R2-3).
+     *
+     * @param grass the grass top's pixels, {@code size} square, as the file holds them
+     * @param dirt  the dirt's pixels, {@code size} square
+     */
+    static int[] square(int[] grass, int[] dirt, int size, int wear, int turn, int tintColor) {
+        int[] quarter = quarters(size);
+        int[] out = new int[size * size];
+        int worn = clampWear(wear);
+        for (int y = 0; y < size; y++) {
+            for (int x = 0; x < size; x++) {
+                int from = unturned(x, y, size, turn & 3);
+                int pixel = quarter[from] < worn ? dirt[from] : tint(grass[from], tintColor);
+                out[y * size + x] = 0xFF000000 | pixel;
+            }
+        }
+        return out;
+    }
+
+    /** Where the pixel drawn at {@code x, y} of a square turned {@code turn} times comes from, as an index. */
+    static int unturned(int x, int y, int size, int turn) {
+        int last = size - 1;
+        switch (turn & 3) {
+            case 1:
+                return (last - x) * size + y;
+            case 2:
+                return (last - y) * size + (last - x);
+            case 3:
+                return x * size + (last - y);
+            default:
+                return y * size + x;
+        }
     }
 
     /**
@@ -170,7 +255,7 @@ public final class WornPathArt {
 
     /** The two dark dirts, composed from what the resource pack holds now, once until the pack changes. */
     private static void compose() {
-        if (dirtBg != null) return;
+        if (dirtBg != null && lawn != null) return;
         long started = System.nanoTime();
         try {
             composeNow();
@@ -182,13 +267,28 @@ public final class WornPathArt {
     private static void composeNow() {
         Minecraft mc = Minecraft.getInstance();
         listen(mc);
+        BufferedImage grassImage = read(mc.getResourceManager(), GRASS);
         BufferedImage dirtImage = read(mc.getResourceManager(), DIRT);
-        // The picture's own resolution, so a 32-pixel pack's dirt is drawn at 32 pixels; sixteen when it cannot be
-        // read.
-        int size = dirtImage != null ? Math.min(dirtImage.getWidth(), dirtImage.getHeight()) : 16;
+        // The picture's own resolution, so a 32-pixel pack's lawn and dirt are drawn at 32 pixels; sixteen when it
+        // cannot be read.
+        int size = grassImage != null ? Math.min(grassImage.getWidth(), grassImage.getHeight())
+            : dirtImage != null ? Math.min(dirtImage.getWidth(), dirtImage.getHeight()) : 16;
         size = Math.max(1, Math.min(size, 256));
+        int[] grass = pixels(grassImage, size, 0xFF9E9E9E);
         int[] dirt = pixels(dirtImage, size, 0xFF866043);
+        int tintColor = grassColor();
         TextureManager textures = mc.getTextureManager();
+        ResourceLocation[][] made = new ResourceLocation[MOST_WORN + 1][TURNS];
+        for (int wear = 0; wear <= MOST_WORN; wear++) {
+            for (int turn = 0; turn < TURNS; turn++) {
+                made[wear][turn] = upload(
+                    textures,
+                    "trmtgtnh_lawn_" + wear + "_r" + turn,
+                    square(grass, dirt, size, wear, turn, tintColor),
+                    size);
+            }
+        }
+        lawn = made;
         dirtBg = upload(textures, "trmtgtnh_settings_dirt_bg", darkened(dirt, Canvas.DIRT_BG_FACTOR), size);
         dirtPanel = upload(textures, "trmtgtnh_settings_dirt_panel", darkened(dirt, Canvas.DIRT_PANEL_FACTOR), size);
     }
@@ -218,15 +318,22 @@ public final class WornPathArt {
             .getTextureManager();
         if (dirtBg != null && textures != null) textures.release(dirtBg);
         if (dirtPanel != null && textures != null) textures.release(dirtPanel);
+        if (lawn != null && textures != null) {
+            for (ResourceLocation[] turns : lawn) {
+                for (ResourceLocation one : turns) textures.release(one);
+            }
+        }
         dirtBg = null;
         dirtPanel = null;
+        lawn = null;
     }
 
     private static BufferedImage read(ResourceManager resources, ResourceLocation location) {
         try (InputStream stream = resources.open(location)) {
             // Through memory, not ImageIO's own cache: read(InputStream) copies every picture into a temporary file
-            // first, and with the drive busy that copy held a stitch's readying for seconds (1.0.2).
-            return ImageIO.read(new MemoryCacheImageInputStream(stream));
+            // first, and with the drive busy that copy held a stitch's readying for seconds (1.0.2). A grey picture as
+            // stored, as the game reads it (1.0.3).
+            return com.trmtgtnh.client.texture.WearPatterns.asStored(ImageIO.read(new MemoryCacheImageInputStream(stream)));
         } catch (Exception unreadable) {
             Trmt.LOG.debug("The settings screen could not read {}; drawing it plain", location, unreadable);
             return null;
@@ -290,11 +397,9 @@ public final class WornPathArt {
         int down = Math.min(shownHeight, size);
         int sourceW = Math.max(1, Math.round(PICTURE * (shown / (float) size)));
         int sourceH = Math.max(1, Math.round(PICTURE * (down / (float) size)));
+        compose();
         tint(graphics, 0xFFFFFFFF);
-        graphics.blit(dirt(turn), x, y, shown, down, 0F, 0F, sourceW, sourceH, PICTURE, PICTURE);
-        tint(graphics, grassColor());
-        graphics.blit(grass(clampWear(wear), turn), x, y, shown, down, 0F, 0F, sourceW, sourceH, PICTURE, PICTURE);
-        untint(graphics);
+        graphics.blit(lawn[clampWear(wear)][turn & 3], x, y, shown, down, 0F, 0F, sourceW, sourceH, PICTURE, PICTURE);
     }
 
     /**
@@ -317,16 +422,54 @@ public final class WornPathArt {
     }
 
     /**
-     * The header's lawn band: squares of lawn across the full width, a path worn along it, cut to the band.
+     * How much of each half of the header's band, from its end, is untouched grass, and how much of its middle bare.
+     */
+    static final double BAND_GRASS = 0.15D;
+
+    static final double BAND_DIRT = 0.15D;
+
+    /**
+     * How worn the header's band is at a square (1.0.3): grass at both ends, the most worn picture across the middle,
+     * and every wear between
+     * shown on the way, mixed square by square so it reads as a gradient. It does not change down the band. The path
+     * it replaces ran below the band, so a taller band's bottom row was always the most worn: the mob picker's dirt
+     * strip.
+     */
+    static int bandWear(int column, int row, int columns) {
+        if (columns <= 1) return MOST_WORN;
+        double across = (column + 0.5D) / columns;
+        double fromMiddle = Math.abs(across * 2D - 1D);
+        double worn = (1D - BAND_GRASS - fromMiddle) / (1D - BAND_GRASS - BAND_DIRT);
+        worn = Math.max(0D, Math.min(1D, worn)) * MOST_WORN;
+        double dither = (((mix(column, row) >>> 8) & 0xFF) + 0.5D) / 256D;
+        return clampWear((int) Math.floor(worn + dither));
+    }
+
+    /**
+     * The header's lawn band: squares of lawn across the full width, worn from grass at the ends to dirt in the
+     * middle, cut to the band.
      */
     static void lawnBand(GuiGraphics graphics, int width, int height) {
+        int[][] wears = bandWears(width, height);
         for (int top = 0, row = 0; top < height; top += LAWN_SQUARE, row++) {
             for (int left = 0, column = 0; left < width; left += LAWN_SQUARE, column++) {
                 int shown = Math.min(LAWN_SQUARE, height - top);
-                int wear = wearOnThePath(left + LAWN_SQUARE / 2, top + LAWN_SQUARE / 2, width, height * 2);
-                squareCut(graphics, left, top, LAWN_SQUARE, LAWN_SQUARE, shown, wear, turnAt(column, row));
+                squareCut(graphics, left, top, LAWN_SQUARE, LAWN_SQUARE, shown, wears[row][column], turnAt(column, row));
             }
         }
+    }
+
+    /** The wear of every square of a band {@code width} by {@code height}, by row then column, as it is drawn. */
+    static int[][] bandWears(int width, int height) {
+        int columns = Math.max(0, (width + LAWN_SQUARE - 1) / LAWN_SQUARE);
+        int rows = Math.max(0, (height + LAWN_SQUARE - 1) / LAWN_SQUARE);
+        int[][] out = new int[rows][columns];
+        for (int row = 0; row < rows; row++) {
+            for (int column = 0; column < columns; column++) {
+                out[row][column] = bandWear(column, row, columns);
+            }
+        }
+        return out;
     }
 
     /**

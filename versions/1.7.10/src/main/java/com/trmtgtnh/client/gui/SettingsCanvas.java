@@ -18,6 +18,7 @@ import net.minecraft.item.ItemStack;
 import org.lwjgl.opengl.GL11;
 
 import com.trmtgtnh.client.settings.Canvas;
+import com.trmtgtnh.client.settings.ColorMath;
 import com.trmtgtnh.client.settings.HoverText;
 import com.trmtgtnh.client.settings.Slider;
 
@@ -81,25 +82,58 @@ final class SettingsCanvas implements Canvas {
 
     @Override
     public void gradient(int x0, int y0, int x1, int y1, int topLeft, int topRight, int bottomLeft, int bottomRight) {
+        if (x1 <= x0 || y1 <= y0) return;
         GL11.glDisable(GL11.GL_TEXTURE_2D);
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         GL11.glShadeModel(GL11.GL_SMOOTH);
         Tessellator tessellator = Tessellator.instance;
         tessellator.startDrawingQuads();
-        tessellator.setColorRGBA_I(bottomLeft & 0xFFFFFF, bottomLeft >>> 24);
-        tessellator.addVertex(x0, y1, 0D);
-        tessellator.setColorRGBA_I(bottomRight & 0xFFFFFF, bottomRight >>> 24);
-        tessellator.addVertex(x1, y1, 0D);
-        tessellator.setColorRGBA_I(topRight & 0xFFFFFF, topRight >>> 24);
-        tessellator.addVertex(x1, y0, 0D);
-        tessellator.setColorRGBA_I(topLeft & 0xFFFFFF, topLeft >>> 24);
-        tessellator.addVertex(x0, y0, 0D);
+        if (topLeft == topRight && bottomLeft == bottomRight) {
+            column(tessellator, x0, y0, x1, y1, topLeft, bottomLeft);
+        } else {
+            // A column a pixel wide, each from its own top color to its own bottom one, mixed across as the corners
+            // give. One quad of four colors is laid as two triangles split corner to corner, each blending its own
+            // three corners alone, which drew the color picker's square as a diagonal blend (1.0.3, R2-1).
+            int width = x1 - x0;
+            for (int column = 0; column < width; column++) {
+                float across = width == 1 ? 0F : column / (float) (width - 1);
+                column(
+                    tessellator,
+                    x0 + column,
+                    y0,
+                    x0 + column + 1,
+                    y1,
+                    mixArgb(topLeft, topRight, across),
+                    mixArgb(bottomLeft, bottomRight, across));
+            }
+        }
         tessellator.draw();
         GL11.glShadeModel(GL11.GL_FLAT);
         GL11.glDisable(GL11.GL_BLEND);
         GL11.glEnable(GL11.GL_TEXTURE_2D);
         GL11.glColor4f(1F, 1F, 1F, 1F);
+    }
+
+    /** One upright quad from its top color to its bottom one; the same across, so how it is split cannot show. */
+    private static void column(Tessellator tessellator, int x0, int y0, int x1, int y1, int top, int bottom) {
+        tessellator.setColorRGBA_I(bottom & 0xFFFFFF, bottom >>> 24);
+        tessellator.addVertex(x0, y1, 0D);
+        tessellator.addVertex(x1, y1, 0D);
+        tessellator.setColorRGBA_I(top & 0xFFFFFF, top >>> 24);
+        tessellator.addVertex(x1, y0, 0D);
+        tessellator.addVertex(x0, y0, 0D);
+    }
+
+    /**
+     * Two ARGB colors mixed with their alpha: the shared {@code ColorMath.mix} for the color, the same for the alpha.
+     */
+    static int mixArgb(int from, int to, float amount) {
+        float clamped = Math.max(0F, Math.min(1F, amount));
+        int alphaFrom = from >>> 24;
+        int alphaTo = to >>> 24;
+        int alpha = Math.round(alphaFrom + (alphaTo - alphaFrom) * clamped);
+        return alpha << 24 | ColorMath.mix(from & 0xFFFFFF, to & 0xFFFFFF, clamped) & 0xFFFFFF;
     }
 
     @Override

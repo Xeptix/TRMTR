@@ -204,9 +204,22 @@ public class ClientProxy extends CommonProxy {
      */
     public static void joinedServer() {
         if (!(com.trmtgtnh.Trmt.proxy instanceof ClientProxy)) return;
+        SwitchTrace.login(((ClientProxy) com.trmtgtnh.Trmt.proxy).announced);
         ClientProxy client = (ClientProxy) com.trmtgtnh.Trmt.proxy;
         client.brandHeard = false;
         if (client.announced) client.serverMoved();
+    }
+
+    /**
+     * A respawn arrived: a death, a dimension change, or a proxy's move by respawns alone, which no respawn can tell
+     * apart, so it starts no visit (see {@link #heardBrand}). Heard only for the seam's trace and its count (1.0.3,
+     * {@link SwitchTrace}): the order of a move's respawns and its brand is what the trace is for.
+     */
+    public static void heardRespawn(int dimension) {
+        if (!(com.trmtgtnh.Trmt.proxy instanceof ClientProxy)) return;
+        Minecraft mc = Minecraft.getMinecraft();
+        int now = mc.player == null ? dimension : mc.player.dimension;
+        SwitchTrace.respawn(dimension, now, ((ClientProxy) com.trmtgtnh.Trmt.proxy).announced);
     }
 
     /**
@@ -215,12 +228,24 @@ public class ClientProxy extends CommonProxy {
      * never hears it, and the new server, never told hello, sent nothing (1.0.2). Handed back as a new login's last
      * visit is. A respawn is no seam for it, since a death and a dimension change respawn too; the brand is the new
      * server's own first word, forwarded by the proxy. A server that sent its brand twice would only be greeted again.
+     * The brand's words are read only for the seam's trace (1.0.3, {@link SwitchTrace}), said before the decision so
+     * the line holds what the decision was made from.
      */
-    public static void heardBrand() {
+    public static void heardBrand(byte[] brand) {
         if (!(com.trmtgtnh.Trmt.proxy instanceof ClientProxy)) return;
+        traceBrand(brand);
         ClientProxy client = (ClientProxy) com.trmtgtnh.Trmt.proxy;
         if (client.brandHeard && client.announced) client.serverMoved();
         client.brandHeard = true;
+    }
+
+    /** The brand's line and count (see SwitchTrace): what was heard, and the two flags the move is decided from. */
+    private static void traceBrand(byte[] brand) {
+        ClientProxy client = (ClientProxy) com.trmtgtnh.Trmt.proxy;
+        Minecraft mc = Minecraft.getMinecraft();
+        boolean ready = mc.world != null && mc.player != null
+            && !(mc.currentScreen instanceof net.minecraft.client.gui.GuiDownloadTerrain);
+        SwitchTrace.brand(brand, client.brandHeard, client.announced, ready);
     }
 
     /** The last server's visit handed back, on the client thread, behind what it had already sent. */
@@ -359,6 +384,8 @@ public class ClientProxy extends CommonProxy {
             announced = true;
             probeLinesSaid = com.trmtgtnh.config.TrmtConfig.probeLines;
             com.trmtgtnh.network.TrmtNetwork.sendHello(com.trmtgtnh.config.TrmtConfig.showErosion);
+            // A visit begun, counted and, in a harness run, said (1.0.3, SwitchTrace).
+            SwitchTrace.hello();
             // And, once a session, the player is told when this jar is a snapshot (0.9.223).
             SnapshotNotice.joined(mc);
         }

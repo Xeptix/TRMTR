@@ -587,7 +587,7 @@ public final class SettingsPictures {
         public boolean blockHasItem(String id, int meta) {
             Block block = SettingsPictures.block(id, meta);
             try {
-                return block != null && block.asItem() != Items.AIR;
+                return hasItem(block);
             } catch (Throwable hostile) {
                 return false;
             }
@@ -786,12 +786,48 @@ public final class SettingsPictures {
     /** The portal's sprite on the block atlas, the picture of a dimension that is not one of the vanilla three. */
     static final String PORTAL_SPRITE = "nether_portal";
 
+    /**
+     * Whether a block has an item of its own (1.0.3, 1.16.5's rule from 0.9.228): an item, and not one that only places
+     * it under another name - the carrot that plants minecraft:carrots, the seeds a crop, the string tripwire - which
+     * the 1.7.10, 1.12.2 and 1.16.5 editions do not give such a block either. Such a block is drawn by its texture,
+     * named by itself and said to have no item of its own, as theirs is. Until 1.0.3 this edition asked asItem alone
+     * and showed "Carrot" with the carrot's picture.
+     */
+    static boolean hasItem(Block block) {
+        if (block == null) return false;
+        try {
+            Item item = block.asItem();
+            return ownItem(item != null && item != Items.AIR, namedOtherwise(block, item));
+        } catch (Throwable hostile) {
+            return false;
+        }
+    }
+
+    /** The rule of {@link #hasItem}, plain: an item that places the block under another name is not its own. */
+    static boolean ownItem(boolean any, boolean namedOtherwise) {
+        return any && !namedOtherwise;
+    }
+
+    /**
+     * Whether an item places its block under another name. 1.16.5 knows it by the item's class, ItemNameBlockItem; from
+     * 1.21.2 the game has no such class, and the carrot, the seeds and the string are plain block items given the item's
+     * own name (Items.createBlockItemWithCustomItemName, useItemDescriptionPrefix, read from this version's jar). So it
+     * is an item whose name and registry name are both not the block's: a wall torch shares the torch's name
+     * (Blocks.wallVariant, overrideDescription) and keeps the torch as its own item, as 1.16.5's does.
+     */
+    static boolean namedOtherwise(Block block, Item item) {
+        if (item == null || item == Items.AIR) return false;
+        return !item.getDescriptionId()
+            .equals(block.getDescriptionId())
+            && !BuiltInRegistries.ITEM.getKey(item)
+                .equals(BuiltInRegistries.BLOCK.getKey(block));
+    }
+
     /** A block's picture: its item where it has one, else its texture (survey 2.3). */
     static Object blockPicture(Block block) {
         if (block == null) return null;
         try {
-            Item item = block.asItem();
-            if (item != null && item != Items.AIR) return new Stack(new ItemStack(item));
+            if (hasItem(block)) return new Stack(new ItemStack(block.asItem()));
         } catch (Throwable hostile) {
             return new Face(block);
         }
@@ -809,9 +845,8 @@ public final class SettingsPictures {
 
     private static String blockName(Block block) {
         try {
-            Item item = block.asItem();
-            if (item != null && item != Items.AIR) {
-                String named = stackName(new ItemStack(item));
+            if (hasItem(block)) {
+                String named = stackName(new ItemStack(block.asItem()));
                 if (named != null) return named;
             }
             return block.getName()

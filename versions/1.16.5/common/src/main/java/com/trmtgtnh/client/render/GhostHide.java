@@ -134,7 +134,7 @@ public final class GhostHide {
         BlockPos ownerAt) {
         boolean on = active();
         if (!on || level == null || at == null || ghost == null || toward == null) return false;
-        // A worn stair is a block of its own that occludes by its shape, which vanilla already reads.
+        // GhostStairFaces answers for a worn stair before the game's state-pair cache.
         if (ghost.getBlock() instanceof BlockGhostStair) return false;
         // Snow or a carpet drawn down onto worn ground: its face is not where its cell's is (Settling).
         if (owner != null && ownerAt != null && Settling.settles(owner.getBlock()) && Settling.dropFor(level, ownerAt) > 0.0D) {

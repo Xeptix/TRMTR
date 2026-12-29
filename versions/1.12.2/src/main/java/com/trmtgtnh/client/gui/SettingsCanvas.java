@@ -21,6 +21,7 @@ import net.minecraft.item.ItemStack;
 import org.lwjgl.opengl.GL11;
 
 import com.trmtgtnh.client.settings.Canvas;
+import com.trmtgtnh.client.settings.ColorMath;
 import com.trmtgtnh.client.settings.HoverText;
 import com.trmtgtnh.client.settings.Slider;
 
@@ -85,6 +86,7 @@ final class SettingsCanvas implements Canvas {
 
     @Override
     public void gradient(int x0, int y0, int x1, int y1, int topLeft, int topRight, int bottomLeft, int bottomRight) {
+        if (x1 <= x0 || y1 <= y0) return;
         GlStateManager.disableTexture2D();
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(
@@ -96,15 +98,47 @@ final class SettingsCanvas implements Canvas {
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder buffer = tessellator.getBuffer();
         buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR);
-        corner(buffer, x0, y1, bottomLeft);
-        corner(buffer, x1, y1, bottomRight);
-        corner(buffer, x1, y0, topRight);
-        corner(buffer, x0, y0, topLeft);
+        if (topLeft == topRight && bottomLeft == bottomRight) {
+            column(buffer, x0, y0, x1, y1, topLeft, bottomLeft);
+        } else {
+            // A column a pixel wide, each from its own top color to its own bottom one, mixed across as the corners
+            // give. One quad of four colors is laid as two triangles split corner to corner, each blending its own
+            // three corners alone, which drew the color picker's square as a diagonal blend (1.0.3, R2-1).
+            int width = x1 - x0;
+            for (int column = 0; column < width; column++) {
+                float across = width == 1 ? 0F : column / (float) (width - 1);
+                column(
+                    buffer,
+                    x0 + column,
+                    y0,
+                    x0 + column + 1,
+                    y1,
+                    mixArgb(topLeft, topRight, across),
+                    mixArgb(bottomLeft, bottomRight, across));
+            }
+        }
         tessellator.draw();
         GlStateManager.shadeModel(GL11.GL_FLAT);
         GlStateManager.disableBlend();
         GlStateManager.enableTexture2D();
         GlStateManager.color(1F, 1F, 1F, 1F);
+    }
+
+    /** One upright quad from its top color to its bottom one; the same across, so how it is split cannot show. */
+    private static void column(BufferBuilder buffer, int x0, int y0, int x1, int y1, int top, int bottom) {
+        corner(buffer, x0, y1, bottom);
+        corner(buffer, x1, y1, bottom);
+        corner(buffer, x1, y0, top);
+        corner(buffer, x0, y0, top);
+    }
+
+    /** Two ARGB colors mixed with their alpha: the shared {@code ColorMath.mix} for the color, the same for the alpha. */
+    static int mixArgb(int from, int to, float amount) {
+        float clamped = Math.max(0F, Math.min(1F, amount));
+        int alphaFrom = from >>> 24;
+        int alphaTo = to >>> 24;
+        int alpha = Math.round(alphaFrom + (alphaTo - alphaFrom) * clamped);
+        return alpha << 24 | ColorMath.mix(from & 0xFFFFFF, to & 0xFFFFFF, clamped) & 0xFFFFFF;
     }
 
     /** One corner of a gradient, in its own color. */

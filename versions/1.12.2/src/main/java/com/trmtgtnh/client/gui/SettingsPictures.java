@@ -553,12 +553,23 @@ final class SettingsPictures {
             }
             Map<String, ?> sprites = (Map<String, ?>) registeredSprites.get(atlas);
             for (String name : sprites.keySet()) {
-                if (name != null && !name.startsWith(Trmt.MODID + ":")) out.add(name);
+                if (offered(name)) out.add(name);
             }
         } catch (Throwable hostile) {
             return out;
         }
         return out;
+    }
+
+    /**
+     * Whether the texture picker offers a sprite of the block atlas: not this mod's own worn pictures, and not an
+     * item's (1.0.3). This edition's block atlas also holds every item model's sprite, so "lava" found
+     * {@code minecraft:items/bucket_lava}; 1.7.10 keeps items in an atlas of their own and 1.13 on keep them out.
+     */
+    static boolean offered(String name) {
+        if (name == null || name.startsWith(Trmt.MODID + ":")) return false;
+        int colon = name.indexOf(':');
+        return !name.startsWith("items/", colon + 1);
     }
 
     /** The game's answers, for {@link NameStatus}. */

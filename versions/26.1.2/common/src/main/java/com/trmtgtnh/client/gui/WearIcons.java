@@ -179,6 +179,12 @@ public final class WearIcons {
         return made;
     }
 
+    /** Whether two pictures are of the same item, nothing and nothing alike (the harness's held photographs, 1.0.3). */
+    static boolean sameItem(ItemStack one, ItemStack two) {
+        if (one == null || two == null) return one == two;
+        return one.getItem() == two.getItem();
+    }
+
     private static Block vanillaFor(SurfaceFamily family) {
         switch (family) {
             case GRASS:
@@ -270,18 +276,26 @@ public final class WearIcons {
      * the part of that list this edition does not keep.
      */
     public static void drawIcon(net.minecraft.client.gui.GuiGraphicsExtractor graphics, String key, ItemStack stack, int x, int y) {
-        if (stack == null || stack.isEmpty() || (key != null && BROKEN.contains(key))) return;
+        queueIcon(graphics, key, stack, x, y);
+    }
+
+    /** Whether the icon was submitted to this frame. */
+    static boolean queueIcon(net.minecraft.client.gui.GuiGraphicsExtractor graphics, String key, ItemStack stack,
+        int x, int y) {
+        if (stack == null || stack.isEmpty() || (key != null && BROKEN.contains(key))) return false;
         net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
         // From 26.1 an item is resolved into the frame by the item model resolver and drawn when the frame is,
         // so that is what has to be there; 1.21.1 asked for the item renderer, which drew it at once.
-        if (client == null || client.getItemModelResolver() == null) return;
+        if (client == null || client.getItemModelResolver() == null) return false;
         try {
             // 1.21.1's renderItem, under its 26.1 name: the player's own stack in the player's level, seed nought.
             graphics.item(stack, x, y);
+            return true;
         } catch (Throwable hostileRenderer) {
             // A name can reach any mod in the pack. Something in here throwing is a reason to draw
             // nothing, and to go on drawing nothing, never a reason to take the screen down.
             if (key != null) BROKEN.add(key);
+            return false;
         }
     }
 }

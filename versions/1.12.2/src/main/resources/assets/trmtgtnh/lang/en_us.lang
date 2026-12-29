@@ -5,8 +5,8 @@
 trmtgtnh.config.title=The Roads More Travelled
 trmtgtnh.config.showErosion=Show worn paths
 trmtgtnh.config.showErosion.tooltip=When off, terrain renders untouched for you alone - except where the ruts are real enough to walk into, which is the shipped default and holds the drawing on. Other players are unaffected and the server keeps tracking wear, so switching it back on brings every path straight back.
-trmtgtnh.config.probeLines=Show TRMT lines in The One Probe
-trmtgtnh.config.probeLines.tooltip=How worn a square is, its reinforcement, ward and path light, and what a Golem of Ways is doing. Hwyla and Jade have a switch of their own for these lines; The One Probe has none, so this is it.
+trmtgtnh.config.probeLines=Show TRMT lines in probe mods
+trmtgtnh.config.probeLines.tooltip=How worn a square is, its reinforcement, ward and path light, and what a Golem of Ways is doing. Off hides them in every probe mod: The One Probe and Hwyla. Hwyla also has a switch of its own for these lines.
 trmtgtnh.config.overlayDistance=Overlay distance
 trmtgtnh.config.overlayDistance.tooltip=How many chunks out worn ground is painted. Independent of render distance.
 trmtgtnh.config.perSurfaceTextures=Per-surface wear textures
@@ -475,7 +475,7 @@ trmtgtnh.weareditor.classicNone=No classic look here
 trmtgtnh.setting.client.glowingWear=Glowing wear
 trmtgtnh.setting.client.glowingWear.summary=Worn end stone's purple cracks, netherrack's ash and sculk's last glints glow in the dark.
 
-# --- the settings screen's words: written by tools/settings_words.py from the 1.7.10 tree's tools/settings_*.tsv - edit those, never these lines (sha256 9978094082a2a147) ---
+# --- the settings screen's words: written by tools/settings_words.py from the 1.7.10 tree's tools/settings_*.tsv - edit those, never these lines (sha256 213c863e933066de) ---
 trmtgtnh.config.own.tab.presets=Presets
 trmtgtnh.config.own.tab.client=Client
 trmtgtnh.config.own.tab.general=General
@@ -710,8 +710,8 @@ trmtgtnh.config.own.original.on.detail=One step: Ctrl+Z or Cancel takes it back,
 trmtgtnh.config.own.original.unmatched=Could not be matched:
 trmtgtnh.config.own.original.unread=%s: the original mod never reads this, so there is nothing to match it to
 trmtgtnh.config.own.original.plant=%s: this edition of Minecraft has no such plant
-trmtgtnh.config.own.original.range=%s: %s is outside this mod's range, so %s is used
 trmtgtnh.config.own.original.nosetting=%s: this mod has no setting to match it to, so it is left out
+trmtgtnh.config.own.original.range=%s: %s is outside this mod's range, so %s is used
 trmtgtnh.config.own.original.absent=%s: not in your file; the original's default used (%s)
 trmtgtnh.config.own.original.absent.list=%s: not in your file; the original's default list used
 trmtgtnh.config.own.original.broken=Your trmt.json could not be read (line %s, column %s: %s), so choosing this changes nothing.
@@ -1098,8 +1098,8 @@ trmtgtnh.setting.client.desirePathHighlight=Path highlight on the map
 trmtgtnh.setting.client.desirePathHighlight.summary=How strongly JourneyMap paints worn ground in the highlight color; 0 is off.
 trmtgtnh.setting.client.desirePathColor=Path highlight color
 trmtgtnh.setting.client.desirePathColor.summary=The color JourneyMap tints worn ground toward when the path highlight is on.
-trmtgtnh.setting.client.probeLines=Lines in The One Probe
-trmtgtnh.setting.client.probeLines.summary=Shows how worn a square is, and the rest of this mod's lines, in The One Probe.
+trmtgtnh.setting.client.probeLines=Lines in probe mods
+trmtgtnh.setting.client.probeLines.summary=Shows how worn a square is, and the rest of this mod's lines, in every probe mod.
 trmtgtnh.setting.general.enabled=Ground wears (master switch)
 trmtgtnh.setting.general.enabled.summary=Off stops all wear and clears it from view; every path comes back when turned on.
 trmtgtnh.setting.general.globalSpeed=Overall speed

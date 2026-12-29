@@ -384,8 +384,9 @@ public final class WearPatterns {
                 .orElseThrow(() -> new java.io.FileNotFoundException(location.toString()));
             stream = resource.open();
             // Through memory, not ImageIO's own cache: read(InputStream) copies every picture into a temporary file
-            // first, and with the drive busy that copy held a stitch's readying for seconds (1.0.2).
-            return ImageIO.read(new MemoryCacheImageInputStream(stream));
+            // first, and with the drive busy that copy held a stitch's readying for seconds (1.0.2). A grey picture as
+            // stored, as the game reads it (1.0.3).
+            return asStored(ImageIO.read(new MemoryCacheImageInputStream(stream)));
         } catch (IOException missing) {
             return null;
         } catch (RuntimeException broken) {
@@ -400,6 +401,41 @@ public final class WearPatterns {
                 }
             }
         }
+    }
+
+    /**
+     * A picture as the game reads it: a grey picture's stored values as its colors (1.0.3, carried from the 26.x
+     * editions).
+     *
+     * <p>
+     * The game decodes a texture's stored values as they are. ImageIO hands a grey PNG (color type 0) back in its
+     * linear grey color space, and {@code getRGB} carries that into sRGB, so a stored grey of 169 reads as 213: a worn
+     * picture thinned or composed from such a file drew a third brighter and flatter than the game's own. This
+     * version's vanilla files are RGBA, but a pack's need not be, and from 26.1 vanilla's grass side overlay is grey. A
+     * grey picture is copied here into ARGB from its raster, each sample scaled to eight bits, its alpha band where it
+     * has one; any other picture is handed back as it is.
+     */
+    public static BufferedImage asStored(BufferedImage image) {
+        if (image == null) return null;
+        java.awt.image.ColorModel model = image.getColorModel();
+        if (model.getColorSpace()
+            .getType() != java.awt.color.ColorSpace.TYPE_GRAY) return image;
+        java.awt.image.Raster raster = image.getRaster();
+        int bands = raster.getNumBands();
+        boolean alpha = model.hasAlpha() && bands > 1;
+        int greyTop = (1 << model.getComponentSize(0)) - 1;
+        int alphaTop = alpha ? (1 << model.getComponentSize(bands - 1)) - 1 : 1;
+        int width = image.getWidth();
+        int height = image.getHeight();
+        BufferedImage out = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int grey = (raster.getSample(x, y, 0) * 255 + greyTop / 2) / greyTop;
+                int clear = alpha ? (raster.getSample(x, y, bands - 1) * 255 + alphaTop / 2) / alphaTop : 255;
+                out.setRGB(x, y, clear << 24 | grey << 16 | grey << 8 | grey);
+            }
+        }
+        return out;
     }
 
     /**

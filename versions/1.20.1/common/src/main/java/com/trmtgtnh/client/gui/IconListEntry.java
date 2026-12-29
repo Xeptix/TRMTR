@@ -34,6 +34,15 @@ public final class IconListEntry extends AbstractTextFieldListListEntry<String, 
 
     private final ConfigLayout.Icons kind;
 
+    private Consumer<RenderedRow> rowObserver;
+
+    public record RenderedRow(String name, int left, int top, int right, int bottom) {}
+
+    /** Reports row bounds when both the text field and its block icon have been drawn. */
+    public void setRowObserver(Consumer<RenderedRow> observer) {
+        rowObserver = observer;
+    }
+
     public IconListEntry(Component name, List<String> value, Supplier<Optional<Component[]>> tooltip,
         Consumer<List<String>> save, Supplier<List<String>> defaults, Component resetKey, ConfigLayout.Icons kind) {
         // Collapsed, no restart, a delete button on each line and new lines at the top: what
@@ -111,7 +120,11 @@ public final class IconListEntry extends AbstractTextFieldListListEntry<String, 
             if (icon.isEmpty()) return;
             // The text field stands at y + 1 and is eighteen high, so sixteen at y + 2 sits in the
             // middle of it, the height of an inventory slot.
-            WearIcons.drawIcon(graphics, lastText.trim(), icon, x, y + 2);
+            String name = lastText.trim();
+            if (WearIcons.tryDrawIcon(graphics, name, icon, x, y + 2) && listListEntry.rowObserver != null) {
+                listListEntry.rowObserver.accept(new RenderedRow(name, x, y, widget.getX() + widget.getWidth(),
+                    y + entryHeight));
+            }
         }
     }
 

@@ -57,6 +57,16 @@ public final class WailaCompat {
     private WailaCompat() {}
 
     /**
+     * Whether Jade or WTHIT shows this mod's lines: its own toggle for them ({@code trmtgtnh:wear}), and this mod's probe
+     * switch ({@code client.probeLines}), which hides them in every probe mod as it does in The One Probe (1.0.3).
+     * Until then the switch was The One Probe's alone, and Jade and WTHIT still showed the
+     * worn, frozen and overall lines with it off.
+     */
+    public static boolean shows(boolean toggle) {
+        return toggle && TrmtConfig.probeLines;
+    }
+
+    /**
      * Every line for one square, appended in the order they are said.
      *
      * @param everyBlock whether this is the provider named against every block rather than the one

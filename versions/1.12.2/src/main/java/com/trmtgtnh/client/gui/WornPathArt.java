@@ -353,16 +353,54 @@ public final class WornPathArt {
     }
 
     /**
-     * The header's lawn band: squares of lawn across the full width, a path worn along it, cut to the band.
+     * How much of each half of the header's band, from its end, is untouched grass, and how much of its middle bare.
+     */
+    static final double BAND_GRASS = 0.15D;
+
+    static final double BAND_DIRT = 0.15D;
+
+    /**
+     * How worn the header's band is at a square (1.0.3): grass at both ends, the most worn picture across the middle,
+     * and every wear between
+     * shown on the way, mixed square by square so it reads as a gradient. It does not change down the band. The path
+     * it replaces ran below the band, so a taller band's bottom row was always the most worn: the mob picker's dirt
+     * strip.
+     */
+    static int bandWear(int column, int row, int columns) {
+        if (columns <= 1) return MOST_WORN;
+        double across = (column + 0.5D) / columns;
+        double fromMiddle = Math.abs(across * 2D - 1D);
+        double worn = (1D - BAND_GRASS - fromMiddle) / (1D - BAND_GRASS - BAND_DIRT);
+        worn = Math.max(0D, Math.min(1D, worn)) * MOST_WORN;
+        double dither = (((mix(column, row) >>> 8) & 0xFF) + 0.5D) / 256D;
+        return clampWear((int) Math.floor(worn + dither));
+    }
+
+    /**
+     * The header's lawn band: squares of lawn across the full width, worn from grass at the ends to dirt in the
+     * middle, cut to the band.
      */
     static void lawnBand(int width, int height) {
+        int[][] wears = bandWears(width, height);
         for (int top = 0, row = 0; top < height; top += LAWN_SQUARE, row++) {
             for (int left = 0, column = 0; left < width; left += LAWN_SQUARE, column++) {
                 int shown = Math.min(LAWN_SQUARE, height - top);
-                int wear = wearOnThePath(left + LAWN_SQUARE / 2, top + LAWN_SQUARE / 2, width, height * 2);
-                squareCut(left, top, LAWN_SQUARE, LAWN_SQUARE, shown, wear, turnAt(column, row));
+                squareCut(left, top, LAWN_SQUARE, LAWN_SQUARE, shown, wears[row][column], turnAt(column, row));
             }
         }
+    }
+
+    /** The wear of every square of a band {@code width} by {@code height}, by row then column, as it is drawn. */
+    static int[][] bandWears(int width, int height) {
+        int columns = Math.max(0, (width + LAWN_SQUARE - 1) / LAWN_SQUARE);
+        int rows = Math.max(0, (height + LAWN_SQUARE - 1) / LAWN_SQUARE);
+        int[][] out = new int[rows][columns];
+        for (int row = 0; row < rows; row++) {
+            for (int column = 0; column < columns; column++) {
+                out[row][column] = bandWear(column, row, columns);
+            }
+        }
+        return out;
     }
 
     /** A square of ground cut to {@code width} across and {@code shownHeight} down from its top. */

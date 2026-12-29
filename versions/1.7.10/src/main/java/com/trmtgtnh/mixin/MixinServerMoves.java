@@ -2,6 +2,7 @@ package com.trmtgtnh.mixin;
 
 import net.minecraft.client.network.NetHandlerPlayClient;
 import net.minecraft.network.play.server.S01PacketJoinGame;
+import net.minecraft.network.play.server.S07PacketRespawn;
 import net.minecraft.network.play.server.S3FPacketCustomPayload;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -32,6 +33,12 @@ public class MixinServerMoves {
 
     @Inject(method = "handleCustomPayload", at = @At("HEAD"), require = 0)
     private void trmt$brandHeard(S3FPacketCustomPayload packet, CallbackInfo ci) {
-        if ("MC|Brand".equals(packet.func_149169_c())) ClientProxy.heardBrand();
+        if ("MC|Brand".equals(packet.func_149169_c())) ClientProxy.heardBrand(packet.func_149168_d());
+    }
+
+    /** A respawn, heard only for the seam's trace (1.0.3, SwitchTrace): it starts no visit. */
+    @Inject(method = "handleRespawn", at = @At("HEAD"), require = 0)
+    private void trmt$respawnHeard(S07PacketRespawn packet, CallbackInfo ci) {
+        ClientProxy.heardRespawn(packet.func_149082_c());
     }
 }

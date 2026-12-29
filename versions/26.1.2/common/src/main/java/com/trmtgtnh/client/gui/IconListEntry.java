@@ -38,6 +38,28 @@ public final class IconListEntry extends AbstractTextFieldListListEntry<String, 
 
     private final ConfigLayout.Icons kind;
 
+    /** Told of each row that drew its picture this frame; null outside a check. */
+    interface RowWatch {
+        void drawn(String name, int y, int height);
+    }
+
+    // Typed by this class's own interface, not the harness's, so the published source, which leaves the
+    // harness out, still compiles.
+    RowWatch rowProbe;
+
+    /** The bottom of the second row with a block icon, or the start if there are fewer than two. */
+    int secondIconRowBottom(int firstRow) {
+        int y = firstRow;
+        int icons = 0;
+        for (Cell cell : cells) {
+            y += cell.getCellHeight();
+            if (!cell.iconForName(cell.getValue()).isEmpty()) {
+                if (++icons == 2) return y;
+            }
+        }
+        return firstRow;
+    }
+
     public IconListEntry(Component name, List<String> value, Supplier<Optional<Component[]>> tooltip,
         Consumer<List<String>> save, Supplier<List<String>> defaults, Component resetKey, ConfigLayout.Icons kind) {
         // Collapsed, no restart, a delete button on each line and new lines at the top: what
@@ -110,14 +132,20 @@ public final class IconListEntry extends AbstractTextFieldListListEntry<String, 
                 MobPictures.draw(graphics, text, x, y + 2);
                 return;
             }
-            if (lastText == null || !lastText.equals(text)) {
+            // The text field stands at y + 1 and is eighteen high, so sixteen at y + 2 sits in the
+            // middle of it, the height of an inventory slot.
+            ItemStack stack = iconForName(text);
+            if (WearIcons.queueIcon(graphics, text.trim(), stack, x, y + 2) && listListEntry.rowProbe != null) {
+                listListEntry.rowProbe.drawn(text, y, entryHeight);
+            }
+        }
+
+        private ItemStack iconForName(String text) {
+            if (!text.equals(lastText)) {
                 lastText = text;
                 icon = resolve(listListEntry.kind, text);
             }
-            if (icon.isEmpty()) return;
-            // The text field stands at y + 1 and is eighteen high, so sixteen at y + 2 sits in the
-            // middle of it, the height of an inventory slot.
-            WearIcons.drawIcon(graphics, lastText.trim(), icon, x, y + 2);
+            return icon;
         }
     }
 

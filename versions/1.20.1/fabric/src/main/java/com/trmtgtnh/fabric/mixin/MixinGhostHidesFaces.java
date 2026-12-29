@@ -22,8 +22,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * per-state {@code OCCLUSION_CACHE} is reached, so the per-square answer is never stored in it. Fabric has no API for
  * this, so the hook is the only seat here. Indium (Sodium's renderer for Fabric API's models, 1.0.36) and Canvas
  * (20.0.2625) ask this same test from their own meshers (read from their jars, {@code tools/gf1_renderer_calls.py}),
- * so the hide's own gate, {@code GhostHide.active}, is what keeps it off there. Only ever hides a face; where the square
- * does not hide it, vanilla's test runs as it always did. The Forge module has the same class.
+ * so the ordinary hide's own gate, {@code GhostHide.active}, keeps it off there. Worn stairs use vanilla's face
+ * test with the shape at the neighbour's square.
  */
 @Mixin(Block.class)
 public abstract class MixinGhostHidesFaces {
@@ -32,6 +32,11 @@ public abstract class MixinGhostHidesFaces {
     @Inject(method = "shouldRenderFace", at = @At("HEAD"), cancellable = true, require = 0)
     private static void trmt$hideFaceAgainstGhost(BlockState state, BlockGetter level, BlockPos pos, Direction face,
         BlockPos neighbour, CallbackInfoReturnable<Boolean> callback) {
+        Boolean visible = com.trmtgtnh.client.render.GhostStairFaces.answer(state, level, pos, face, neighbour);
+        if (visible != null) {
+            callback.setReturnValue(visible);
+            return;
+        }
         if (com.trmtgtnh.client.render.GhostHide.hidden(state, level, pos, face, neighbour)) {
             callback.setReturnValue(Boolean.FALSE);
         }

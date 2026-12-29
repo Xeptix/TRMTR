@@ -46,6 +46,7 @@
     "MixinSunkLightVanilla",
     "MixinWindowLight",
     "MixinEntityLightLent",
+    "MixinPicturesEachTheirOwn",
     "RangeSelectPropertiesAccess"
   ],
   "injectors": {

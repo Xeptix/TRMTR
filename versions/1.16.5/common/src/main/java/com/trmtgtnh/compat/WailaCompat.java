@@ -64,6 +64,9 @@ public final class WailaCompat {
      * @param ghostHere  whether what is being looked at is one of this mod's own worn squares
      */
     public static void ground(List<String> into, boolean everyBlock, boolean ghostHere, int x, int y, int z) {
+        // This mod's probe switch hides its lines in every probe mod (1.0.3), not The One Probe's alone: Jade,
+        // Hwyla and WTHIT ask it here, on the client whose setting it is, beside their own toggle.
+        if (!TrmtConfig.probeLines) return;
         if (!com.trmtgtnh.util.InspectionReach.speaks(everyBlock, ghostHere)) return;
 
         // The client's own copies: the overlay it is drawing from, the light it is drawing, and the server's

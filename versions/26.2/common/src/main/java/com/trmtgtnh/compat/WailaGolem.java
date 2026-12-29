@@ -39,6 +39,8 @@ public final class WailaGolem {
 
     /** Every line for one golem, appended in the order they are said. */
     public static void golem(List<String> into, Entity entity) {
+        // The probe switch, which hides this mod's lines in Jade and WTHIT as in The One Probe (1.0.3).
+        if (!com.trmtgtnh.config.TrmtConfig.probeLines) return;
         if (!(entity instanceof EntityGolemOfWays)) return;
         // Worded in TooltipLines, which words the same lines for The One Probe.
         into.addAll(TooltipLines.golem((EntityGolemOfWays) entity, com.trmtgtnh.util.Translate::get));

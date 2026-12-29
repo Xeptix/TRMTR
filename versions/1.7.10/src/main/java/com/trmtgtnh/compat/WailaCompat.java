@@ -97,7 +97,9 @@ public class WailaCompat implements IWailaDataProvider {
     @Override
     public List<String> getWailaBody(ItemStack stack, List currentTip, IWailaDataAccessor accessor,
         IWailaConfigHandler config) {
-        if (!config.getConfig("trmtgtnh.wear")) return currentTip;
+        // Waila's own toggle, and this mod's probe switch, which hides its lines in every probe mod (1.0.3); asked
+        // here, on the client whose setting it is.
+        if (!config.getConfig("trmtgtnh.wear") || !TrmtConfig.probeLines) return currentTip;
 
         boolean ghostHere = accessor.getBlock() instanceof GhostBlock;
         if (!com.trmtgtnh.util.InspectionReach.speaks(everyBlock, ghostHere)) return currentTip;

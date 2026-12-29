@@ -8,6 +8,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.world.level.Level;
 
+import com.trmtgtnh.config.TrmtConfig;
 import com.trmtgtnh.entity.EntityGolemOfWays;
 
 
@@ -39,7 +40,8 @@ public final class WailaGolem {
 
     /** Every line for one golem, appended in the order they are said. */
     public static void golem(List<String> into, Entity entity) {
-        if (!(entity instanceof EntityGolemOfWays)) return;
+        // Hidden with this mod's probe switch off, in every probe mod (1.0.3; see WailaCompat.ground).
+        if (!(entity instanceof EntityGolemOfWays) || !TrmtConfig.probeLines) return;
         // Worded in TooltipLines, which words the same lines for The One Probe.
         into.addAll(TooltipLines.golem((EntityGolemOfWays) entity, com.trmtgtnh.util.Translate::get));
     }

@@ -5,16 +5,13 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 
-import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
@@ -23,6 +20,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 
 import com.trmtgtnh.client.settings.Canvas;
+import com.trmtgtnh.client.settings.ColorMath;
 import com.trmtgtnh.client.settings.HoverText;
 import com.trmtgtnh.client.settings.Slider;
 
@@ -30,9 +28,8 @@ import com.trmtgtnh.client.settings.Slider;
  * This edition's {@link Canvas}: how the shared settings widgets reach a 1.20.1 screen (spec Part 3.3).
  *
  * <p>
- * A fill is {@code GuiGraphics.fill}; a gradient a quad through the frame's own buffers with {@code RenderType.gui()}
- * and a color at each corner, as {@code GuiGraphics.fillGradient} does it inside (that one is vertical only, and its
- * vertex helper private); text the game's own font with its shadow, scaled through the frame's pose; a clip
+ * A fill is {@code GuiGraphics.fill}; a gradient {@code GuiGraphics.fillGradient}, which is vertical only, so one whose
+ * corners differ across is laid a column a pixel wide at a time ({@link #gradient}); text the game's own font with its shadow, scaled through the frame's pose; a clip
  * {@code GuiGraphics.enableScissor}, whose own stack intersects as it grows, kept in step with a stack here; the icons
  * and the wordmark from the atlases this jar ships; and a picture an item drawn as an inventory draws one.
  *
@@ -130,23 +127,34 @@ final class SettingsCanvas implements Canvas {
     @Override
     public void gradient(int x0, int y0, int x1, int y1, int topLeft, int topRight, int bottomLeft, int bottomRight) {
         over();
-        Matrix4f matrix = graphics.pose()
-            .last()
-            .pose();
-        // The order fillGradient lays its corners in, one color each; the GUI shader blends between them.
-        VertexConsumer buffer = graphics.bufferSource()
-            .getBuffer(RenderType.gui());
-        vertex(buffer, matrix, x0, y0, topLeft);
-        vertex(buffer, matrix, x0, y1, bottomLeft);
-        vertex(buffer, matrix, x1, y1, bottomRight);
-        vertex(buffer, matrix, x1, y0, topRight);
-        graphics.flush();
+        if (x1 <= x0 || y1 <= y0) return;
+        if (topLeft == topRight && bottomLeft == bottomRight) {
+            graphics.fillGradient(x0, y0, x1, y1, topLeft, bottomLeft);
+            return;
+        }
+        // A column a pixel wide, each from its own top color to its own bottom one, mixed across as the corners give.
+        // One quad of four colors is laid as two triangles split corner to corner, each blending its own three corners
+        // alone, which drew the color picker's square as a diagonal blend (1.0.3).
+        int width = x1 - x0;
+        for (int column = 0; column < width; column++) {
+            float across = width == 1 ? 0F : column / (float) (width - 1);
+            graphics.fillGradient(
+                x0 + column,
+                y0,
+                x0 + column + 1,
+                y1,
+                mixArgb(topLeft, topRight, across),
+                mixArgb(bottomLeft, bottomRight, across));
+        }
     }
 
-    private static void vertex(VertexConsumer buffer, Matrix4f matrix, int x, int y, int argb) {
-        buffer.vertex(matrix, x, y, 0F)
-            .color((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, (argb >>> 24) & 0xFF)
-            .endVertex();
+    /** Two ARGB colors mixed with their alpha: the shared {@code ColorMath.mix} for the color, the same for the alpha. */
+    static int mixArgb(int from, int to, float amount) {
+        float clamped = Math.max(0F, Math.min(1F, amount));
+        int alphaFrom = from >>> 24;
+        int alphaTo = to >>> 24;
+        int alpha = Math.round(alphaFrom + (alphaTo - alphaFrom) * clamped);
+        return alpha << 24 | ColorMath.mix(from & 0xFFFFFF, to & 0xFFFFFF, clamped) & 0xFFFFFF;
     }
 
     @Override

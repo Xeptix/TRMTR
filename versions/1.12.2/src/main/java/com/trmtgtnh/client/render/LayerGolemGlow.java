@@ -15,8 +15,8 @@ import com.trmtgtnh.entity.GolemUpgrade;
  *
  * <p>
  * The spider's trick, which is what both versions offer: the whole model again, in a texture that is
- * black everywhere except the few places the golem glows, with the lightmap forced to its brightest
- * corner and the blend set to add. Black adds nothing, so everything but those places is invisible
+ * black everywhere except the few places the golem glows, with the lightmap and the shading off and
+ * the blend set to add. Black adds nothing, so everything but those places is invisible
  * and costs one more pass of twenty-one boxes.
  *
  * <p>
@@ -46,9 +46,6 @@ import com.trmtgtnh.entity.GolemUpgrade;
 @SideOnly(Side.CLIENT)
 public class LayerGolemGlow implements LayerRenderer<EntityGolemOfWays> {
 
-    /** Vanilla's own number for the brightest corner of the lightmap. */
-    private static final int FULL_BRIGHT = 61680;
-
     private final RenderGolemOfWays renderer;
 
     public LayerGolemGlow(RenderGolemOfWays renderer) {
@@ -65,7 +62,16 @@ public class LayerGolemGlow implements LayerRenderer<EntityGolemOfWays> {
         GlStateManager.disableAlpha();
         GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
         GlStateManager.depthMask(!golem.isInvisible());
-        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, FULL_BRIGHT % 65536, FULL_BRIGHT / 65536);
+        // Unshaded, as a later edition's eyes render type draws it (1.0.3): with the entity's diffuse
+        // lighting left on, each face's shading dimmed the glow too, and the eyes read as a dull orange
+        // beside 1.16.5's lit yellow. Turned back on below.
+        GlStateManager.disableLighting();
+        // No lightmap at all, as the eyes render type of 1.16.5 and later draws it (1.0.3). This pass
+        // used to pin the lightmap at the spider's own numbers, 61680 and 0, but the first lands past
+        // the lightmap's edge, and the lightmap is clamped with linear filtering, so every sample was
+        // half its brightest texel and half the black border: the glow arrived at half strength.
+        // Turned back on below.
+        Minecraft.getMinecraft().entityRenderer.disableLightmap();
         GlStateManager.color(1F, 1F, 1F, 1F);
 
         Minecraft.getMinecraft().entityRenderer.setupFogColor(true);
@@ -74,13 +80,14 @@ public class LayerGolemGlow implements LayerRenderer<EntityGolemOfWays> {
         Minecraft.getMinecraft().entityRenderer.setupFogColor(false);
 
         // Everything this pass changed, put back. The layer after it hangs a tamper in the golem's
-        // fist, and a tamper drawn with the lightmap still pinned at full bright is a tool lit like
-        // daylight in a dark room - which is a bug that only appears once something else on the same
-        // entity glows.
+        // fist, and a tamper drawn with the lightmap still off is a tool lit like daylight in a dark
+        // room - which is a bug that only appears once something else on the same entity glows.
+        Minecraft.getMinecraft().entityRenderer.enableLightmap();
         int here = golem.getBrightnessForRender();
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, here % 65536, here / 65536);
         GlStateManager.disableBlend();
         GlStateManager.enableAlpha();
+        GlStateManager.enableLighting();
     }
 
     @Override

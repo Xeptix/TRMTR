@@ -69,6 +69,49 @@ public class GuiWearTable extends Screen {
         return this;
     }
 
+    /**
+     * Whether every row shows its family's plain vanilla block, held still: the harness's screens-weartable photograph
+     * (1.0.3). Each row's picture steps to its family's next block every WearIcons.CYCLE_TICKS, so which
+     * block a photograph caught hung on the tick its frame landed on and on each edition's order of blocks; held on the
+     * vanilla block, as the wear editor's hold and stock buttons hold its own, the photograph is the same in every run
+     * and every edition. This screen has no such buttons, so only the harness asks it.
+     */
+    private boolean stockForPhotograph;
+
+    public GuiWearTable showStockForPhotograph() {
+        stockForPhotograph = true;
+        return this;
+    }
+
+    /** The picture a row draws now: its family's vanilla block under the photograph's hold, else its cycle's. */
+    private ItemStack pictureShown(SurfaceFamily family) {
+        if (stockForPhotograph) return WearIcons.stock(family);
+        List<ItemStack> group = icons.get(family);
+        return group == null || group.isEmpty() ? null : group.get(cursor % group.size());
+    }
+
+    /** Each row's picture as it is drawn now, by registry name, for the harness to say. */
+    public String picturesShown() {
+        StringBuilder said = new StringBuilder();
+        for (SurfaceFamily family : rows) {
+            ItemStack shown = pictureShown(family);
+            if (said.length() > 0) said.append(", ");
+            said.append(family.key())
+                .append('=')
+                .append(shown == null ? "nothing" : net.minecraft.core.Registry.ITEM.getKey(shown.getItem()));
+        }
+        return said.toString();
+    }
+
+    /** The families whose row's picture is not their plain vanilla block now, for the harness to FAIL. */
+    public List<String> picturesOffStock() {
+        List<String> off = new ArrayList<String>();
+        for (SurfaceFamily family : rows) {
+            if (!WearIcons.sameItem(pictureShown(family), WearIcons.stock(family))) off.add(family.key());
+        }
+        return off;
+    }
+
     public GuiWearTable(Screen parent) {
         // A screen carries its own name at this version; the heading's key is handed over so the
         // two cannot disagree.
@@ -161,7 +204,7 @@ public class GuiWearTable extends Screen {
     @Override
     public void tick() {
         // A harness photograph is taken after the rows would have cycled: hold each on the road block it opens with.
-        if (photographFamily != null) return;
+        if (photographFamily != null || stockForPhotograph) return;
         if (++cycleTicks >= WearIcons.CYCLE_TICKS) {
             cycleTicks = 0;
             cursor++;
@@ -340,12 +383,9 @@ public class GuiWearTable extends Screen {
         if (shade) fill(pose, cl - 4, rowY, cl + QX[3] + 2, rowY + ROW_H - 1, 0x1AFFFFFF);
         fill(pose, cl - 4, rowY + ROW_H - 1, cl + QX[3] + 2, rowY + ROW_H, 0x1AFFFFFF);
 
-        // Cycling block icon.
-        List<ItemStack> group = icons.get(family);
-        if (group != null && !group.isEmpty()) {
-            ItemStack stack = group.get(cursor % group.size());
-            WearIcons.drawIcon(family.key(), stack, cl, rowY + 4);
-        }
+        // Cycling block icon, or the vanilla block under the photograph's hold: see pictureShown.
+        ItemStack stack = pictureShown(family);
+        if (stack != null) WearIcons.drawIcon(family.key(), stack, cl, rowY + 4);
 
         WearMath.Row live = WearMath.rowFor(family);
         int nameColor = live.wears ? 0xFFFFFF : 0xFF808080;

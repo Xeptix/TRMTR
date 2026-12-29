@@ -2,6 +2,7 @@ package com.trmtgtnh.client.render;
 
 import java.nio.FloatBuffer;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.entity.RenderLiving;
 import net.minecraft.entity.Entity;
@@ -170,8 +171,8 @@ public class RenderGolemOfWays extends RenderLiving {
      *
      * <p>
      * The spider's trick, which is the only one 1.7.10 offers: the whole model again, in a texture
-     * that is black everywhere except the few places the golem glows, with the lightmap forced to
-     * its brightest corner and the blend set to add. Black adds nothing, so everything but those
+     * that is black everywhere except the few places the golem glows, with the lightmap and the
+     * shading off and the blend set to add. Black adds nothing, so everything but those
      * places is invisible and costs one more pass of twenty-one boxes.
      *
      * <p>
@@ -192,6 +193,10 @@ public class RenderGolemOfWays extends RenderLiving {
         GL11.glDisable(GL11.GL_ALPHA_TEST);
         GL11.glBlendFunc(GL11.GL_ONE, GL11.GL_ONE);
         GL11.glDepthMask(!entity.isInvisible());
+        // Unshaded, as a later edition's eyes render type draws it (1.0.3): with the entity's diffuse
+        // lighting left on, each face's shading dimmed the glow too, and the eyes read as a dull orange
+        // beside 1.16.5's lit yellow. renderEquippedItems turns it back on.
+        GL11.glDisable(GL11.GL_LIGHTING);
         if (fogSwappable) {
             try {
                 // Sixteen remaining to read it back, then exactly four to hand it anywhere.
@@ -206,10 +211,12 @@ public class RenderGolemOfWays extends RenderLiving {
                 Trmt.LOG.warn("Leaving the fog color alone for the golem glow: " + beyondUs);
             }
         }
-        // Vanilla's own two numbers for the brightest corner of the lightmap, unpacked the way it
-        // unpacks them.
-        char full = 61680;
-        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, full % 65536, full / 65536);
+        // No lightmap at all, as the eyes render type of 1.16.5 and later draws it (1.0.3). This pass
+        // used to pin the lightmap at the spider's own numbers, 61680 and 0, but the first lands past
+        // the lightmap's edge, and the lightmap is clamped with linear filtering, so every sample was
+        // half its brightest texel and half the black border: the glow arrived at half strength, and
+        // measured at 0.43 of 1.16.5's on round 2's golem-south. renderEquippedItems turns it back on.
+        Minecraft.getMinecraft().entityRenderer.disableLightmap(partial);
         GL11.glColor4f(1F, 1F, 1F, 1F);
         return 1;
     }
@@ -238,13 +245,15 @@ public class RenderGolemOfWays extends RenderLiving {
      */
     @Override
     protected void renderEquippedItems(EntityLivingBase entity, float partial) {
-        // The glow pass runs before this one and leaves the lightmap pinned at full bright, and
-        // the base class does not put it back before calling here. Left alone, a golem carrying a
-        // tamper in a dark room would be holding a tamper lit like daylight - which is a bug that
-        // only appears once something else on the same entity glows.
+        // The glow pass runs before this one and leaves the lightmap off, and the base class does
+        // not put it back before calling here. Left alone, a golem carrying a tamper in a dark room
+        // would be holding a tamper lit like daylight - which is a bug that only appears once
+        // something else on the same entity glows.
+        Minecraft.getMinecraft().entityRenderer.enableLightmap(partial);
         int here = entity.getBrightnessForRender(partial);
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, here % 65536, here / 65536);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        GL11.glEnable(GL11.GL_LIGHTING);
         if (fogTaken) {
             fogTaken = false;
             try {

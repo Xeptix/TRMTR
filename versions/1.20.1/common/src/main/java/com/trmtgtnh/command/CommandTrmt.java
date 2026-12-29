@@ -88,6 +88,14 @@ public final class CommandTrmt {
      */
     private static final String USAGE = "/trmt <status|enable|disable|purge|reload|surfaces [family]|here|golem|mapcolor|data [block]|wear [list|restore <backup>|undo]|clientrules <list|set|clear|clearall|copy>|version|showcase [radius]|demonstrate [NxN|NxNxN] [y=<h>] [max=<n>|all] [book|snake|radial] [cleararea[=n]] [samearea[=x,z]] [realdemo[=<w>x<l>]] [nogolems] [builtin] [quick=<n>] [quicktp=<n>] [warded[=h|p|h+p]] [reinforced[=0-3]] [tight] [overwrite] [frozen] [tp]>";
 
+    private static volatile DemoPlatformCorners lastDemoCorners;
+
+    /** Corners published only after the server has laid every platform. */
+    public static int[] demoCorner(Block block, boolean plainest, int atX, int atZ) {
+        DemoPlatformCorners corners = lastDemoCorners;
+        return corners == null ? null : corners.find(block, plainest, atX, atZ);
+    }
+
     private CommandTrmt() {}
 
     /** One refusal, in the shape this version carries them. */
@@ -1159,6 +1167,7 @@ public final class CommandTrmt {
 
     private static void demonstrate(CommandSourceStack sender, String[] args)
         throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        lastDemoCorners = null;
         if (!(sender.getEntity() instanceof ServerPlayer)) {
             reply(sender, ChatFormatting.RED, "Only a player has somewhere for this to be built above.");
             return;
@@ -1463,6 +1472,7 @@ public final class CommandTrmt {
         int centreZ = anchored ? anchorZ : Mth.floor(player.getZ());
         int originX = centreX - (columns * pitch) / 2;
         int originZ = centreZ - (rows * pitch) / 2;
+        DemoPlatformCorners platformCorners = new DemoPlatformCorners(originX + size / 2, originZ + size / 2);
         int baseY = askedY >= 0 ? askedY : Mth.floor(player.getY()) + DEMO_CLEARANCE;
         int topY = baseY + height;
         if (topY > 254) {
@@ -1626,6 +1636,7 @@ public final class CommandTrmt {
                     }
                 }
             }
+            platformCorners.add(demo.state.block, demo.meta, platformX, platformZ);
         }
 
         int painted = 0;
@@ -1705,6 +1716,7 @@ public final class CommandTrmt {
             if (data != null) TrmtNetwork.sendChunkToWatchers(world, chunkX, chunkZ, data, true);
         }
 
+        lastDemoCorners = platformCorners;
         if (teleport) {
             player.stopRiding();
             player.fallDistance = 0f;

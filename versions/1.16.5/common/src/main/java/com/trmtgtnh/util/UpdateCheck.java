@@ -95,7 +95,7 @@ public final class UpdateCheck {
     /** The two project pages the notice links to. In the jar, so the file can never send anybody elsewhere. */
     public static final String CURSEFORGE = "https://www.curseforge.com/minecraft/mc-mods/trmt-reimagined";
 
-    public static final String MODRINTH = "https://modrinth.com/mod/trmtr";
+    public static final String MODRINTH = "https://modrinth.com/mod/trmt-reimagined";
 
     /**
      * A system property naming another address to read instead - a {@code file:} one for a test - which

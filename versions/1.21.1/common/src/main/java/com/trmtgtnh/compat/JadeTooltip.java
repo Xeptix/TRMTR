@@ -49,7 +49,8 @@ import snownee.jade.api.config.IPluginConfig;
  * <p>
  * <strong>One toggle, as before.</strong> From Jade 8 each provider has a name of its own and Jade gives each a toggle
  * by it, unless the provider says it is required. These three say so, and ask the one toggle this mod has always
- * written, {@code trmtgtnh:wear}, so a player still turns the whole integration off with one switch.
+ * written, {@code trmtgtnh:wear}, so a player still turns the whole integration off with one switch - and, from
+ * 1.0.3, this mod's own probe switch with it ({@link WailaCompat#shows}), which hides the lines in every probe mod.
  */
 @WailaPlugin
 public final class JadeTooltip implements IWailaPlugin {
@@ -104,7 +105,7 @@ public final class JadeTooltip implements IWailaPlugin {
 
         @Override
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
-            if (!config.get(TOGGLE)) return;
+            if (!WailaCompat.shows(config.get(TOGGLE))) return;
             BlockPos at = accessor.getPosition();
             List<String> said = new ArrayList<String>();
             WailaCompat
@@ -130,7 +131,7 @@ public final class JadeTooltip implements IWailaPlugin {
 
         @Override
         public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
-            if (!config.get(TOGGLE)) return;
+            if (!WailaCompat.shows(config.get(TOGGLE))) return;
             Entity looked = accessor.getEntity();
             List<String> said = new ArrayList<String>();
             WailaGolem.golem(said, looked);

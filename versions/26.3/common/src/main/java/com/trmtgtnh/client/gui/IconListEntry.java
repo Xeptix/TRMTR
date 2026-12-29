@@ -38,6 +38,18 @@ public final class IconListEntry extends AbstractTextFieldListListEntry<String, 
 
     private final ConfigLayout.Icons kind;
 
+    private RowObserver rowObserver;
+
+    @FunctionalInterface
+    public interface RowObserver {
+        void drawn(String name, int y, int height);
+    }
+
+    /** The photograph harness observes only the rows extracted for its frame. */
+    public void observeRows(RowObserver observer) {
+        rowObserver = observer;
+    }
+
     public IconListEntry(Component name, List<String> value, Supplier<Optional<Component[]>> tooltip,
         Consumer<List<String>> save, Supplier<List<String>> defaults, Component resetKey, ConfigLayout.Icons kind) {
         // Collapsed, no restart, a delete button on each line and new lines at the top: what
@@ -117,7 +129,10 @@ public final class IconListEntry extends AbstractTextFieldListListEntry<String, 
             if (icon.isEmpty()) return;
             // The text field stands at y + 1 and is eighteen high, so sixteen at y + 2 sits in the
             // middle of it, the height of an inventory slot.
-            WearIcons.drawIcon(graphics, lastText.trim(), icon, x, y + 2);
+            boolean drawn = WearIcons.drawIcon(graphics, lastText.trim(), icon, x, y + 2);
+            if (drawn && listListEntry.rowObserver != null) {
+                listListEntry.rowObserver.drawn(lastText, y, entryHeight);
+            }
         }
     }
 

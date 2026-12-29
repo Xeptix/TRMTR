@@ -49,6 +49,12 @@ public final class IconListEntry extends AbstractTextFieldListListEntry<String, 
         return this;
     }
 
+    /** Heights of the first two rows that Cloth will render, or an empty array if they are absent. */
+    public int[] firstTwoRowHeights() {
+        if (cells.size() < 2) return new int[0];
+        return new int[] { cells.get(0).getCellHeight(), cells.get(1).getCellHeight() };
+    }
+
     /** One line: Cloth's text field, and the picture of what it names. */
     public static final class Cell
         extends AbstractTextFieldListListEntry.AbstractTextFieldListCell<String, Cell, IconListEntry> {

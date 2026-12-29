@@ -53,7 +53,8 @@ public class WailaGolem implements IWailaEntityProvider {
     @Override
     public List<String> getWailaBody(Entity entity, List currentTip, IWailaEntityAccessor accessor,
         IWailaConfigHandler config) {
-        if (!(entity instanceof EntityGolemOfWays)) return currentTip;
+        // Hidden with this mod's probe switch off, in every probe mod (1.0.3; see WailaCompat.getWailaBody).
+        if (!(entity instanceof EntityGolemOfWays) || !com.trmtgtnh.config.TrmtConfig.probeLines) return currentTip;
         EntityGolemOfWays golem = (EntityGolemOfWays) entity;
 
         GolemUpgrade fitted = golem.fittedUpgrade();
